@@ -1,0 +1,43 @@
+# 语宠闯关 - 生产部署（腾讯云轻量服务器）
+# 使用：docker compose up -d --build
+# 首次启动会自动建表 + 导入种子数据；已存在数据则跳过 seed。
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: yuchong-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: yc
+      POSTGRES_PASSWORD: ycpass
+      POSTGRES_DB: yuchong
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yc -d yuchong"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    container_name: yuchong-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      # 数据库（与上方 db 服务一致）
+      DATABASE_URL: "postgresql://yc:ycpass@db:5432/yuchong?schema=public"
+      # 鉴权：生产务必改成一段足够长的随机字符串（≥32 字符）
+      JWT_SECRET: "change-me-to-a-long-random-string-at-least-32-chars-2026"
+      JWT_EXPIRES_DAYS: "30"
+      NEXT_PUBLIC_APP_NAME: "语宠闯关"
+      # 讯飞口语评测：三项留空时使用 mock 评分（适合演示）；填入真实 Key 后启用 AI 评分
+      IFLYTEK_APP_ID: ""
+      IFLYTEK_API_KEY: ""
+      IFLYTEK_API_SECRET: ""
+
+volumes:
+  pgdata:

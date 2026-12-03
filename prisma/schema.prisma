@@ -1,0 +1,200 @@
+// 语宠闯关 - Prisma schema
+// 保持 SQLite（本地）与 PostgreSQL（生产）双兼容：不使用 enum，不使用 @db 专属类型，
+// Json 字段存储 FSRS 卡片状态与题目选项。生产部署时把 provider 改为 "postgresql"，
+// DATABASE_URL 换成 Postgres 连接串，再运行 prisma migrate deploy 即可。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  name           String
+  passwordHash   String
+  avatar         String   @default("🦊")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // 成就与激励
+  xp             Int      @default(0)
+  coins          Int      @default(0)
+  level          Int      @default(1)
+  streak         Int      @default(0)
+  lastStudyDay   String   @default("") // YYYY-MM-DD
+  totalReviews   Int      @default(0)
+  correctReviews Int      @default(0)
+
+  progress       UserWordProgress[]
+  sessions       StudySession[]
+  reviewLogs     ReviewLog[]
+  pet            Pet?
+  badges         Badge[]
+  checkIns       CheckIn[]
+  customBooks    CustomWordBook[]
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  language    String // en | ja | ko
+  code        String // primary | middle | high
+  title       String
+  description String
+  sortOrder   Int      @default(0)
+  icon        String   @default("📘")
+  createdAt   DateTime @default(now())
+
+  words       Word[]
+  questions   GrammarQuestion[]
+  stages      Stage[]
+
+  @@unique([language, code])
+}
+
+model Stage {
+  id         String  @id @default(uuid())
+  courseId   String
+  course     Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title      String
+  sortOrder  Int     @default(0)
+  requiredXp Int     @default(0)
+  wordIds    Json // string[]：本关包含的单词 id
+}
+
+model Word {
+  id             String   @id @default(uuid())
+  courseId       String
+  course         Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lang           String   @default("en")
+  text           String
+  meaning        String // 中文释义
+  phonetic       String?
+  example        String?
+  exampleMeaning String?
+  frequency      Int      @default(9999) // 越小越常用，用于"只练基础"筛选
+  createdAt      DateTime @default(now())
+  progress       UserWordProgress[]
+
+  @@index([courseId])
+}
+
+model GrammarQuestion {
+  id          String   @id @default(uuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lang        String   @default("en")
+  prompt      String // 含 ___ 空格的句子
+  options     Json // string[]
+  answer      Int // 正确选项索引
+  explanation String?
+
+  @@index([courseId])
+}
+
+model UserWordProgress {
+  id            String    @id @default(uuid())
+  userId        String
+  wordId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word          Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  // FSRS 调度字段
+  due           DateTime  @default(now())
+  stability     Float     @default(0)
+  difficulty    Float     @default(0)
+  elapsedDays   Float     @default(0)
+  scheduledDays Float     @default(0)
+  reps          Int       @default(0)
+  lapses        Int       @default(0)
+  state         Int       @default(0) // 0 new / 1 learning / 2 review / 3 relearning
+  lastReview    DateTime?
+  card          Json // FSRS Card 完整快照，便于算法升级迁移；代码里始终写入
+
+  // 学习元数据
+  isFavorite    Boolean   @default(false)
+  wrongCount    Int       @default(0)
+  everWrong     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+
+  @@unique([userId, wordId])
+  @@index([userId, due])
+}
+
+model StudySession {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId    String?
+  type        String // word | grammar | speaking | listening
+  startedAt   DateTime  @default(now())
+  endedAt     DateTime?
+  correct     Int       @default(0)
+  total       Int       @default(0)
+  xpEarned    Int       @default(0)
+  coinsEarned Int       @default(0)
+
+  @@index([userId, startedAt])
+}
+
+model ReviewLog {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wordId        String
+  rating        Int // FSRS rating: 1 again / 2 hard / 3 good / 4 easy
+  scheduledDays Float    @default(0)
+  elapsedDays   Float    @default(0)
+  reviewedAt    DateTime @default(now())
+
+  @@index([userId, reviewedAt])
+}
+
+model Pet {
+  id                String    @id @default(uuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  species           String    @default("fox") // fox | cat | dragon | panda | rabbit
+  name              String    @default("小语")
+  level             Int       @default(1)
+  exp               Int       @default(0)
+  mood              Int       @default(80) // 0-100
+  feedCooldownUntil DateTime?
+  createdAt         DateTime  @default(now())
+}
+
+model Badge {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code       String // first_steps | streak_7 | words_100 | ...
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, code])
+}
+
+model CheckIn {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       String // YYYY-MM-DD
+  xp        Int      @default(0)
+  message   String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, day])
+  @@index([day])
+}
+
+model CustomWordBook {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  words     Json // [{ text, meaning }]
+  createdAt DateTime @default(now())
+}
