@@ -71,6 +71,19 @@ async function main() {
       });
     }
 
+    // 期末语法 BOSS：通关单词关后解锁
+    const wordStageCount = Math.ceil(words.length / STAGE_SIZE);
+    await prisma.stage.create({
+      data: {
+        courseId: course.id,
+        title: "语法 BOSS",
+        sortOrder: wordStageCount,
+        requiredXp: 0,
+        kind: "grammar",
+        wordIds: [],
+      },
+    });
+
     for (const g of c.grammar) {
       await prisma.grammarQuestion.create({
         data: {

@@ -48,6 +48,11 @@ export default async function DashboardPage() {
   });
   const currentStage = withLock.find((s) => s.unlocked && s.stars === 0) ?? withLock[withLock.length - 1];
   const allCleared = withLock.length > 0 && withLock.every((s) => s.stars > 0);
+  const currentHref = currentStage
+    ? currentStage.kind === "grammar"
+      ? `/learn/boss?stageId=${currentStage.id}`
+      : `/learn/word?stageId=${currentStage.id}&size=${Math.min(15, Math.max(5, ((currentStage.wordIds as string[]) ?? []).length))}`
+    : "/courses";
 
   return (
     <div className="space-y-4">
@@ -82,10 +87,10 @@ export default async function DashboardPage() {
             <div className="text-5xl animate-float">{kit.emoji}</div>
           </div>
           <Link
-            href={`/learn/word?stageId=${currentStage.id}&size=${Math.min(15, Math.max(5, ((currentStage.wordIds as string[]) ?? []).length))}`}
+            href={currentHref}
             className="mt-4 block rounded-2xl bg-brand-500 py-3.5 text-center text-lg font-extrabold text-white shadow-lg shadow-brand-500/30 active:scale-[0.98]"
           >
-            {allCleared ? "再战一局" : "继续冒险"} →
+            {allCleared ? "再战一局" : currentStage.kind === "grammar" ? "挑战语法 BOSS 👹" : "继续冒险"} →
           </Link>
         </div>
       ) : (

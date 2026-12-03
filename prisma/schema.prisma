@@ -64,6 +64,7 @@ model Stage {
   title      String
   sortOrder  Int     @default(0)
   requiredXp Int     @default(0)
+  kind       String  @default("word") // word 普通关 / grammar 语法 BOSS
   wordIds    Json // string[]：本关包含的单词 id
   progress   StageProgress[]
 }

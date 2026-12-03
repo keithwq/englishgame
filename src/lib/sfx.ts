@@ -71,4 +71,21 @@ export const sfx = {
       { f: 1046, t: 0.16, d: 0.22, type: "sine", g: 0.05 },
     ]);
   },
+  /** BOSS 受击：短促打击音 */
+  hit() {
+    play([
+      { f: 180, to: 80, t: 0, d: 0.12, type: "sawtooth", g: 0.09 },
+      { f: 660, to: 330, t: 0.02, d: 0.1, type: "square", g: 0.05 },
+    ]);
+  },
+  /** BOSS 被击败：下行后上扬的胜利音 */
+  bossDown() {
+    play([
+      { f: 440, to: 220, t: 0, d: 0.22, type: "sawtooth", g: 0.07 },
+      { f: 523, t: 0.24, d: 0.14, type: "triangle", g: 0.08 },
+      { f: 659, t: 0.38, d: 0.14, type: "triangle", g: 0.08 },
+      { f: 784, t: 0.52, d: 0.24, type: "triangle", g: 0.09 },
+      { f: 1046, t: 0.66, d: 0.35, type: "sine", g: 0.07 },
+    ]);
+  },
 };

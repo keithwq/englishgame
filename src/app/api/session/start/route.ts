@@ -25,17 +25,36 @@ export async function POST(req: Request) {
 
   if (type === "grammar") {
     let cid = courseId;
+    let stageMeta: { id: string; title: string; index: number; total: number; courseTitle: string } | null = null;
+    if (stageId) {
+      const stage = await prisma.stage.findUnique({
+        where: { id: stageId },
+        select: { id: true, title: true, sortOrder: true, courseId: true, kind: true, course: { select: { title: true } } },
+      });
+      if (!stage) return fail("关卡不存在", 404);
+      if (stage.kind !== "grammar") return fail("该关卡不是 BOSS 关", 400);
+      cid = stage.courseId;
+      const [before, total] = await Promise.all([
+        prisma.stage.count({ where: { courseId: stage.courseId, sortOrder: { lt: stage.sortOrder } } }),
+        prisma.stage.count({ where: { courseId: stage.courseId } }),
+      ]);
+      stageMeta = { id: stage.id, title: stage.title, index: before + 1, total, courseTitle: stage.course.title };
+    }
     if (!cid) {
       const c = await prisma.course.findFirst({ where: { questions: { some: {} } }, select: { id: true } });
       if (!c) return fail("暂无语法题");
       cid = c.id;
     }
     const qs = await prisma.grammarQuestion.findMany({ where: { courseId: cid } });
-    const shuffled = qs.sort(() => Math.random() - 0.5).slice(0, size);
+    const shuffled = qs.sort(() => Math.random() - 0.5).slice(0, stageId ? Math.max(size, 10) : size);
     const session = await prisma.studySession.create({
       data: { userId: user.id, courseId: cid, type: "grammar" },
       select: { id: true },
     });
+    const pet = await ensurePet(user.id);
+    const kit = petBattleKit(pet);
+    // BOSS 血量：答对约 70% 才能击败，留出容错但不无限试错
+    const bossHp = stageId ? Math.max(3, Math.ceil(shuffled.length * 0.7)) : null;
     return ok({
       sessionId: session.id,
       type: "grammar",
@@ -46,6 +65,15 @@ export async function POST(req: Request) {
         answer: q.answer,
         explanation: q.explanation,
       })),
+      stage: stageMeta,
+      battle: {
+        maxHearts: maxHeartsFor(kit),
+        shield: kit.shield,
+        hints: kit.hints,
+        skills: kit.skills,
+        pet: { emoji: kit.emoji, name: kit.name, level: kit.level },
+      },
+      boss: bossHp ? { hp: bossHp, maxHp: bossHp } : null,
     });
   }
 

@@ -12,6 +12,7 @@ const schema = z.object({
   heartsMax: z.number().int().min(1).max(10),
   mistakes: z.number().int().min(0).default(0),
   comboMax: z.number().int().min(0).default(0),
+  bossHp: z.number().int().min(1).max(100).optional(),
 });
 
 export async function POST(req: Request) {
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
   if (!body) return fail("请求体无效");
   const parsed = schema.safeParse(body);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "参数错误");
-  const { sessionId, stageId, heartsLeft, heartsMax } = parsed.data;
+  const { sessionId, stageId, heartsLeft, heartsMax, bossHp } = parsed.data;
 
   const user = await getCurrentUser();
   if (!user) return fail("请先登录", 401);
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
   }
 
   const correct = session.correct;
-  const cleared = heartsLeft > 0;
+  const cleared = heartsLeft > 0 && (bossHp ? correct >= bossHp : true);
   const stars = starsFor(heartsLeft, heartsMax, cleared);
   const rewards = battleRewards(correct, stars, cleared);
 

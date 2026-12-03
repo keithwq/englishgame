@@ -28,6 +28,11 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
   });
   const current = stages.find((s) => s.unlocked && s.stars === 0) ?? stages[stages.length - 1];
 
+  const stageHref = (s: (typeof stages)[number]) =>
+    s.kind === "grammar"
+      ? `/learn/boss?stageId=${s.id}`
+      : `/learn/word?stageId=${s.id}&size=${Math.min(15, Math.max(5, ((s.wordIds as string[]) ?? []).length))}`;
+
   return (
     <div className="space-y-5">
       <Link href="/courses" className="text-sm text-ink-soft">
@@ -50,10 +55,17 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
         </div>
         {current && (
           <Link
-            href={`/learn/word?stageId=${current.id}&size=${Math.min(15, Math.max(5, ((current.wordIds as string[]) ?? []).length))}`}
+            href={stageHref(current)}
             className="mt-4 block rounded-2xl bg-white py-3 text-center text-base font-extrabold text-brand-600 shadow active:scale-[0.98]"
           >
-            {current.stars > 0 ? "继续挑战" : "开始第 " + (current.sortOrder + 1) + " 关"} →
+            {current.kind === "grammar"
+              ? current.stars > 0
+                ? "再战语法 BOSS"
+                : "挑战语法 BOSS 👹"
+              : current.stars > 0
+                ? "继续挑战"
+                : "开始第 " + (current.sortOrder + 1) + " 关"}{" "}
+            →
           </Link>
         )}
       </div>
@@ -68,7 +80,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
             return (
               <Link
                 key={s.id}
-                href={s.unlocked ? `/learn/word?stageId=${s.id}&size=${Math.min(15, Math.max(5, ((s.wordIds as string[]) ?? []).length))}` : "#"}
+                href={s.unlocked ? stageHref(s) : "#"}
                 className={`relative flex items-center gap-3 rounded-2xl p-4 shadow-sm ring-1 transition active:scale-[0.99] ${
                   s.unlocked ? "bg-white ring-black/5" : "bg-black/[0.03] ring-black/5 opacity-70"
                 } ${isCurrent ? "ring-2 ring-brand-400" : ""}`}
@@ -88,7 +100,15 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                     )}
                   </div>
                   <div className="mt-0.5 text-xs text-ink-soft">
-                    {!s.unlocked ? "先通关上一关" : s.stars > 0 ? "已通关，可再挑战刷星" : "点击开始战斗"}
+                    {!s.unlocked
+                      ? s.kind === "grammar"
+                        ? "通关全部单词关后解锁"
+                        : "先通关上一关"
+                      : s.stars > 0
+                        ? "已通关，可再挑战刷星"
+                        : s.kind === "grammar"
+                          ? "击败 BOSS 赢取星星"
+                          : "点击开始战斗"}
                   </div>
                   {s.unlocked && (
                     <div className="mt-1 text-sm leading-none">
@@ -100,7 +120,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
                     </div>
                   )}
                 </div>
-                <span className="text-2xl">{!s.unlocked ? "🔒" : s.stars > 0 ? "🏆" : "⚔️"}</span>
+                <span className="text-2xl">
+                  {!s.unlocked ? "🔒" : s.kind === "grammar" ? (s.stars > 0 ? "🏆" : "👹") : s.stars > 0 ? "🏆" : "⚔️"}
+                </span>
               </Link>
             );
           })}
