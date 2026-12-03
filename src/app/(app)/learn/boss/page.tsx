@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import GrammarBossSession from "@/components/GrammarBossSession";
+import SpellBattleSession from "@/components/SpellBattleSession";
 
 export default async function BossPage({
   searchParams,
@@ -8,5 +8,5 @@ export default async function BossPage({
 }) {
   const sp = await searchParams;
   if (!sp.stageId) redirect("/courses");
-  return <GrammarBossSession stageId={sp.stageId} />;
+  return <SpellBattleSession stageId={sp.stageId} size={10} boss title="👹 拼词决战" />;
 }

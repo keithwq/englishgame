@@ -131,9 +131,9 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ i
 
       {/* 训练场：保留原有四个模块 */}
       <div>
-        <h2 className="mb-3 text-sm font-bold text-ink-soft">🏕️ 训练场（不消耗生命）</h2>
+        <h2 className="mb-3 text-sm font-bold text-ink-soft">🏕️ 训练场（自由练习）</h2>
         <div className="grid grid-cols-2 gap-3">
-          <ModuleCard href={`/learn/word?courseId=${course.id}&size=10`} icon="📖" title="单词练习" desc="看词/看意/听音" />
+          <ModuleCard href={`/learn/word?courseId=${course.id}&size=10`} icon="📖" title="拼词战斗" desc="拼字母，打小怪" />
           <ModuleCard href={`/learn/listen?courseId=${course.id}&size=10`} icon="🎧" title="听力训练" desc="听发音辨单词" />
           <ModuleCard href={`/learn/grammar?courseId=${course.id}&size=10`} icon="✏️" title="语法选择" desc="单选填空" />
           <ModuleCard href={`/learn/speaking?courseId=${course.id}`} icon="🎙️" title="口语跟读" desc="AI 发音评分" />

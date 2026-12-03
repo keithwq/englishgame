@@ -1,4 +1,4 @@
-import WordSession from "@/components/WordSession";
+import SpellBattleSession from "@/components/SpellBattleSession";
 
 export default async function LearnWordPage({
   searchParams,
@@ -8,11 +8,11 @@ export default async function LearnWordPage({
   const sp = await searchParams;
   return (
     <div>
-      <WordSession
+      <SpellBattleSession
         courseId={sp.courseId}
         stageId={sp.stageId}
         size={Number(sp.size) || 10}
-        title="📖 单词闯关"
+        title="⚔️ 拼词闯关"
       />
     </div>
   );

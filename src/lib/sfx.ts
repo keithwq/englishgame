@@ -78,6 +78,13 @@ export const sfx = {
       { f: 660, to: 330, t: 0.02, d: 0.1, type: "square", g: 0.05 },
     ]);
   },
+  /** 拼错受击：低沉下坠 */
+  damage() {
+    play([
+      { f: 320, to: 90, t: 0, d: 0.26, type: "sawtooth", g: 0.09 },
+      { f: 150, to: 70, t: 0.08, d: 0.24, type: "square", g: 0.06 },
+    ]);
+  },
   /** BOSS 被击败：下行后上扬的胜利音 */
   bossDown() {
     play([

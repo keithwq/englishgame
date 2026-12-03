@@ -71,12 +71,12 @@ async function main() {
       });
     }
 
-    // 期末语法 BOSS：通关单词关后解锁
+    // 期末单词 BOSS：通关单词关后解锁，拼词决战
     const wordStageCount = Math.ceil(words.length / STAGE_SIZE);
     await prisma.stage.create({
       data: {
         courseId: course.id,
-        title: "语法 BOSS",
+        title: "单词 BOSS",
         sortOrder: wordStageCount,
         requiredXp: 0,
         kind: "grammar",

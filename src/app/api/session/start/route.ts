@@ -81,18 +81,29 @@ export async function POST(req: Request) {
   // 1. 确定候选单词 id（先到期，后新词）
   let candidateIds: string[] = [];
   let stageMeta: { id: string; title: string; index: number; total: number; courseTitle: string } | null = null;
+  let bossStage = false;
   if (stageId) {
     const stage = await prisma.stage.findUnique({
       where: { id: stageId },
-      select: { id: true, title: true, sortOrder: true, wordIds: true, courseId: true, course: { select: { title: true } } },
+      select: { id: true, title: true, sortOrder: true, kind: true, wordIds: true, courseId: true, course: { select: { title: true } } },
     });
     if (!stage) return fail("关卡不存在", 404);
-    candidateIds = (stage.wordIds as string[]) ?? [];
     const [before, total] = await Promise.all([
       prisma.stage.count({ where: { courseId: stage.courseId, sortOrder: { lt: stage.sortOrder } } }),
       prisma.stage.count({ where: { courseId: stage.courseId } }),
     ]);
     stageMeta = { id: stage.id, title: stage.title, index: before + 1, total, courseTitle: stage.course.title };
+    if (stage.kind === "grammar") {
+      // 语法 BOSS 改为拼词决战：从本课程词库随机抽 10 个词
+      bossStage = true;
+      const pool = await prisma.word.findMany({ where: { courseId: stage.courseId }, select: { id: true } });
+      candidateIds = pool
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 10)
+        .map((w) => w.id);
+    } else {
+      candidateIds = (stage.wordIds as string[]) ?? [];
+    }
   } else if (courseId) {
     const words = await prisma.word.findMany({ where: { courseId }, orderBy: { frequency: "asc" }, select: { id: true } });
     candidateIds = words.map((w) => w.id);
@@ -152,11 +163,16 @@ export async function POST(req: Request) {
   const pet = await ensurePet(user.id);
   const kit = petBattleKit(pet);
 
+  // 拼词战斗：敌人血量约 70% 题量，拼对即造成伤害
+  const enemyMax = Math.max(3, Math.ceil(questions.length * 0.7));
+
   return ok({
     sessionId: session.id,
     type: "word",
     questions,
     stage: stageMeta,
+    bossStage,
+    boss: { hp: enemyMax, maxHp: enemyMax },
     battle: {
       maxHearts: maxHeartsFor(kit),
       shield: kit.shield,
