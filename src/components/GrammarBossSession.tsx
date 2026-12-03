@@ -8,6 +8,7 @@ import SkillFx, { type SkillFxState } from "@/components/SkillFx";
 type Props = { stageId?: string };
 
 type Q = { id: string; prompt: string; options: string[]; answer: number; explanation?: string | null };
+type RunResult = Q & { selected: number | null; correct: boolean };
 type StageMeta = { id: string; title: string; index: number; total: number; courseTitle: string };
 type BattleMeta = {
   maxHearts: number;
@@ -27,7 +28,8 @@ export default function GrammarBossSession({ stageId }: Props) {
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [results, setResults] = useState<boolean[]>([]);
+  const [results, setResults] = useState<RunResult[]>([]);
+  const [showReview, setShowReview] = useState(false);
   const [summary, setSummary] = useState<any>(null);
   const [error, setError] = useState("");
   const [hearts, setHearts] = useState(3);
@@ -47,6 +49,7 @@ export default function GrammarBossSession({ stageId }: Props) {
     setPhase("loading");
     setError("");
     setResults([]);
+    setShowReview(false);
     setSummary(null);
     setIdx(0);
     setSelected(null);
@@ -111,7 +114,7 @@ export default function GrammarBossSession({ stageId }: Props) {
     setRevealed(true);
     const correct = i === q.answer;
     const elapsed = Date.now() - qStart.current;
-    setResults((r) => [...r, correct]);
+    setResults((r) => [...r, { ...q, selected: i, correct }]);
 
     if (correct) {
       const nextCombo = combo + 1;
@@ -191,7 +194,7 @@ export default function GrammarBossSession({ stageId }: Props) {
           stageId,
           heartsLeft: cleared ? hearts : 0,
           heartsMax: battle?.maxHearts ?? 3,
-          mistakes: results.filter((r) => !r).length,
+          mistakes: results.filter((r) => !r.correct).length,
           comboMax,
           bossHp: bossMax,
         }),
@@ -217,7 +220,7 @@ export default function GrammarBossSession({ stageId }: Props) {
   if (phase === "cleared" || phase === "failed") {
     const cleared = phase === "cleared";
     const stars = summary?.stars ?? 0;
-    const correctCount = results.filter(Boolean).length;
+    const correctCount = results.filter((r) => r.correct).length;
     return (
       <div className="animate-pop">
         <div className="rounded-3xl bg-white p-6 text-center shadow-lg ring-1 ring-black/5">
@@ -278,14 +281,73 @@ export default function GrammarBossSession({ stageId }: Props) {
           )}
         </div>
 
-        <div className="mt-5 flex gap-3">
-          <button onClick={start} className="flex-1 rounded-2xl bg-brand-500 py-3 font-bold text-white shadow active:scale-95">
-            {cleared ? "再战 BOSS" : "重新挑战"}
+        <div className="mt-5 space-y-3">
+          <button onClick={start} className="w-full rounded-2xl bg-brand-500 py-3.5 text-lg font-extrabold text-white shadow active:scale-95">
+            {cleared ? "再战 BOSS 🔄" : "重试本关 🔄"}
           </button>
-          <button onClick={() => router.push("/courses")} className="flex-1 rounded-2xl bg-white py-3 font-bold text-ink ring-1 ring-black/10 active:scale-95">
-            返回地图
-          </button>
+          <p className="text-center text-[11px] text-ink-soft">重试会恢复生命与宠物技能，题目重新随机</p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setShowReview((v) => !v)}
+              disabled={results.length === 0}
+              className={`flex-1 rounded-2xl py-3 text-sm font-bold ring-1 active:scale-95 ${
+                results.length === 0
+                  ? "bg-black/[0.03] text-ink-soft ring-transparent opacity-60"
+                  : showReview
+                    ? "bg-brand-50 text-brand-700 ring-brand-200"
+                    : "bg-white text-ink ring-black/10"
+              }`}
+            >
+              {showReview ? "收起解析" : `查看解析（${results.length}）`}
+            </button>
+            <button onClick={() => router.push("/courses")} className="flex-1 rounded-2xl bg-white py-3 text-sm font-bold text-ink ring-1 ring-black/10 active:scale-95">
+              返回地图
+            </button>
+          </div>
         </div>
+
+        {showReview && results.length > 0 && (
+          <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-ink">📖 本局解析</h3>
+              <span className="text-xs text-ink-soft">
+                答对 {correctCount}/{results.length}
+              </span>
+            </div>
+            <ul className="mt-2 divide-y divide-black/5">
+              {results.map((r, i) => (
+                <li key={`${r.id}-${i}`} className="py-3">
+                  <div className="flex items-start gap-2">
+                    <span className={`mt-0.5 text-sm ${r.correct ? "text-mint-600" : "text-red-500"}`}>
+                      {r.correct ? "✅" : "❌"}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-ink">{r.prompt}</p>
+                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs">
+                        {r.selected !== null && (
+                          <span className={r.correct ? "text-mint-600" : "text-red-500"}>
+                            你的答案：{r.options[r.selected]}
+                          </span>
+                        )}
+                        {!r.correct && <span className="text-ink-soft">正确答案：{r.options[r.answer]}</span>}
+                      </div>
+                      {r.explanation && (
+                        <p className="mt-1 rounded-lg bg-cream/70 px-2 py-1.5 text-xs leading-relaxed text-ink-soft">
+                          💡 {r.explanation}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {results.length < questions.length && (
+              <p className="mt-1 text-[11px] text-ink-soft">
+                本局还有 {questions.length - results.length} 题未作答，重试时会重新随机出题。
+              </p>
+            )}
+          </div>
+        )}
       </div>
     );
   }
