@@ -37,6 +37,7 @@ model User {
   badges         Badge[]
   checkIns       CheckIn[]
   customBooks    CustomWordBook[]
+  stageProgress  StageProgress[]
 }
 
 model Course {
@@ -64,6 +65,24 @@ model Stage {
   sortOrder  Int     @default(0)
   requiredXp Int     @default(0)
   wordIds    Json // string[]：本关包含的单词 id
+  progress   StageProgress[]
+}
+
+// 玩家在某关的战绩：星级是通关凭证，也是解锁下一关的依据
+model StageProgress {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stageId   String
+  stage     Stage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  stars     Int       @default(0) // 0 未通关 / 1-3 星
+  bestStars Int       @default(0)
+  attempts  Int       @default(0)
+  clearedAt DateTime?
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, stageId])
+  @@index([userId])
 }
 
 model Word {

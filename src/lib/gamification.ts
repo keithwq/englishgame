@@ -1,5 +1,8 @@
 import { prisma } from "./db";
 import { dateStr, dayDiff, parseDateStr } from "./date";
+import { applyPetExp, petExpForLevel } from "./battle";
+
+export { petExpForLevel };
 
 // ====== 等级与 XP ======
 // 升级所需累计 XP：level L 需要 50 * L * (L-1)
@@ -115,10 +118,6 @@ export async function evaluateBadges(userId: string) {
 }
 
 // ====== 萌宠 ======
-export function petExpForLevel(level: number): number {
-  return 100 * level;
-}
-
 export async function ensurePet(userId: string, species = "fox") {
   let pet = await prisma.pet.findUnique({ where: { userId } });
   if (!pet) {
@@ -139,18 +138,25 @@ export async function feedPet(userId: string) {
   const moodGain = 25;
   const expGain = 15;
   const newMood = Math.min(100, pet.mood + moodGain);
-  let newExp = pet.exp + expGain;
-  let newLevel = pet.level;
-  while (newExp >= petExpForLevel(newLevel)) {
-    newExp -= petExpForLevel(newLevel);
-    newLevel++;
-  }
+  const grown = applyPetExp(pet.level, pet.exp, expGain);
   await prisma.$transaction([
     prisma.user.update({ where: { id: userId }, data: { coins: { decrement: COST } } }),
     prisma.pet.update({
       where: { id: pet.id },
-      data: { mood: newMood, exp: newExp, level: newLevel },
+      data: { mood: newMood, exp: grown.exp, level: grown.level },
     }),
   ]);
-  return { ok: true, mood: newMood, exp: newExp, level: newLevel } as const;
+  return { ok: true, mood: newMood, exp: grown.exp, level: grown.level, leveledUp: grown.leveledUp } as const;
+}
+
+/** 战斗结算：宠物陪练获得经验，胜利时心情提升 */
+export async function gainPetExp(userId: string, amount: number, moodDelta = 0) {
+  const pet = await ensurePet(userId);
+  const grown = applyPetExp(pet.level, pet.exp, amount);
+  const newMood = Math.max(0, Math.min(100, pet.mood + moodDelta));
+  await prisma.pet.update({
+    where: { id: pet.id },
+    data: { exp: grown.exp, level: grown.level, mood: newMood },
+  });
+  return { ...grown, mood: newMood, expNeed: petExpForLevel(grown.level) };
 }

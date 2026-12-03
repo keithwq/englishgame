@@ -2,6 +2,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { buildWordQuestionsFromDb, type DbWord } from "@/lib/question";
+import { ensurePet } from "@/lib/gamification";
+import { maxHeartsFor, petBattleKit } from "@/lib/battle";
 import { fail, ok, readJson } from "@/lib/api";
 
 const schema = z.object({
@@ -50,10 +52,19 @@ export async function POST(req: Request) {
   // ===== word session =====
   // 1. 确定候选单词 id（先到期，后新词）
   let candidateIds: string[] = [];
+  let stageMeta: { id: string; title: string; index: number; total: number; courseTitle: string } | null = null;
   if (stageId) {
-    const stage = await prisma.stage.findUnique({ where: { id: stageId }, select: { wordIds: true, courseId: true } });
+    const stage = await prisma.stage.findUnique({
+      where: { id: stageId },
+      select: { id: true, title: true, sortOrder: true, wordIds: true, courseId: true, course: { select: { title: true } } },
+    });
     if (!stage) return fail("关卡不存在", 404);
     candidateIds = (stage.wordIds as string[]) ?? [];
+    const [before, total] = await Promise.all([
+      prisma.stage.count({ where: { courseId: stage.courseId, sortOrder: { lt: stage.sortOrder } } }),
+      prisma.stage.count({ where: { courseId: stage.courseId } }),
+    ]);
+    stageMeta = { id: stage.id, title: stage.title, index: before + 1, total, courseTitle: stage.course.title };
   } else if (courseId) {
     const words = await prisma.word.findMany({ where: { courseId }, orderBy: { frequency: "asc" }, select: { id: true } });
     candidateIds = words.map((w) => w.id);
@@ -110,5 +121,20 @@ export async function POST(req: Request) {
     select: { id: true },
   });
 
-  return ok({ sessionId: session.id, type: "word", questions });
+  const pet = await ensurePet(user.id);
+  const kit = petBattleKit(pet);
+
+  return ok({
+    sessionId: session.id,
+    type: "word",
+    questions,
+    stage: stageMeta,
+    battle: {
+      maxHearts: maxHeartsFor(kit),
+      shield: kit.shield,
+      hints: kit.hints,
+      skills: kit.skills,
+      pet: { emoji: kit.emoji, name: kit.name, level: kit.level },
+    },
+  });
 }

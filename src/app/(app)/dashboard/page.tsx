@@ -2,15 +2,15 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { xpProgress, ensurePet, BADGE_DEFS } from "@/lib/gamification";
+import { petBattleKit, petExpForLevel } from "@/lib/battle";
 import { dateStr, lastNDaysLabels } from "@/lib/date";
-import { PET_SPECIES } from "@/lib/constants";
 
 export default async function DashboardPage() {
   const user = (await getCurrentUser())!;
   const labels = lastNDaysLabels(7);
   const since = new Date(labels[0] + "T00:00:00");
 
-  const [dueCount, learnedCount, todayReviews, pet, badges, logs, accuracyBase] = await Promise.all([
+  const [dueCount, learnedCount, todayReviews, pet, badges, logs, accuracyBase, course] = await Promise.all([
     prisma.userWordProgress.count({ where: { userId: user.id, due: { lte: new Date() } } }),
     prisma.userWordProgress.count({ where: { userId: user.id, reps: { gt: 0 } } }),
     prisma.reviewLog.count({ where: { userId: user.id, reviewedAt: { gte: new Date(dateStr() + "T00:00:00") } } }),
@@ -18,85 +18,126 @@ export default async function DashboardPage() {
     prisma.badge.findMany({ where: { userId: user.id }, select: { code: true } }),
     prisma.reviewLog.findMany({ where: { userId: user.id, reviewedAt: { gte: since } }, select: { reviewedAt: true } }),
     prisma.user.findUnique({ where: { id: user.id }, select: { totalReviews: true, correctReviews: true } }),
+    prisma.course.findFirst({
+      where: { language: "en" },
+      orderBy: { sortOrder: "asc" },
+      include: { stages: { orderBy: { sortOrder: "asc" } } },
+    }),
   ]);
 
   const xp = xpProgress(user.xp);
-  const species = PET_SPECIES.find((s) => s.key === pet.species) ?? PET_SPECIES[0];
-  const petExpNeed = 100 * pet.level;
+  const kit = petBattleKit(pet);
+  const petExpNeed = petExpForLevel(pet.level);
   const earned = new Set(badges.map((b) => b.code));
   const activity = labels.map((label) => logs.filter((l) => dateStr(l.reviewedAt) === label).length);
   const maxAct = Math.max(1, ...activity);
   const accuracy = accuracyBase && accuracyBase.totalReviews > 0 ? Math.round((accuracyBase.correctReviews / accuracyBase.totalReviews) * 100) : 0;
 
+  const stages = course?.stages ?? [];
+  const stageProgress = stages.length
+    ? await prisma.stageProgress.findMany({
+        where: { userId: user.id, stageId: { in: stages.map((s) => s.id) } },
+        select: { stageId: true, bestStars: true },
+      })
+    : [];
+  const byStage = new Map(stageProgress.map((p) => [p.stageId, p.bestStars]));
+  const totalStars = stageProgress.reduce((sum, p) => sum + p.bestStars, 0);
+  const withLock = stages.map((s, i) => {
+    const prevStars = i > 0 ? byStage.get(stages[i - 1].id) ?? 0 : 1;
+    return { ...s, unlocked: i === 0 || prevStars > 0, stars: byStage.get(s.id) ?? 0 };
+  });
+  const currentStage = withLock.find((s) => s.unlocked && s.stars === 0) ?? withLock[withLock.length - 1];
+  const allCleared = withLock.length > 0 && withLock.every((s) => s.stars > 0);
+
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-extrabold text-ink">你好，{user.name} 👋</h1>
+        <h1 className="text-xl font-extrabold text-ink">冒险营地</h1>
         <p className="text-sm text-ink-soft">
-          {user.streak > 0 ? `已连续学习 ${user.streak} 天，太棒了！` : "今天还没学习，开始闯关吧～"}
+          {user.streak > 0 ? `已连续冒险 ${user.streak} 天` : "准备出发，第一关在等你"} · Lv.{xp.level}
         </p>
       </div>
 
-      {/* 萌宠卡片 */}
-      <Link href="/pet" className="block rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 p-5 text-white shadow-lg active:scale-[0.99]">
-        <div className="flex items-center gap-4">
-          <div className="text-6xl animate-float">{species.emoji}</div>
+      {/* 继续冒险 */}
+      {course && currentStage ? (
+        <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-ink to-ink-soft p-5 text-white shadow-lg">
+          <div className="flex items-center justify-between text-xs opacity-80">
+            <span>{course.icon} {course.title}</span>
+            <span>⭐ {totalStars}/{stages.length * 3}</span>
+          </div>
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider opacity-70">
+                {allCleared ? "全部通关" : "当前关卡"}
+              </div>
+              <div className="mt-1 text-2xl font-black">{currentStage.title}</div>
+              <div className="mt-1 flex gap-1 text-sm">
+                {[1, 2, 3].map((n) => (
+                  <span key={n} className={n <= currentStage.stars ? "" : "opacity-30"}>
+                    ⭐
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="text-5xl animate-float">{kit.emoji}</div>
+          </div>
+          <Link
+            href={`/learn/word?stageId=${currentStage.id}&size=${Math.min(15, Math.max(5, ((currentStage.wordIds as string[]) ?? []).length))}`}
+            className="mt-4 block rounded-2xl bg-brand-500 py-3.5 text-center text-lg font-extrabold text-white shadow-lg shadow-brand-500/30 active:scale-[0.98]"
+          >
+            {allCleared ? "再战一局" : "继续冒险"} →
+          </Link>
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
+          <p className="text-sm text-ink-soft">还没有可冒险的课程。</p>
+          <Link href="/courses" className="mt-2 inline-block font-bold text-brand-600">去选择课程 →</Link>
+        </div>
+      )}
+
+      {/* 宠物伙伴 */}
+      <Link href="/pet" className="block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 active:scale-[0.99]">
+        <div className="flex items-center gap-3">
+          <div className="text-4xl">{kit.emoji}</div>
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-lg font-bold">{pet.name}</span>
-              <span className="rounded-full bg-white/25 px-2 py-0.5 text-xs font-bold">Lv.{pet.level}</span>
+              <span className="font-bold text-ink">{kit.name}</span>
+              <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-600">Lv.{kit.level}</span>
+              <span className="text-[10px] text-ink-soft">心情 {pet.mood}</span>
             </div>
-            <div className="mt-2">
-              <div className="flex justify-between text-xs opacity-90">
-                <span>经验 {pet.exp}/{petExpNeed}</span>
-                <span>心情 {pet.mood}</span>
-              </div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/30">
-                <div className="h-full bg-white" style={{ width: `${Math.min(100, (pet.exp / petExpNeed) * 100)}%` }} />
-              </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/10">
+              <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600" style={{ width: `${Math.min(100, (pet.exp / petExpNeed) * 100)}%` }} />
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {kit.skills.map((s) => (
+                <span key={s.key} className="rounded-full bg-cream px-2 py-0.5 text-[10px] font-semibold text-ink-soft">
+                  {s.icon} {s.name}
+                </span>
+              ))}
             </div>
           </div>
         </div>
-        <div className="mt-3 rounded-xl bg-white/20 py-1.5 text-center text-sm font-bold">喂养萌宠，陪它一起成长 →</div>
       </Link>
 
-      {/* 两个主 CTA */}
+      {/* 今日副本 + 课程 */}
       <div className="grid grid-cols-2 gap-3">
         <Link href="/learn/word?size=10" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 active:scale-95">
           <div className="text-3xl">🔁</div>
-          <div className="mt-1 font-bold text-ink">今日复习</div>
-          <div className="text-xs text-ink-soft">{dueCount > 0 ? `${dueCount} 个单词到期` : "暂无到期，学新词吧"}</div>
+          <div className="mt-1 font-bold text-ink">今日副本</div>
+          <div className="text-xs text-ink-soft">{dueCount > 0 ? `${dueCount} 个词待复习` : "暂无到期，去闯关吧"}</div>
         </Link>
         <Link href="/courses" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 active:scale-95">
-          <div className="text-3xl">⚔️</div>
-          <div className="mt-1 font-bold text-ink">闯关学习</div>
+          <div className="text-3xl">🗺️</div>
+          <div className="mt-1 font-bold text-ink">冒险地图</div>
           <div className="text-xs text-ink-soft">小学 / 中考 / 高考</div>
         </Link>
       </div>
 
-      {/* 数据概览 */}
+      {/* 战绩（次要信息） */}
       <div className="grid grid-cols-3 gap-2">
         <MiniStat label="今日复习" value={todayReviews} />
         <MiniStat label="已学单词" value={learnedCount} />
         <MiniStat label="正确率" value={`${accuracy}%`} />
-      </div>
-
-      {/* 最近 7 天活动 */}
-      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-        <h3 className="font-bold text-ink">最近 7 天</h3>
-        <div className="mt-3 flex h-24 items-end justify-between gap-1.5">
-          {activity.map((v, i) => (
-            <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <div className="flex w-full flex-1 items-end">
-                <div
-                  className={`w-full rounded-t-md ${v > 0 ? "bg-gradient-to-t from-brand-400 to-brand-500" : "bg-black/5"}`}
-                  style={{ height: `${(v / maxAct) * 100}%`, minHeight: v > 0 ? "6px" : "2px" }}
-                />
-              </div>
-              <span className="text-[9px] text-ink-soft">{labels[i].slice(5)}</span>
-            </div>
-          ))}
-        </div>
       </div>
 
       {/* 徽章 */}
@@ -112,6 +153,24 @@ export default async function DashboardPage() {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* 最近 7 天 */}
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+        <h3 className="text-sm font-bold text-ink-soft">冒险足迹 · 最近 7 天</h3>
+        <div className="mt-3 flex h-16 items-end justify-between gap-1.5">
+          {activity.map((v, i) => (
+            <div key={i} className="flex flex-1 flex-col items-center gap-1">
+              <div className="flex w-full flex-1 items-end">
+                <div
+                  className={`w-full rounded-t-md ${v > 0 ? "bg-gradient-to-t from-brand-400 to-brand-500" : "bg-black/5"}`}
+                  style={{ height: `${(v / maxAct) * 100}%`, minHeight: v > 0 ? "6px" : "2px" }}
+                />
+              </div>
+              <span className="text-[9px] text-ink-soft">{labels[i].slice(5)}</span>
+            </div>
+          ))}
         </div>
       </div>
 
