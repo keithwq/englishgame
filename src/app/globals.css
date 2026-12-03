@@ -107,6 +107,87 @@ body {
   animation: star-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
+/* ===== 宠物技能特效 ===== */
+@keyframes shield-flash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.animate-shield-flash {
+  animation: shield-flash 0.75s ease-out both;
+}
+
+@keyframes shield-burst {
+  0% { opacity: 0; transform: scale(0.3); }
+  35% { opacity: 1; transform: scale(1.18); }
+  100% { opacity: 0; transform: scale(1.65); }
+}
+.animate-shield-burst {
+  animation: shield-burst 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes ring-expand {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+.animate-ring-expand {
+  animation: ring-expand 0.85s ease-out both;
+}
+
+@keyframes hint-glow {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.animate-hint-glow {
+  animation: hint-glow 0.9s ease-out both;
+}
+
+@keyframes hint-burst {
+  0% { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+  40% { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  100% { opacity: 0; transform: scale(1.45) rotate(0); }
+}
+.animate-hint-burst {
+  animation: hint-burst 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sparkle {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.2); }
+}
+.animate-sparkle {
+  animation: sparkle 0.95s ease-out both;
+}
+
+@keyframes heart-rise {
+  0% { opacity: 0; transform: translateY(20px) scale(0.6); }
+  30% { opacity: 1; transform: translateY(0) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-72px) scale(1.2); }
+}
+.animate-heart-rise {
+  animation: heart-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes skill-label {
+  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+  25% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+.animate-skill-label {
+  animation: skill-label 1.05s ease-out both;
+}
+
+@keyframes hint-flash {
+  0%, 100% { box-shadow: none; }
+  40% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.55); }
+}
+.animate-hint-flash {
+  animation: hint-flash 0.7s ease-out;
+}
+
 /* 隐藏滚动条但保留滚动 */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

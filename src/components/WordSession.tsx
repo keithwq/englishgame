@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import type { WordQuestion } from "@/lib/question";
 import { speak } from "@/lib/tts";
+import { sfx } from "@/lib/sfx";
 
 type Props = {
   courseId?: string;
@@ -43,6 +45,7 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
   const [combo, setCombo] = useState(0);
   const [comboMax, setComboMax] = useState(0);
   const [reaction, setReaction] = useState<"idle" | "happy" | "wrong" | "shield">("idle");
+  const [fx, setFx] = useState<{ type: "shield" | "hint" | "heart"; id: number } | null>(null);
   const qStart = useRef<number>(Date.now());
 
   async function start() {
@@ -79,6 +82,13 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
       setPhase("playing");
       qStart.current = Date.now();
       if (json.data.questions[0]?.type === "listen") speak(json.data.questions[0].speak || json.data.questions[0].word.text);
+      // 宠物「额外生命」技能：开战时弹出 +1 心特效
+      if ((json.data.battle?.maxHearts ?? 3) > 3) {
+        setTimeout(() => {
+          setFx({ type: "heart", id: Date.now() });
+          sfx.heart();
+        }, 500);
+      }
     } catch (e: any) {
       setError(e.message || "加载失败");
       setPhase("failed");
@@ -89,6 +99,20 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
     start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseId, stageId, size, questionType]);
+
+  // 特效自动淡出
+  useEffect(() => {
+    if (!fx) return;
+    const t = setTimeout(() => setFx(null), 1200);
+    return () => clearTimeout(t);
+  }, [fx]);
+
+  // 首次点击解锁音频（绕过浏览器自动播放限制）
+  useEffect(() => {
+    const unlock = () => sfx.unlock();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
 
   const q = questions[idx];
   // 只有带 stageId 的关卡才是「战斗」（消耗生命、可失败）；其余为训练场
@@ -114,6 +138,8 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
       } else if (shields > 0) {
         setShields((s) => s - 1);
         setReaction("shield");
+        setFx({ type: "shield", id: Date.now() });
+        sfx.shield();
       } else {
         setHearts((h) => Math.max(0, h - 1));
         setReaction("wrong");
@@ -138,6 +164,8 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
     setEliminated(wrongIdx);
     setHints((h) => h - 1);
     setReaction("happy");
+    setFx({ type: "hint", id: Date.now() });
+    sfx.hint();
   }
 
   async function next() {
@@ -308,6 +336,7 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
   const pct = (idx / questions.length) * 100;
   return (
     <div className="animate-pop">
+      <SkillFx fx={fx} />
       {/* 战斗 HUD */}
       <div className="mb-3 rounded-2xl bg-white/80 p-3 shadow-sm ring-1 ring-black/5 backdrop-blur">
         <div className="flex items-center justify-between">
@@ -422,7 +451,9 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
               key={i}
               onClick={() => choose(i)}
               disabled={revealed || isEliminated}
-              className={`rounded-2xl px-4 py-4 text-left text-lg font-semibold shadow-sm transition active:scale-[0.98] ${cls}`}
+              className={`rounded-2xl px-4 py-4 text-left text-lg font-semibold shadow-sm transition active:scale-[0.98] ${cls} ${
+                isEliminated ? "animate-hint-flash" : ""
+              }`}
             >
               <span className="mr-2 inline-block h-6 w-6 rounded-full bg-black/5 text-center text-sm leading-6">
                 {String.fromCharCode(65 + i)}
@@ -458,6 +489,58 @@ function Stat({ label, value, color }: { label: string; value: string; color: st
     <div className="rounded-xl bg-cream/60 py-2">
       <div className={`text-lg font-black ${color}`}>{value}</div>
       <div className="text-[11px] text-ink-soft">{label}</div>
+    </div>
+  );
+}
+
+function SkillFx({ fx }: { fx: { type: "shield" | "hint" | "heart"; id: number } | null }) {
+  if (!fx) return null;
+  const sparkles = [
+    { dx: "-90px", dy: "-70px", d: "0ms" },
+    { dx: "90px", dy: "-60px", d: "80ms" },
+    { dx: "-70px", dy: "60px", d: "140ms" },
+    { dx: "80px", dy: "70px", d: "200ms" },
+  ];
+  return (
+    <div key={fx.id} className="pointer-events-none fixed inset-0 z-50 grid place-items-center overflow-hidden">
+      {fx.type === "shield" && (
+        <>
+          <div className="absolute inset-0 animate-shield-flash bg-sky-400/25" />
+          <div className="absolute h-44 w-44 animate-ring-expand rounded-full border-4 border-sky-300/80" />
+          <div className="relative animate-shield-burst text-8xl drop-shadow-[0_0_24px_rgba(56,189,248,0.9)]">🛡️</div>
+          <div className="absolute top-[58%] animate-skill-label rounded-full bg-sky-500 px-4 py-1.5 text-sm font-black text-white shadow-lg">
+            守护护盾 · 抵消一次失误
+          </div>
+        </>
+      )}
+
+      {fx.type === "hint" && (
+        <>
+          <div className="absolute inset-0 animate-hint-glow bg-amber-300/20" />
+          <div className="relative animate-hint-burst text-7xl drop-shadow-[0_0_24px_rgba(251,191,36,0.9)]">💡</div>
+          {sparkles.map((s, i) => (
+            <span
+              key={i}
+              className="absolute animate-sparkle text-2xl"
+              style={{ "--dx": s.dx, "--dy": s.dy, animationDelay: s.d } as CSSProperties}
+            >
+              ✨
+            </span>
+          ))}
+          <div className="absolute top-[58%] animate-skill-label rounded-full bg-amber-500 px-4 py-1.5 text-sm font-black text-white shadow-lg">
+            灵光提示 · 排除一个错误选项
+          </div>
+        </>
+      )}
+
+      {fx.type === "heart" && (
+        <>
+          <div className="absolute animate-heart-rise text-6xl drop-shadow-[0_0_24px_rgba(244,63,94,0.8)]">❤️</div>
+          <div className="absolute top-[58%] animate-skill-label rounded-full bg-rose-500 px-4 py-1.5 text-sm font-black text-white shadow-lg">
+            额外生命 · 本关多一颗心
+          </div>
+        </>
+      )}
     </div>
   );
 }
