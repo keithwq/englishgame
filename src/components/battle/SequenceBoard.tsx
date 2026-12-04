@@ -3,11 +3,12 @@
 import type { SequenceRun, SequenceVariant } from "@/game/engines/sequence";
 
 export default function SequenceBoard({
-  variant, run, hintActive, disabled, onSelectToken,
+  variant, run, hintActive, hazardSeq, disabled, onSelectToken,
 }: {
   variant: SequenceVariant;
   run: SequenceRun;
   hintActive: boolean;
+  hazardSeq: number;
   disabled: boolean;
   onSelectToken: (token: string) => void;
 }) {
@@ -39,7 +40,12 @@ export default function SequenceBoard({
         {run.built.length > 0 && <p className="mt-2 text-xs text-ink-soft">已接：{run.built.join(" ")}</p>}
       </div>
 
-      <div className={`flex flex-wrap justify-center gap-2 ${variant === "sentenceRain" ? "animate-float" : ""}`}>
+      <div
+        key={`haz-${hazardSeq}`}
+        className={`flex flex-wrap justify-center gap-2 ${
+          hazardSeq > 0 ? "animate-shake" : variant === "sentenceRain" ? "animate-float" : ""
+        }`}
+      >
         {run.options.map((token, i) => (
           <button
             key={`${token}-${i}`}

@@ -48,24 +48,27 @@ export default function AssembleBoard({
       {variant === "spell" && !current && (
         <div className="space-y-2">
           {run.hand.length === 0 && <p className="rounded-2xl bg-white p-4 text-center text-sm text-ink-soft">本关单词已全部施放。</p>}
-          {run.hand.map((unit) => (
-            <button
-              key={unit.wordId}
-              onClick={() => onSelectCard(unit.wordId)}
-              disabled={disabled}
-              className={`flex w-full items-center justify-between rounded-2xl p-4 text-left shadow-sm ring-1 transition active:scale-[0.99] ${
-                unit.challenge ? "bg-amber-50 ring-amber-300" : "bg-white ring-black/5"
-              }`}
-            >
-              <div>
-                <div className="font-extrabold text-ink">{unit.meaning}</div>
-                <div className="mt-0.5 text-[11px] text-ink-soft">
-                  {unit.text.replace(/[^a-zA-Z]/g, "").length} 字母 · 施法 +{spellGold(unit.text.length)} 金币
+          {run.hand.map((unit) => {
+            const len = unit.text.replace(/[^a-zA-Z]/g, "").length;
+            return (
+              <button
+                key={unit.wordId}
+                onClick={() => onSelectCard(unit.wordId)}
+                disabled={disabled}
+                className={`flex w-full items-center justify-between rounded-2xl p-4 text-left shadow-sm ring-1 transition active:scale-[0.99] ${
+                  unit.challenge ? "bg-amber-50 ring-amber-300" : "bg-white ring-black/5"
+                }`}
+              >
+                <div>
+                  <div className="font-extrabold text-ink">{unit.meaning}</div>
+                  <div className="mt-0.5 text-[11px] text-ink-soft">
+                    {len} 字母 · 施法 +{spellGold(len)} 金币
+                  </div>
                 </div>
-              </div>
-              <span className={`text-2xl ${unit.challenge ? "animate-float" : ""}`}>{unit.challenge ? "✨" : "⚔️"}</span>
-            </button>
-          ))}
+                <span className={`text-2xl ${unit.challenge ? "animate-float" : ""}`}>{unit.challenge ? "✨" : "⚔️"}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
