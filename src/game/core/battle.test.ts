@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createBattleState, castCorrect, castWrong, useSkill, tick } from "./battle";
+import { createBattleState, castCorrect, castWrong, useSkill, tick, castChallengeSuccess } from "./battle";
 
 const base = () => createBattleState({ maxHearts: 3, enemyHp: 10, shield: 1, hint: 1, slow: 1, chargeIntervalMs: 12000 });
 
@@ -78,4 +78,12 @@ test("晕眩期间蓄力暂停", () => {
   s = { ...s, stunMs: 2000 };
   s = tick(s, 2000);
   assert.equal(s.chargeMs, 6000);
+});
+
+test("挑战词成功：+5 金币、晕眩 3 秒、不扣敌血", () => {
+  const s = castChallengeSuccess(base());
+  assert.equal(s.enemyHp, 10);
+  assert.equal(s.gold, 5);
+  assert.equal(s.stunMs, 3000);
+  assert.equal(s.combo, 1);
 });

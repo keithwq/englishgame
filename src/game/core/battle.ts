@@ -102,3 +102,18 @@ export function tick(state: BattleState, dtMs: number): BattleState {
   }
   return { ...state, chargeMs };
 }
+
+export function castChallengeSuccess(state: BattleState): BattleState {
+  if (state.phase !== "playing") return state;
+  const combo = state.combo + 1;
+  return {
+    ...state,
+    combo,
+    comboMax: Math.max(state.comboMax, combo),
+    gold: state.gold + 5,
+    stunMs: state.stunMs + 3000,
+    chargeMs: 0,
+    chargePhase: "idle",
+    chargingMs: 0,
+  };
+}
