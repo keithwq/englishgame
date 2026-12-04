@@ -12,32 +12,34 @@ export type BattlePet = {
   name: string;
   level: number;
   extraHearts: number; // 额外生命
-  shield: number; // 护盾次数：抵消一次答错
-  hints: number; // 提示次数：排除一个错误选项
+  shield: number; // 护盾次数：挡下一次失误
+  hint: number; // 灵光提示：显示当前单词
+  hints: number; // 兼容旧组件（hint 的别名）
+  slow: number; // 时缓：本词限时 +8 秒
   skills: BattleSkill[];
 };
 
-type PetInput = { species: string; name: string; level: number };
+type PetInput = { species: string; name: string; level: number; mood?: number };
 
 /** 宠物随等级解锁战斗技能，等级越高出战越强 */
 export function petBattleKit(pet: PetInput): BattlePet {
   const species = PET_SPECIES.find((s) => s.key === pet.species) ?? PET_SPECIES[0];
-  const skills: BattleSkill[] = [{ key: "companion", name: "出战陪伴", desc: "陪你一起闯关", icon: "🐾" }];
-  const extraHearts = pet.level >= 5 ? 1 : 0;
-  const shield = pet.level >= 2 ? 1 : 0;
-  const hints = pet.level >= 3 ? 1 : 0;
-  if (extraHearts > 0) skills.push({ key: "hearts", name: "额外生命", desc: "本关多 1 颗心", icon: "❤️" });
-  if (shield > 0) skills.push({ key: "shield", name: "守护护盾", desc: "抵消 1 次失误", icon: "🛡️" });
-  if (hints > 0) skills.push({ key: "hint", name: "灵光提示", desc: "本关可排除 1 个错误选项", icon: "💡" });
+  const extraHearts = pet.level >= 4 ? 1 : 0;
+  const shield = 1;
+  const hint = (pet.level >= 3 ? 1 : 0) + ((pet.mood ?? 0) >= 80 ? 1 : 0);
+  const slow = pet.level >= 5 ? 1 : 0;
+
+  const skills: BattleSkill[] = [
+    { key: "companion", name: "出战陪伴", desc: "陪你一起闯关", icon: "🐾" },
+    { key: "shield", name: "守护护盾", desc: "挡下一次失误", icon: "🛡️" },
+  ];
+  if (hint > 0) skills.push({ key: "hint", name: "灵光提示", desc: "显示当前单词", icon: "💡" });
+  if (slow > 0) skills.push({ key: "slow", name: "时缓", desc: "本词限时 +8 秒", icon: "⏳" });
+  if (extraHearts > 0) skills.push({ key: "hearts", name: "额外生命", desc: "本局多 1 颗心", icon: "❤️" });
 
   return {
-    emoji: species.emoji,
-    name: pet.name,
-    level: pet.level,
-    extraHearts,
-    shield,
-    hints,
-    skills,
+    emoji: species.emoji, name: pet.name, level: pet.level,
+    extraHearts, shield, hint, hints: hint, slow, skills,
   };
 }
 
