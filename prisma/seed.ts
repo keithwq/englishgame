@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { SEED_COURSES } from "./seed-data";
+import { KET_WORLD, templateWorld, type WorldDef } from "../src/game/content/worlds";
 
-// tsx 直跑时不会自动加载 .env，手动读入（不覆盖已存在的环境变量）
 try {
   const envText = readFileSync(".env", "utf-8");
   for (const line of envText.split(/\r?\n/)) {
@@ -12,15 +12,12 @@ try {
     }
   }
 } catch {
-  /* 没有 .env 也无妨，依赖已注入的环境变量 */
+  /* 没有 .env 也无妨 */
 }
 
 const prisma = new PrismaClient();
 
-const STAGE_SIZE = 15; // 每关 15 个单词（闯关地图）
-
 async function main() {
-  // 清空旧数据（保留用户数据）
   await prisma.stage.deleteMany();
   await prisma.grammarQuestion.deleteMany();
   await prisma.word.deleteMany();
@@ -38,8 +35,22 @@ async function main() {
       },
     });
 
+    const world: WorldDef = c.code === "ket" ? KET_WORLD : templateWorld(c.code, c.words.length);
+    const topics = world.chapters.flatMap((ch) => ch.topics);
+
     const words = [];
+    let topicCursor = 0;
+    let topicLeft = topics[0]?.count ?? 0;
     for (const w of c.words) {
+      let topic: string | null = null;
+      if (c.code === "ket" && topics.length > 0) {
+        while (topicLeft === 0 && topicCursor < topics.length - 1) {
+          topicCursor += 1;
+          topicLeft = topics[topicCursor].count;
+        }
+        topic = topics[topicCursor]?.name ?? null;
+        topicLeft -= 1;
+      }
       words.push(
         await prisma.word.create({
           data: {
@@ -51,38 +62,56 @@ async function main() {
             example: w.example,
             exampleMeaning: w.exampleMeaning,
             frequency: w.frequency,
+            topic,
           },
         }),
       );
     }
 
-    // 把单词切成闯关地图的关卡
-    for (let i = 0; i < words.length; i += STAGE_SIZE) {
-      const chunk = words.slice(i, i + STAGE_SIZE);
-      const idx = i / STAGE_SIZE;
+    let sortOrder = 0;
+    let wordCursor = 0;
+    for (let ci = 0; ci < world.chapters.length; ci++) {
+      const ch = world.chapters[ci];
+      const chapterTotal = ch.topics.reduce((n, t) => n + t.count, 0);
+      const chapterWords = words.slice(wordCursor, wordCursor + chapterTotal);
+      wordCursor += chapterTotal;
+
+      let chapterCursor = 0;
+      for (let si = 0; si < ch.stages.length; si++) {
+        const st = ch.stages[si];
+        const slice = chapterWords.slice(chapterCursor, chapterCursor + st.wordCount);
+        chapterCursor += st.wordCount;
+        await prisma.stage.create({
+          data: {
+            courseId: course.id,
+            title: `${ch.title}·${si + 1}`,
+            sortOrder: sortOrder++,
+            kind: "battle",
+            mode: "battle",
+            minigame: st.minigame,
+            enemyKey: st.enemyKey,
+            chapterIndex: ci,
+            chapterTitle: ch.title,
+            wordIds: slice.map((w) => w.id),
+          },
+        });
+      }
+
       await prisma.stage.create({
         data: {
           courseId: course.id,
-          title: `第 ${idx + 1} 关`,
-          sortOrder: idx,
-          requiredXp: idx * 50,
-          wordIds: chunk.map((w) => w.id),
+          title: `${ch.title}·BOSS`,
+          sortOrder: sortOrder++,
+          kind: "boss",
+          mode: "boss",
+          minigame: "spell",
+          enemyKey: ch.boss.enemyKey,
+          chapterIndex: ci,
+          chapterTitle: ch.title,
+          wordIds: chapterWords.map((w) => w.id),
         },
       });
     }
-
-    // 期末单词 BOSS：通关单词关后解锁，拼词决战
-    const wordStageCount = Math.ceil(words.length / STAGE_SIZE);
-    await prisma.stage.create({
-      data: {
-        courseId: course.id,
-        title: "单词 BOSS",
-        sortOrder: wordStageCount,
-        requiredXp: 0,
-        kind: "grammar",
-        wordIds: [],
-      },
-    });
 
     for (const g of c.grammar) {
       await prisma.grammarQuestion.create({
@@ -97,7 +126,7 @@ async function main() {
       });
     }
 
-    console.log(`✓ ${c.title}: ${words.length} 单词 / ${c.grammar.length} 语法题 / ${Math.ceil(words.length / STAGE_SIZE)} 关`);
+    console.log(`✓ ${c.title}: ${words.length} 词 / ${world.chapters.length} 章 / ${sortOrder} 关`);
   }
 }
 
