@@ -32,7 +32,7 @@ function optionsFor(
   const correct = unit.tokens[built];
   const pool = rest.flatMap((u) => u.tokens).filter((t) => t !== correct);
   const decoys = [...new Set(pool)].slice(0, 2);
-  return [correct, ...decoys];
+  return shuffle([correct, ...decoys]);
 }
 
 function startUnit(run: SequenceRun, unit: SequenceUnit): SequenceRun {
@@ -67,10 +67,13 @@ export function selectToken(run: SequenceRun, token: string): { run: SequenceRun
   if (built.length === run.current.tokens.length) {
     return { run: { ...run, built }, outcome: "sentence" };
   }
+  const at = run.options.indexOf(token);
   const options =
     run.variant === "chain"
       ? optionsFor(run.current, "chain", built.length, run.queue)
-      : run.options.filter((t) => !built.includes(t) || t === expected);
+      : at >= 0
+        ? [...run.options.slice(0, at), ...run.options.slice(at + 1)]
+        : [...run.options];
   return { run: { ...run, built, options }, outcome: "pending" };
 }
 

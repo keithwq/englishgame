@@ -69,3 +69,16 @@ test("提示时间窗", () => {
   const run = hintUntil(createSequenceRun(units, "jigsaw"), 1500, 1000);
   assert.equal(run.hintUntilMs, 2500);
 });
+
+test("重复词块按多重集逐个移除", () => {
+  const dup: SequenceUnit[] = [
+    { wordId: "c", text: "go go home.", meaning: "回家吧回家吧。", tokens: ["go", "go", "home"] },
+  ];
+  let run = createSequenceRun(dup, "jigsaw");
+  assert.equal(run.options.filter((t) => t === "go").length, 2);
+  run = selectToken(run, "go").run;
+  assert.equal(run.options.filter((t) => t === "go").length, 1);
+  run = selectToken(run, "go").run;
+  assert.equal(run.options.filter((t) => t === "go").length, 0);
+  assert.deepEqual(run.options, ["home"]);
+});
