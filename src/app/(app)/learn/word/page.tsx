@@ -1,19 +1,6 @@
-import SpellBattleSession from "@/components/SpellBattleSession";
+import { redirect } from "next/navigation";
 
-export default async function LearnWordPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ courseId?: string; stageId?: string; size?: string }>;
-}) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ stageId?: string }> }) {
   const sp = await searchParams;
-  return (
-    <div>
-      <SpellBattleSession
-        courseId={sp.courseId}
-        stageId={sp.stageId}
-        size={Number(sp.size) || 10}
-        title="⚔️ 拼词闯关"
-      />
-    </div>
-  );
+  redirect(sp.stageId ? `/battle/${sp.stageId}` : "/camp");
 }
