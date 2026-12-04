@@ -1,3 +1,5 @@
+import { KET_WORDS, KET_GRAMMAR } from "./seed-ket";
+
 export type SeedWord = {
   text: string;
   meaning: string;        // 中文释义
@@ -16,7 +18,7 @@ export type SeedGrammar = {
 
 export type SeedCourse = {
   language: "en";
-  code: "primary" | "middle" | "high";
+  code: "primary" | "middle" | "high" | "ket";
   title: string;
   description: string;
   icon: string;           // 单个 emoji
@@ -426,5 +428,16 @@ export const SEED_COURSES: SeedCourse[] = [
         explanation: "强调句型结构为 It is/was + 被强调部分 + that + 其他，被强调的是地点状语 in the park，仍用 that。"
       }
     ]
+  },
+  {
+    language: "en",
+    code: "ket",
+    title: "剑桥 KET（A2）",
+    description: "剑桥少儿英语 KET 级核心词汇 297 词，覆盖家庭/学校/食物/动物/旅行/天气/身体/衣着/爱好等话题，含 A2 常考语法考点。",
+    icon: "🏅",
+    sortOrder: 3,
+    words: KET_WORDS,
+    grammar: KET_GRAMMAR
   }
 ];
+
