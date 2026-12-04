@@ -38,6 +38,13 @@ async function main() {
     const world: WorldDef = c.code === "ket" ? KET_WORLD : templateWorld(c.code, c.words.length);
     const topics = world.chapters.flatMap((ch) => ch.topics);
 
+    if (c.code === "ket") {
+      const topicTotal = world.chapters.reduce((n, ch) => n + ch.topics.reduce((m, t) => m + t.count, 0), 0);
+      if (c.words.length !== topicTotal) {
+        throw new Error(`KET 词库与话题词数不一致: ${c.words.length} != ${topicTotal}`);
+      }
+    }
+
     const words = [];
     let topicCursor = 0;
     let topicLeft = topics[0]?.count ?? 0;
