@@ -9,6 +9,8 @@ const schema = z.object({
   wordId: z.string(),
   correct: z.boolean(),
   elapsedMs: z.number().optional(),
+  shielded: z.boolean().optional(),
+  challenge: z.boolean().optional(),
 });
 
 export async function POST(req: Request) {
@@ -16,7 +18,7 @@ export async function POST(req: Request) {
   if (!body) return fail("请求体无效");
   const parsed = schema.safeParse(body);
   if (!parsed.success) return fail("参数错误");
-  const { sessionId, wordId, correct, elapsedMs } = parsed.data;
+  const { sessionId, wordId, correct, elapsedMs, shielded, challenge } = parsed.data;
 
   const user = await getCurrentUser();
   if (!user) return fail("请先登录", 401);
@@ -76,7 +78,12 @@ export async function POST(req: Request) {
     }),
     prisma.studySession.update({
       where: { id: sessionId },
-      data: { total: { increment: 1 }, correct: { increment: correct ? 1 : 0 } },
+      // 挑战词命中不计入敌方扣血（session.correct 即敌人受伤来源）；护盾挡下的错误不扣心
+      data: {
+        total: { increment: 1 },
+        correct: { increment: correct && !challenge ? 1 : 0 },
+        heartsLost: { increment: !correct && !shielded ? 1 : 0 },
+      },
     }),
     prisma.user.update({
       where: { id: user.id },
