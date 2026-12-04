@@ -58,15 +58,19 @@ model Course {
 }
 
 model Stage {
-  id         String  @id @default(uuid())
-  courseId   String
-  course     Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  title      String
-  sortOrder  Int     @default(0)
-  requiredXp Int     @default(0)
-  kind       String  @default("word") // word 普通关 / grammar 语法 BOSS
-  wordIds    Json // string[]：本关包含的单词 id
-  progress   StageProgress[]
+  id           String  @id @default(uuid())
+  courseId     String
+  course       Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title        String
+  sortOrder    Int     @default(0)
+  kind         String  @default("battle") // battle | boss
+  mode         String  @default("battle") // battle | boss
+  minigame     String  @default("spell")
+  enemyKey     String  @default("mistling")
+  chapterIndex Int     @default(0)
+  chapterTitle String?
+  wordIds      Json // string[]：本关包含的单词 id
+  progress     StageProgress[]
 }
 
 // 玩家在某关的战绩：星级是通关凭证，也是解锁下一关的依据
@@ -97,6 +101,7 @@ model Word {
   example        String?
   exampleMeaning String?
   frequency      Int      @default(9999) // 越小越常用，用于"只练基础"筛选
+  topic          String? // 话题分组（如 KET 话题），用于章节编排
   createdAt      DateTime @default(now())
   progress       UserWordProgress[]
 
@@ -157,6 +162,10 @@ model StudySession {
   total       Int       @default(0)
   xpEarned    Int       @default(0)
   coinsEarned Int       @default(0)
+  maxHearts   Int       @default(3)
+  heartsLost  Int       @default(0)
+  enemyMaxHp  Int?
+  minigame    String?
 
   @@index([userId, startedAt])
 }
