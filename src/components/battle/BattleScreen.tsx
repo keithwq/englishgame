@@ -7,6 +7,7 @@ import { MINIGAME_DEFS } from "@/game/content/minigames";
 import { spellTimeSec } from "@/game/core/rewards";
 import {
   createBattleState, castCorrect, castWrong, castChallengeSuccess, useSkill, tick, type BattleState,
+  SENTENCE_GOLD, CHALLENGE_EVERY_COMBO, HINT_REVEAL_MS, SLOW_BONUS_MS,
 } from "@/game/core/battle";
 import {
   createAssembleRun, selectCard, pickTile, undoPick, completeCurrent, failCurrent,
@@ -53,7 +54,7 @@ export default function BattleScreen({ stageId }: { stageId: string }) {
 
   function unitMsFor(e: EncounterConfig, r: Run | null): number {
     if (!r || !r.current) return e.enemy.baseTimeSec * 1000;
-    if (e.minigame === "jigsaw" || e.minigame === "chain" || e.minigame === "river" || e.minigame === "sentenceRain") {
+    if (MINIGAME_DEFS[e.minigame].engine === "sequence") {
       return e.enemy.baseTimeSec * 1000;
     }
     const len = r.current.text.replace(/[^a-zA-Z]/g, "").length;
@@ -235,7 +236,7 @@ export default function BattleScreen({ stageId }: { stageId: string }) {
     const isChallenge = (unit as AssembleUnit).challenge === true;
     const gold = MINIGAME_DEFS[e.minigame].engine === "assemble"
       ? goldFor(unit as AssembleUnit)
-      : 2;
+      : SENTENCE_GOLD;
     const nextBattle = isChallenge ? castChallengeSuccess(b) : castCorrect(b, gold);
     setBattle(nextBattle);
     pushResult({ ...currentInfo(r), correct: true });
@@ -244,7 +245,7 @@ export default function BattleScreen({ stageId }: { stageId: string }) {
     let nextRun: Run;
     if (MINIGAME_DEFS[e.minigame].engine === "assemble") {
       let ar = completeCurrent(r as AssembleRun);
-      if (e.minigame === "spell" && nextBattle.combo > 0 && nextBattle.combo % 3 === 0) {
+      if (e.minigame === "spell" && nextBattle.combo % CHALLENGE_EVERY_COMBO === 0) {
         ar = offerChallenge(ar);
       }
       nextRun = ar;
@@ -267,11 +268,11 @@ export default function BattleScreen({ stageId }: { stageId: string }) {
     setBattle(useSkill(b, skill));
     if (skill === "hint") {
       setRun(MINIGAME_DEFS[e.minigame].engine === "assemble"
-        ? hintUntil(r as AssembleRun, 1500, Date.now())
-        : seqHintUntil(r as SequenceRun, 1500, Date.now()));
+        ? hintUntil(r as AssembleRun, HINT_REVEAL_MS, Date.now())
+        : seqHintUntil(r as SequenceRun, HINT_REVEAL_MS, Date.now()));
     }
     if (skill === "slow") {
-      setUnitMsLeft((ms) => ms + 8000);
+      setUnitMsLeft((ms) => ms + SLOW_BONUS_MS);
     }
   }
 

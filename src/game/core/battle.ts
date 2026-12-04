@@ -19,6 +19,11 @@ export type BattleState = {
   hazardSeq: number;
 };
 
+export const SENTENCE_GOLD = 2;
+export const CHALLENGE_EVERY_COMBO = 3;
+export const HINT_REVEAL_MS = 1500;
+export const SLOW_BONUS_MS = 8000;
+
 const WINDUP_MS = 5000;
 
 export function createBattleState(input: {

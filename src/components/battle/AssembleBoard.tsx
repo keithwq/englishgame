@@ -62,7 +62,7 @@ export default function AssembleBoard({
                 <div>
                   <div className="font-extrabold text-ink">{unit.meaning}</div>
                   <div className="mt-0.5 text-[11px] text-ink-soft">
-                    {len} 字母 · 施法 +{spellGold(len)} 金币
+                    {unit.challenge ? "挑战成功 +5 金币" : `${len} 字母 · 施法 +${spellGold(len)} 金币`}
                   </div>
                 </div>
                 <span className={`text-2xl ${unit.challenge ? "animate-float" : ""}`}>{unit.challenge ? "✨" : "⚔️"}</span>
