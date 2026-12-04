@@ -92,3 +92,12 @@ test("金币按词长", () => {
   assert.equal(goldFor({ ...run.hand[0], text: "banana" } as any), 2);
   assert.equal(goldFor({ ...run.hand[0], text: "dangerous" } as any), 3);
 });
+
+test("干扰字母数量按敌人配置保留到后续单位", () => {
+  let run = createAssembleRun(words, { variant: "spell", decoys: 5 });
+  run = selectCard(run, "a");
+  assert.equal(run.tiles.length, "cat".length + 5);
+  run = completeCurrent(run);
+  run = selectCard(run, "b");
+  assert.equal(run.tiles.length, "apple".length + 5);
+});

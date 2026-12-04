@@ -7,6 +7,7 @@ export type AssembleUnit = { wordId: string; text: string; meaning: string; chal
 
 export type AssembleRun = {
   variant: AssembleVariant;
+  decoys: number;
   queue: AssembleUnit[];
   hand: AssembleUnit[];
   challengeQueue: AssembleUnit[];
@@ -71,6 +72,7 @@ export function createAssembleRun(
   const challengeQueue = challengeWords.map((w) => toUnit(w, true));
   let run: AssembleRun = {
     variant: opts.variant,
+    decoys: opts.decoys,
     queue,
     hand: [],
     challengeQueue,
@@ -94,7 +96,7 @@ export function selectCard(run: AssembleRun, wordId: string): AssembleRun {
   const unit = run.hand.find((u) => u.wordId === wordId);
   if (!unit) return run;
   const hand = run.hand.filter((u) => u.wordId !== wordId);
-  return startUnit({ ...run, hand }, unit, 3);
+  return startUnit({ ...run, hand }, unit, run.decoys);
 }
 
 export function pickTile(run: AssembleRun, tileId: number): { run: AssembleRun; outcome: "pending" | "word" | "wrong" } {
@@ -123,7 +125,7 @@ export function completeCurrent(run: AssembleRun): AssembleRun {
     return { ...next, hand, queue: next.queue.slice(Math.max(0, 3 - next.hand.length)) };
   }
   if (next.queue.length === 0) return next;
-  return startUnit({ ...next, queue: next.queue.slice(1) }, next.queue[0], 3);
+  return startUnit({ ...next, queue: next.queue.slice(1) }, next.queue[0], run.decoys);
 }
 
 export function failCurrent(run: AssembleRun): AssembleRun {
@@ -139,7 +141,7 @@ export function failCurrent(run: AssembleRun): AssembleRun {
     return { ...next, hand };
   }
   if (next.queue.length === 0) return next;
-  return startUnit({ ...next, queue: next.queue.slice(1) }, next.queue[0], 3);
+  return startUnit({ ...next, queue: next.queue.slice(1) }, next.queue[0], run.decoys);
 }
 
 export function offerChallenge(run: AssembleRun): AssembleRun {
