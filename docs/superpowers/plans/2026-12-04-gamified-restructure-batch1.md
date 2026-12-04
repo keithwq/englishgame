@@ -763,7 +763,7 @@ test("金币按词长", () => {
   const run = createAssembleRun(words, { variant: "spell", decoys: 3 });
   assert.equal(goldFor({ ...run.hand[0], text: "cat" } as any), 1);
   assert.equal(goldFor({ ...run.hand[0], text: "banana" } as any), 2);
-  assert.equal(goldFor({ ...run.hand[0], text: "elephant" } as any), 3);
+  assert.equal(goldFor({ ...run.hand[0], text: "dangerous" } as any), 3);
 });
 ```
 
