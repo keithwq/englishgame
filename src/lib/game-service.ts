@@ -93,7 +93,7 @@ export async function buildEncounter(userId: string, stageId: string): Promise<E
 
   const session = await prisma.studySession.create({
     data: {
-      userId, courseId: stage.courseId, type: "word",
+      userId, courseId: stage.courseId, stageId: stage.id, type: "word",
       maxHearts, enemyMaxHp, minigame: def.key,
     },
     select: { id: true },
@@ -135,6 +135,13 @@ export async function settleBattle(
 ) {
   const session = await prisma.studySession.findUnique({ where: { id: sessionId } });
   if (!session || session.userId !== userId) throw new Error("会话不存在");
+
+  // 结算必须绑定组建遭遇时的关卡：会话已绑定则以会话为准
+  const effectiveStageId = session.stageId ?? opts.stageId ?? null;
+  if (opts.stageId && session.stageId && opts.stageId !== session.stageId) {
+    throw new Error("关卡与会话不匹配");
+  }
+
   if (session.endedAt) {
     return { alreadyCompleted: true, cleared: session.correct > 0, stars: 0, xpEarned: session.xpEarned, coinsEarned: session.coinsEarned };
   }
@@ -147,6 +154,15 @@ export async function settleBattle(
   const bonusGold = Math.min(Math.max(0, opts.bonusGold ?? 0), session.correct * 5 + 20);
   const rewards = battleRewards(session.correct, stars, cleared, bonusGold);
 
+  // 原子认领会话：并发结算只有一个请求能把 endedAt 从 null 置位，其余直接走幂等返回
+  const claim = await prisma.studySession.updateMany({
+    where: { id: session.id, userId, endedAt: null },
+    data: { endedAt: new Date() },
+  });
+  if (claim.count === 0) {
+    return { alreadyCompleted: true, cleared: session.correct > 0, stars: 0, xpEarned: session.xpEarned, coinsEarned: session.coinsEarned };
+  }
+
   const [xpRes] = await Promise.all([
     awardXp(userId, rewards.xp),
     awardCoins(userId, rewards.coins),
@@ -157,13 +173,13 @@ export async function settleBattle(
 
   await prisma.studySession.update({
     where: { id: session.id },
-    data: { endedAt: new Date(), xpEarned: rewards.xp, coinsEarned: rewards.coins },
+    data: { xpEarned: rewards.xp, coinsEarned: rewards.coins },
   });
 
   let nextStage: { id: string; title: string } | null = null;
   let awarded: { code: string }[] = [];
-  if (opts.stageId) {
-    const stage = await prisma.stage.findUnique({ where: { id: opts.stageId } });
+  if (effectiveStageId) {
+    const stage = await prisma.stage.findUnique({ where: { id: effectiveStageId } });
     if (stage && stage.courseId === session.courseId) {
       const existing = await prisma.stageProgress.findUnique({
         where: { userId_stageId: { userId, stageId: stage.id } },

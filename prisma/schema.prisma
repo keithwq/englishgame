@@ -155,6 +155,7 @@ model StudySession {
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   courseId    String?
+  stageId     String? // 绑定的关卡（遭遇组装时写入，结算以它为准）
   type        String // word | grammar | speaking | listening
   startedAt   DateTime  @default(now())
   endedAt     DateTime?
