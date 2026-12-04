@@ -40,6 +40,23 @@ test("话题词数之和 = 关卡词数之和 = 章词数；全书 297 词", () 
   assert.equal(KET_WORD_TOTAL, 297);
 });
 
+test("章节话题名称与顺序锁定（seed 顺序切词依赖）", () => {
+  const expected = [
+    [["家庭与朋友", 14], ["学校", 14]],
+    [["食物与饮料", 30]],
+    [["日常活动", 28]],
+    [["地点与旅行", 39]],
+    [["动物", 18], ["天气与自然", 17]],
+    [["身体与健康", 19], ["衣着", 14]],
+    [["爱好与娱乐", 18], ["颜色与描述", 34]],
+    [["时间与数字", 16], ["常见动词", 36]],
+  ];
+  assert.deepEqual(
+    KET_WORLD.chapters.map((c) => c.topics.map((t) => [t.name, t.count])),
+    expected,
+  );
+});
+
 test("模板世界：2 章，每章 3 关 + BOSS，词数守恒", () => {
   const w = templateWorld("primary", 55);
   assert.equal(w.chapters.length, 2);
