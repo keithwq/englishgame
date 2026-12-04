@@ -54,7 +54,6 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
         title: s.title,
         sortOrder: s.sortOrder,
         kind: s.kind,
-        requiredXp: s.requiredXp,
         total: ((s.wordIds as string[]) ?? []).length,
         learned: stageProgress[s.id]?.learned ?? 0,
         stars: starsByStage[s.id] ?? 0,
