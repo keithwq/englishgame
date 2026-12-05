@@ -655,9 +655,9 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 2. 实机顶部极简绝对单行 HUD（固定高度 h-9，绝不折行、绝不重叠） */}
+      {/* 2. 实机顶部极简绝对单行 HUD（z-40 保证剧情对白遮罩之上也能随时一键回首页） */}
       {screenMode === "playing" && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex h-12 items-center justify-between gap-2 px-3 pt-2 pt-safe">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-12 items-center justify-between gap-2 px-3 pt-2 pt-safe">
           <div className="pointer-events-auto flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-slate-950/72 px-3 text-xs font-black text-white ring-1 ring-amber-300/35 backdrop-blur-md">
             <span className="text-amber-100">🦊 Lv.{petLevel}</span>
             <span className="text-white/25">|</span>
@@ -680,15 +680,7 @@ export default function PhaserGameClient({
             >
               {settings.sfxEnabled || settings.voiceEnabled ? "🔊" : "🔇"}
             </button>
-            {sceneKey === "world" ? (
-              <button
-                type="button"
-                onClick={handleReturnToTitle}
-                className="h-9 rounded-full bg-slate-950/72 px-3 text-xs font-black text-amber-100 ring-1 ring-amber-300/30 backdrop-blur-md active:scale-95"
-              >
-                ≡ 标题
-              </button>
-            ) : (
+            {sceneKey !== "world" && (
               <button
                 type="button"
                 onClick={returnToWorld}
@@ -697,6 +689,13 @@ export default function PhaserGameClient({
                 ← 庭院
               </button>
             )}
+            <button
+              type="button"
+              onClick={handleReturnToTitle}
+              className="h-9 rounded-full bg-slate-950/78 px-3 text-xs font-black text-amber-100 ring-1 ring-amber-300/35 backdrop-blur-md active:scale-95"
+            >
+              🏠 首页
+            </button>
           </div>
         </div>
       )}
@@ -1271,6 +1270,7 @@ export default function PhaserGameClient({
         onChangeSettings={updateSettings}
         ageMode={currentAgeMode}
         onChangeAgeMode={updateAgeMode}
+        onReturnToTitle={screenMode === "playing" ? handleReturnToTitle : undefined}
       />
     </div>
   );

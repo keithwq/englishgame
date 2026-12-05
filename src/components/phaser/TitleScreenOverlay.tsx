@@ -30,6 +30,7 @@ export function SystemSettingsModal({
   onChangeSettings,
   ageMode,
   onChangeAgeMode,
+  onReturnToTitle,
 }: {
   open: boolean;
   onClose: () => void;
@@ -37,6 +38,7 @@ export function SystemSettingsModal({
   onChangeSettings: (partial: Partial<GameSettings>) => void;
   ageMode: string;
   onChangeAgeMode: (mode: string) => Promise<void>;
+  onReturnToTitle?: () => void;
 }) {
   const [savingAge, setSavingAge] = useState(false);
 
@@ -191,6 +193,19 @@ export function SystemSettingsModal({
             <span>📖 典籍与怪物图鉴</span>
             <span className="text-white/60">查看收集 →</span>
           </Link>
+
+          {onReturnToTitle && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onReturnToTitle();
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-amber-300/40 bg-amber-400/18 py-2.5 text-xs font-black text-amber-200 hover:bg-amber-400/28 active:scale-[0.98]"
+            >
+              <span>🏠 返回标题首页</span>
+            </button>
+          )}
         </div>
       </div>
     </div>
