@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- 卡通女老师身体与风衣 -->
+  <path d="M56 178 C58 134, 74 122, 100 122 C126 122, 142 134, 144 178 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="4" />
+  <path d="M84 122 L100 148 L116 122 Z" fill="#ffffff" />
+  <!-- 盘发与脸庞 -->
+  <circle cx="100" cy="40" r="16" fill="#78350f" stroke="#451a03" stroke-width="3.5" />
+  <circle cx="100" cy="84" r="38" fill="#fed7aa" stroke="#7c2d12" stroke-width="3.8" />
+  <path d="M62 80 C62 48, 138 48, 138 80 C124 66, 78 66, 62 80 Z" fill="#78350f" stroke="#451a03" stroke-width="3.2" />
+  <!-- 圆眼镜 + 唠叨嘴 -->
+  <circle cx="84" cy="84" r="12" fill="rgba(255,255,255,0.55)" stroke="#1e293b" stroke-width="3" />
+  <circle cx="116" cy="84" r="12" fill="rgba(255,255,255,0.55)" stroke="#1e293b" stroke-width="3" />
+  <line x1="96" y1="84" x2="104" y2="84" stroke="#1e293b" stroke-width="3" />
+  <circle cx="84" cy="84" r="3.5" fill="#1e293b" /><circle cx="116" cy="84" r="3.5" fill="#1e293b" />
+  <ellipse cx="100" cy="105" rx="8" ry="6" fill="#fb7185" stroke="#881337" stroke-width="2.5" />
+  <!-- 手持教案板与粉笔 -->
+  <rect x="34" y="128" width="34" height="44" rx="5" fill="#fbbf24" stroke="#92400e" stroke-width="3" transform="rotate(-10 51 150)" />
+  <rect x="41" y="138" width="20" height="26" rx="2" fill="#ffffff" transform="rotate(-10 51 150)" />
+  <rect x="142" y="124" width="12" height="28" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2.5" transform="rotate(24 148 138)" />
+</svg>

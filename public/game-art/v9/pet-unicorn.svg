@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="uBody" cx="0.4" cy="0.3" r="0.75">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#fce7f3" />
+    </radialGradient>
+    <linearGradient id="uMane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f472b6" />
+      <stop offset="50%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#60a5fa" />
+    </linearGradient>
+  </defs>
+  <!-- 彩虹蓬松尾巴 -->
+  <path d="M138 148 Q174 134 166 106 Q158 122 138 128" fill="url(#uMane)" stroke="#9d174d" stroke-width="3" stroke-linejoin="round" />
+  <!-- 身体与小蹄子 -->
+  <ellipse cx="100" cy="142" rx="38" ry="35" fill="url(#uBody)" stroke="#9d174d" stroke-width="4" />
+  <rect x="72" y="164" width="12" height="14" rx="5" fill="#f9a8d4" stroke="#9d174d" stroke-width="3" />
+  <rect x="116" y="164" width="12" height="14" rx="5" fill="#f9a8d4" stroke="#9d174d" stroke-width="3" />
+  <!-- 耳朵与金角 -->
+  <path d="M67 68 L58 46 L82 58 Z" fill="#ffffff" stroke="#9d174d" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M133 68 L142 46 L118 58 Z" fill="#ffffff" stroke="#9d174d" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M93 56 L100 26 L107 56 Z" fill="#fde047" stroke="#b45309" stroke-width="3" stroke-linejoin="round" />
+  <!-- 头 -->
+  <ellipse cx="100" cy="87" rx="40" ry="35" fill="url(#uBody)" stroke="#9d174d" stroke-width="4" />
+  <!-- 粉紫渐变刘海 -->
+  <path d="M64 76 Q82 50 104 64 Q122 52 136 74 Q118 66 102 74 Q82 64 64 76 Z" fill="url(#uMane)" stroke="#9d174d" stroke-width="2.8" />
+  <!-- 温柔大眼 -->
+  <circle cx="83" cy="88" r="8" fill="#831843" />
+  <circle cx="117" cy="88" r="8" fill="#831843" />
+  <circle cx="80" cy="85" r="2.8" fill="#ffffff" />
+  <circle cx="114" cy="85" r="2.8" fill="#ffffff" />
+  <ellipse cx="70" cy="98" rx="6.5" ry="4" fill="#fbcfe8" />
+  <ellipse cx="130" cy="98" rx="6.5" ry="4" fill="#fbcfe8" />
+  <path d="M93 100 Q100 106 107 100" fill="none" stroke="#9d174d" stroke-width="3" stroke-linecap="round" />
+</svg>

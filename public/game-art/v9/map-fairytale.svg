@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87dcff" />
+      <stop offset="30%" stop-color="#c6f1ff" />
+      <stop offset="65%" stop-color="#e9fad4" />
+      <stop offset="100%" stop-color="#c8f0a4" />
+    </linearGradient>
+    <radialGradient id="sun" cx="0.82" cy="0.08" r="0.35">
+      <stop offset="0%" stop-color="#fff8c9" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#ffe785" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#ffe785" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="meadow1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9be576" />
+      <stop offset="100%" stop-color="#6ac258" />
+    </linearGradient>
+    <linearGradient id="meadow2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b4ee86" />
+      <stop offset="100%" stop-color="#7cd15d" />
+    </linearGradient>
+    <linearGradient id="stream" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#58d5ff" />
+      <stop offset="50%" stop-color="#8be7ff" />
+      <stop offset="100%" stop-color="#3bc2f5" />
+    </linearGradient>
+    <linearGradient id="pathGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#f7dca4" />
+      <stop offset="100%" stop-color="#fff0c8" />
+    </linearGradient>
+    <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff8ba7" stop-opacity="0.7" />
+      <stop offset="25%" stop-color="#ffd166" stop-opacity="0.7" />
+      <stop offset="55%" stop-color="#80ed99" stop-opacity="0.7" />
+      <stop offset="85%" stop-color="#72efdd" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#a0c4ff" stop-opacity="0.7" />
+    </linearGradient>
+  </defs>
+
+  <!-- 背景晴空与柔光 -->
+  <rect width="450" height="800" fill="url(#sky)" />
+  <rect width="450" height="800" fill="url(#sun)" />
+
+  <!-- 软绵白云 -->
+  <g fill="#ffffff" opacity="0.88">
+    <ellipse cx="88" cy="52" rx="46" ry="18" />
+    <ellipse cx="115" cy="46" rx="28" ry="16" />
+    <ellipse cx="64" cy="56" rx="26" ry="13" />
+    <ellipse cx="330" cy="86" rx="52" ry="18" />
+    <ellipse cx="358" cy="76" rx="30" ry="15" />
+  </g>
+
+  <!-- 远处山丘 -->
+  <path d="M-20 210 Q110 130 245 190 T470 175 L470 360 L-20 360 Z" fill="#9de38c" opacity="0.65" />
+  <path d="M-20 250 Q140 190 290 240 T470 225 L470 800 L-20 800 Z" fill="url(#meadow2)" />
+
+  <!-- 彩虹与晶莹小溪 (上区 y=80~290) -->
+  <path d="M70 155 Q225 45 385 150" fill="none" stroke="url(#rainbow)" stroke-width="24" stroke-linecap="round" />
+  <path d="M-20 240 Q130 205 230 255 T470 215 L470 265 Q335 305 225 292 T-20 285 Z" fill="url(#stream)" opacity="0.9" />
+  <path d="M20 255 Q95 245 160 265 M270 258 Q335 245 400 248" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75" fill="none" />
+
+  <!-- 木拱小桥 -->
+  <g transform="translate(215 248) rotate(-8)">
+    <path d="M-40 16 Q0 -10 40 16 L36 32 Q0 10 -36 32 Z" fill="#d9965b" stroke="#9e6231" stroke-width="3" />
+    <path d="M-36 10 Q0 -14 36 10" fill="none" stroke="#b5743d" stroke-width="4" stroke-linecap="round" />
+  </g>
+
+  <!-- 下层大草甸 -->
+  <path d="M-10 430 Q175 375 330 430 T460 405 L460 810 L-10 810 Z" fill="url(#meadow1)" />
+
+  <!-- 蜿蜒泥土石子主路 (精确串联 y=672 -> 552 -> 424 -> 304 -> 184 -> 88) -->
+  <path
+    d="M153 680 C165 620, 305 605, 306 552 C307 490, 195 480, 189 424 C183 365, 306 360, 306 304 C306 245, 145 240, 144 184 C143 135, 250 130, 252 88"
+    fill="none"
+    stroke="#cfa468"
+    stroke-width="38"
+    stroke-linecap="round"
+    opacity="0.5"
+  />
+  <path
+    d="M153 680 C165 620, 305 605, 306 552 C307 490, 195 480, 189 424 C183 365, 306 360, 306 304 C306 245, 145 240, 144 184 C143 135, 250 130, 252 88"
+    fill="none"
+    stroke="url(#pathGrad)"
+    stroke-width="28"
+    stroke-linecap="round"
+  />
+  <path
+    d="M153 680 C165 620, 305 605, 306 552 C307 490, 195 480, 189 424 C183 365, 306 360, 306 304 C306 245, 145 240, 144 184 C143 135, 250 130, 252 88"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="4"
+    stroke-dasharray="8 14"
+    stroke-linecap="round"
+    opacity="0.65"
+  />
+
+  <!-- 地标1：左下森林小木屋 -->
+  <g transform="translate(72 708)">
+    <ellipse cx="0" cy="24" rx="46" ry="12" fill="#4f9e42" opacity="0.45" />
+    <rect x="-32" y="-12" width="64" height="36" rx="6" fill="#fff0d1" stroke="#b97b45" stroke-width="2.5" />
+    <path d="M-40 -10 L0 -42 L40 -10 Z" fill="#f9844a" stroke="#b95628" stroke-width="2.5" stroke-linejoin="round" />
+    <rect x="-9" y="2" width="18" height="22" rx="9" fill="#c97d42" />
+    <circle cx="20" cy="4" r="6" fill="#8be7ff" stroke="#b97b45" stroke-width="2" />
+  </g>
+
+  <!-- 地标2：金色蜂巢大树 (中左) -->
+  <g transform="translate(86 445)">
+    <ellipse cx="0" cy="36" rx="52" ry="14" fill="#4b993f" opacity="0.4" />
+    <path d="M-12 36 L-8 -18 L12 -18 L15 36 Z" fill="#b87a44" stroke="#855228" stroke-width="2" />
+    <circle cx="-16" cy="-34" r="28" fill="#59b94e" />
+    <circle cx="18" cy="-32" r="26" fill="#68cb5c" />
+    <circle cx="0" cy="-54" r="30" fill="#82df6f" />
+    <!-- 挂在树枝的金蜂巢 -->
+    <ellipse cx="26" cy="-8" rx="13" ry="16" fill="#ffd166" stroke="#c98718" stroke-width="2" />
+    <path d="M16 -12 H36 M14 -6 H38 M17 0 H35" stroke="#d99726" stroke-width="2" />
+  </g>
+
+  <!-- 森林圆润树丛与花朵装饰 -->
+  <g>
+    <g transform="translate(382 652)">
+      <circle cx="0" cy="-16" r="24" fill="#59b94e" />
+      <circle cx="-14" cy="-8" r="18" fill="#72d363" />
+      <circle cx="14" cy="-8" r="18" fill="#63c456" />
+      <rect x="-5" y="4" width="10" height="20" rx="4" fill="#a86d3b" />
+    </g>
+    <g transform="translate(388 378)">
+      <circle cx="0" cy="-16" r="26" fill="#55b64c" />
+      <circle cx="12" cy="-26" r="18" fill="#7be06c" />
+      <rect x="-5" y="4" width="10" height="22" rx="4" fill="#a86d3b" />
+    </g>
+    <g transform="translate(56 296)">
+      <circle cx="0" cy="-14" r="22" fill="#5cc252" />
+      <circle cx="14" cy="-20" r="16" fill="#7de26e" />
+      <rect x="-4" y="4" width="8" height="18" rx="4" fill="#a86d3b" />
+    </g>
+    <g transform="translate(390 120)">
+      <circle cx="0" cy="-14" r="22" fill="#65c95b" />
+      <circle cx="-12" cy="-6" r="16" fill="#84e574" />
+      <rect x="-4" y="4" width="8" height="16" rx="4" fill="#a86d3b" />
+    </g>
+  </g>
+
+  <!-- 零星彩色野花 -->
+  <g>
+    <circle cx="242" cy="705" r="4" fill="#fff59d" /><circle cx="250" cy="711" r="3.5" fill="#ff9ebb" />
+    <circle cx="375" cy="520" r="4" fill="#ffffff" /><circle cx="368" cy="526" r="3.5" fill="#ffd166" />
+    <circle cx="110" cy="575" r="4" fill="#ff9ebb" /><circle cx="290" cy="180" r="4" fill="#fff59d" />
+  </g>
+</svg>

@@ -217,3 +217,678 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ============================================================
+   战斗舞台（游戏化演出层）
+   ============================================================ */
+
+.battle-stage {
+  min-height: 100dvh;
+  background: #171239;
+  color: #fff;
+}
+
+/* ---- HUD ---- */
+.hud-chip {
+  border-radius: 9999px;
+  background: rgba(10, 8, 32, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(6px);
+}
+.combo-chip {
+  background: linear-gradient(90deg, rgba(249, 115, 22, 0.4), rgba(244, 63, 94, 0.4));
+}
+.timer-low {
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+@keyframes timer-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.65); }
+  50% { box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.95); }
+}
+@keyframes combo-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.animate-combo-pop {
+  animation: combo-pop 0.25s ease-out;
+}
+
+/* ---- 角色 ---- */
+.actor {
+  transform-origin: 50% 100%;
+}
+.actor-bob {
+  animation: actor-bob 3.2s ease-in-out infinite;
+}
+.actor-bob-slow {
+  animation: actor-bob 3.8s ease-in-out infinite;
+}
+@keyframes actor-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.fox-tail {
+  animation: tail-wag 2.6s ease-in-out infinite;
+}
+@keyframes tail-wag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(5deg); }
+}
+.fox-eyes {
+  animation: eye-blink 4.4s infinite;
+}
+.monster-eyes {
+  animation: eye-blink 5.2s infinite;
+  animation-delay: 0.9s;
+}
+@keyframes eye-blink {
+  0%, 92%, 96%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+}
+.monster-wings {
+  animation: wing-flutter 0.28s ease-in-out infinite alternate;
+}
+@keyframes wing-flutter {
+  from { transform: scaleY(1) rotate(-2deg); }
+  to { transform: scaleY(0.82) rotate(2deg); }
+}
+.ground-shadow {
+  height: 13px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5), transparent 70%);
+  filter: blur(2px);
+}
+
+.is-casting {
+  animation: actor-cast 0.32s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes actor-cast {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(10px) scale(1.06, 0.92) rotate(-3deg); }
+  100% { transform: translateX(0) scale(1); }
+}
+.is-casting .fox-arm {
+  animation: arm-cast 0.32s ease-out;
+}
+@keyframes arm-cast {
+  0% { transform: rotate(0); }
+  40% { transform: rotate(-38deg); }
+  100% { transform: rotate(0); }
+}
+.is-casting .fox-wand-star {
+  filter: drop-shadow(0 0 8px #fde047);
+}
+
+.is-hurt {
+  animation: actor-hurt 0.55s ease-in-out;
+}
+@keyframes actor-hurt {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-10px) rotate(-4deg); filter: brightness(2) saturate(0.4); }
+  35% { transform: translateX(8px) rotate(3deg); filter: none; }
+  55% { transform: translateX(-6px); }
+  75% { transform: translateX(4px); }
+}
+.is-faint {
+  animation: actor-faint 1s ease-in forwards;
+}
+@keyframes actor-faint {
+  0% { transform: rotate(0); opacity: 1; }
+  100% { transform: rotate(84deg) translateY(26px); opacity: 0.55; }
+}
+
+.monster.is-hit {
+  animation: actor-hit 0.5s ease-in-out;
+}
+@keyframes actor-hit {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(14px) rotate(4deg); filter: brightness(2.2) saturate(0.5); }
+  40% { transform: translateX(-6px); filter: none; }
+  65% { transform: translateX(4px); }
+}
+.is-lunge {
+  animation: actor-lunge 0.5s ease-in-out;
+}
+@keyframes actor-lunge {
+  0% { transform: translate(0, 0); }
+  30% { transform: translate(-26px, 10px) scale(1.06); }
+  60% { transform: translate(-6px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+.is-dead {
+  animation: actor-dead 1.2s ease-in forwards;
+}
+@keyframes actor-dead {
+  0% { opacity: 1; }
+  30% { filter: grayscale(1) brightness(1.6); }
+  100% { transform: translateY(26px) rotate(16deg) scale(0.92); opacity: 0; filter: grayscale(1); }
+}
+.is-charging {
+  animation: monster-charge 1s ease-in-out infinite;
+}
+@keyframes monster-charge {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(248, 113, 113, 0)); }
+  50% { filter: drop-shadow(0 0 14px rgba(248, 113, 113, 0.85)); }
+}
+
+.charge-bubble {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 36px;
+  height: 36px;
+}
+.charge-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+.charge-bubble span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  color: #fecaca;
+  text-shadow: 0 0 6px #ef4444;
+}
+
+.stun-stars {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 16px;
+  color: #fde047;
+}
+.stun-stars span {
+  position: absolute;
+  font-size: 12px;
+  animation: stun-spin 1.2s linear infinite;
+}
+.stun-stars span:nth-child(1) { left: 0; animation-delay: 0s; }
+.stun-stars span:nth-child(2) { left: 50%; animation-delay: 0.4s; }
+.stun-stars span:nth-child(3) { right: 0; animation-delay: 0.8s; }
+@keyframes stun-spin {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-5px); opacity: 1; }
+}
+
+.shield-bubble {
+  position: absolute;
+  inset: -6%;
+  border-radius: 45%;
+  border: 2px solid rgba(94, 234, 212, 0.7);
+  background: radial-gradient(circle at 30% 25%, rgba(94, 234, 212, 0.25), rgba(94, 234, 212, 0.06) 60%, transparent 70%);
+  box-shadow: 0 0 18px rgba(94, 234, 212, 0.45), inset 0 0 24px rgba(94, 234, 212, 0.25);
+  animation: shield-pulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shield-pulse {
+  0%, 100% { opacity: 0.75; transform: scale(0.99); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+/* ---- 技能按钮 ---- */
+.skill-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  color: #e0e7ff;
+  background: rgba(30, 27, 75, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 3px 8px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  transition: transform 0.12s;
+}
+.skill-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.skill-btn:disabled {
+  opacity: 0.35;
+}
+.skill-btn-active {
+  color: #5eead4;
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.7), 0 0 12px rgba(94, 234, 212, 0.5);
+}
+.skill-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 9999px;
+  background: #f97316;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- 咒语卡 ---- */
+.spell-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(33.333% - 6px);
+  min-width: 96px;
+  height: 134px;
+  border-radius: 16px;
+  padding: 8px 4px 8px;
+  background: linear-gradient(160deg, #4f46e5, #312e81);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.spell-card:active {
+  transform: translateY(3px) scale(0.97);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+}
+.spell-card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+.spell-card-c1 { background: linear-gradient(160deg, #0e7490, #164e63); }
+.spell-card-c2 { background: linear-gradient(160deg, #be185d, #581c87); }
+.spell-card-gold {
+  background: linear-gradient(160deg, #b45309, #78350f);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(253, 224, 71, 0.55), 0 0 16px rgba(251, 191, 36, 0.35);
+}
+.spell-card-pin {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: #fde68a;
+  background: #1e1b4b;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px rgba(253, 230, 138, 0.5);
+}
+
+/* ---- 字母槽与字母牌 ---- */
+.slot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 3px solid rgba(255, 255, 255, 0.18);
+}
+.slot-filled {
+  color: #78350f;
+  background: #fde68a;
+  border-bottom-color: #b45309;
+}
+.slot-wrong {
+  color: #7f1d1d;
+  background: #fecaca;
+  border-bottom-color: #b91c1c;
+}
+@keyframes slot-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.animate-slot-pop {
+  animation: slot-pop 0.22s ease-out;
+}
+
+.tile {
+  height: 44px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #3b2413;
+  background: linear-gradient(#fdf3dd, #f3e2bd);
+  box-shadow: 0 4px 0 #b08968, inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: transform 0.08s, box-shadow 0.08s, opacity 0.2s, background 0.2s;
+}
+.tile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b08968;
+}
+.tile-used {
+  opacity: 0.3;
+  background: #3b365f;
+  color: transparent;
+  box-shadow: none;
+  transform: translateY(3px);
+}
+.tile-fog {
+  background: linear-gradient(#94a3b8, #64748b);
+  box-shadow: 0 4px 0 #334155;
+}
+
+/* ---- 句子棋盘 ---- */
+.seq-slot {
+  min-width: 44px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.28);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+.seq-slot-filled {
+  background: #fde68a;
+  color: #78350f;
+}
+.seq-chip {
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: linear-gradient(#fdf3dd, #f3e2bd);
+  color: #3b2413;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 4px 0 #b08968;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.seq-chip:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b08968;
+}
+.seq-chip-river {
+  border-radius: 9999px;
+  background: linear-gradient(#e0f2fe, #bae6fd);
+  box-shadow: 0 4px 0 #075985;
+  color: #075985;
+}
+
+/* ---- 打击感特效 ---- */
+.fx-bolt {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff 0%, #fef08a 35%, #f59e0b 70%, rgba(245, 158, 11, 0) 100%);
+  box-shadow: 0 0 14px 5px rgba(253, 224, 71, 0.75);
+  animation: fx-fly 0.28s cubic-bezier(0.35, 0.6, 0.4, 1) forwards;
+}
+.fx-bolt-mint {
+  background: radial-gradient(circle, #fff 0%, #99f6e4 40%, #14b8a6 75%, rgba(20, 184, 166, 0) 100%);
+  box-shadow: 0 0 14px 5px rgba(94, 234, 212, 0.7);
+}
+@keyframes fx-fly {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0.5; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 1; }
+}
+
+.fx-spark {
+  position: absolute;
+  margin: -4px 0 0 -4px;
+  border-radius: 9999px;
+  animation: fx-spark 0.55s ease-out both;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+@keyframes fx-spark {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0.1); opacity: 0; }
+}
+
+.fx-dmg {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  animation: fx-dmg-rise 0.95s ease-out both;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 0 0 10px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+.fx-dmg-big {
+  font-size: 22px;
+}
+@keyframes fx-dmg-rise {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
+  25% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(1); }
+}
+
+.fx-coin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fef9c3, #fbbf24 55%, #b45309);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+  animation: fx-coin-fly 0.8s cubic-bezier(0.4, 0.1, 0.6, 1) both;
+}
+@keyframes fx-coin-fly {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.9); opacity: 0; }
+}
+
+.fx-fog {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(196, 181, 253, 0.9), rgba(139, 92, 246, 0.5) 55%, transparent 75%);
+  filter: blur(2px);
+  animation: fx-fog-fly 0.6s ease-in forwards;
+}
+@keyframes fx-fog-fly {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0.2; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(2.2); opacity: 0.9; }
+}
+
+.fx-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 3px solid;
+  animation: fx-ring 0.8s ease-out both;
+}
+@keyframes fx-ring {
+  0% { transform: translate(-50%, -50%) scale(0.25); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+.fx-slash {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  animation: fx-slash 0.24s ease-out both;
+}
+.fx-slash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, transparent 43%, #fca5a5 47%, #fff 50%, #fca5a5 53%, transparent 57%);
+  filter: drop-shadow(0 0 4px rgba(248, 113, 113, 0.9));
+  transform: rotate(-12deg);
+}
+@keyframes fx-slash {
+  0% { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.3) rotate(4deg); }
+}
+
+.fx-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: fx-flash-fade 0.4s ease-out both;
+}
+.fx-flash-red { background: radial-gradient(ellipse at 30% 60%, rgba(248, 113, 113, 0.08), rgba(220, 38, 38, 0.34)); }
+.fx-flash-green { background: radial-gradient(ellipse at 30% 60%, rgba(94, 234, 212, 0.1), rgba(13, 148, 136, 0.28)); }
+.fx-flash-gold { background: radial-gradient(ellipse at 70% 35%, rgba(253, 224, 71, 0.12), rgba(245, 158, 11, 0.3)); }
+@keyframes fx-flash-fade {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.heart-breaking {
+  display: inline-block;
+  animation: heart-break 0.6s ease-out both;
+}
+@keyframes heart-break {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.45) rotate(-12deg); filter: brightness(2); }
+  60% { transform: scale(0.8) rotate(10deg) translateY(-8px); opacity: 0.8; filter: none; }
+  100% { transform: scale(1) rotate(0) translateY(0); opacity: 1; }
+}
+
+/* ---- 夜景小件 ---- */
+.star-dot {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  animation: star-twinkle 3.4s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+.firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #fde68a;
+  box-shadow: 0 0 8px 3px rgba(253, 230, 138, 0.6);
+  animation: firefly-drift 5.2s ease-in-out infinite;
+}
+@keyframes firefly-drift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
+  30% { opacity: 0.9; }
+  50% { transform: translate(14px, -16px); opacity: 0.6; }
+  70% { opacity: 0.9; }
+}
+.cloud-a { animation: cloud-drift 26s ease-in-out infinite alternate; }
+.cloud-b { animation: cloud-drift 32s ease-in-out infinite alternate-reverse; }
+@keyframes cloud-drift {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(26px); }
+}
+.fog-a { animation: fog-drift 14s ease-in-out infinite alternate; }
+.fog-b { animation: fog-drift 19s ease-in-out infinite alternate-reverse; }
+@keyframes fog-drift {
+  from { transform: translateX(-18px); opacity: 0.7; }
+  to { transform: translateX(24px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actor-bob,
+  .actor-bob-slow,
+  .fox-tail,
+  .fox-eyes,
+  .monster-eyes,
+  .monster-wings,
+  .cloud-a,
+  .cloud-b,
+  .fog-a,
+  .fog-b,
+  .firefly,
+  .star-dot,
+  .shield-bubble,
+  .is-charging,
+  .timer-low,
+  .map-node-current {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   营地 / 世界地图 / 试炼场 / 战斗撤退弹窗样式
+   ============================================================ */
+
+.game-card {
+  background: linear-gradient(160deg, rgba(44, 37, 100, 0.88), rgba(23, 18, 57, 0.94));
+  box-shadow: 0 10px 26px rgba(6, 4, 22, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.game-btn-gold {
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #fbbf24 0%, #f97316 100%);
+  box-shadow: 0 5px 0 #9a3412, 0 10px 22px rgba(249, 115, 22, 0.35);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.game-btn-gold:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #9a3412, 0 4px 12px rgba(249, 115, 22, 0.25);
+}
+
+.map-trail::before {
+  content: "";
+  position: absolute;
+  left: 2.25rem;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  width: 2px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(253, 224, 71, 0.35) 0 8px,
+    transparent 8px 16px
+  );
+  pointer-events: none;
+}
+
+.map-node-current {
+  background: linear-gradient(160deg, rgba(67, 56, 138, 0.96), rgba(33, 26, 82, 0.98));
+  border: 1.5px solid rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22), 0 12px 28px rgba(245, 158, 11, 0.2);
+  animation: current-node-glow 2.4s ease-in-out infinite;
+}
+@keyframes current-node-glow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2), 0 10px 24px rgba(245, 158, 11, 0.18); }
+  50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.38), 0 12px 30px rgba(245, 158, 11, 0.32); }
+}
+
+.map-node-boss {
+  background: linear-gradient(155deg, rgba(88, 28, 135, 0.88), rgba(69, 10, 10, 0.86));
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  box-shadow: 0 12px 26px rgba(136, 19, 55, 0.28);
+}
+
+.portal-card {
+  box-shadow: 0 12px 28px rgba(6, 4, 22, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.battle-exit-dialog {
+  margin: auto;
+  max-width: 22rem;
+  width: calc(100% - 2rem);
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #fff;
+}
+.battle-exit-dialog::backdrop {
+  background: rgba(9, 7, 26, 0.76);
+  backdrop-filter: blur(5px);
+}

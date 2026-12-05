@@ -137,8 +137,8 @@ export function failCurrent(run: AssembleRun): AssembleRun {
   requeue.splice(Math.min(2, requeue.length), 0, run.current);
   const next: AssembleRun = { ...run, current: null, picked: [], tiles: [], holes: [], queue: requeue };
   if (run.variant === "spell") {
-    const hand = next.hand;
-    return { ...next, hand };
+    const draw = Math.max(0, 3 - next.hand.length);
+    return { ...next, hand: [...next.hand, ...next.queue.slice(0, draw)], queue: next.queue.slice(draw) };
   }
   if (next.queue.length === 0) return next;
   return startUnit({ ...next, queue: next.queue.slice(1) }, next.queue[0], run.decoys);

@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/game/core/rewards.test.ts src/game/core/battle.test.ts src/game/engines/assemble.test.ts src/game/engines/sequence.test.ts src/game/scheduler.test.ts src/game/content/minigames.test.ts src/game/content/worlds.test.ts src/game/content/petkit.test.ts",
+    "test": "tsx --test src/game/core/rewards.test.ts src/game/core/battle.test.ts src/game/engines/assemble.test.ts src/game/engines/sequence.test.ts src/game/scheduler.test.ts src/game/content/minigames.test.ts src/game/content/worlds.test.ts src/game/content/petkit.test.ts src/game/content/cosmetics.test.ts src/game/placement.test.ts src/game/content/adventure.test.ts src/game/phaserData.test.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:push": "prisma db push --accept-data-loss",
     "db:generate": "prisma generate"
@@ -17,6 +17,7 @@
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.19",
     "next": "16.4.6",
+    "phaser": "^4.2.1",
     "prisma": "^6.19.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",

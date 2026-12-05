@@ -1,59 +1,84 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-
-const FEATURES = [
-  { icon: "📚", title: "分级课程", desc: "小学→中考→高考，循序渐进" },
-  { icon: "⚔️", title: "单词闯关", desc: "看词选义 / 看意选词 / 听音辨词" },
-  { icon: "🎙️", title: "口语跟读", desc: "AI 发音评分，大胆开口说" },
-  { icon: "🦊", title: "萌宠养成", desc: "学习赚金币，喂养你的小伙伴" },
-];
+import { withBasePath } from "@/lib/basePath";
 
 export default async function Home() {
   const user = await getCurrentUser();
   if (user) redirect("/camp");
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-6 pt-safe pb-10">
-      <div className="mt-10 text-center">
-        <div className="animate-float text-7xl">🦊</div>
-        <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-ink">
-          语宠<span className="text-brand-500">闯关</span>
+    <main className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#0a081c] px-5 pt-10 pb-8 text-white select-none">
+      {/* 全出血月夜城堡水彩画卷背景 */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-75"
+        style={{ backgroundImage: `url('${withBasePath("/game-art/bg-camp-night.png")}')` }}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070618]/80 via-[#0e0b24]/35 to-[#070618]/95" />
+
+      {/* 上部：光荣风暗金主标题 */}
+      <div className="relative z-10 mt-4 text-center">
+        <div className="mx-auto flex max-w-[240px] items-center gap-2 text-[10px] font-bold tracking-[0.28em] text-amber-300/80">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-300/60" />
+          <span>LEXIPET CHRONICLES</span>
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60" />
+        </div>
+        <h1 className="mt-2 bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 bg-clip-text font-serif text-5xl font-black tracking-[0.22em] text-transparent drop-shadow-[0_4px_20px_rgba(251,191,36,0.35)]">
+          语宠闯关
         </h1>
-        <p className="mt-2 text-ink-soft">像玩游戏一样学语言</p>
+        <p className="mt-2 text-xs font-bold tracking-widest text-amber-100/80">
+          第一章 · 失窃的星语书页
+        </p>
       </div>
 
-      <div className="mt-10 grid w-full max-w-sm grid-cols-2 gap-3">
-        {FEATURES.map((f) => (
-          <div
-            key={f.title}
-            className="rounded-2xl bg-white/80 p-4 shadow-sm ring-1 ring-black/5 backdrop-blur"
+      {/* 中部：手绘星光灵狐立绘 */}
+      <div className="relative z-10 my-auto flex flex-col items-center py-6">
+        <div className="relative flex h-40 w-40 items-center justify-center">
+          <div className="absolute inset-4 rounded-full bg-amber-400/20 blur-2xl" />
+          <img
+            src={withBasePath("/game-art/pet-fox.png")}
+            alt="炽尾灵狐"
+            className="relative h-40 w-40 animate-float object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)]"
+          />
+        </div>
+      </div>
+
+      {/* 下部：光荣经典竖排金边开始菜单 */}
+      <div className="relative z-10 mx-auto w-full max-w-xs space-y-5">
+        <div className="overflow-hidden rounded-2xl border border-amber-300/45 bg-[#0e0b25]/88 shadow-[0_18px_50px_rgba(0,0,0,0.75)] backdrop-blur-md">
+          <Link
+            href="/register"
+            className="flex w-full items-center justify-between border-b border-amber-300/20 bg-gradient-to-r from-amber-400/22 via-amber-500/10 to-transparent px-5 py-4 transition hover:from-amber-400/32 active:scale-[0.99]"
           >
-            <div className="text-3xl">{f.icon}</div>
-            <div className="mt-2 font-bold text-ink">{f.title}</div>
-            <div className="text-sm text-ink-soft">{f.desc}</div>
-          </div>
-        ))}
-      </div>
+            <div>
+              <div className="flex items-center gap-2 text-lg font-black tracking-wider text-amber-200">
+                <span className="text-amber-300">▶</span>
+                <span>开始游戏</span>
+              </div>
+              <div className="mt-0.5 pl-6 text-[11px] text-amber-100/70">
+                缔结你的第一只语灵，踏上冒险
+              </div>
+            </div>
+          </Link>
 
-      <div className="mt-10 flex w-full max-w-sm flex-col gap-3">
-        <Link
-          href="/register"
-          className="rounded-2xl bg-brand-500 py-4 text-center text-lg font-bold text-white shadow-lg shadow-brand-500/30 transition active:scale-95"
-        >
-          开始学习
-        </Link>
-        <Link
-          href="/login"
-          className="rounded-2xl bg-white py-4 text-center text-lg font-bold text-ink shadow-sm ring-1 ring-black/5 transition active:scale-95"
-        >
-          已有账号，登录
-        </Link>
-      </div>
+          <Link
+            href="/login"
+            className="flex w-full items-center justify-between px-5 py-3.5 transition hover:bg-white/6 active:scale-[0.99]"
+          >
+            <div>
+              <div className="flex items-center gap-2 text-base font-black tracking-wider text-white/95">
+                <span className="text-sky-300">✦</span>
+                <span>继续游戏</span>
+              </div>
+              <div className="mt-0.5 pl-6 text-[11px] text-white/55">读取已有冒险存档</div>
+            </div>
+          </Link>
+        </div>
 
-      <p className="mt-8 text-center text-xs text-ink-soft/70">
-        英语已开课 · 日语 / 韩语即将上线 · 学习数据本地加密存储
-      </p>
+        <p className="text-center text-[11px] tracking-widest text-amber-100/45">
+          星语编年史 · 英语奇幻冒险 RPG
+        </p>
+      </div>
     </main>
   );
 }

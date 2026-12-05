@@ -110,7 +110,7 @@ export default function SpeakingSession({ courseId }: Props) {
       setIdx(idx + 1);
       setScore(null);
     } else {
-      router.push("/dashboard");
+      router.push("/trials");
     }
   }
 

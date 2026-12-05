@@ -30,6 +30,14 @@ model User {
   totalReviews   Int      @default(0)
   correctReviews Int      @default(0)
 
+  // v8 会员、课程与引导
+  membershipTier    String   @default("free") // free | vip
+  activeCourseId    String?
+  onboardingDone    Boolean  @default(false)
+  onboardingVersion Int      @default(0)
+  ageMode           String   @default("auto") // auto | fairytale | campus | youth
+  blindBoxPity      Int      @default(0)
+
   progress       UserWordProgress[]
   sessions       StudySession[]
   reviewLogs     ReviewLog[]
@@ -38,6 +46,10 @@ model User {
   checkIns       CheckIn[]
   customBooks    CustomWordBook[]
   stageProgress  StageProgress[]
+  cosmetics      UserCosmetic[]
+  courseUnlocks  UserCourseUnlock[]
+  nodeProgress   UserNodeProgress[]
+  bossCards      UserBossCard[]
 }
 
 model Course {
@@ -188,13 +200,67 @@ model Pet {
   id                String    @id @default(uuid())
   userId            String    @unique
   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  species           String    @default("fox") // fox | cat | dragon | panda | rabbit
+  species           String    @default("fox") // fox | dragon | cat | owl | unicorn | celestial
   name              String    @default("小语")
   level             Int       @default(1)
   exp               Int       @default(0)
   mood              Int       @default(80) // 0-100
   feedCooldownUntil DateTime?
+  unlockedSpecies   Json?     // string[]：已解锁语灵 species
+  equippedCosmetics Json?     // { head, neck, hand, aura }
   createdAt         DateTime  @default(now())
+}
+
+model UserCosmetic {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cosmeticKey String
+  unlockedAt  DateTime @default(now())
+
+  @@unique([userId, cosmeticKey])
+  @@index([userId])
+}
+
+model UserCourseUnlock {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId   String
+  source     String   @default("initial") // initial | coins | vip
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@index([userId])
+}
+
+model UserNodeProgress {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nodeKey    String
+  courseCode String
+  stars      Int       @default(0)
+  bestScore  Int       @default(0)
+  clearedAt  DateTime?
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, nodeKey, courseCode])
+  @@index([userId])
+}
+
+model UserBossCard {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bossKey      String
+  defeats      Int      @default(0)
+  bestScore    Int      @default(0)
+  firstClearAt DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, bossKey])
+  @@index([userId])
 }
 
 model Badge {

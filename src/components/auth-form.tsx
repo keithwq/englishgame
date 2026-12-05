@@ -30,7 +30,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         setError(json.error || "操作失败，请重试");
         return;
       }
-      router.push("/dashboard");
+      router.push(isRegister ? "/onboarding" : "/camp");
       router.refresh();
     } catch {
       setError("网络错误，请检查连接");

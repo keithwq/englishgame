@@ -101,3 +101,16 @@ test("干扰字母数量按敌人配置保留到后续单位", () => {
   run = selectCard(run, "b");
   assert.equal(run.tiles.length, "apple".length + 5);
 });
+
+test("连续失败三次后手牌自动补满，避免无卡可用", () => {
+  let run = createAssembleRun(words, { variant: "spell", decoys: 3 });
+  const handIds = run.hand.map((u) => u.wordId);
+  for (const id of handIds) {
+    run = selectCard(run, id);
+    assert.ok(run.current);
+    run = failCurrent(run);
+  }
+  assert.equal(run.current, null);
+  assert.ok(run.queue.length > 0);
+  assert.equal(run.hand.length, 3);
+});

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- 粗呢马甲与领结 -->
+  <path d="M54 178 C58 134, 72 122, 100 122 C128 122, 142 134, 146 178 Z" fill="#f59e0b" stroke="#78350f" stroke-width="4" />
+  <path d="M84 122 L100 164 L116 122 Z" fill="#ffffff" />
+  <path d="M90 124 L100 130 L110 124 L110 136 L100 130 L90 136 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
+  <!-- 慈祥笑眯眯校长头 -->
+  <circle cx="100" cy="84" r="38" fill="#fed7aa" stroke="#7c2d12" stroke-width="3.8" />
+  <path d="M62 72 Q58 50 78 54 Q66 64 62 72 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5" />
+  <path d="M138 72 Q142 50 122 54 Q134 64 138 72 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5" />
+  <circle cx="84" cy="82" r="11" fill="rgba(255,255,255,0.6)" stroke="#334155" stroke-width="3" />
+  <circle cx="116" cy="82" r="11" fill="rgba(255,255,255,0.6)" stroke="#334155" stroke-width="3" />
+  <path d="M78 82 Q84 77 90 82 M110 82 Q116 77 122 82" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" />
+  <!-- 蓬松白胡子 -->
+  <path d="M78 98 Q90 91 100 97 Q110 91 122 98 Q112 108 100 104 Q88 108 78 98 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2.5" />
+  <!-- 手捧金色发光谜语卷轴 -->
+  <g transform="translate(148 144) rotate(14)">
+    <rect x="-14" y="-26" width="28" height="52" rx="6" fill="#fef08a" stroke="#b45309" stroke-width="3" />
+    <ellipse cx="0" cy="-26" rx="16" ry="5" fill="#fbbf24" stroke="#b45309" stroke-width="2.5" />
+    <ellipse cx="0" cy="26" rx="16" ry="5" fill="#fbbf24" stroke="#b45309" stroke-width="2.5" />
+    <circle cx="0" cy="0" r="8" fill="#f59e0b" opacity="0.5" />
+  </g>
+</svg>

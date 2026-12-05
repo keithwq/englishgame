@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="bCat" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0%" stop-color="#fdba74" />
+      <stop offset="100%" stop-color="#ea580c" />
+    </radialGradient>
+  </defs>
+  <!-- 得意大尾巴 -->
+  <path d="M138 148 Q178 136 168 96" fill="none" stroke="#ea580c" stroke-width="15" stroke-linecap="round" />
+  <!-- 肥嘟嘟身体 -->
+  <ellipse cx="100" cy="134" rx="44" ry="42" fill="url(#bCat)" stroke="#7c2d12" stroke-width="4" />
+  <ellipse cx="100" cy="140" rx="25" ry="28" fill="#fff7ed" />
+  <!-- 猫耳 -->
+  <path d="M62 72 L52 34 L88 54 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="4" stroke-linejoin="round" />
+  <path d="M138 72 L148 34 L112 54 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="4" stroke-linejoin="round" />
+  <!-- 大头 -->
+  <ellipse cx="100" cy="84" rx="44" ry="37" fill="url(#bCat)" stroke="#7c2d12" stroke-width="4" />
+  <!-- 虎斑条纹 -->
+  <path d="M92 50 V62 M100 48 V64 M108 50 V62" stroke="#9a3412" stroke-width="3.5" stroke-linecap="round" />
+  <!-- 坏笑表情 -->
+  <path d="M72 74 Q82 68 90 74 M110 74 Q118 68 128 74" fill="none" stroke="#7c2d12" stroke-width="3.2" stroke-linecap="round" />
+  <circle cx="82" cy="85" r="7" fill="#1e293b" /><circle cx="118" cy="85" r="7" fill="#1e293b" />
+  <circle cx="80" cy="83" r="2.5" fill="#ffffff" /><circle cx="116" cy="83" r="2.5" fill="#ffffff" />
+  <path d="M90 98 Q100 107 112 97" fill="none" stroke="#7c2d12" stroke-width="3.2" stroke-linecap="round" />
+  <!-- 爪子抱着的红毛线球与揉皱纸团 -->
+  <circle cx="64" cy="156" r="18" fill="#f43f5e" stroke="#881337" stroke-width="3" />
+  <path d="M52 150 Q64 162 76 148 M54 164 Q68 152 76 164" fill="none" stroke="#fda4af" stroke-width="2.5" />
+  <polygon points="136,144 150,152 146,168 128,166 125,152" fill="#ffffff" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round" />
+</svg>

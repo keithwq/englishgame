@@ -55,3 +55,6 @@ skills-lock.json
 next-env.d.ts
 
 /src/generated/prisma
+/.cache
+/.qoder-credits
+/.superpowers

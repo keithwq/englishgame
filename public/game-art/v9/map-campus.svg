@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="csky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7fd3ff" />
+      <stop offset="28%" stop-color="#c9eeff" />
+      <stop offset="100%" stop-color="#b9ec99" />
+    </linearGradient>
+    <linearGradient id="cgrass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5e87d" />
+      <stop offset="100%" stop-color="#6fc95c" />
+    </linearGradient>
+    <linearGradient id="croad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ffe7b8" />
+      <stop offset="100%" stop-color="#fff5dc" />
+    </linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6ee2ff" />
+      <stop offset="100%" stop-color="#3ab7f0" />
+    </linearGradient>
+  </defs>
+
+  <!-- 晴朗白天底色 -->
+  <rect width="450" height="800" fill="url(#csky)" />
+  <circle cx="380" cy="52" r="28" fill="#fff3a8" opacity="0.9" />
+  <circle cx="380" cy="52" r="48" fill="#fff3a8" opacity="0.28" />
+
+  <!-- 云朵 -->
+  <g fill="#ffffff" opacity="0.9">
+    <ellipse cx="95" cy="48" rx="45" ry="17" />
+    <ellipse cx="122" cy="41" rx="26" ry="15" />
+    <ellipse cx="265" cy="70" rx="36" ry="13" />
+  </g>
+
+  <!-- 三个生活区域草地分割 -->
+  <!-- 顶部：钟楼校园区 -->
+  <path d="M-10 95 Q160 65 320 95 T465 88 L465 290 L-10 290 Z" fill="#d9f5b4" />
+  <!-- 中间：绿荫公园区 -->
+  <path d="M-10 275 Q175 235 340 275 T465 260 L465 535 L-10 535 Z" fill="url(#cgrass)" />
+  <!-- 底部：温馨社区客厅区 -->
+  <path d="M-10 515 Q200 480 465 520 L465 810 L-10 810 Z" fill="#c7f09a" />
+
+  <!-- 校园塑胶跑道半圈 (顶部左/右装饰) -->
+  <ellipse cx="365" cy="195" rx="68" ry="34" fill="#ff9f7d" opacity="0.72" stroke="#ffffff" stroke-width="3" />
+  <ellipse cx="365" cy="195" rx="42" ry="18" fill="#82dc6a" />
+
+  <!-- 公园喷泉广场 (中区) -->
+  <g transform="translate(225 405)">
+    <circle cx="0" cy="0" r="54" fill="#f4e6c8" stroke="#e2cea4" stroke-width="3" />
+    <circle cx="0" cy="0" r="32" fill="url(#pool)" stroke="#ffffff" stroke-width="2.5" />
+    <circle cx="0" cy="0" r="11" fill="#e6f9ff" />
+    <path d="M0 -4 Q-10 -22 -18 -10 M0 -4 Q10 -22 18 -10" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" />
+  </g>
+
+  <!-- 贯穿三区的蜿蜒阳光大道 (连接 y=704 -> 624 -> 528 -> 440 -> 352 -> 264 -> 184 -> 128 -> 64) -->
+  <path
+    d="M144 704 C155 660, 305 665, 306 624 C307 575, 200 570, 198 528 C196 485, 126 485, 126 440 C126 392, 315 395, 315 352 C315 308, 190 305, 189 264 C188 220, 306 224, 306 184 C306 146, 154 155, 153 128 C152 96, 252 95, 252 64"
+    fill="none"
+    stroke="#d6b479"
+    stroke-width="36"
+    stroke-linecap="round"
+    opacity="0.45"
+  />
+  <path
+    d="M144 704 C155 660, 305 665, 306 624 C307 575, 200 570, 198 528 C196 485, 126 485, 126 440 C126 392, 315 395, 315 352 C315 308, 190 305, 189 264 C188 220, 306 224, 306 184 C306 146, 154 155, 153 128 C152 96, 252 95, 252 64"
+    fill="none"
+    stroke="url(#croad)"
+    stroke-width="26"
+    stroke-linecap="round"
+  />
+
+  <!-- 地标1：左下红顶温馨小家 -->
+  <g transform="translate(74 715)">
+    <ellipse cx="0" cy="24" rx="48" ry="12" fill="#8ac45c" opacity="0.5" />
+    <rect x="-34" y="-10" width="68" height="34" rx="5" fill="#fff7e6" stroke="#d19a66" stroke-width="2.2" />
+    <path d="M-42 -8 L0 -40 L42 -8 Z" fill="#ff7666" stroke="#c9493b" stroke-width="2.2" stroke-linejoin="round" />
+    <rect x="-9" y="4" width="18" height="20" rx="3" fill="#e09453" />
+    <rect x="14" y="-2" width="12" height="12" rx="2" fill="#8be7ff" stroke="#d19a66" stroke-width="1.8" />
+    <rect x="-26" y="-2" width="12" height="12" rx="2" fill="#8be7ff" stroke="#d19a66" stroke-width="1.8" />
+  </g>
+
+  <!-- 地标2：公园奶茶小亭 -->
+  <g transform="translate(66 376)">
+    <rect x="-22" y="-6" width="44" height="28" rx="4" fill="#fff5e4" stroke="#c98d5b" stroke-width="2" />
+    <path d="M-28 -6 L-18 -24 L18 -24 L28 -6 Z" fill="#ffb74d" stroke="#d6811d" stroke-width="2" />
+    <rect x="-12" y="2" width="24" height="12" rx="2" fill="#9ae6ff" />
+  </g>
+
+  <!-- 地标3：左上校园钟楼教学楼 -->
+  <g transform="translate(86 122)">
+    <rect x="-42" y="-12" width="84" height="36" rx="4" fill="#fff8ec" stroke="#c78a5b" stroke-width="2" />
+    <path d="M-46 -12 L0 -32 L46 -12 Z" fill="#5da9f6" stroke="#2c6cb8" stroke-width="2" />
+    <!-- 钟楼塔尖 -->
+    <rect x="-14" y="-50" width="28" height="30" rx="3" fill="#fff2d6" stroke="#c78a5b" stroke-width="2" />
+    <path d="M-18 -50 L0 -68 L18 -50 Z" fill="#4f95e8" stroke="#2c6cb8" stroke-width="2" />
+    <circle cx="0" cy="-35" r="8" fill="#ffffff" stroke="#c78a5b" stroke-width="1.8" />
+    <path d="M0 -35 V-40 M0 -35 H4" stroke="#334155" stroke-width="1.8" stroke-linecap="round" />
+  </g>
+
+  <!-- 树木绿化 -->
+  <g>
+    <g transform="translate(384 696)"><circle cx="0" cy="-14" r="24" fill="#5dc454" /><circle cx="-12" cy="-8" r="16" fill="#7be06c" /><rect x="-4" y="4" width="8" height="16" rx="3" fill="#a86d3b" /></g>
+    <g transform="translate(386 520)"><circle cx="0" cy="-14" r="22" fill="#59be50" /><circle cx="12" cy="-20" r="15" fill="#7be06c" /><rect x="-4" y="4" width="8" height="16" rx="3" fill="#a86d3b" /></g>
+    <g transform="translate(388 308)"><circle cx="0" cy="-14" r="20" fill="#63c759" /><rect x="-4" y="4" width="8" height="14" rx="3" fill="#a86d3b" /></g>
+  </g>
+</svg>

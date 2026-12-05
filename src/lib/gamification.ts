@@ -1,6 +1,12 @@
 import { prisma } from "./db";
 import { dateStr, dayDiff, parseDateStr } from "./date";
 import { applyPetExp, petExpForLevel } from "./battle";
+import {
+  DEFAULT_EQUIPPED_COSMETICS,
+  STARTER_COSMETIC_KEYS,
+  parseEquippedCosmetics,
+  parseUnlockedSpecies,
+} from "@/game/content/cosmetics";
 
 export { petExpForLevel };
 
@@ -117,36 +123,129 @@ export async function evaluateBadges(userId: string) {
   return newly.map((code) => BADGE_DEFS.find((d) => d.code === code)!);
 }
 
-// ====== 萌宠 ======
+// ====== 萌宠与语灵装扮 ======
+const PET_INTERACT_COOLDOWN_MS = 5 * 60 * 1000;
+
+export async function ensureStarterCosmetics(userId: string) {
+  const existing = await prisma.userCosmetic.findMany({
+    where: { userId, cosmeticKey: { in: [...STARTER_COSMETIC_KEYS] } },
+    select: { cosmeticKey: true },
+  });
+  const owned = new Set(existing.map((c) => c.cosmeticKey));
+  const missing = STARTER_COSMETIC_KEYS.filter((k) => !owned.has(k));
+  if (missing.length > 0) {
+    await prisma.userCosmetic.createMany({
+      data: missing.map((cosmeticKey) => ({ userId, cosmeticKey })),
+    });
+  }
+}
+
 export async function ensurePet(userId: string, species = "fox") {
+  await ensureStarterCosmetics(userId);
   let pet = await prisma.pet.findUnique({ where: { userId } });
   if (!pet) {
     pet = await prisma.pet.create({
-      data: { userId, species, name: "小语", mood: 80, level: 1, exp: 0 },
+      data: {
+        userId,
+        species,
+        name: "小语",
+        mood: 80,
+        level: 1,
+        exp: 0,
+        unlockedSpecies: [species],
+        equippedCosmetics: DEFAULT_EQUIPPED_COSMETICS,
+      },
     });
+    return pet;
+  }
+
+  const patch: Record<string, unknown> = {};
+  if (pet.unlockedSpecies == null) {
+    patch.unlockedSpecies = parseUnlockedSpecies(null, pet.species);
+  }
+  if (pet.equippedCosmetics == null) {
+    patch.equippedCosmetics = DEFAULT_EQUIPPED_COSMETICS;
+  }
+  if (Object.keys(patch).length > 0) {
+    pet = await prisma.pet.update({ where: { id: pet.id }, data: patch });
   }
   return pet;
 }
 
-export async function feedPet(userId: string) {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) return { ok: false, reason: "用户不存在" } as const;
-  const COST = 5;
-  if (user.coins < COST) return { ok: false, reason: "金币不足" } as const;
+export async function ensureActiveCourse(userId: string) {
+  const [user, courses, unlocks] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { activeCourseId: true, membershipTier: true },
+    }),
+    prisma.course.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.userCourseUnlock.findMany({ where: { userId }, select: { courseId: true } }),
+  ]);
+  if (courses.length === 0) return { activeCourse: null, courses, unlockedIds: new Set<string>() };
 
+  const unlockedIds = new Set(unlocks.map((u) => u.courseId));
+  let activeCourse = courses.find((c) => c.id === user?.activeCourseId) ?? null;
+
+  if (!activeCourse) {
+    const lastSession = await prisma.studySession.findFirst({
+      where: { userId, courseId: { not: null } },
+      orderBy: { startedAt: "desc" },
+      select: { courseId: true },
+    });
+    activeCourse =
+      courses.find((c) => c.id === lastSession?.courseId) ??
+      courses.find((c) => c.code === "ket") ??
+      courses[0];
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { activeCourseId: activeCourse.id },
+    });
+  }
+
+  if (unlockedIds.size === 0 && activeCourse) {
+    await prisma.userCourseUnlock.upsert({
+      where: { userId_courseId: { userId, courseId: activeCourse.id } },
+      update: {},
+      create: { userId, courseId: activeCourse.id, source: "initial" },
+    });
+    unlockedIds.add(activeCourse.id);
+  }
+
+  return { activeCourse, courses, unlockedIds };
+}
+
+/** 免费互动摸摸语灵：不扣金币，5 分钟冷却，恢复心情与少量经验 */
+export async function feedPet(userId: string) {
   const pet = await ensurePet(userId);
-  const moodGain = 25;
-  const expGain = 15;
+  const now = new Date();
+  if (pet.feedCooldownUntil && pet.feedCooldownUntil > now) {
+    const waitSec = Math.ceil((pet.feedCooldownUntil.getTime() - now.getTime()) / 1000);
+    return { ok: false, reason: `语灵正满足呢，${waitSec} 秒后再来互动吧` } as const;
+  }
+
+  const moodGain = 20;
+  const expGain = 10;
   const newMood = Math.min(100, pet.mood + moodGain);
   const grown = applyPetExp(pet.level, pet.exp, expGain);
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { coins: { decrement: COST } } }),
-    prisma.pet.update({
-      where: { id: pet.id },
-      data: { mood: newMood, exp: grown.exp, level: grown.level },
-    }),
-  ]);
-  return { ok: true, mood: newMood, exp: grown.exp, level: grown.level, leveledUp: grown.leveledUp } as const;
+  const cooldownUntil = new Date(now.getTime() + PET_INTERACT_COOLDOWN_MS);
+  await prisma.pet.update({
+    where: { id: pet.id },
+    data: {
+      mood: newMood,
+      exp: grown.exp,
+      level: grown.level,
+      feedCooldownUntil: cooldownUntil,
+    },
+  });
+  return {
+    ok: true,
+    mood: newMood,
+    exp: grown.exp,
+    level: grown.level,
+    leveledUp: grown.leveledUp,
+    cooldownUntil: cooldownUntil.toISOString(),
+  } as const;
 }
 
 /** 战斗结算：宠物陪练获得经验，胜利时心情提升 */
@@ -158,5 +257,5 @@ export async function gainPetExp(userId: string, amount: number, moodDelta = 0) 
     where: { id: pet.id },
     data: { exp: grown.exp, level: grown.level, mood: newMood },
   });
-  return { ...grown, mood: newMood, expNeed: petExpForLevel(grown.level) };
+  return { ...grown, mood: newMood, expNeed: petExpForLevel(grown.level), cosmetics: parseEquippedCosmetics(pet.equippedCosmetics) };
 }

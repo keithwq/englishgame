@@ -52,7 +52,11 @@ export type EnemyDef = {
   hazard: "hide" | "shuffle" | "consume";
 };
 
+import type { EquippedCosmetics } from "./content/cosmetics";
+
 export type PetKit = {
+  species?: string;
+  cosmetics?: EquippedCosmetics;
   emoji: string;
   name: string;
   level: number;

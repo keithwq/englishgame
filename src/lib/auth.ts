@@ -53,6 +53,12 @@ export type SessionUser = {
   streak: number;
   totalReviews: number;
   correctReviews: number;
+  membershipTier: string;
+  activeCourseId: string | null;
+  onboardingDone: boolean;
+  onboardingVersion: number;
+  ageMode: string;
+  blindBoxPity: number;
 };
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
@@ -76,6 +82,12 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
         streak: true,
         totalReviews: true,
         correctReviews: true,
+        membershipTier: true,
+        activeCourseId: true,
+        onboardingDone: true,
+        onboardingVersion: true,
+        ageMode: true,
+        blindBoxPity: true,
       },
     });
     return user;

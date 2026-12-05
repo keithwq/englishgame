@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- 学院西装考官 -->
+  <path d="M56 178 C60 132, 74 122, 100 122 C126 122, 140 132, 144 178 Z" fill="#4f46e5" stroke="#1e1b4b" stroke-width="4" />
+  <path d="M84 122 L100 156 L116 122 Z" fill="#ffffff" />
+  <path d="M95 128 L100 154 L105 128 Z" fill="#f43f5e" />
+  <!-- 清爽二次元发型与面容 -->
+  <circle cx="100" cy="84" r="36" fill="#fde6d2" stroke="#7c2d12" stroke-width="3.5" />
+  <path d="M62 84 C60 40, 140 40, 138 84 L132 64 L112 72 L100 58 L84 72 L68 62 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+  <!-- 锐利自信眼神 + 微笑 -->
+  <circle cx="84" cy="86" r="5" fill="#0f172a" /><circle cx="116" cy="86" r="5" fill="#0f172a" />
+  <circle cx="82.5" cy="84.5" r="1.8" fill="#ffffff" /><circle cx="114.5" cy="84.5" r="1.8" fill="#ffffff" />
+  <path d="M92 101 Q102 106 110 99" fill="none" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round" />
+  <!-- 金色秒表 -->
+  <g transform="translate(152 142)">
+    <circle cx="0" cy="0" r="18" fill="#fde047" stroke="#92400e" stroke-width="3" />
+    <circle cx="0" cy="0" r="12" fill="#ffffff" />
+    <path d="M0 0 V-7 M0 0 L5 3" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" />
+    <rect x="-4" y="-23" width="8" height="5" rx="1" fill="#b45309" />
+  </g>
+</svg>

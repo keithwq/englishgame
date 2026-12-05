@@ -1,0 +1,457 @@
+import * as Phaser from "phaser";
+import type { EquippedCosmetics } from "../content/cosmetics";
+import { getNagWaves, type NagWave } from "../phaserData";
+import type { GameBridge } from "./eventBus";
+import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
+import { ensureGameTextures, getDpr, spawnComicBubble } from "./textures";
+
+type ActiveBubble = {
+  container: Phaser.GameObjects.Container;
+  wave: NagWave;
+  baseY: number;
+  elapsed: number;
+  destroyed: boolean;
+};
+
+export class NagBubbleScene extends Phaser.Scene {
+  private pet?: PhaserPetHandle;
+  private bossImg?: Phaser.GameObjects.Image;
+  private bg?: Phaser.GameObjects.Image;
+  private petZone?: Phaser.GameObjects.Zone;
+
+  private waves: NagWave[] = [];
+  private waveIdx = 0;
+  private hearts = 3;
+  private readonly maxHearts = 3;
+  private hits = 0;
+  private wrongWords: { word: string; meaning: string }[] = [];
+  private activeBubble: ActiveBubble | null = null;
+  private finished = false;
+  private unsubList: (() => void)[] = [];
+  private swayTime = 0;
+  private baseCenterX = 0;
+  private baseCenterY = 0;
+  private animLevel: "full" | "reduced" = "full";
+
+  constructor() {
+    super("NagBubbleScene");
+  }
+
+  create() {
+    ensureGameTextures(this);
+    const bridge = this.registry.get("bridge") as GameBridge;
+    const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
+    const courseCode = (this.registry.get("courseCode") as string) ?? "ket";
+
+    this.waves = getNagWaves(courseCode);
+    this.waveIdx = 0;
+    this.hearts = this.maxHearts;
+    this.hits = 0;
+    this.wrongWords = [];
+    this.activeBubble = null;
+    this.finished = false;
+    this.swayTime = 0;
+    this.animLevel = (this.registry.get("animLevel") as "full" | "reduced" | undefined) ?? "full";
+
+    const w = this.scale.width;
+    const h = this.scale.height;
+    this.baseCenterX = w / 2;
+    this.baseCenterY = h / 2;
+
+    const bg = this.add.image(w / 2, h / 2, "bg_battle");
+    bg.setScale(Math.max(w / Math.max(1, bg.width), h / Math.max(1, bg.height)) * 1.12);
+    this.bg = bg;
+
+    // 流动夜雾 + 萤火粒子
+    const mist = this.add.image(w * 0.5, h * 0.48, "fx_mist");
+    mist.setScale(1.6, 1.1);
+    mist.setAlpha(0.42);
+    this.tweens.add({
+      targets: mist,
+      x: w * 0.35,
+      duration: 4200,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+
+    this.add.particles(0, 0, "fx_glow", {
+      x: { min: 0, max: w },
+      y: { min: h * 0.1, max: h * 0.6 },
+      speedY: { min: -16, max: -5 },
+      scale: { start: 0.35, end: 0 },
+      alpha: { start: 0.72, end: 0 },
+      lifespan: 2200,
+      frequency: 260,
+      tint: [0xfda4af, 0x7dd3fc],
+      blendMode: Phaser.BlendModes.ADD,
+    });
+
+    const bottomGrad = this.add.graphics();
+    bottomGrad.fillGradientStyle(0x0f172a, 0x0f172a, 0x0b0f26, 0x0b0f26, 0, 0, 0.88, 0.88);
+    bottomGrad.fillRect(0, h * 0.54, w, h * 0.46);
+
+    // 左侧小狐狸稳稳站在地面上 + 物理受击区域
+    const petX = w * 0.2;
+    const petY = h * 0.47;
+    const pet = createPhaserPet(this, petX, petY, cosmetics, 138);
+    this.pet = pet;
+
+    const petZone = this.add.zone(petX + 18, petY, 54, 120);
+    this.physics.add.existing(petZone, true);
+    this.petZone = petZone;
+
+    // 右侧捣乱谜语怪稳立于同一地面平面
+    const bossX = w * 0.81;
+    const bossY = h * 0.44;
+    const bossShadow = this.add.ellipse(bossX, bossY + 52, 86, 18, 0x090d1f, 0.46);
+    void bossShadow;
+    const bossImg = this.add.image(bossX, bossY, "monster_nag");
+    bossImg.setScale(122 / Math.max(1, bossImg.height));
+    this.bossImg = bossImg;
+
+    this.tweens.add({
+      targets: bossImg,
+      y: "-=6",
+      scaleY: { from: bossImg.scaleY, to: bossImg.scaleY * 1.05 },
+      duration: 850,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+
+    this.spawnNextWave(bridge);
+
+    this.unsubList.push(
+      bridge.toPhaser.on("fire-counter", ({ word }) => {
+        this.fireCounterBolt(bridge, word);
+      }),
+      bridge.toPhaser.on("return-to-map", () => {
+        this.scene.start("WorldMapScene");
+      }),
+      bridge.toPhaser.on("update-cosmetics", ({ cosmetics: next }) => {
+        this.registry.set("cosmetics", next);
+        this.pet?.updateCosmetics(next);
+      }),
+      bridge.toPhaser.on("update-settings", ({ animLevel }) => {
+        this.animLevel = animLevel;
+        this.registry.set("animLevel", animLevel);
+      }),
+    );
+
+    const onResize = (gs: Phaser.Structs.Size) => {
+      this.baseCenterX = gs.width / 2;
+      this.baseCenterY = gs.height / 2;
+      if (this.bg) {
+        this.bg.setPosition(gs.width / 2, gs.height / 2);
+        this.bg.setScale(Math.max(gs.width / Math.max(1, this.bg.width), gs.height / Math.max(1, this.bg.height)) * 1.12);
+      }
+    };
+    this.scale.on("resize", onResize);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off("resize", onResize);
+      this.unsubList.forEach((fn) => fn());
+      this.unsubList = [];
+    });
+
+    this.cameras.main.fadeIn(260, 14, 15, 38);
+    bridge.toReact.emit("scene-ready", { scene: "nag" });
+  }
+
+  update(_time: number, delta: number) {
+    if (this.animLevel === "full" && this.bg) {
+      this.swayTime += delta * 0.0014;
+      this.bg.x = this.baseCenterX + Math.sin(this.swayTime) * 10;
+      this.bg.y = this.baseCenterY + Math.cos(this.swayTime * 0.8) * 5;
+    }
+
+    if (this.finished || !this.activeBubble || this.activeBubble.destroyed) return;
+    this.activeBubble.elapsed += delta;
+    this.activeBubble.container.y =
+      this.activeBubble.baseY + Math.sin(this.activeBubble.elapsed * 0.005) * 14;
+  }
+
+  private patiencePct() {
+    return Math.max(0, Math.round(((this.waves.length - this.hits) / Math.max(1, this.waves.length)) * 100));
+  }
+
+  private spawnNextWave(bridge: GameBridge) {
+    if (this.finished) return;
+    if (this.waveIdx >= this.waves.length) {
+      this.concludeBattle(bridge, true);
+      return;
+    }
+
+    const wave = this.waves[this.waveIdx];
+    const startX = (this.bossImg?.x ?? this.scale.width * 0.78) - 42;
+    const baseY = this.scale.height * 0.4;
+
+    bridge.toReact.emit("play-sfx", { name: "nagLaunch" });
+    if (this.bossImg) {
+      this.tweens.add({
+        targets: this.bossImg,
+        x: "-=10",
+        duration: 110,
+        yoyo: true,
+      });
+    }
+    if (this.waveIdx === 0 || this.waveIdx === 3) {
+      bridge.toReact.emit("character-voice", { speaker: "nag", mood: "cast" });
+    }
+
+    const c = this.add.container(startX, baseY);
+    const txt = this.add
+      .text(0, 0, wave.nagBubble, {
+        fontFamily: "system-ui, -apple-system, sans-serif",
+        fontSize: "13px",
+        fontStyle: "bold",
+        color: "#881337",
+        align: "center",
+        wordWrap: { width: 146 },
+        resolution: getDpr(),
+      })
+      .setOrigin(0.5);
+    const b = txt.getBounds();
+    const bw = Math.max(114, Math.ceil(b.width) + 22);
+    const bh = Math.max(38, Math.ceil(b.height) + 16);
+
+    const bg = this.add.graphics();
+    bg.fillStyle(0xfff1f2, 0.97);
+    bg.lineStyle(2.5, 0xf43f5e, 1);
+    bg.fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 14);
+    bg.strokeRoundedRect(-bw / 2, -bh / 2, bw, bh, 14);
+
+    c.add([bg, txt]);
+    c.setSize(bw, bh);
+
+    this.physics.world.enable(c);
+    const body = c.body as Phaser.Physics.Arcade.Body;
+    body.setAllowGravity(false);
+    body.setVelocityX(-wave.speed);
+
+    const bubbleState: ActiveBubble = {
+      container: c,
+      wave,
+      baseY,
+      elapsed: 0,
+      destroyed: false,
+    };
+    this.activeBubble = bubbleState;
+
+    if (this.petZone) {
+      this.physics.add.overlap(c, this.petZone, () => {
+        if (bubbleState.destroyed || this.finished) return;
+        bubbleState.destroyed = true;
+        c.destroy();
+        this.handleBubbleHitPet(bridge, wave);
+      });
+    }
+
+    bridge.toReact.emit("nag-wave", {
+      waveIndex: this.waveIdx,
+      total: this.waves.length,
+      wave,
+      patiencePct: this.patiencePct(),
+      hearts: this.hearts,
+      maxHearts: this.maxHearts,
+    });
+  }
+
+  private fireCounterBolt(bridge: GameBridge, word: string) {
+    if (this.finished || !this.activeBubble || this.activeBubble.destroyed || !this.pet) return;
+    const bubble = this.activeBubble;
+    const isCorrect = word.toLowerCase() === bubble.wave.correctWord.toLowerCase();
+
+    this.pet.playCastAnim();
+    const start = this.pet.getWandTipWorld();
+    const headTop = this.pet.getHeadTopWorld();
+    const boltColor = isCorrect ? this.pet.getBoltColor() : 0x94a3b8;
+    bridge.toReact.emit("play-sfx", { name: isCorrect ? "foxCast" : "buzz" });
+    if (isCorrect) {
+      const shout = this.waveIdx % 2 === 0 ? "星光反击！" : "把你的唠叨弹回去！";
+      spawnComicBubble(this, headTop.x + 12, headTop.y - 4, shout, {
+        borderColor: 0xfde047,
+        duration: 850,
+      });
+      bridge.toReact.emit("character-voice", { speaker: "fox", text: "看招！" });
+    }
+
+    const bolt = this.add.circle(start.x, start.y, isCorrect ? 10 : 7, boltColor);
+    this.physics.world.enable(bolt);
+    const body = bolt.body as Phaser.Physics.Arcade.Body;
+    body.setAllowGravity(false);
+
+    const angle = Phaser.Math.Angle.Between(start.x, start.y, bubble.container.x, bubble.container.y);
+    const speed = isCorrect ? 680 : 520;
+    body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+
+    const trail = this.add.particles(0, 0, "fx_glow", {
+      follow: bolt,
+      scale: { start: 0.55, end: 0 },
+      alpha: { start: 0.85, end: 0 },
+      lifespan: 260,
+      frequency: 16,
+      tint: boltColor,
+      blendMode: Phaser.BlendModes.ADD,
+    });
+
+    this.physics.add.overlap(bolt, bubble.container, () => {
+      if (!bolt.active) return;
+      trail.stop();
+      bolt.destroy();
+      this.time.delayedCall(300, () => trail.destroy());
+
+      if (!isCorrect) {
+        const bBody = bubble.container.body as Phaser.Physics.Arcade.Body | null;
+        if (bBody) bBody.setVelocityX(-bubble.wave.speed * 1.25);
+        this.tweens.add({
+          targets: bubble.container,
+          angle: { from: -6, to: 6 },
+          duration: 70,
+          yoyo: true,
+        });
+        return;
+      }
+
+      // 正确击碎气泡！阿糊专属受击音 + 晕眩表情泡泡 + 单词发音后接阿糊惨叫
+      if (bubble.destroyed) return;
+      bubble.destroyed = true;
+      const hitX = bubble.container.x;
+      const hitY = bubble.container.y;
+      bubble.container.destroy();
+
+      this.hits += 1;
+      this.waveIdx += 1;
+      bridge.toReact.emit("play-sfx", { name: "nagHit" });
+      bridge.toReact.emit("play-sfx", { name: "coin" });
+      bridge.toReact.emit("character-voice", {
+        speaker: "nag",
+        mood: "hit",
+        enPrefix: bubble.wave.correctWord,
+      });
+      this.cameras.main.shake(150, 0.01);
+
+      const shatter = this.add.particles(hitX, hitY, "fx_glow", {
+        speed: { min: 80, max: 210 },
+        scale: { start: 0.85, end: 0 },
+        alpha: { start: 1, end: 0 },
+        lifespan: 500,
+        tint: [boltColor, 0xfbbf24, 0xffffff],
+        blendMode: Phaser.BlendModes.ADD,
+        emitting: false,
+      });
+      shatter.explode(16);
+      this.time.delayedCall(600, () => shatter.destroy());
+
+      const coins = this.add.particles(hitX, hitY, "fx_coin", {
+        speed: { min: 60, max: 140 },
+        angle: { min: 220, max: 320 },
+        gravityY: 260,
+        scale: { start: 0.55, end: 0.2 },
+        alpha: { start: 1, end: 0 },
+        lifespan: 700,
+        emitting: false,
+      });
+      coins.explode(5);
+      this.time.delayedCall(800, () => coins.destroy());
+
+      if (this.bossImg) {
+        this.bossImg.setTint(0xfda4af);
+        spawnComicBubble(this, this.bossImg.x - 16, this.bossImg.y - 74, "哎哟！弹回来啦！", {
+          borderColor: 0xf43f5e,
+          textColor: "#881337",
+          duration: 1100,
+        });
+        this.tweens.add({
+          targets: this.bossImg,
+          x: "+=14",
+          angle: { from: -8, to: 8 },
+          duration: 90,
+          yoyo: true,
+          onComplete: () => {
+            this.bossImg?.setAngle(0);
+            this.bossImg?.clearTint();
+          },
+        });
+      }
+
+      this.time.delayedCall(520, () => this.spawnNextWave(bridge));
+    });
+
+    this.time.delayedCall(1500, () => {
+      if (bolt.active) {
+        trail.stop();
+        bolt.destroy();
+        this.time.delayedCall(300, () => trail.destroy());
+      }
+    });
+  }
+
+  private handleBubbleHitPet(bridge: GameBridge, wave: NagWave) {
+    this.hearts = Math.max(0, this.hearts - 1);
+    this.wrongWords.push({ word: wave.correctWord, meaning: wave.meaningHint });
+    this.waveIdx += 1;
+
+    this.pet?.playHurtAnim();
+    if (this.pet) {
+      const ht = this.pet.getHeadTopWorld();
+      spawnComicBubble(this, ht.x, ht.y, "呜哇！好吵呀！", {
+        borderColor: 0xf43f5e,
+        textColor: "#881337",
+        duration: 1100,
+      });
+    }
+    this.cameras.main.shake(180, 0.012);
+    this.cameras.main.flash(220, 244, 63, 94);
+    bridge.toReact.emit("play-sfx", { name: "foxHurt" });
+    bridge.toReact.emit("character-voice", { speaker: "fox", mood: "hurt" });
+
+    if (this.hearts <= 0) {
+      this.time.delayedCall(580, () => this.concludeBattle(bridge, false));
+    } else {
+      this.time.delayedCall(580, () => this.spawnNextWave(bridge));
+    }
+  }
+
+  private concludeBattle(bridge: GameBridge, cleared: boolean) {
+    if (this.finished) return;
+    this.finished = true;
+
+    if (cleared && this.bossImg) {
+      bridge.toReact.emit("play-sfx", { name: "nagDefeat" });
+      bridge.toReact.emit("play-sfx", { name: "victory" });
+      bridge.toReact.emit("character-voice", { speaker: "nag", mood: "defeat" });
+      spawnComicBubble(this, this.bossImg.x - 16, this.bossImg.y - 74, "呜呜先撤啦！", {
+        borderColor: 0xf43f5e,
+        textColor: "#881337",
+      });
+      this.pet?.playHappyJump();
+      this.tweens.add({
+        targets: this.bossImg,
+        x: "+=140",
+        y: "-=80",
+        angle: 360,
+        alpha: 0,
+        duration: 650,
+        ease: "Quad.easeIn",
+      });
+    } else {
+      bridge.toReact.emit("play-sfx", { name: "defeat" });
+    }
+
+    const stars = !cleared ? 0 : this.hearts >= this.maxHearts ? 3 : this.hearts === 2 ? 2 : 1;
+    const score = Math.round((this.hits / Math.max(1, this.waves.length)) * 100);
+
+    this.time.delayedCall(780, () => {
+      bridge.toReact.emit("battle-result", {
+        kind: "nag",
+        cleared,
+        stars,
+        score,
+        mistakes: this.maxHearts - this.hearts,
+        wrongWords: this.wrongWords,
+      });
+    });
+  }
+}

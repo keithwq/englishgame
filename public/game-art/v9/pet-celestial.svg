@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="sBody" cx="0.4" cy="0.3" r="0.7">
+      <stop offset="0%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#4338ca" />
+    </radialGradient>
+    <linearGradient id="sWing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+  </defs>
+  <!-- 苍穹金边羽翼 -->
+  <path d="M58 110 Q14 70 26 128 Q42 142 64 132 Z" fill="url(#sWing)" stroke="#fbbf24" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M142 110 Q186 70 174 128 Q158 142 136 132 Z" fill="url(#sWing)" stroke="#fbbf24" stroke-width="3.5" stroke-linejoin="round" />
+  <!-- 身体 -->
+  <ellipse cx="100" cy="142" rx="38" ry="36" fill="url(#sBody)" stroke="#1e1b4b" stroke-width="4" />
+  <ellipse cx="100" cy="147" rx="23" ry="26" fill="#fef08a" />
+  <ellipse cx="77" cy="176" rx="12" ry="7.5" fill="#4f46e5" stroke="#1e1b4b" stroke-width="3.2" />
+  <ellipse cx="123" cy="176" rx="12" ry="7.5" fill="#4f46e5" stroke="#1e1b4b" stroke-width="3.2" />
+  <!-- 星耀龙角 -->
+  <path d="M74 60 L64 33 L88 51 Z" fill="#fde047" stroke="#92400e" stroke-width="3" stroke-linejoin="round" />
+  <path d="M126 60 L136 33 L112 51 Z" fill="#fde047" stroke="#92400e" stroke-width="3" stroke-linejoin="round" />
+  <!-- 头部与额头星冠 -->
+  <ellipse cx="100" cy="86" rx="41" ry="35" fill="url(#sBody)" stroke="#1e1b4b" stroke-width="4" />
+  <path d="M100 57 L104 66 L112 69 L104 72 L100 81 L96 72 L88 69 L96 66 Z" fill="#fde047" />
+  <circle cx="83" cy="87" r="8.5" fill="#fef08a" />
+  <circle cx="117" cy="87" r="8.5" fill="#fef08a" />
+  <circle cx="83" cy="87" r="4" fill="#1e1b4b" />
+  <circle cx="117" cy="87" r="4" fill="#1e1b4b" />
+  <circle cx="80" cy="84" r="2.2" fill="#ffffff" />
+  <circle cx="114" cy="84" r="2.2" fill="#ffffff" />
+  <path d="M91 101 Q100 107 109 101" fill="none" stroke="#e0e7ff" stroke-width="3" stroke-linecap="round" />
+</svg>

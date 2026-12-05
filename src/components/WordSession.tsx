@@ -213,7 +213,7 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
   }
 
   function backToMap() {
-    router.push(stage ? "/courses" : "/dashboard");
+    router.push(stage ? "/camp" : "/trials");
   }
 
   // ===== 加载 =====
@@ -313,7 +313,7 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
         <div className="mt-5 space-y-3">
           {isBattle && cleared && summary?.nextStage ? (
             <button
-              onClick={() => router.push(`/learn/word?stageId=${summary.nextStage.id}&size=15`)}
+              onClick={() => router.push(`/battle/${summary.nextStage.id}`)}
               className="w-full rounded-2xl bg-brand-500 py-3.5 text-lg font-extrabold text-white shadow active:scale-95"
             >
               下一关：{summary.nextStage.title} →
@@ -324,7 +324,7 @@ export default function WordSession({ courseId, stageId, size = 10, questionType
               {!isBattle ? "再来一轮" : cleared ? "再挑战（刷星级）" : "重试本关"}
             </button>
             <button onClick={backToMap} className="flex-1 rounded-2xl bg-white py-3 font-bold text-ink ring-1 ring-black/10 active:scale-95">
-              {stage ? "返回地图" : "返回首页"}
+              {stage ? "返回营地" : "返回试炼"}
             </button>
           </div>
         </div>

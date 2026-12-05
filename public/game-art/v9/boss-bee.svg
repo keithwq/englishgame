@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="beeBody" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </radialGradient>
+  </defs>
+  <!-- 透明小翅膀 -->
+  <ellipse cx="64" cy="64" rx="22" ry="14" transform="rotate(-25 64 64)" fill="#e0f2fe" opacity="0.88" stroke="#38bdf8" stroke-width="3" />
+  <ellipse cx="136" cy="64" rx="22" ry="14" transform="rotate(25 136 64)" fill="#e0f2fe" opacity="0.88" stroke="#38bdf8" stroke-width="3" />
+  <!-- 触角 -->
+  <path d="M84 50 Q74 30 66 36 M116 50 Q126 30 134 36" fill="none" stroke="#451a03" stroke-width="3.5" stroke-linecap="round" />
+  <circle cx="65" cy="36" r="5" fill="#451a03" /><circle cx="135" cy="36" r="5" fill="#451a03" />
+  <!-- 圆滚滚蜜蜂身体 -->
+  <ellipse cx="100" cy="108" rx="48" ry="50" fill="url(#beeBody)" stroke="#451a03" stroke-width="4" />
+  <path d="M55 112 Q100 124 145 112 M58 130 Q100 142 142 130" fill="none" stroke="#451a03" stroke-width="9" stroke-linecap="round" />
+  <!-- 鼓鼓生气脸 -->
+  <path d="M72 76 L88 83 M128 76 L112 83" stroke="#451a03" stroke-width="3.5" stroke-linecap="round" />
+  <circle cx="82" cy="88" r="6.5" fill="#1e293b" /><circle cx="118" cy="88" r="6.5" fill="#1e293b" />
+  <circle cx="80" cy="86" r="2.2" fill="#ffffff" /><circle cx="116" cy="86" r="2.2" fill="#ffffff" />
+  <ellipse cx="67" cy="98" rx="8" ry="5" fill="#fb7185" opacity="0.7" />
+  <ellipse cx="133" cy="98" rx="8" ry="5" fill="#fb7185" opacity="0.7" />
+  <path d="M93 99 Q100 94 107 99" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round" />
+  <!-- 怀里死抱着的金蜂蜜罐 -->
+  <g transform="translate(100 148)">
+    <ellipse cx="0" cy="4" rx="26" ry="22" fill="#d97706" stroke="#78350f" stroke-width="3.5" />
+    <ellipse cx="0" cy="-14" rx="18" ry="6" fill="#fef3c7" stroke="#78350f" stroke-width="3" />
+    <path d="M-12 -14 Q-6 -2 0 -8 Q8 0 12 -14" fill="#fbbf24" />
+  </g>
+</svg>

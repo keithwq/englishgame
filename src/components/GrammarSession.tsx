@@ -118,7 +118,7 @@ export default function GrammarSession({ courseId, size = 10, title }: Props) {
         </div>
         <div className="mt-5 flex gap-3">
           <button onClick={start} className="flex-1 rounded-2xl bg-brand-500 py-3 font-bold text-white active:scale-95">再来一轮</button>
-          <button onClick={() => router.push("/courses")} className="flex-1 rounded-2xl bg-white py-3 font-bold text-ink ring-1 ring-black/10 active:scale-95">返回课程</button>
+          <button onClick={() => router.push("/trials")} className="flex-1 rounded-2xl bg-white py-3 font-bold text-ink ring-1 ring-black/10 active:scale-95">返回试炼</button>
         </div>
       </div>
     );

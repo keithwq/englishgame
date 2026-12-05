@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="msky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#69c8ff" />
+      <stop offset="30%" stop-color="#bbeaff" />
+      <stop offset="100%" stop-color="#fff4db" />
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3bbef5" />
+      <stop offset="100%" stop-color="#229de0" />
+    </linearGradient>
+    <linearGradient id="plaza" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b7ed96" />
+      <stop offset="100%" stop-color="#80d46b" />
+    </linearGradient>
+    <linearGradient id="mroad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#fff5df" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+  </defs>
+
+  <!-- 明亮海滨晴空 -->
+  <rect width="450" height="800" fill="url(#msky)" />
+  <circle cx="84" cy="64" r="32" fill="#fff6b8" opacity="0.95" />
+
+  <!-- 右侧碧蓝大海 -->
+  <path d="M315 0 L450 0 L450 800 L350 800 Q310 560 355 370 T315 0 Z" fill="url(#sea)" opacity="0.88" />
+  <path d="M365 210 Q395 202 420 212 M375 490 Q405 482 430 492 M380 680 Q410 672 435 682" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6" fill="none" />
+
+  <!-- 学院绿岛地面 -->
+  <path d="M0 115 Q190 80 345 130 Q385 370 340 580 Q365 695 360 800 L0 800 Z" fill="url(#plaza)" />
+
+  <!-- 顶部阳光圆顶辩论礼堂 -->
+  <g transform="translate(225 90)">
+    <ellipse cx="0" cy="36" rx="108" ry="26" fill="#f7eed8" stroke="#d7c49e" stroke-width="2.5" />
+    <rect x="-66" y="-8" width="132" height="38" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+    <path d="M-48 -8 A48 40 0 0 1 48 -8 Z" fill="#46a5f8" stroke="#2563eb" stroke-width="2" />
+    <circle cx="0" cy="-52" r="5" fill="#fbbf24" />
+    <g fill="#e2e8f0">
+      <rect x="-52" y="-4" width="10" height="32" rx="2" />
+      <rect x="-24" y="-4" width="10" height="32" rx="2" />
+      <rect x="14" y="-4" width="10" height="32" rx="2" />
+      <rect x="42" y="-4" width="10" height="32" rx="2" />
+    </g>
+  </g>
+
+  <!-- 蜿蜒白石学院大道 (串联 y=672 -> 536 -> 416 -> 296 -> 184 -> 80) -->
+  <path
+    d="M153 672 C160 595, 305 595, 306 536 C307 475, 190 475, 189 416 C188 355, 306 355, 306 296 C306 240, 154 240, 153 184 C152 135, 252 125, 252 80"
+    fill="none"
+    stroke="#cbd5e1"
+    stroke-width="38"
+    stroke-linecap="round"
+    opacity="0.65"
+  />
+  <path
+    d="M153 672 C160 595, 305 595, 306 536 C307 475, 190 475, 189 416 C188 355, 306 355, 306 296 C306 240, 154 240, 153 184 C152 135, 252 125, 252 80"
+    fill="none"
+    stroke="url(#mroad)"
+    stroke-width="28"
+    stroke-linecap="round"
+  />
+
+  <!-- 中左黄金钟楼 -->
+  <g transform="translate(82 408)">
+    <rect x="-24" y="-32" width="48" height="68" rx="4" fill="#fff7e6" stroke="#c78a5b" stroke-width="2" />
+    <path d="M-28 -32 L0 -66 L28 -32 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2" />
+    <circle cx="0" cy="-12" r="11" fill="#ffffff" stroke="#b45309" stroke-width="2" />
+    <path d="M0 -12 V-19 M0 -12 H5" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+  </g>
+
+  <!-- 下方蓝顶学院入口广场 -->
+  <g transform="translate(82 702)">
+    <rect x="-36" y="-12" width="72" height="36" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="2" />
+    <path d="M-42 -12 L0 -36 L42 -12 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+    <rect x="-10" y="2" width="20" height="22" rx="10" fill="#bae6fd" />
+  </g>
+
+  <!-- 棕榈与常青树装饰 -->
+  <g>
+    <g transform="translate(310 704)"><circle cx="0" cy="-16" r="22" fill="#4cc25c" /><circle cx="-12" cy="-8" r="14" fill="#6ee07c" /><rect x="-4" y="4" width="8" height="16" rx="3" fill="#9a6436" /></g>
+    <g transform="translate(76 232)"><circle cx="0" cy="-16" r="22" fill="#52c762" /><circle cx="12" cy="-10" r="15" fill="#77e684" /><rect x="-4" y="4" width="8" height="16" rx="3" fill="#9a6436" /></g>
+  </g>
+</svg>

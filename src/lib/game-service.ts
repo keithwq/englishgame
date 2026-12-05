@@ -6,6 +6,7 @@ import { prisma } from "./db";
 import { ensurePet, awardXp, awardCoins, updateStreak, evaluateBadges, gainPetExp } from "./gamification";
 import { petBattleKit } from "./battle";
 import { enemyByKey } from "@/game/content/enemies";
+import { parseEquippedCosmetics } from "@/game/content/cosmetics";
 import { MINIGAME_DEFS } from "@/game/content/minigames";
 import { KET_WORLD } from "@/game/content/worlds";
 import { orderWords } from "@/game/scheduler";
@@ -81,6 +82,7 @@ export async function buildEncounter(userId: string, stageId: string): Promise<E
 
   const pet = await ensurePet(userId);
   const kit = petBattleKit(pet);
+  const cosmetics = parseEquippedCosmetics(pet.equippedCosmetics);
   const maxHearts = 3 + kit.extraHearts;
   const enemy = enemyByKey(stage.enemyKey);
   const enemyMaxHp = enemyHpFor(unitCount);
@@ -107,7 +109,7 @@ export async function buildEncounter(userId: string, stageId: string): Promise<E
     mode: stage.mode === "boss" ? "boss" : "battle",
     minigame: def.key,
     enemy,
-    pet: { ...kit },
+    pet: { ...kit, species: pet.species, cosmetics },
     maxHearts,
     enemyMaxHp,
     words,

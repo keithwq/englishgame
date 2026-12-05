@@ -18,9 +18,12 @@ export const SESSION_TYPES = ["word", "grammar", "speaking", "listening"] as con
 export type SessionType = (typeof SESSION_TYPES)[number];
 
 export const PET_SPECIES = [
-  { key: "fox", emoji: "🦊", name: "小狐" },
-  { key: "cat", emoji: "🐱", name: "小猫" },
-  { key: "dragon", emoji: "🐲", name: "小龙" },
+  { key: "fox", emoji: "🦊", name: "炽尾灵狐" },
+  { key: "dragon", emoji: "🐲", name: "星鳞萌龙" },
+  { key: "cat", emoji: "🐱", name: "雾影星猫" },
+  { key: "owl", emoji: "🦉", name: "齿轮猫头鹰" },
+  { key: "unicorn", emoji: "🦄", name: "云朵独角兽" },
+  { key: "celestial", emoji: "🐉", name: "星界圣龙" },
   { key: "panda", emoji: "🐼", name: "熊猫" },
   { key: "rabbit", emoji: "🐰", name: "小兔" },
 ] as const;

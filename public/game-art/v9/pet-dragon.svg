@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="dBody" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0%" stop-color="#6ee7b7" />
+      <stop offset="100%" stop-color="#10b981" />
+    </radialGradient>
+    <radialGradient id="dHead" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#86efac" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </radialGradient>
+    <linearGradient id="dHorn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="dBelly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef9c3" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+  </defs>
+  <!-- 翅膀 -->
+  <path d="M54 114 Q18 82 28 130 Q40 144 64 132 Z" fill="#34d399" stroke="#14532d" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M146 114 Q182 82 172 130 Q160 144 136 132 Z" fill="#34d399" stroke="#14532d" stroke-width="3.5" stroke-linejoin="round" />
+  <!-- 尾巴 -->
+  <path d="M58 156 Q26 168 32 138" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" />
+  <path d="M58 156 Q26 168 32 138" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round" opacity="0.25" />
+  <!-- 身体与奶黄肚皮 -->
+  <ellipse cx="100" cy="142" rx="40" ry="38" fill="url(#dBody)" stroke="#14532d" stroke-width="4" />
+  <ellipse cx="100" cy="147" rx="25" ry="27" fill="url(#dBelly)" />
+  <path d="M84 140 H116 M82 152 H118" stroke="#f59e0b" stroke-width="2" opacity="0.35" stroke-linecap="round" />
+  <!-- 小脚丫 -->
+  <ellipse cx="76" cy="176" rx="13" ry="8" fill="#10b981" stroke="#14532d" stroke-width="3.5" />
+  <ellipse cx="124" cy="176" rx="13" ry="8" fill="#10b981" stroke="#14532d" stroke-width="3.5" />
+  <!-- 小手 -->
+  <ellipse cx="66" cy="134" rx="9" ry="7" transform="rotate(-20 66 134)" fill="#6ee7b7" stroke="#14532d" stroke-width="3" />
+  <ellipse cx="134" cy="134" rx="9" ry="7" transform="rotate(20 134 134)" fill="#6ee7b7" stroke="#14532d" stroke-width="3" />
+  <!-- 小金角 -->
+  <path d="M72 62 L62 38 L85 52 Z" fill="url(#dHorn)" stroke="#92400e" stroke-width="3" stroke-linejoin="round" />
+  <path d="M128 62 L138 38 L115 52 Z" fill="url(#dHorn)" stroke="#92400e" stroke-width="3" stroke-linejoin="round" />
+  <!-- 头部 -->
+  <ellipse cx="100" cy="86" rx="42" ry="36" fill="url(#dHead)" stroke="#14532d" stroke-width="4" />
+  <ellipse cx="86" cy="64" rx="14" ry="7" fill="#ffffff" opacity="0.28" transform="rotate(-12 86 64)" />
+  <!-- 大眼睛 + 星光高光 -->
+  <circle cx="83" cy="85" r="8.5" fill="#1e293b" />
+  <circle cx="117" cy="85" r="8.5" fill="#1e293b" />
+  <circle cx="80" cy="82" r="3" fill="#ffffff" />
+  <circle cx="114" cy="82" r="3" fill="#ffffff" />
+  <circle cx="86" cy="88" r="1.5" fill="#ffffff" />
+  <circle cx="120" cy="88" r="1.5" fill="#ffffff" />
+  <!-- 腮红与笑容 -->
+  <ellipse cx="70" cy="95" rx="7" ry="4" fill="#fda4af" opacity="0.75" />
+  <ellipse cx="130" cy="95" rx="7" ry="4" fill="#fda4af" opacity="0.75" />
+  <path d="M90 99 Q100 108 110 99" fill="none" stroke="#14532d" stroke-width="3.5" stroke-linecap="round" />
+</svg>
