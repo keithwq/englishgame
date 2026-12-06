@@ -1,17 +1,45 @@
 import type { VoiceLanguage } from "@/lib/gameSettings";
 import type { SfxName } from "@/lib/sfx";
-import type { AgeTier } from "../campaign";
+import type { AgeTier, CampaignStageKind, EnemyTextureKey } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
 import type {
   BeeStoryBeat,
   CameraFocusTarget,
   CutsceneId,
   NagWave,
+  RebuttalRound,
   StoryStage,
   WeakWordSeed,
 } from "../phaserData";
 
-export type ActiveSceneKey = "world" | "bee" | "nag";
+export type ActiveSceneKey = "world" | "bee" | "nag" | "rebuttal";
+
+export type RebuttalRoundPayload = {
+  roundIndex: number;
+  total: number;
+  round: RebuttalRound;
+  hearts: number;
+  maxHearts: number;
+  shield: number;
+  combo: number;
+  hintsLeft: number;
+  liveCoins: number;
+  timePct: number;
+  eliminatedWords: string[];
+  flawRevealed: boolean;
+};
+
+export type RebuttalVerdictPayload = {
+  roundIndex: number;
+  total: number;
+  wonRound: boolean;
+  targetWord: string;
+  phonetic: string;
+  meaning: string;
+  counterEn: string;
+  counterZh: string;
+  verdictZh: string;
+};
 
 export type EncounterBeatPayload = {
   beatIndex: number;
@@ -52,8 +80,11 @@ export type PhaserToReactEvents = {
     hearts: number;
     maxHearts: number;
   };
+  "rebuttal-round": RebuttalRoundPayload;
+  "rebuttal-timer": { timePct: number };
+  "rebuttal-verdict": RebuttalVerdictPayload;
   "battle-result": {
-    kind: "bee" | "nag";
+    kind: "bee" | "nag" | "rebuttal";
     stageId: string;
     cleared: boolean;
     stars: number;
@@ -95,6 +126,8 @@ export type ReactToPhaserEvents = {
   "set-paused": { paused: boolean };
   "shard-read-result": { shardId: string; success: boolean; starlightEarned?: number };
   "fire-counter": { word: string };
+  "submit-rebuttal": { word: string };
+  "advance-rebuttal": undefined;
   "start-scene": {
     scene: ActiveSceneKey;
     stageId?: string;
@@ -115,9 +148,9 @@ export type ReactToPhaserEvents = {
   "enter-zone": {
     stageKey: string;
     title: string;
-    enemyTexture: "monster_bee" | "monster_nag";
+    enemyTexture: EnemyTextureKey;
     enemyName: string;
-    kind: "story" | "boss";
+    kind: CampaignStageKind;
     overworldUnlocked: boolean;
   };
   "update-weak-words": { weakWords: WeakWordSeed[] };

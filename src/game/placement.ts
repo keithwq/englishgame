@@ -1,6 +1,20 @@
 // 纯领域层：1 分钟趣味定级测试与「游戏 × 教材等级」元数据映射
 
-export type CourseCodeKey = "primary" | "ket" | "middle" | "high";
+export const ALL_COURSE_CODES = [
+  "toddler",
+  "primary",
+  "transition",
+  "middle",
+  "high",
+  "ket",
+  "pet",
+  "fce",
+  "oxford",
+  "nce",
+  "ielts",
+] as const;
+
+export type CourseCodeKey = (typeof ALL_COURSE_CODES)[number];
 
 export type PlacementQuestion = {
   id: string;
@@ -138,31 +152,91 @@ export const COURSE_ADVENTURE_META: Record<
     recommendedFor: string;
   }
 > = {
+  toddler: {
+    badge: "3-6岁启蒙",
+    adventureTitle: "童话萤火起步",
+    tagline: "亲子听读与生活基础词，温和慢节奏开启第一场语灵冒险",
+    recommendedFor: "3-6岁 / 学龄前",
+  },
   primary: {
     badge: "小学启蒙",
     adventureTitle: "迷雾草甸奇遇",
-    tagline: "最适合零基础与小学低年级，轻快拼词、听音闯关",
+    tagline: "小学课标核心词汇，轻快拼词、听音闯关稳稳打基础",
     recommendedFor: "小学 1-4 年级",
   },
-  ket: {
-    badge: "剑桥 KET",
-    adventureTitle: "遗忘雾大冒险",
-    tagline: "8 大奇幻主题章 × 丰富副本玩法，覆盖日常核心词汇",
-    recommendedFor: "小学高年级 / KET",
+  transition: {
+    badge: "小升初衔接",
+    adventureTitle: "晨光石桥跨越",
+    tagline: "补齐小学到初中高频衔接词与过渡语法，平滑迈入初中闯关",
+    recommendedFor: "小学 5-6 年级 / 小升初",
   },
   middle: {
     badge: "初中 · 中考",
     adventureTitle: "回响峡谷远征",
-    tagline: "注入初中高频词与核心语法，边刷副本边攻克重难点",
+    tagline: "注入初中高频词与核心语法，边刷副本边攻克中考重难点",
     recommendedFor: "初一至初三 / 中考",
   },
   high: {
     badge: "高中 · 高考",
     adventureTitle: "苍穹圣殿试炼",
-    tagline: "高阶词义辨析与长难句挑战，适合高年级进阶玩家",
+    tagline: "高考考纲核心词义辨析与长难句挑战，适合高年级进阶玩家",
     recommendedFor: "高一至高三 / 高考",
   },
+  ket: {
+    badge: "剑桥 KET",
+    adventureTitle: "遗忘雾大冒险",
+    tagline: "剑桥 A2 核心话题词汇，搭配奇幻主线副本巩固日常交际",
+    recommendedFor: "小学高年级 / 剑桥 A2",
+  },
+  pet: {
+    badge: "剑桥 PET",
+    adventureTitle: "星夜钟楼试炼",
+    tagline: "剑桥 B1 进阶词汇与抽象表达，应对校园生活与思辨阅读",
+    recommendedFor: "初中生 / 剑桥 B1",
+  },
+  fce: {
+    badge: "剑桥 FCE",
+    adventureTitle: "星海礼堂推演",
+    tagline: "剑桥 B2 高阶学术与推理词汇，攻克复杂语境与精读表达",
+    recommendedFor: "高中进阶 / 剑桥 B2",
+  },
+  oxford: {
+    badge: "牛津树阅读",
+    adventureTitle: "绘本奇境漫游",
+    tagline: "牛津阅读树故事高频词，在童话场景里培养自然阅读语感",
+    recommendedFor: "绘本启蒙 / 分级阅读",
+  },
+  nce: {
+    badge: "新概念英语",
+    adventureTitle: "经典对话长廊",
+    tagline: "新概念 1-2 册核心实用词句，夯实经典日常对话与基础语法",
+    recommendedFor: "小初通用 / 经典教材",
+  },
+  ielts: {
+    badge: "雅思核心",
+    adventureTitle: "星穹学术远征",
+    tagline: "雅思学术写作与社会议题高频词，直击高阶思辨与留学备考",
+    recommendedFor: "高中 / 雅思备考",
+  },
 };
+
+export const SHORT_LEVEL_LABEL: Record<CourseCodeKey, string> = {
+  toddler: "启蒙",
+  primary: "小学",
+  transition: "小升初",
+  middle: "中考",
+  high: "高考",
+  ket: "KET",
+  pet: "PET",
+  fce: "FCE",
+  oxford: "牛津树",
+  nce: "新概念",
+  ielts: "雅思",
+};
+
+export function shortLevelLabel(code: string): string {
+  return SHORT_LEVEL_LABEL[code as CourseCodeKey] ?? code.toUpperCase().slice(0, 4);
+}
 
 export function adventureMetaFor(code: string) {
   return (

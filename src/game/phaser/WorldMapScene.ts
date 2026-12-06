@@ -1,6 +1,14 @@
 import type { AnimLevel } from "@/lib/gameSettings";
 import { withBasePath } from "@/lib/basePath";
 import * as Phaser from "phaser";
+import {
+  AGE_TIER_META,
+  findCampaignStage,
+  getCampaignStagesForTier,
+  type AgeTier,
+  type CampaignStageKind,
+  type EnemyTextureKey,
+} from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
 import {
   EXTRA_AMBIENT_SHARDS,
@@ -27,11 +35,11 @@ type WorldShard = {
   collected: boolean;
 };
 
-const ZONE_SIGNPOSTS = [
-  { ratio: 0.16, label: "西境石桥", icon: "🪨" },
-  { ratio: 0.38, label: "星光庭院", icon: "🏰" },
-  { ratio: 0.58, label: "萤火花径", icon: "✨" },
-  { ratio: 0.78, label: "东境秘林", icon: "🌿" },
+const ZONE_RATIOS = [
+  { ratio: 0.16, icon: "⚔️" },
+  { ratio: 0.38, icon: "🏛️" },
+  { ratio: 0.58, icon: "✨" },
+  { ratio: 0.78, icon: "🧭" },
 ] as const;
 
 export class WorldMapScene extends Phaser.Scene {
@@ -53,24 +61,27 @@ export class WorldMapScene extends Phaser.Scene {
   private guidePill?: Phaser.GameObjects.Container;
   private guidePillBg?: Phaser.GameObjects.Graphics;
   private guideText?: Phaser.GameObjects.Text;
+  private signpostTexts: Phaser.GameObjects.Text[] = [];
   private firefliesEmitter?: Phaser.GameObjects.Particles.ParticleEmitter;
   private shards: WorldShard[] = [];
   private unsubList: (() => void)[] = [];
 
   private worldW = 2400;
   private groundY = 570;
+  private ageTier: AgeTier = "campus";
   private storyStage: StoryStage = "act1_intro";
-  private currentStageKey: string | null = "ch1_bee_meadow";
-  private currentStageTitle = "林间初遇护蜜小嗡";
+  private currentStageKey: string | null = "ch1_cp_clocktower";
+  private currentStageTitle = "午夜作业钟楼";
   private currentAnchor: "bee" | "nag" | null = "bee";
   private clearedCount = 0;
   private overworldUnlocked = false;
-  private lastZoneLabel = "星光庭院";
+  private lastZoneLabel = "";
 
   // 当前小地图区域对应的右侧守卫信息（支持从大地图切入任意章节）
-  private activeZoneStageKey = "ch1_bee_meadow";
-  private activeZoneKind: "story" | "boss" = "story";
-  private activeZoneEnemyName = "护蜜小嗡";
+  private activeZoneStageKey = "ch1_cp_clocktower";
+  private activeZoneKind: CampaignStageKind = "story";
+  private activeZoneEnemyName = "拖延时钟蜂";
+  private activeZoneEnemyTexture: EnemyTextureKey = "spirit_clock";
 
   private cutsceneActive = false;
   private shardPromptOpen = false;
@@ -118,19 +129,33 @@ export class WorldMapScene extends Phaser.Scene {
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
     const petSpecies = (this.registry.get("petSpecies") as string | undefined) ?? "fox";
     const courseCode = (this.registry.get("courseCode") as string | undefined) ?? "ket";
+    this.ageTier = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
+    const tierMeta = AGE_TIER_META[this.ageTier];
+    const tierStages = getCampaignStagesForTier(this.ageTier);
+    const defaultStage = findCampaignStage(
+      (this.registry.get("currentStageKey") as string | null | undefined) ?? tierMeta.firstStageKey,
+    ) ?? tierStages[0];
+
     this.storyStage = (this.registry.get("storyStage") as StoryStage) ?? "act1_intro";
-    this.currentStageKey = (this.registry.get("currentStageKey") as string | null | undefined) ?? "ch1_bee_meadow";
-    this.currentStageTitle = (this.registry.get("currentStageTitle") as string | undefined) ?? "林间初遇护蜜小嗡";
+    this.currentStageKey =
+      (this.registry.get("currentStageKey") as string | null | undefined) ?? tierMeta.firstStageKey;
+    this.currentStageTitle =
+      (this.registry.get("currentStageTitle") as string | undefined) ?? defaultStage?.title ?? tierMeta.chapterTitle;
     this.currentAnchor = (this.registry.get("currentAnchor") as "bee" | "nag" | null | undefined) ?? "bee";
     this.clearedCount = (this.registry.get("clearedCount") as number | undefined) ?? 0;
     this.overworldUnlocked = this.clearedCount > 0;
-    this.activeZoneStageKey = this.currentStageKey ?? "ch1_bee_meadow";
-    this.activeZoneKind = "story";
-    this.activeZoneEnemyName = "护蜜小嗡";
+    const rightStage =
+      (defaultStage && defaultStage.kind !== "boss" ? defaultStage : tierStages.find((s) => s.kind !== "boss")) ??
+      tierStages[0];
+    this.activeZoneStageKey = rightStage?.key ?? tierMeta.firstStageKey;
+    this.activeZoneKind = rightStage?.kind ?? "story";
+    this.activeZoneEnemyName = rightStage?.enemyName ?? "守关对手";
+    this.activeZoneEnemyTexture = rightStage?.enemyTexture ?? "monster_bee";
     this.titleMode = (this.registry.get("titleMode") as boolean | undefined) ?? true;
     this.animLevel = (this.registry.get("animLevel") as AnimLevel | undefined) ?? "full";
     this.attractTime = 0;
-    this.lastZoneLabel = "星光庭院";
+    this.lastZoneLabel = tierMeta.zoneSignposts[1];
+    this.signpostTexts = [];
 
     const w = this.scale.width;
     const h = this.scale.height;
@@ -187,7 +212,7 @@ export class WorldMapScene extends Phaser.Scene {
       bridge.toReact.emit("character-voice", { speaker: "fox", mood: "greet" });
       pet.playHappyJump();
       const head = pet.getHeadTopWorld();
-      spawnComicBubble(this, head.x, head.y - 6, "走吧，去寻回失窃的星语书页！", {
+      spawnComicBubble(this, head.x, head.y - 6, AGE_TIER_META[this.ageTier].entryGreeting, {
         borderColor: 0xfbbf24,
         depth: 35,
       });
@@ -236,16 +261,29 @@ export class WorldMapScene extends Phaser.Scene {
         if (weakWords) this.registry.set("weakWords", weakWords);
         if (scene === "bee") this.enterBattleScene("BeeEncounterScene");
         if (scene === "nag") this.enterBattleScene("NagBubbleScene");
+        if (scene === "rebuttal") this.enterBattleScene("RebuttalDuelScene");
       }),
       bridge.toPhaser.on("set-campaign-state", ({ currentStageKey, currentStageTitle, currentAnchor, clearedCount, totalCount, ageTier, overworldUnlocked }) => {
+        this.ageTier = ageTier;
         this.currentStageKey = currentStageKey;
         this.currentStageTitle = currentStageTitle;
         this.currentAnchor = currentAnchor;
         this.clearedCount = clearedCount;
         this.overworldUnlocked = overworldUnlocked ?? clearedCount > 0;
-        if (currentStageKey) {
-          this.activeZoneStageKey = currentStageKey;
+
+        const tierStagesNow = getCampaignStagesForTier(ageTier);
+        const curStageDef = currentStageKey ? findCampaignStage(currentStageKey) : undefined;
+        const rightStageNow =
+          (curStageDef && curStageDef.kind !== "boss"
+            ? curStageDef
+            : tierStagesNow.find((s) => s.kind !== "boss")) ?? tierStagesNow[0];
+        if (rightStageNow) {
+          this.activeZoneStageKey = rightStageNow.key;
+          this.activeZoneKind = rightStageNow.kind;
+          this.activeZoneEnemyName = rightStageNow.enemyName;
+          this.activeZoneEnemyTexture = rightStageNow.enemyTexture;
         }
+        this.refreshSignpostLabels();
         this.registry.set("currentStageKey", currentStageKey);
         this.registry.set("currentStageTitle", currentStageTitle);
         this.registry.set("currentAnchor", currentAnchor);
@@ -428,14 +466,15 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private buildZoneSignposts() {
-    for (const post of ZONE_SIGNPOSTS) {
+    const labels = AGE_TIER_META[this.ageTier].zoneSignposts;
+    ZONE_RATIOS.forEach((post, idx) => {
       const sx = Math.round(this.worldW * post.ratio);
       const sy = this.groundY - 54;
       const g = this.add.container(sx, sy);
       g.setDepth(6);
 
       const label = this.add
-        .text(0, -8, `${post.icon} ${post.label}`, {
+        .text(0, -8, `${post.icon} ${labels[idx] ?? ""}`, {
           fontFamily: getGameFontFamily(),
           fontSize: "11px",
           fontStyle: "bold",
@@ -443,6 +482,7 @@ export class WorldMapScene extends Phaser.Scene {
           resolution: getDpr(),
         })
         .setOrigin(0.5);
+      this.signpostTexts.push(label);
 
       const sw = Math.max(88, Math.ceil(Math.max(label.width, label.getBounds().width)) + 22);
       const pole = this.add.graphics();
@@ -454,7 +494,17 @@ export class WorldMapScene extends Phaser.Scene {
       pole.strokeRoundedRect(-sw / 2, -20, sw, 24, 10);
 
       g.add([pole, label]);
-    }
+    });
+  }
+
+  private refreshSignpostLabels() {
+    const labels = AGE_TIER_META[this.ageTier].zoneSignposts;
+    this.signpostTexts.forEach((txt, idx) => {
+      const post = ZONE_RATIOS[idx];
+      if (post && labels[idx]) {
+        txt.setText(`${post.icon} ${labels[idx]}`);
+      }
+    });
   }
 
   private buildOverworldPortal(bridge: GameBridge, portalX: number) {
@@ -510,28 +560,30 @@ export class WorldMapScene extends Phaser.Scene {
     zone: {
       stageKey: string;
       title: string;
-      enemyTexture: "monster_bee" | "monster_nag";
+      enemyTexture: EnemyTextureKey;
       enemyName: string;
-      kind: "story" | "boss";
+      kind: CampaignStageKind;
       overworldUnlocked: boolean;
     },
   ) {
     this.activeZoneStageKey = zone.stageKey;
     this.activeZoneKind = zone.kind;
     this.activeZoneEnemyName = zone.enemyName;
+    this.activeZoneEnemyTexture = zone.enemyTexture;
     this.currentStageKey = zone.stageKey;
     this.currentStageTitle = zone.title;
     this.currentAnchor = "bee";
     this.overworldUnlocked = zone.overworldUnlocked;
 
     if (this.beeImg) {
-      this.beeImg.setTexture(zone.enemyTexture);
+      const texKey = this.textures.exists(zone.enemyTexture) ? zone.enemyTexture : "monster_bee";
+      this.beeImg.setTexture(texKey);
       this.beeImg.setScale(116 / Math.max(1, this.beeImg.height));
-      this.beeImg.setFlipX(zone.enemyTexture === "monster_bee");
+      this.beeImg.setFlipX(texKey === "monster_bee");
     }
     if (this.beeLabel) {
       this.beeLabel.setText(
-        `${zone.kind === "boss" ? "⚔" : "!"} ${zone.title.slice(0, 8)}`,
+        `${zone.kind === "boss" ? "⚔" : zone.kind === "rebuttal" ? "⚖" : "!"} ${zone.title.slice(0, 8)}`,
       );
     }
 
@@ -599,14 +651,15 @@ export class WorldMapScene extends Phaser.Scene {
   private updateZoneIndicator(bridge: GameBridge) {
     if (!this.pet || this.titleMode) return;
     const ratio = this.pet.container.x / Math.max(1, this.worldW);
+    const signs = AGE_TIER_META[this.ageTier].zoneSignposts;
     const zoneLabel =
       ratio < 0.27
-        ? "西境石桥"
+        ? signs[0]
         : ratio < 0.48
-          ? "星光庭院"
+          ? signs[1]
           : ratio < 0.68
-            ? "萤火花径"
-            : "东境秘林";
+            ? signs[2]
+            : signs[3];
     if (zoneLabel !== this.lastZoneLabel) {
       this.lastZoneLabel = zoneLabel;
       bridge.toReact.emit("zone-changed", { zoneLabel });
@@ -644,7 +697,7 @@ export class WorldMapScene extends Phaser.Scene {
         this.time.delayedCall(350, () => {
           if (!this.scene || this.titleMode || !this.pet) return;
           const head = this.pet.getHeadTopWorld();
-          spawnComicBubble(this, head.x, head.y - 6, "向东漫步林径，收集星屑找小嗡吧！", {
+          spawnComicBubble(this, head.x, head.y - 6, AGE_TIER_META[this.ageTier].entryGreeting, {
             borderColor: 0x38bdf8,
             duration: 2400,
           });
@@ -720,12 +773,15 @@ export class WorldMapScene extends Phaser.Scene {
     const beeShadow = this.add.ellipse(0, 12, 68, 16, 0x090d1f, 0.42);
     this.beeShadow = beeShadow;
 
-    const beeImg = this.add.image(0, -104, "monster_bee");
+    const rightTex = this.textures.exists(this.activeZoneEnemyTexture)
+      ? this.activeZoneEnemyTexture
+      : "monster_bee";
+    const beeImg = this.add.image(0, -104, rightTex);
     beeImg.setScale(108 / Math.max(1, beeImg.height));
-    beeImg.setFlipX(true);
+    beeImg.setFlipX(rightTex === "monster_bee");
     this.beeImg = beeImg;
 
-    // 失窃的发光金色书页（就在护蜜小嗡身侧）
+    // 失窃的发光金色书页（仅启蒙童话线显示）
     const pageProp = this.add.container(-44, -46);
     const pageGlow = this.add.circle(0, 0, 16, 0xfde047, 0.28);
     const pageCard = this.add.graphics();
@@ -745,7 +801,7 @@ export class WorldMapScene extends Phaser.Scene {
     });
     this.beePageProp = pageProp;
 
-    const badge = this.createQuestMarker("!", 0xfbbf24, "护蜜小嗡");
+    const badge = this.createQuestMarker("!", 0xfbbf24, "__RIGHT_NPC__");
     badge.setPosition(0, -172);
     this.beeBadge = badge;
 
@@ -906,11 +962,16 @@ export class WorldMapScene extends Phaser.Scene {
     groundRing.setStrokeStyle(2, 0xfb7185, 0.78);
     const nagShadow = this.add.ellipse(0, 12, 78, 18, 0x090d1f, 0.46);
 
-    const nagImg = this.add.image(0, -38, "monster_nag");
+    const bossStageDef = findCampaignStage(AGE_TIER_META[this.ageTier].bossStageKey);
+    const bossTex =
+      bossStageDef && this.textures.exists(bossStageDef.enemyTexture)
+        ? bossStageDef.enemyTexture
+        : "monster_nag";
+    const nagImg = this.add.image(0, -38, bossTex);
     nagImg.setScale(106 / Math.max(1, nagImg.height));
     this.nagImg = nagImg;
 
-    const badge = this.createQuestMarker("⚔", 0xf43f5e, "絮叨怪·阿糊");
+    const badge = this.createQuestMarker("⚔", 0xf43f5e, "__BOSS_NPC__");
     badge.setPosition(0, -106);
     this.nagBadge = badge;
 
@@ -945,13 +1006,40 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private syncStageVisibility(animateSpawn: boolean) {
+    const tierMeta = AGE_TIER_META[this.ageTier];
+    const bossStageDef = findCampaignStage(tierMeta.bossStageKey);
+
+    if (this.beeImg) {
+      const rightTex = this.textures.exists(this.activeZoneEnemyTexture)
+        ? this.activeZoneEnemyTexture
+        : "monster_bee";
+      if (this.beeImg.texture.key !== rightTex) {
+        this.beeImg.setTexture(rightTex);
+        this.beeImg.setScale(108 / Math.max(1, this.beeImg.height));
+        this.beeImg.setFlipX(rightTex === "monster_bee");
+      }
+    }
+
+    if (this.nagImg && bossStageDef) {
+      const bossTex = this.textures.exists(bossStageDef.enemyTexture)
+        ? bossStageDef.enemyTexture
+        : "monster_nag";
+      if (this.nagImg.texture.key !== bossTex) {
+        this.nagImg.setTexture(bossTex);
+        this.nagImg.setScale(106 / Math.max(1, this.nagImg.height));
+      }
+    }
+
     if (this.beeLabel) {
-      const beeTitle =
-        this.activeZoneStageKey !== "ch1_bee_meadow"
-          ? `${this.activeZoneKind === "boss" ? "⚔" : "!"} ${this.activeZoneEnemyName.slice(0, 6)}`
-          : this.clearedCount === 0 || this.currentAnchor === "bee"
-            ? "! 护蜜小嗡"
-            : "♥ 森林花园";
+      const prefix =
+        this.activeZoneKind === "boss"
+          ? "⚔"
+          : this.activeZoneKind === "rebuttal"
+            ? "⚖"
+            : this.clearedCount === 0 || this.currentAnchor === "bee"
+              ? "!"
+              : "✦";
+      const beeTitle = `${prefix} ${this.activeZoneEnemyName.slice(0, 7)}`;
       this.beeLabel.setText(beeTitle);
       if (this.beeBadgeBg) {
         const bw = Math.max(88, Math.ceil(Math.max(this.beeLabel.width, this.beeLabel.getBounds().width)) + 26);
@@ -959,14 +1047,14 @@ export class WorldMapScene extends Phaser.Scene {
       }
     }
     if (this.nagLabel) {
-      const nagTitle = "⚔ 絮叨怪";
+      const nagTitle = `⚔ ${(bossStageDef?.enemyName ?? "终极 BOSS").slice(0, 7)}`;
       this.nagLabel.setText(nagTitle);
       if (this.nagBadgeBg) {
         const nw = Math.max(88, Math.ceil(Math.max(this.nagLabel.width, this.nagLabel.getBounds().width)) + 26);
         this.redrawPillGraphics(this.nagBadgeBg, nw, 28, 0xfb7185);
       }
     }
-    this.beePageProp?.setVisible(!this.titleMode && this.storyStage === "act1_intro");
+    this.beePageProp?.setVisible(!this.titleMode && this.ageTier === "fairytale" && this.storyStage === "act1_intro");
     this.portalGroup?.setVisible(!this.titleMode && this.overworldUnlocked);
 
     const showShards = !this.titleMode;
@@ -1003,7 +1091,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.guidePillBg = bg;
 
     const txt = this.add
-      .text(0, 0, "护蜜小嗡 →", {
+      .text(0, 0, `${this.activeZoneEnemyName.slice(0, 6)} →`, {
         fontFamily: getGameFontFamily(),
         fontSize: "12px",
         fontStyle: "bold",
@@ -1134,16 +1222,20 @@ export class WorldMapScene extends Phaser.Scene {
   private walkToBeeAndTrigger(bridge: GameBridge) {
     if (this.titleMode || this.busyTransition || this.shardPromptOpen || !this.pet || !this.beeGroup) return;
     this.busyTransition = true;
+    const tierMeta = AGE_TIER_META[this.ageTier];
     const targetStageId =
       this.activeZoneStageKey ||
-      (this.currentAnchor === "bee" && this.currentStageKey ? this.currentStageKey : "ch1_bee_meadow");
-    const targetScene: "BeeEncounterScene" | "NagBubbleScene" =
-      this.activeZoneKind === "boss" && targetStageId !== "ch2_cp_riddle"
+      (this.currentAnchor === "bee" && this.currentStageKey ? this.currentStageKey : tierMeta.firstStageKey);
+    const stageDef = findCampaignStage(targetStageId);
+    const targetScene: "BeeEncounterScene" | "NagBubbleScene" | "RebuttalDuelScene" =
+      stageDef?.kind === "boss"
         ? "NagBubbleScene"
-        : "BeeEncounterScene";
+        : stageDef?.kind === "rebuttal"
+          ? "RebuttalDuelScene"
+          : "BeeEncounterScene";
     this.registry.set("stageId", targetStageId);
     this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
-    bridge.toReact.emit("play-sfx", { name: "beeBuzz" });
+    bridge.toReact.emit("play-sfx", { name: stageDef?.enemySpeaker === "nag" ? "nagLaunch" : "beeBuzz" });
 
     this.pet.walkTo(
       this.beeGroup.x - 86,
@@ -1151,7 +1243,7 @@ export class WorldMapScene extends Phaser.Scene {
       () => {
         this.pet?.setFacing("right");
         this.busyTransition = false;
-        if (this.storyStage === "act1_intro" && targetStageId === "ch1_bee_meadow") {
+        if (this.storyStage === "act1_intro" && targetStageId === tierMeta.firstStageKey) {
           bridge.toReact.emit("trigger-cutscene", { id: "bee_pre" });
         } else {
           this.enterBattleScene(targetScene);
@@ -1164,12 +1256,19 @@ export class WorldMapScene extends Phaser.Scene {
   private walkToNagAndTrigger(bridge: GameBridge) {
     if (this.titleMode || this.busyTransition || this.shardPromptOpen || !this.pet || !this.nagGroup || !this.nagGroup.visible) return;
     this.busyTransition = true;
+    const tierMeta = AGE_TIER_META[this.ageTier];
     const targetStageId =
       this.currentAnchor === "nag" && this.currentStageKey
         ? this.currentStageKey
-        : "ch1_nag_bridge";
+        : tierMeta.bossStageKey;
     this.registry.set("stageId", targetStageId);
-    const isStoryStage = targetStageId === "ch2_cp_riddle";
+    const stageDef = findCampaignStage(targetStageId);
+    const targetScene: "BeeEncounterScene" | "NagBubbleScene" | "RebuttalDuelScene" =
+      stageDef?.kind === "rebuttal"
+        ? "RebuttalDuelScene"
+        : stageDef?.kind === "story"
+          ? "BeeEncounterScene"
+          : "NagBubbleScene";
     this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
     bridge.toReact.emit("play-sfx", { name: "nagLaunch" });
 
@@ -1179,9 +1278,9 @@ export class WorldMapScene extends Phaser.Scene {
       () => {
         this.pet?.setFacing("left");
         this.busyTransition = false;
-        if (isStoryStage) {
-          this.enterBattleScene("BeeEncounterScene");
-        } else if (this.storyStage === "act2_ambush" && targetStageId === "ch1_nag_bridge") {
+        if (targetScene === "BeeEncounterScene" || targetScene === "RebuttalDuelScene") {
+          this.enterBattleScene(targetScene);
+        } else if (this.storyStage === "act2_ambush" && targetStageId === tierMeta.bossStageKey) {
           bridge.toReact.emit("trigger-cutscene", { id: "nag_pre" });
         } else {
           this.enterBattleScene("NagBubbleScene");
@@ -1219,7 +1318,7 @@ export class WorldMapScene extends Phaser.Scene {
     cam.pan(tx, ty, 520, "Sine.easeInOut", true);
   }
 
-  private enterBattleScene(sceneKey: "BeeEncounterScene" | "NagBubbleScene") {
+  private enterBattleScene(sceneKey: "BeeEncounterScene" | "NagBubbleScene" | "RebuttalDuelScene") {
     this.busyTransition = true;
     this.cameras.main.zoomTo(1.14, 260);
     this.cameras.main.fadeOut(260, 14, 15, 38);
@@ -1263,11 +1362,11 @@ export class WorldMapScene extends Phaser.Scene {
     const pill = this.add.graphics();
     this.redrawPillGraphics(pill, bw, 28, color);
 
-    if (label === "护蜜小嗡") {
+    if (label === "__RIGHT_NPC__") {
       this.beeLabel = txt;
       this.beeBadgeBg = pill;
     }
-    if (label === "絮叨怪·阿糊") {
+    if (label === "__BOSS_NPC__") {
       this.nagLabel = txt;
       this.nagBadgeBg = pill;
     }

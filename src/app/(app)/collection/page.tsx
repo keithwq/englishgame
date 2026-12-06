@@ -11,7 +11,7 @@ import {
 } from "@/game/campaign";
 import CodexClient, { type CodexBossItem, type CodexWorkItem } from "@/components/codex/CodexClient";
 
-export default async function CodexPage({
+export default async function CollectionPage({
   searchParams,
 }: {
   searchParams: Promise<{ open?: string; tab?: string }>;
@@ -37,7 +37,9 @@ export default async function CodexPage({
   const unlockedNodeSet = new Set(nodeRows.map((r) => r.nodeKey));
   const bossByKey = new Map(bossRows.map((b) => [b.bossKey, b.defeats]));
 
-  const works: CodexWorkItem[] = CAMPAIGN_STAGES.filter((s) => s.kind === "story").map((st) => ({
+  const works: CodexWorkItem[] = CAMPAIGN_STAGES.filter(
+    (s) => s.kind === "story" || s.kind === "rebuttal",
+  ).map((st) => ({
     nodeKey: st.key,
     ageTiers: st.ageTiers,
     exclusivityTag: st.exclusivityTag,

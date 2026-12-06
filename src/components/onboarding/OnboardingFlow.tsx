@@ -8,7 +8,12 @@ import {
   STARTER_SPECIES_KEYS,
   type PetSpeciesKey,
 } from "@/game/content/cosmetics";
-import { PLACEMENT_QUESTIONS, adventureMetaFor, recommendCourseCode } from "@/game/placement";
+import {
+  PLACEMENT_QUESTIONS,
+  adventureMetaFor,
+  recommendCourseCode,
+  type CourseCodeKey,
+} from "@/game/placement";
 import { speakDialogue } from "@/lib/characterAudio";
 import { getGameSettings, saveGameSettings, type VoiceLanguage } from "@/lib/gameSettings";
 import { playSfx } from "@/lib/sfx";
@@ -27,31 +32,31 @@ import { SwordIcon } from "@/components/game/GameIcons";
 
 const PROLOGUE_SLIDES = [
   {
-    era: "序幕 I · 星海钟楼",
-    title: "沉睡在书页间的星光",
-    enTitle: "Starlight Sleeping in the Pages",
-    text: "星海钟楼藏着《星语编年史》，每一句英文都是点亮夜空的星光。",
-    enText: "High atop the Starlight Clocktower rests the Starlight Chronicle. Every English sentence lights the night sky.",
+    era: "序幕 I · 星语编年史",
+    title: "四大分龄英语冒险世界",
+    enTitle: "Four Worlds Across Every Stage",
+    text: "从启蒙童话、初中校园循环，到高中悬疑法庭与雅思跨国峰会，每段年龄都有专属独立剧本。",
+    enText: "From fairytale woods and campus time loops to courtroom mysteries and global summits—every learner gets a dedicated story.",
     accent: "from-[#FFF3DA] to-[#FDE7BE]",
     art: "/game-art/bg-camp-night.png",
     emblem: "🦊",
   },
   {
-    era: "序幕 II · 深夜变故",
-    title: "失窃的两页星语",
-    enTitle: "Two Stolen Starlight Pages",
-    text: "今夜一阵邪风卷过钟楼，两页书页落入了护蜜小嗡与絮叨怪手中。",
-    enText: "Tonight a fierce wind swept past the Clocktower, carrying two pages to Honeyguard Bee and Nagster Ahu.",
+    era: "序幕 II · 真实语境交锋",
+    title: "识词、拼词与逻辑反驳对决",
+    enTitle: "Vocab, Spelling & Logical Rebuttals",
+    text: "在故事场景中唤醒词灵，用高频弹幕与高阶逻辑反驳战击破难点词，越战越稳。",
+    enText: "Master words through story scenes, fast-paced barrage duels, and high-level logical rebuttal battles.",
     accent: "from-[#FFE8E2] to-[#FFF1D6]",
-    art: "/game-art/monster-hastewasp.png",
+    art: "/game-art/v9/spirit-tribunal.svg",
     emblem: "⚡",
   },
   {
     era: "序幕 III · 契约时刻",
     title: "唤醒你的第一只语灵",
     enTitle: "Awaken Your First Lexipet",
-    text: "选一只懂你的语灵伙伴，把遗失的英文写回书页，冒险由此启程！",
-    enText: "Choose a Lexipet partner, write the lost English back into the pages, and begin Chapter One!",
+    text: "选一只契合的语灵伙伴并挑对教材课程，立刻开启专属于你的英文冒险主线！",
+    enText: "Choose a Lexipet partner and your target course to begin your tailored English campaign!",
     accent: "from-[#EAF4FF] to-[#FFF2D6]",
     art: "/game-art/v9/pet-fox.png",
     emblem: "🦊",
@@ -71,11 +76,18 @@ const PASSIVE_LABEL: Record<string, string> = {
   cat: "敌方蓄力减速",
 };
 
-const CHRONICLE_TRACK_META: Record<string, { title: string; band: string; hint: string }> = {
-  primary: { title: "🌙 启蒙绘本", band: "小学启蒙", hint: "温和节奏 · 萤火糖果桥" },
-  ket: { title: "⚔️ 星夜少年", band: "剑桥 KET", hint: "标准冒险 · 午夜钟楼" },
-  middle: { title: "🗝️ 钟楼进阶", band: "初中核心", hint: "迷雾谜题 · 钟楼回廊" },
-  high: { title: "🔮 星海推理", band: "高中进阶", hint: "高能辩论 · 礼堂裁决" },
+const CHRONICLE_TRACK_META: Record<CourseCodeKey, { title: string; band: string; hint: string }> = {
+  toddler: { title: "🧸 童话启蒙", band: "3-6岁", hint: "温和童话 · 萤火糖果桥" },
+  primary: { title: "🌙 绘本奇遇", band: "小学启蒙", hint: "启蒙童话 · 迷雾草甸" },
+  transition: { title: "🌉 衔接校园", band: "小升初", hint: "校园循环 · 午夜钟楼" },
+  middle: { title: "🗝️ 校园循环", band: "初中中考", hint: "宵禁潜行 · 毒舌监考官" },
+  high: { title: "🔮 悬案推理", band: "高中高考", hint: "现场取证 · 控辩反驳战" },
+  ket: { title: "⚔️ 学园怪谈", band: "剑桥 KET", hint: "早八钟楼 · 谜语回廊" },
+  pet: { title: "🛡️ 校园闯关", band: "剑桥 PET", hint: "B1 进阶 · 毒舌监考官" },
+  fce: { title: "👑 控辩推理", band: "剑桥 FCE", hint: "B2 推理 · 法庭反驳战" },
+  oxford: { title: "📚 绘本漫游", band: "牛津树", hint: "童话故事 · 萤火糖果桥" },
+  nce: { title: "📖 经典校园", band: "新概念", hint: "实用句型 · 校园时间线" },
+  ielts: { title: "✈️ 环球实战", band: "雅思核心", hint: "机场答辩 · 跨国谈判桌" },
 };
 
 export default function OnboardingFlow({
@@ -163,8 +175,9 @@ export default function OnboardingFlow({
 
   const activePet = starterPets.find((p) => p.key === species) ?? starterPets[0];
   const matchedCourse = courses.find((c) => c.code === selectedCode) ?? courses[0];
-  const matchedMeta = adventureMetaFor(matchedCourse?.code ?? selectedCode);
-  const matchedTrack = CHRONICLE_TRACK_META[matchedCourse?.code ?? selectedCode];
+  const matchedCode = (matchedCourse?.code ?? selectedCode) as CourseCodeKey;
+  const matchedMeta = adventureMetaFor(matchedCode);
+  const matchedTrack = CHRONICLE_TRACK_META[matchedCode];
 
   if (step === "prologue") {
     const slide = PROLOGUE_SLIDES[slideIdx];
@@ -551,10 +564,14 @@ export default function OnboardingFlow({
                   ✨ 帮我选难度
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div
+                className={`grid grid-cols-2 gap-2 overflow-y-auto pr-0.5 ${
+                  initialMode === "placement" ? "max-h-[54vh]" : "max-h-56"
+                }`}
+              >
                 {courses.map((c) => {
                   const meta = adventureMetaFor(c.code);
-                  const track = CHRONICLE_TRACK_META[c.code];
+                  const track = CHRONICLE_TRACK_META[c.code as CourseCodeKey];
                   const active = selectedCode === c.code;
                   return (
                     <button

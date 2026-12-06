@@ -1,13 +1,36 @@
 // 单一主线战役领域层：《语宠闯关 · 星语编年史》
-// 一条连续剧情主线，按分龄档位注入差异化难度节奏与专属关卡（无 React / Phaser / Prisma 依赖）
+// 四条完全独立分龄主线（启蒙童话 / 初中校园 / 高中推理 / 雅思环球实战），按教材词阶注入差异化题目与玩法（无 React / Phaser / Prisma 依赖）
 
-export type AgeTier = "fairytale" | "campus" | "youth";
+import {
+  CP_HALLWAY_BEATS,
+  CP_PROCTOR_WAVES,
+  GL_AIRPORT_BEATS,
+  GL_REBUTTAL_ROUNDS,
+  GL_SEMINAR_BEATS,
+  GL_SUMMIT_WAVES,
+  YT_CRIME_SCENE_BEATS,
+  YT_REBUTTAL_ROUNDS,
+  type RebuttalRoundRaw,
+} from "./content/tierCampaignData";
+
+export type AgeTier = "fairytale" | "campus" | "youth" | "global";
 export type AgeModePref = "auto" | AgeTier;
 export type LevelCode = "primary" | "ket" | "middle" | "high";
 export type LevelBand = LevelCode;
-export type CampaignStageKind = "story" | "boss";
+export type CampaignStageKind = "story" | "rebuttal" | "boss";
 export type NpcAnchor = "bee" | "nag";
-export type EnemyTextureKey = "monster_bee" | "monster_nag";
+export type EnemyTextureKey =
+  | "monster_bee"
+  | "monster_nag"
+  | "boss_cat"
+  | "boss_teacher"
+  | "boss_principal"
+  | "boss_examiner"
+  | "spirit_firefly"
+  | "spirit_clock"
+  | "spirit_riddle"
+  | "spirit_cipher"
+  | "spirit_tribunal";
 
 export type BeeBeatMode = "cast" | "spell";
 
@@ -44,6 +67,25 @@ export type NagWave = {
   speed: number;
 };
 
+export type RebuttalRound = {
+  roundIndex: number;
+  id: string;
+  tag: string;
+  opponentBubble: string;
+  opponentBubbleEn: string;
+  claimEn: string;
+  claimZh: string;
+  flawHint: string;
+  counterEn: string;
+  counterZh: string;
+  targetWord: string;
+  phonetic: string;
+  meaning: string;
+  verdictZh: string;
+  options: string[];
+  timeLimitMs: number;
+};
+
 export type WeakWordSeed = {
   word: string;
   meaning: string;
@@ -58,6 +100,16 @@ export type AgeDifficultyProfile = {
   workLabel: string;
   desc: string;
   difficultyLabel: string;
+  chapterCode: string;
+  chapterTitle: string;
+  chapterSubtitle: string;
+  chapterIntro: string;
+  worldTitle: string;
+  firstStageKey: string;
+  bossStageKey: string;
+  victoryHeadline: string;
+  entryGreeting: string;
+  zoneSignposts: readonly [string, string, string, string];
   chargeSpeedMult: number;
   castBeatCount: number;
   nagSpeedMult: number;
@@ -67,53 +119,130 @@ export const AGE_TIER_META: Record<AgeTier, AgeDifficultyProfile> = {
   fairytale: {
     key: "fairytale",
     name: "启蒙童话",
-    badge: "低幼童话绘本风",
+    badge: "童话绘本风",
     workLabel: "双语有声童话绘本",
-    desc: "温和节奏 + 萤火糖果桥专属关，专注鼓励与听读绘本",
+    desc: "温和节奏 + 萤火糖果桥与失窃书页，专注鼓励与听读绘本",
     difficultyLabel: "温和启蒙",
+    chapterCode: "CHAPTER I",
+    chapterTitle: "第一章 · 失窃的星语书页",
+    chapterSubtitle: "月夜花园寻回散落的星光书页",
+    chapterIntro: "夜风吹散了月亮钟楼的《星语编年史》，快去和护蜜小嗡、萤火守卫解开误会，夺回童话书页！",
+    worldTitle: "萤火童话星图",
+    firstStageKey: "ch1_bee_meadow",
+    bossStageKey: "ch1_nag_bridge",
+    victoryHeadline: "太棒了，书页归位！",
+    entryGreeting: "向东漫步林径，收集星屑找小嗡吧！",
+    zoneSignposts: ["西境石桥", "星光庭院", "萤火花径", "东境秘林"],
     chargeSpeedMult: 0.78,
     castBeatCount: 3,
     nagSpeedMult: 0.82,
   },
   campus: {
     key: "campus",
-    name: "少年吐槽",
-    badge: "星夜吐槽短剧风",
-    workLabel: "星夜吐槽短剧",
-    desc: "标准节奏 + 午夜钟楼/谜语回廊专属关，吐槽校园日常",
-    difficultyLabel: "标准冒险",
+    name: "初中校园",
+    badge: "校园时间循环风",
+    workLabel: "午夜学园怪谈手帐",
+    desc: "标准节奏 + 早八冲刺、宵禁潜行、谜语回廊与毒舌监考官",
+    difficultyLabel: "标准校园",
+    chapterCode: "ACT I",
+    chapterTitle: "第一幕 · 逃离早八时间循环",
+    chapterSubtitle: "打破午夜钟楼与月考的无限循环",
+    chapterIntro: "闹钟把整座学园困在了周一早八前夕——冲破拖延时钟蜂、宵禁查寝猫与毒舌监考官的重重关卡！",
+    worldTitle: "午夜学园探索图",
+    firstStageKey: "ch1_cp_clocktower",
+    bossStageKey: "ch2_cp_proctor",
+    victoryHeadline: "循环打破，满分通关！",
+    entryGreeting: "顺着教学楼往前走，赶在早八打铃前冲破时钟封印！",
+    zoneSignposts: ["考场正门", "钟楼中庭", "宵禁走廊", "午夜教室"],
     chargeSpeedMult: 1.0,
     castBeatCount: 2,
     nagSpeedMult: 1.0,
   },
   youth: {
     key: "youth",
-    name: "青春进阶",
-    badge: "学院推理辩论风",
-    workLabel: "星海推理手帐",
-    desc: "进阶挑战 + 暗码推演/辩论裁决专属关，更高拼词比例",
-    difficultyLabel: "进阶挑战",
-    chargeSpeedMult: 1.18,
+    name: "高中推理",
+    badge: "悬疑法庭推理风",
+    workLabel: "星海悬案推理手帐",
+    desc: "进阶挑战 + 现场勘查、暗码推演、逻辑反驳战与礼堂裁决",
+    difficultyLabel: "高阶推理",
+    chapterCode: "CASE 01",
+    chapterTitle: "档案 01 · 停摆钟楼悬案",
+    chapterSubtitle: "现场取证、暗码破译与法庭控辩交锋",
+    chapterIntro: "正午钟楼骤然停摆、档案馆记录遭篡改——搜集物证拆穿伪证，在星海法庭上用精准英文逻辑反驳！",
+    worldTitle: "悬案推理调查图",
+    firstStageKey: "ch1_yt_crime_scene",
+    bossStageKey: "ch2_yt_tribunal",
+    victoryHeadline: "证词成立，悬案告破！",
+    entryGreeting: "前往东侧档案馆勘查现场，搜集第一份物证！",
+    zoneSignposts: ["星海礼堂", "档案大厅", "暗码长廊", "悬案现场"],
+    chargeSpeedMult: 1.15,
     castBeatCount: 1,
-    nagSpeedMult: 1.18,
+    nagSpeedMult: 1.15,
+  },
+  global: {
+    key: "global",
+    name: "环球实战",
+    badge: "雅思学术与跨国实战",
+    workLabel: "环球学术与谈判实录",
+    desc: "实战高阶 + 国际机场交涉、论文开题答辩、商业反驳与峰会评审",
+    difficultyLabel: "雅思实战",
+    chapterCode: "MISSION 01",
+    chapterTitle: "任务 01 · 跨国峰会与答辩",
+    chapterSubtitle: "国际枢纽通关、学术质询与商业谈判交锋",
+    chapterIntro: "从国际机场转机应急到海外研讨会论文答辩，再到跨国圆桌谈判——用地道精准的雅思核心词稳控全场！",
+    worldTitle: "环球实战航线图",
+    firstStageKey: "ch1_gl_airport",
+    bossStageKey: "ch2_gl_summit",
+    victoryHeadline: "立场稳健，圆满通关！",
+    entryGreeting: "前往国际枢纽柜台，开启第一场全真英语实战交涉！",
+    zoneSignposts: ["峰会主厅", "国际航站", "研讨大厅", "谈判圆桌"],
+    chargeSpeedMult: 1.22,
+    castBeatCount: 1,
+    nagSpeedMult: 1.22,
   },
 };
 
 export function toLevelCode(code: string): LevelCode {
-  if (code === "primary" || code === "ket" || code === "middle" || code === "high") {
-    return code;
+  if (code === "toddler" || code === "primary" || code === "oxford") {
+    return "primary";
+  }
+  if (code === "transition" || code === "ket" || code === "nce") {
+    return "ket";
+  }
+  if (code === "middle" || code === "pet") {
+    return "middle";
+  }
+  if (code === "high" || code === "fce" || code === "ielts") {
+    return "high";
   }
   return "ket";
 }
 
 export const normalizeLevelBand = toLevelCode;
 
+export function toBossWaveBand(courseCode: string): "basic" | "advanced" {
+  const lvl = toLevelCode(courseCode);
+  return lvl === "middle" || lvl === "high" ? "advanced" : "basic";
+}
+
 export function resolveAgeTier(courseCode: string, ageMode?: string | null): AgeTier {
-  if (ageMode === "fairytale" || ageMode === "campus" || ageMode === "youth") {
+  if (
+    ageMode === "fairytale" ||
+    ageMode === "campus" ||
+    ageMode === "youth" ||
+    ageMode === "global"
+  ) {
     return ageMode;
   }
-  if (courseCode === "primary") return "fairytale";
-  if (courseCode === "high") return "youth";
+  if (courseCode === "toddler" || courseCode === "primary" || courseCode === "oxford") {
+    return "fairytale";
+  }
+  if (courseCode === "high" || courseCode === "fce") {
+    return "youth";
+  }
+  if (courseCode === "ielts") {
+    return "global";
+  }
   return "campus";
 }
 
@@ -141,23 +270,47 @@ export const CAMPAIGN_BOSSES: Record<string, CampaignBossDef> = {
     title: "石桥碎碎念守卫",
     image: "/game-art/monster-confusling.png",
     mechanicName: "反向唠叨弹幕战",
-    introQuote: "哼哼！最后一页书页归我啦！先听完我的一百句催眠唠叨再说！",
+    introQuote: "哼哼！最后一页童话书页归我啦！先听完我的一百句催眠唠叨再说！",
     defeatQuote: "呜呜……你的英文接梗弹幕比我还快，书页还给你，我先撤啦！",
     roastBio: "盘踞在星光石桥的紫色大胖子，最爱念叨「作业写了吗」「早餐凉了」，只有精准英文反击才能堵住它的嘴。",
     coinReward: 55,
     replayStageKey: "ch1_nag_bridge",
   },
+  boss_proctor: {
+    key: "boss_proctor",
+    name: "毒舌监考官",
+    title: "午夜考场终极守门人",
+    image: "/game-art/v9/boss-teacher.svg",
+    mechanicName: "考场限时弹幕反击战",
+    introQuote: "离交卷只剩最后十分钟！连规则和关键词都拼不对，可别想走出早八时间循环！",
+    defeatQuote: "零失误交卷、审题滴水不漏——不错，这个月考循环被你亲手打破了！",
+    roastBio: "坐镇午夜考场的严厉监考老师，最擅长用“粗心扣分”“审题失误”狂轰滥炸，只有稳准狠拼出对策词才能赢得表扬。",
+    coinReward: 65,
+    replayStageKey: "ch2_cp_proctor",
+  },
   boss_tribunal: {
     key: "boss_tribunal",
     name: "回声裁决者",
-    title: "星海礼堂首席考官",
-    image: "/game-art/monster-confusling.png",
-    mechanicName: "高能逻辑反击战",
-    introQuote: "秒表已经按下。别用机械模板来敷衍我，用精准的逻辑词弹说服全场！",
-    defeatQuote: "论据扎实、反应果断——礼堂的星辉属于真正思考的冒险者！",
-    roastBio: "仅在青春进阶终章现身的高阶考官，会把所有模糊的词汇逻辑当场驳回。",
+    title: "星海法庭首席法官",
+    image: "/game-art/v9/spirit-tribunal.svg",
+    mechanicName: "高能逻辑弹幕裁决战",
+    introQuote: "秒表已经按下。别用含糊臆断来敷衍本庭，用精准的逻辑词弹说服全场！",
+    defeatQuote: "论据扎实、证据链严密——星海法庭宣告：停摆悬案真相大白！",
+    roastBio: "仅在高中推理终章现身的高阶裁决官，会把所有模糊的词汇逻辑当场驳回。",
     coinReward: 75,
     replayStageKey: "ch2_yt_tribunal",
+  },
+  boss_summit: {
+    key: "boss_summit",
+    name: "峰会首席评审",
+    title: "跨国峰会终审主席",
+    image: "/game-art/v9/boss-examiner.svg",
+    mechanicName: "国际议题快反交锋战",
+    introQuote: "欢迎来到全球政策终审台！请在高压倒计时下给出最具说服力的专业英文回应。",
+    defeatQuote: "视野宏阔、措辞地道而有分寸——这份国际提案获得全体席位认可！",
+    roastBio: "执掌跨国峰会与雅思高分评定的资深主考，擅长用宏观议题与严苛追问考验选手的临场反应。",
+    coinReward: 85,
+    replayStageKey: "ch2_gl_summit",
   },
 };
 
@@ -218,6 +371,7 @@ export type CampaignStageDef = {
   grammarCount: number;
   beats?: BeatRaw[];
   bossWaves?: Record<"basic" | "advanced", WaveRaw[]>;
+  rebuttalRounds?: RebuttalRoundRaw[];
 };
 
 const BEE_MEADOW_BEATS: BeatRaw[] = [
@@ -574,13 +728,14 @@ const YT_TRIBUNAL_WAVES: Record<"basic" | "advanced", WaveRaw[]> = {
 };
 
 export const CAMPAIGN_STAGES: CampaignStageDef[] = [
+  // === 1. 启蒙童话线（fairytale · 3 关）===
   {
     key: "ch1_bee_meadow",
     title: "林间初遇护蜜小嗡",
-    subtitle: "第一章 第 1 幕 · 寻回第一页星语书页",
-    chapterTag: "第一章 · 第 1 幕",
-    exclusivityTag: "共同主线",
-    ageTiers: ["fairytale", "campus", "youth"],
+    subtitle: "第一章 第 1 幕 · 寻回第一页童话书页",
+    chapterTag: "启蒙童话 · 第 1 关",
+    exclusivityTag: "童话主线",
+    ageTiers: ["fairytale"],
     kind: "story",
     npcAnchor: "bee",
     enemyTexture: "monster_bee",
@@ -603,13 +758,13 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
   {
     key: "ch1_ft_firefly",
     title: "萤火糖果桥",
-    subtitle: "启蒙童话专属 · 点亮夜色溪流上的暖光灯笼",
-    chapterTag: "第一章 · 童话支线",
-    exclusivityTag: "启蒙专属",
+    subtitle: "第一章 第 2 幕 · 点亮夜色溪流上的暖光灯笼",
+    chapterTag: "启蒙童话 · 第 2 关",
+    exclusivityTag: "童话主线",
     ageTiers: ["fairytale"],
     kind: "story",
     npcAnchor: "bee",
-    enemyTexture: "monster_bee",
+    enemyTexture: "spirit_firefly",
     enemyName: "萤火灯守卫",
     enemySpeaker: "bee",
     enemyHitLines: [
@@ -627,64 +782,12 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
     beats: FT_FIREFLY_BEATS,
   },
   {
-    key: "ch1_cp_clocktower",
-    title: "午夜作业钟楼",
-    subtitle: "少年吐槽专属 · 逃离闹钟封印与早八冲刺",
-    chapterTag: "第一章 · 校园插曲",
-    exclusivityTag: "少年专属",
-    ageTiers: ["campus"],
-    kind: "story",
-    npcAnchor: "bee",
-    enemyTexture: "monster_bee",
-    enemyName: "拖延时钟蜂",
-    enemySpeaker: "bee",
-    enemyHitLines: [
-      { zh: "嘀嗒！居然被你赶在打铃前救回来了！", en: "Tick-tock! You actually beat the timer!" },
-      { zh: "啧，手脚还挺麻利嘛！", en: "Tch, quicker on your feet than I thought!" },
-      { zh: "别得意，我的闹钟还会再响的！", en: "Don't celebrate yet—my alarm isn't done!" },
-    ],
-    enemyMissLine: { zh: "哈哈！动作太慢，被闹钟追上啦！", en: "Haha! Too slow—the alarm caught up to you!" },
-    enemyVictoryLine: { zh: "嘀嗒停！算你准时过关啦！", en: "Time's up—fine, you made it on time!" },
-    coinReward: 45,
-    learningGoal: "掌握校园早八、作业抢救与冲刺动作用词，流畅衔接时间先后句式",
-    challengePoint: "敌方蓄力节拍更快，需要分辨形近校园词汇（homework/housework 等）",
-    grammarFocus: "让步状语（despite / notwithstanding）· 时间介词 before 引导从句",
-    grammarCount: 2,
-    beats: CP_CLOCKTOWER_BEATS,
-  },
-  {
-    key: "ch1_yt_cipher",
-    title: "钟楼暗码推演",
-    subtitle: "青春进阶专属 · 拆穿停摆钟楼的时间谜局",
-    chapterTag: "第一章 · 推理插曲",
-    exclusivityTag: "青春专属",
-    ageTiers: ["youth"],
-    kind: "story",
-    npcAnchor: "bee",
-    enemyTexture: "monster_bee",
-    enemyName: "暗码守望者",
-    enemySpeaker: "nag",
-    enemyHitLines: [
-      { zh: "唔……居然抓住了这道暗码的关键！", en: "Hmm... you cracked that cipher cleanly!" },
-      { zh: "推理毫无破绽，继续下一环！", en: "Air-tight logic. Let's see you handle the next clue!" },
-      { zh: "有点本事，这层迷雾被你拨开了！", en: "Impressive—you saw right through the fog!" },
-    ],
-    enemyMissLine: { zh: "推论有误！再仔细审视线索！", en: "Flawed deduction! Re-examine the clues!" },
-    enemyVictoryLine: { zh: "真相无懈可击，塔楼向你致敬。", en: "Your logic is undeniable. The tower bows to truth." },
-    coinReward: 50,
-    learningGoal: "精通推理取证、对比分析与逻辑反驳高频词，读懂长难复合从句",
-    challengePoint: "大量高阶拼写长词（mysteriously/indispensable）且留白洞数增加",
-    grammarFocus: "让步状语从句 · 分词短语作状语 · 方式状语从句",
-    grammarCount: 3,
-    beats: YT_CIPHER_BEATS,
-  },
-  {
     key: "ch1_nag_bridge",
     title: "石桥反击絮叨怪",
-    subtitle: "第一章 决战 · 用同义词弹幕夺回第二页书页",
-    chapterTag: "第一章 · 决战 BOSS",
-    exclusivityTag: "主线 BOSS",
-    ageTiers: ["fairytale", "campus", "youth"],
+    subtitle: "启蒙终战 · 用同义词弹幕夺回第二页童话书页",
+    chapterTag: "启蒙童话 · 终战 BOSS",
+    exclusivityTag: "童话 BOSS",
+    ageTiers: ["fairytale"],
     kind: "boss",
     npcAnchor: "nag",
     enemyTexture: "monster_nag",
@@ -705,16 +808,70 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
     grammarCount: 2,
     bossWaves: NAG_BRIDGE_WAVES,
   },
+
+  // === 2. 初中校园时间循环线（campus · 4 关）===
+  {
+    key: "ch1_cp_clocktower",
+    title: "午夜作业钟楼",
+    subtitle: "第一幕 · 逃离闹钟封印与早八冲刺",
+    chapterTag: "校园循环 · 第 1 关",
+    exclusivityTag: "初中主线",
+    ageTiers: ["campus"],
+    kind: "story",
+    npcAnchor: "bee",
+    enemyTexture: "spirit_clock",
+    enemyName: "拖延时钟蜂",
+    enemySpeaker: "bee",
+    enemyHitLines: [
+      { zh: "嘀嗒！居然被你赶在打铃前救回来了！", en: "Tick-tock! You actually beat the timer!" },
+      { zh: "啧，手脚还挺麻利嘛！", en: "Tch, quicker on your feet than I thought!" },
+      { zh: "别得意，我的闹钟还会再响的！", en: "Don't celebrate yet—my alarm isn't done!" },
+    ],
+    enemyMissLine: { zh: "哈哈！动作太慢，被闹钟追上啦！", en: "Haha! Too slow—the alarm caught up to you!" },
+    enemyVictoryLine: { zh: "嘀嗒停！算你准时过关啦！", en: "Time's up—fine, you made it on time!" },
+    coinReward: 50,
+    learningGoal: "掌握校园早八、作业抢救与冲刺动作用词，流畅衔接时间先后句式",
+    challengePoint: "敌方蓄力节拍更快，需要分辨形近校园词汇（homework/housework 等）",
+    grammarFocus: "让步状语（despite / notwithstanding）· 时间介词 before 引导从句",
+    grammarCount: 2,
+    beats: CP_CLOCKTOWER_BEATS,
+  },
+  {
+    key: "ch1_cp_hallway",
+    title: "走廊宵禁潜行",
+    subtitle: "第二幕 · 躲避手电巡逻与值日证核验",
+    chapterTag: "校园循环 · 第 2 关",
+    exclusivityTag: "初中主线",
+    ageTiers: ["campus"],
+    kind: "story",
+    npcAnchor: "bee",
+    enemyTexture: "boss_cat",
+    enemyName: "查寝橘猫",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "喵？！居然连值日通行证都能答得头头是道！", en: "Meow?! Your duty-pass explanation actually holds up!" },
+      { zh: "耳力不错嘛，手电光都没扫到你！", en: "Sharp instincts—you slipped right past my flashlight!" },
+      { zh: "好吧，走廊通行核验通过！", en: "Alright, hallway clearance approved!" },
+    ],
+    enemyMissLine: { zh: "喵呜！照到你啦，这词可不对！", en: "Caught in the beam! That's the wrong word!" },
+    enemyVictoryLine: { zh: "证件齐全，放你去考场门前报到，喵！", en: "Pass verified—head straight to the test hall, meow!" },
+    coinReward: 55,
+    learningGoal: "掌握校园宵禁、潜行躲避与通行许可词汇，熟练运用时间与目的状语",
+    challengePoint: "在快速巡逻节拍下区分 hide/dodge/evade 等近义动作表达",
+    grammarFocus: "方式与目的状语（to dodge / to verify）· 倒装与过去进行描述",
+    grammarCount: 2,
+    beats: CP_HALLWAY_BEATS,
+  },
   {
     key: "ch2_cp_riddle",
     title: "钟楼谜语回廊",
-    subtitle: "少年吐槽终章 · 拆解老校长的隐藏脑筋急转弯",
-    chapterTag: "第二章 · 校园终章",
-    exclusivityTag: "高阶专属",
+    subtitle: "第三幕 · 拆解老校长的隐藏脑筋急转弯",
+    chapterTag: "校园循环 · 第 3 关",
+    exclusivityTag: "初中主线",
     ageTiers: ["campus"],
     kind: "story",
-    npcAnchor: "nag",
-    enemyTexture: "monster_nag",
+    npcAnchor: "bee",
+    enemyTexture: "spirit_riddle",
     enemyName: "钟楼谜语怪",
     enemySpeaker: "nag",
     enemyHitLines: [
@@ -723,7 +880,7 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
       { zh: "妙啊！橡木门后的机关响起来了！", en: "Brilliant! The clockwork lock just clicked open!" },
     ],
     enemyMissLine: { zh: "嘻嘻，答错喽，谜面再读一遍吧！", en: "Hehe, wrong guess—read my riddle closer!" },
-    enemyVictoryLine: { zh: "好一个聪明的挑战者，这关算你赢啦！", en: "What a sharp mind—you win this hall!" },
+    enemyVictoryLine: { zh: "好一个聪明的挑战者，考场大门为你开启！", en: "What a sharp mind—the test hall doors are open!" },
     coinReward: 60,
     castBeatCountOverride: 1,
     learningGoal: "拓展谜题推演与心情自信表达，高比例完整拼写巩固长词拼读记忆",
@@ -733,15 +890,122 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
     beats: CP_RIDDLE_BEATS,
   },
   {
+    key: "ch2_cp_proctor",
+    title: "毒舌监考官",
+    subtitle: "校园终战 · 打破无限月考循环的高能反击战",
+    chapterTag: "校园循环 · 终战 BOSS",
+    exclusivityTag: "初中 BOSS",
+    ageTiers: ["campus"],
+    kind: "boss",
+    npcAnchor: "nag",
+    enemyTexture: "boss_teacher",
+    enemyName: "毒舌监考官",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "哼，这次审题倒是挺稳的嘛！", en: "Hmph, surprisingly careful reading this time!" },
+      { zh: "不错，干扰陷阱居然没骗到你！", en: "Impressive—you dodged every trap choice!" },
+      { zh: "啧，草稿和核对都无懈可击……", en: "Tch, spotless drafting and verification..." },
+    ],
+    enemyMissLine: { zh: "粗心扣分！再看清题干！", en: "Careless slip! Read the prompt again!" },
+    enemyVictoryLine: { zh: "满分通过！早八时间循环彻底解除！", en: "Full marks! The endless exam loop is broken!" },
+    bossKey: "boss_proctor",
+    coinReward: 65,
+    learningGoal: "掌握校园备考、审题核对与薄弱错词快反能力，全面突破中考高频词",
+    challengePoint: "快节奏弹幕 + 个人薄弱词优先回流校验，零容错抢分",
+    grammarFocus: "考场指令祈使句 · 动词与抽象名词精准对应",
+    grammarCount: 2,
+    bossWaves: CP_PROCTOR_WAVES,
+  },
+
+  // === 3. 高中悬疑法庭推理线（youth · 4 关，含逻辑反驳战）===
+  {
+    key: "ch1_yt_crime_scene",
+    title: "停摆现场勘查",
+    subtitle: "档案 01 第 1 幕 · 档案馆取证与拆穿伪造口供",
+    chapterTag: "悬案推理 · 第 1 关",
+    exclusivityTag: "高中主线",
+    ageTiers: ["youth"],
+    kind: "story",
+    npcAnchor: "bee",
+    enemyTexture: "boss_principal",
+    enemyName: "档案室证人",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "什么……连门禁断电的时间差都被你看穿了？", en: "What... you caught the three-minute blackout discrepancy?" },
+      { zh: "冷静……这件物证确实很棘手。", en: "Easy... that physical exhibit is hard to explain away." },
+      { zh: "行吧，暗号档案的线索交给你了！", en: "Fine, take the cipher archive lead." },
+    ],
+    enemyMissLine: { zh: "证词毫无破绽，你找错重点了！", en: "My account holds up—you missed the real clue!" },
+    enemyVictoryLine: { zh: "好吧，那枚加密硬盘指向钟楼暗码长廊！", en: "Alright—that encrypted drive points to the Cipher Gallery!" },
+    coinReward: 55,
+    learningGoal: "精通现场勘查、证词比对与物证推理词汇，精准把握复杂从句逻辑",
+    challengePoint: "高频辨析 discrepancy/alibi/decisive 等高阶推理词汇",
+    grammarFocus: "定语从句（that proved decisive）· 非谓语分词 · 被动语态",
+    grammarCount: 3,
+    beats: YT_CRIME_SCENE_BEATS,
+  },
+  {
+    key: "ch1_yt_cipher",
+    title: "钟楼暗码推演",
+    subtitle: "档案 01 第 2 幕 · 拆穿停摆钟楼的时间谜局",
+    chapterTag: "悬案推理 · 第 2 关",
+    exclusivityTag: "高中主线",
+    ageTiers: ["youth"],
+    kind: "story",
+    npcAnchor: "bee",
+    enemyTexture: "spirit_cipher",
+    enemyName: "暗码守望者",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "唔……居然抓住了这道暗码的关键！", en: "Hmm... you cracked that cipher cleanly!" },
+      { zh: "推理毫无破绽，继续下一环！", en: "Air-tight logic. Let's see you handle the next clue!" },
+      { zh: "有点本事，这层迷雾被你拨开了！", en: "Impressive—you saw right through the fog!" },
+    ],
+    enemyMissLine: { zh: "推论有误！再仔细审视线索！", en: "Flawed deduction! Re-examine the clues!" },
+    enemyVictoryLine: { zh: "真相无懈可击，控辩席的大门已打开。", en: "Your logic is undeniable. Step up to the tribunal floor." },
+    coinReward: 60,
+    learningGoal: "精通推理取证、对比分析与逻辑反驳高频词，读懂长难复合从句",
+    challengePoint: "大量高阶拼写长词（mysteriously/indispensable）且留白洞数增加",
+    grammarFocus: "让步状语从句 · 分词短语作状语 · 方式状语从句",
+    grammarCount: 3,
+    beats: YT_CIPHER_BEATS,
+  },
+  {
+    key: "ch2_yt_rebuttal",
+    title: "控辩交锋·证词破局",
+    subtitle: "专属逻辑反驳战 · 在语境对决中拆穿控方谬误",
+    chapterTag: "悬案推理 · 第 3 关",
+    exclusivityTag: "逻辑反驳战",
+    ageTiers: ["youth"],
+    kind: "rebuttal",
+    npcAnchor: "bee",
+    enemyTexture: "boss_examiner",
+    enemyName: "控方辩手·维克",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "异议居然成立？！这词选得太毒辣了！", en: "Objection sustained?! That diction cut straight through!" },
+      { zh: "好一个逻辑反杀，控方论据动摇了！", en: "Sharp rebuttal—our premise is shaking!" },
+      { zh: "证据链无懈可击，算你扳回一局！", en: "Ironclad reasoning—you turned this cross-examination around!" },
+    ],
+    enemyMissLine: { zh: "驳回！你的反驳词汇并不契合当前语境！", en: "Overruled! That word misses the logical flaw!" },
+    enemyVictoryLine: { zh: "控方败服，去直面回声裁决者的终审吧！", en: "Prosecution yields—face the Echo Tribunal's final hearing!" },
+    coinReward: 70,
+    learningGoal: "掌握高中/FCE 核心辩论动词与逻辑形容词，精准识别形近词语义边界",
+    challengePoint: "限时读懂英文论点漏洞，从 4 个高混淆学术词中选出唯一精准反驳词",
+    grammarFocus: "主谓逻辑搭配 · 否定前缀形容词 · 学术动词精准辨析",
+    grammarCount: 3,
+    rebuttalRounds: YT_REBUTTAL_ROUNDS,
+  },
+  {
     key: "ch2_yt_tribunal",
     title: "星海礼堂裁决战",
-    subtitle: "青春进阶终战 · 在秒表倒计时下正面交锋",
-    chapterTag: "第二章 · 终极 BOSS",
-    exclusivityTag: "高龄终战",
+    subtitle: "悬案终战 · 在秒表倒计时下正面交锋",
+    chapterTag: "悬案推理 · 终极 BOSS",
+    exclusivityTag: "高中 BOSS",
     ageTiers: ["youth"],
     kind: "boss",
     npcAnchor: "nag",
-    enemyTexture: "monster_nag",
+    enemyTexture: "spirit_tribunal",
     enemyName: "回声裁决者",
     enemySpeaker: "nag",
     enemyHitLines: [
@@ -750,14 +1014,121 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
       { zh: "漂亮！礼堂的回声为你而鸣！", en: "Splendid! The tribunal echoes in your favor!" },
     ],
     enemyMissLine: { zh: "立论站不住脚！", en: "Your argument fails!" },
-    enemyVictoryLine: { zh: "论据无懈可击，星海礼堂认可你的裁决！", en: "Case closed—the Starlight Tribunal honors your victory!" },
+    enemyVictoryLine: { zh: "论据无懈可击，星海法庭认可你的裁决！", en: "Case closed—the Starlight Tribunal honors your victory!" },
     bossKey: "boss_tribunal",
     coinReward: 75,
     learningGoal: "掌握议论文与学术辩论关键抽象词汇，零犹豫完成中英词义闪电对决",
-    challengePoint: "全主线最高弹幕初速与最易混淆学术词缀（assumption/compelling 等）",
+    challengePoint: "高速弹幕压迫与高混淆学术词缀辨析（assumption/compelling 等）",
     grammarFocus: "抽象名词辨析 · 形容词与动词词缀区分 · 议论句式结构",
     grammarCount: 3,
     bossWaves: YT_TRIBUNAL_WAVES,
+  },
+
+  // === 4. 雅思与成人环球实战线（global · 4 关，含商业反驳战）===
+  {
+    key: "ch1_gl_airport",
+    title: "国际枢纽·行程应急",
+    subtitle: "任务 01 第 1 幕 · 国际转机、海关申报与改签交涉",
+    chapterTag: "环球实战 · 第 1 关",
+    exclusivityTag: "雅思实战",
+    ageTiers: ["global"],
+    kind: "story",
+    npcAnchor: "bee",
+    enemyTexture: "spirit_clock",
+    enemyName: "海关核验官",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "行程与申报材料清晰无误，通行许可已签发。", en: "Clear paperwork and diplomatic tone—clearance granted." },
+      { zh: "沟通非常高效，地勤已优先派送你的行李。", en: "Crisp communication—ground crew expedited your bag." },
+      { zh: "改签方案有理有据，手续费已予豁免。", en: "Well-reasoned request—transfer fee waived." },
+    ],
+    enemyMissLine: { zh: "条款理解有误，请重新核对英文表述！", en: "Misstated term—check your phrasing again!" },
+    enemyVictoryLine: { zh: "登机确认完成，欢迎来到海外学术研讨会！", en: "Boarding confirmed—welcome to the international symposium!" },
+    coinReward: 65,
+    learningGoal: "掌握国际出行、海关申报、行李理赔与航班改签的核心实用与雅思词汇",
+    challengePoint: "精准区分 itinerary/expedite/waive 等高阶出行交涉用词",
+    grammarFocus: "条件与让步表达（Given the delay）· 正式请求句式",
+    grammarCount: 3,
+    beats: GL_AIRPORT_BEATS,
+  },
+  {
+    key: "ch1_gl_seminar",
+    title: "海外研讨·开题质询",
+    subtitle: "任务 01 第 2 幕 · 样本效度、因果辨析与同行评审",
+    chapterTag: "环球实战 · 第 2 关",
+    exclusivityTag: "雅思实战",
+    ageTiers: ["global"],
+    kind: "story",
+    npcAnchor: "bee",
+    enemyTexture: "boss_principal",
+    enemyName: "学术导师·霍尔",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "切入精准，文献空白点出得十分犀利！", en: "Incisive framing—you nailed the literature gap!" },
+      { zh: "三角互证站得住脚，效度质疑解除。", en: "Solid triangulation—validity concern resolved." },
+      { zh: "能分清相关性与因果边界，确实像成熟学者！", en: "Cleanly separating causation from association—well done!" },
+    ],
+    enemyMissLine: { zh: "同行评审不会放过这么松散的学术措辞！", en: "Peer reviewers will challenge such loose phrasing!" },
+    enemyVictoryLine: { zh: "开题报告全票通过，前往跨国谈判圆桌吧！", en: "Unanimous approval—advance to the executive roundtable!" },
+    coinReward: 70,
+    learningGoal: "攻克雅思学术阅读与写作核心概念（literature/validity/correlation/unanimous）",
+    challengePoint: "高密度学术名词与长难从句，要求精准拼写与语境识别",
+    grammarFocus: "学术名词化表达 · 因果与局限性限定从句",
+    grammarCount: 3,
+    beats: GL_SEMINAR_BEATS,
+  },
+  {
+    key: "ch2_gl_negotiation",
+    title: "跨国圆桌·商业反驳战",
+    subtitle: "专属逻辑反驳战 · 拆穿短视方案与合规漏洞",
+    chapterTag: "环球实战 · 第 3 关",
+    exclusivityTag: "逻辑反驳战",
+    ageTiers: ["global"],
+    kind: "rebuttal",
+    npcAnchor: "bee",
+    enemyTexture: "boss_teacher",
+    enemyName: "谈判代表·克莱尔",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "一针见血！那项削减方案确实适得其反。", en: "Spot on—that budget cut would backfire badly." },
+      { zh: "双轨缓释思路很专业，我方愿意重新评估。", en: "Professional risk-mitigation framing—we'll reconsider." },
+      { zh: "合规与长期主义无懈可击，你把握住了谈判主动权！", en: "Air-tight compliance logic—you hold the table now!" },
+    ],
+    enemyMissLine: { zh: "这个词站不住脚，说服不了跨国董事会！", en: "Weak word choice—that won't persuade the board!" },
+    enemyVictoryLine: { zh: "圆桌交锋完胜，峰会终审主席正在主厅等你！", en: "Roundtable secured—the Summit Chair awaits your closing case!" },
+    coinReward: 75,
+    learningGoal: "熟练运用 counterproductive/mitigate/sustainable/transparent/unprecedented 等雅思 7.5+ 核心词",
+    challengePoint: "全真实战英文论点 + 近形高混淆词干扰，限时给出唯一精准反驳词",
+    grammarFocus: "商业谈判与雅思议论文高阶立场表达",
+    grammarCount: 3,
+    rebuttalRounds: GL_REBUTTAL_ROUNDS,
+  },
+  {
+    key: "ch2_gl_summit",
+    title: "峰会首席评审",
+    subtitle: "环球终战 · 国际政策与全球议题闪电交锋",
+    chapterTag: "环球实战 · 终极 BOSS",
+    exclusivityTag: "雅思 BOSS",
+    ageTiers: ["global"],
+    kind: "boss",
+    npcAnchor: "nag",
+    enemyTexture: "boss_examiner",
+    enemyName: "峰会首席评审",
+    enemySpeaker: "nag",
+    enemyHitLines: [
+      { zh: "切中要害！多方共识正在迅速凝聚！", en: "Dead on! Delegations are rallying behind that point!" },
+      { zh: "韧性与可行性论证充分，首席席位记上一票！", en: "Strong resilience and feasibility case—vote logged!" },
+      { zh: "极佳的全球视野，评审团几乎被你说服了！", en: "Remarkable worldwide perspective—panel nearly won over!" },
+    ],
+    enemyMissLine: { zh: "空泛的表述无法通过终审！", en: "Vague claims fail the final review!" },
+    enemyVictoryLine: { zh: "提案全票赞成！跨国峰会使命圆满达成！", en: "Motion carried unanimously—global summit mission complete!" },
+    bossKey: "boss_summit",
+    coinReward: 85,
+    learningGoal: "在高速高压下秒级匹配雅思社会、环境、政策与国际协作核心词",
+    challengePoint: "全游戏最高弹幕速度 + 学术形近词干扰",
+    grammarFocus: "政策倡议祈使句 · 抽象学术名词闪电映射",
+    grammarCount: 3,
+    bossWaves: GL_SUMMIT_WAVES,
   },
 ];
 
@@ -782,10 +1153,8 @@ export function getStageBriefing(
 ): StageBriefing {
   const stage = findCampaignStage(stageKey) ?? CAMPAIGN_STAGES[0];
   const profile = getAgeDifficultyProfile(ageTier);
-  const lvl = toLevelCode(courseCode);
-
   if (stage.kind === "boss") {
-    const tierKey = lvl === "middle" || lvl === "high" ? "advanced" : "basic";
+    const tierKey = toBossWaveBand(courseCode);
     const waveCount = stage.bossWaves?.[tierKey]?.length ?? 6;
     return {
       wordCount: waveCount,
@@ -795,6 +1164,19 @@ export function getStageBriefing(
       grammarFocus: stage.grammarFocus,
       difficultyLabel: profile.difficultyLabel,
       modeSummary: `${waveCount} 波高速弹幕反击`,
+    };
+  }
+
+  if (stage.kind === "rebuttal") {
+    const roundCount = stage.rebuttalRounds?.length ?? 5;
+    return {
+      wordCount: roundCount,
+      grammarCount: stage.grammarCount,
+      learningGoal: stage.learningGoal,
+      challengePoint: stage.challengePoint,
+      grammarFocus: stage.grammarFocus,
+      difficultyLabel: profile.difficultyLabel,
+      modeSummary: `${roundCount} 轮逻辑反驳 · 语境辨析`,
     };
   }
 
@@ -964,8 +1346,7 @@ export function buildBossStageWaves(
 ): NagWave[] {
   const stage = findCampaignStage(stageKey);
   const bank = stage?.bossWaves ?? NAG_BRIDGE_WAVES;
-  const lvl = toLevelCode(courseCode);
-  const bandKey = lvl === "primary" || lvl === "ket" ? "basic" : "advanced";
+  const bandKey = toBossWaveBand(courseCode);
   const speedMult = getAgeDifficultyProfile(ageTier).nagSpeedMult;
 
   const baseWaves: NagWave[] = bank[bandKey].map((w, idx) => ({
@@ -1035,6 +1416,40 @@ export function buildBossStageWaves(
   return combined;
 }
 
+export function getRebuttalStageRounds(
+  stageKey: string,
+  courseCode: string,
+  ageTier: AgeTier,
+  petName: string,
+): RebuttalRound[] {
+  const stage = findCampaignStage(stageKey);
+  const rawRounds = stage?.rebuttalRounds ?? YT_REBUTTAL_ROUNDS;
+  const speedMult = getAgeDifficultyProfile(ageTier).nagSpeedMult;
+
+  return rawRounds.map((raw, idx) => ({
+    roundIndex: idx,
+    id: raw.id,
+    tag: raw.tag,
+    opponentBubble: raw.opponentBubble.replaceAll("{pet}", petName),
+    opponentBubbleEn: raw.opponentBubbleEn.replaceAll("{pet}", petName),
+    claimEn: raw.claimEn,
+    claimZh: raw.claimZh,
+    flawHint: raw.flawHint,
+    counterEn: raw.counterEn,
+    counterZh: raw.counterZh,
+    targetWord: raw.targetWord,
+    phonetic: raw.phonetic,
+    meaning: raw.meaning,
+    verdictZh: raw.verdictZh,
+    options: deterministicOrder(
+      [raw.targetWord, ...raw.distractors],
+      idx * 7 + courseCode.length + stageKey.length,
+      (s) => s,
+    ),
+    timeLimitMs: Math.max(12000, Math.round(raw.timeLimitMs / Math.max(0.85, speedMult * 0.92))),
+  }));
+}
+
 export type StageStoryLine = {
   en: string;
   zh: string;
@@ -1049,7 +1464,17 @@ export function getStageStoryLines(
   petName: string,
 ): StageStoryLine[] {
   const stage = findCampaignStage(stageKey);
-  if (!stage?.beats) return [];
+  if (!stage) return [];
+  if (stage.kind === "rebuttal" && stage.rebuttalRounds) {
+    return stage.rebuttalRounds.map((r) => ({
+      en: r.counterEn,
+      zh: r.counterZh,
+      targetWord: r.targetWord,
+      phonetic: r.phonetic,
+      meaning: r.meaning,
+    }));
+  }
+  if (!stage.beats) return [];
   const lvl = toLevelCode(courseCode);
   return stage.beats.map((raw) => {
     const picked = raw.levels[lvl];

@@ -20,7 +20,7 @@ const schema = z.object({
   species: z.enum(["fox", "dragon", "cat"]).optional(),
   petName: z.string().trim().min(1).max(16).optional(),
   playerName: z.string().trim().min(1).max(16).optional(),
-  ageMode: z.enum(["auto", "fairytale", "campus", "youth"]).optional(),
+  ageMode: z.enum(["auto", "fairytale", "campus", "youth", "global"]).optional(),
   courseCode: z.string().min(1),
   equippedHead: z.string().nullable().optional(),
   equippedAura: z.string().nullable().optional(),

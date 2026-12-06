@@ -90,7 +90,7 @@ export default function ProfileChronicleClient({
         ) : (
           <div className="mt-3 rounded-2xl bg-[#F7EFE2] p-3.5 text-center">
             <p className="text-xs font-medium leading-relaxed text-[#7A685E]">
-              在庭院拾取星光词印、或安抚护蜜小嗡后，收集到的单词就会亮在这里。
+              在地图探索词印或完成主线关卡后，收集到的单词就会亮在这里。
             </p>
             <Link
               href="/play?enter=play"

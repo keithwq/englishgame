@@ -53,7 +53,7 @@ async function main() {
     });
 
     // 解析词数据源：优先 wordFile（JSON），否则走 words 硬编码数组
-    let sourceWords: (Required<Pick<SeedWord, "text" | "meaning">> & SeedWord & { phonetic: string | null; example: string | null; exampleMeaning: string | null; frequency: number })[];
+    let sourceWords: { text: string; meaning: string; phonetic: string | null; example: string | null; exampleMeaning: string | null; frequency: number }[];
     if (c.wordFile) {
       const absPath = resolve(process.cwd(), c.wordFile);
       const raw = readFileSync(absPath, "utf-8");

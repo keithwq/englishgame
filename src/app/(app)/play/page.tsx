@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { ensureActiveCourse, ensurePet } from "@/lib/gamification";
 import { parseEquippedCosmetics, parseUnlockedSpecies } from "@/game/content/cosmetics";
 import {
+  AGE_TIER_META,
   computeCampaignProgress,
   findCampaignStage,
   resolveAgeTier,
@@ -56,22 +57,28 @@ export default async function PlayGamePage({
   }
 
   const ageTier = resolveAgeTier(courseCode, user.ageMode);
+  const tierMeta = AGE_TIER_META[ageTier];
   const campaign = computeCampaignProgress(ageTier, initialClearedStars);
-  const initialStoryStage = resolveStoryStage(Object.keys(initialClearedStars));
+  const initialStoryStage = resolveStoryStage(Object.keys(initialClearedStars), ageTier);
 
-  let initialSceneMode: "world" | "bee" | "nag" = "world";
-  let initialStageId = campaign.currentStage?.key ?? "ch1_bee_meadow";
+  let initialSceneMode: "world" | "bee" | "nag" | "rebuttal" = "world";
+  let initialStageId = campaign.currentStage?.key ?? tierMeta.firstStageKey;
 
   if (stage) {
     const requested = findCampaignStage(stage);
     const inTier = campaign.stages.find((s) => s.stage.key === stage);
     if (requested && inTier?.unlocked) {
       initialStageId = requested.key;
-      initialSceneMode = requested.kind === "boss" ? "nag" : "bee";
+      initialSceneMode =
+        requested.kind === "boss"
+          ? "nag"
+          : requested.kind === "rebuttal"
+            ? "rebuttal"
+            : "bee";
     }
   } else if (enter === "revenge") {
     initialSceneMode = "nag";
-    initialStageId = "ch1_nag_bridge";
+    initialStageId = tierMeta.bossStageKey;
   }
 
   const enterMode: "title" | "play" | "new_chapter" =

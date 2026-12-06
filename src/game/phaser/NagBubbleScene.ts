@@ -1,6 +1,7 @@
 import type { VoiceLanguage } from "@/lib/gameSettings";
 import * as Phaser from "phaser";
 import {
+  AGE_TIER_META,
   buildBossStageWaves,
   CAMPAIGN_STAGES,
   findCampaignStage,
@@ -78,11 +79,13 @@ export class NagBubbleScene extends Phaser.Scene {
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
     const courseCode = (this.registry.get("courseCode") as string) ?? "ket";
     const ageTier = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
-    const stageId = (this.registry.get("stageId") as string | undefined) ?? "ch1_nag_bridge";
+    const fallbackBossKey = AGE_TIER_META[ageTier].bossStageKey;
+    const stageId = (this.registry.get("stageId") as string | undefined) ?? fallbackBossKey;
     const petSpecies = (this.registry.get("petSpecies") as string) ?? "fox";
     const weakWords = (this.registry.get("weakWords") as WeakWordSeed[] | undefined) ?? [];
 
-    const resolvedStage = findCampaignStage(stageId) ?? CAMPAIGN_STAGES[4];
+    const resolvedStage =
+      findCampaignStage(stageId) ?? findCampaignStage(fallbackBossKey) ?? CAMPAIGN_STAGES[2];
     this.stageId = stageId;
     this.enemyHitLines = resolvedStage.enemyHitLines;
     this.enemyVictoryLine = resolvedStage.enemyVictoryLine;
@@ -155,7 +158,10 @@ export class NagBubbleScene extends Phaser.Scene {
     const bossY = h * 0.44;
     const bossShadow = this.add.ellipse(bossX, bossY + 52, 86, 18, 0x090d1f, 0.46);
     void bossShadow;
-    const bossImg = this.add.image(bossX, bossY, "monster_nag");
+    const bossTex = this.textures.exists(resolvedStage.enemyTexture)
+      ? resolvedStage.enemyTexture
+      : "monster_nag";
+    const bossImg = this.add.image(bossX, bossY, bossTex);
     bossImg.setScale(122 / Math.max(1, bossImg.height));
     this.bossImg = bossImg;
 
@@ -188,6 +194,7 @@ export class NagBubbleScene extends Phaser.Scene {
         if (nextWeak) this.registry.set("weakWords", nextWeak);
         if (scene === "nag") this.scene.restart();
         if (scene === "bee") this.scene.start("BeeEncounterScene");
+        if (scene === "rebuttal") this.scene.start("RebuttalDuelScene");
         if (scene === "world") this.scene.start("WorldMapScene");
       }),
       bridge.toPhaser.on("update-weak-words", ({ weakWords: nextWeak }) => {

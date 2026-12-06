@@ -13,7 +13,15 @@ export type PetSpeciesKey =
   | "clock_spirit"
   | "cipher_spirit"
   | "riddle_spirit"
-  | "tribunal_spirit";
+  | "tribunal_spirit"
+  | "hallway_cat_spirit"
+  | "proctor_spirit"
+  | "witness_spirit"
+  | "advocate_spirit"
+  | "airport_spirit"
+  | "seminar_spirit"
+  | "diplomat_spirit"
+  | "summit_spirit";
 
 export type PetSpeciesDef = {
   key: PetSpeciesKey;
@@ -185,8 +193,112 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     unlockCoins: 0,
     accent: "from-amber-400/30 to-rose-500/25 ring-amber-300/50",
     captureStageKey: "ch2_yt_tribunal",
-    captureHint: "击败青春终战「星海礼堂裁决战」即可收编",
+    captureHint: "击败高中终战「星海礼堂裁决战」即可收编",
     artImage: "/game-art/v9/spirit-tribunal.svg",
+  },
+  {
+    key: "hallway_cat_spirit",
+    name: "巡夜橘猫灵",
+    emoji: "🐈",
+    tier: "captured",
+    trait: "潜行洞察",
+    desc: "曾把守宵禁走廊的值班橘猫，收编后能在战前敏锐看破一道干扰词。",
+    unlockCoins: 0,
+    accent: "from-orange-400/25 to-amber-500/20 ring-orange-300/45",
+    captureStageKey: "ch1_cp_hallway",
+    captureHint: "通关初中主线「走廊宵禁潜行」即可收编",
+    artImage: "/game-art/v9/boss-cat.svg",
+  },
+  {
+    key: "proctor_spirit",
+    name: "严师书灵",
+    emoji: "📝",
+    tier: "captured",
+    trait: "考场守护",
+    desc: "认准真才实学的毒舌监考官化形，开局送出一道稳固护盾。",
+    unlockCoins: 0,
+    accent: "from-blue-400/25 to-indigo-500/20 ring-blue-300/45",
+    captureStageKey: "ch2_cp_proctor",
+    captureHint: "击败初中终战「毒舌监考官」即可收编",
+    artImage: "/game-art/v9/boss-teacher.svg",
+  },
+  {
+    key: "witness_spirit",
+    name: "档案见证灵",
+    emoji: "📂",
+    tier: "captured",
+    trait: "双倍洞察",
+    desc: "掌握档案馆全套原始记录的见证者，额外提供 2 次洞察线索。",
+    unlockCoins: 0,
+    accent: "from-teal-400/25 to-cyan-500/20 ring-teal-300/45",
+    captureStageKey: "ch1_yt_crime_scene",
+    captureHint: "通关高中主线「停摆现场勘查」即可收编",
+    artImage: "/game-art/v9/boss-principal.svg",
+  },
+  {
+    key: "advocate_spirit",
+    name: "控辩律灵",
+    emoji: "⚖️",
+    tier: "captured",
+    trait: "辩护盾徽",
+    desc: "历经法庭控辩交锋的推理搭档，开局自带 1 层护盾与额外洞察。",
+    unlockCoins: 0,
+    accent: "from-indigo-400/25 to-violet-500/20 ring-indigo-300/45",
+    captureStageKey: "ch2_yt_rebuttal",
+    captureHint: "通关高中专属「控辩交锋·证词破局」即可收编",
+    artImage: "/game-art/v9/boss-examiner.svg",
+  },
+  {
+    key: "airport_spirit",
+    name: "航站领航灵",
+    emoji: "✈️",
+    tier: "captured",
+    trait: "从容航行",
+    desc: "熟悉国际转机与海关条款的领航向导，能令敌方蓄力减速 15%。",
+    unlockCoins: 0,
+    accent: "from-sky-400/25 to-cyan-500/20 ring-sky-300/45",
+    captureStageKey: "ch1_gl_airport",
+    captureHint: "通关环球主线「国际枢纽·行程应急」即可收编",
+    artImage: "/game-art/v9/pet-owl.png",
+  },
+  {
+    key: "seminar_spirit",
+    name: "学研智灵",
+    emoji: "🎓",
+    tier: "captured",
+    trait: "实证之瞳",
+    desc: "严谨的海外研讨会评审化身，额外提供 2 次语境洞察。",
+    unlockCoins: 0,
+    accent: "from-emerald-400/25 to-teal-500/20 ring-emerald-300/45",
+    captureStageKey: "ch1_gl_seminar",
+    captureHint: "通关环球主线「海外研讨·开题质询」即可收编",
+    artImage: "/game-art/v9/boss-principal.svg",
+  },
+  {
+    key: "diplomat_spirit",
+    name: "圆桌外交灵",
+    emoji: "🤝",
+    tier: "captured",
+    trait: "稳健谈判",
+    desc: "跨国圆桌上的冷静谈判专家，兼顾开局护盾与额外洞察。",
+    unlockCoins: 0,
+    accent: "from-amber-400/25 to-orange-500/20 ring-amber-300/45",
+    captureStageKey: "ch2_gl_negotiation",
+    captureHint: "通关环球专属「跨国圆桌·商业反驳战」即可收编",
+    artImage: "/game-art/v9/boss-teacher.svg",
+  },
+  {
+    key: "summit_spirit",
+    name: "峰会首席灵",
+    emoji: "🌐",
+    tier: "captured",
+    trait: "国际视野",
+    desc: "来自跨国峰会终审台的传奇伙伴，兼顾护盾与压迫减速。",
+    unlockCoins: 0,
+    accent: "from-cyan-400/30 to-indigo-500/25 ring-cyan-300/50",
+    captureStageKey: "ch2_gl_summit",
+    captureHint: "击败环球终战「峰会首席评审」即可收编",
+    artImage: "/game-art/v9/boss-examiner.svg",
   },
 ];
 

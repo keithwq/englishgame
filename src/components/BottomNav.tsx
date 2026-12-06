@@ -6,7 +6,7 @@ import { NavIcon } from "./game/GameIcons";
 
 const TABS = [
   { href: "/play", tab: "play" as const, label: "冒险" },
-  { href: "/codex", tab: "codex" as const, label: "图鉴" },
+  { href: "/collection", tab: "codex" as const, label: "图鉴" },
   { href: "/pet", tab: "pet" as const, label: "语灵" },
   { href: "/profile", tab: "profile" as const, label: "我的" },
 ];

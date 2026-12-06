@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { fail, ok, readJson } from "@/lib/api";
 
 const schema = z.object({
-  ageMode: z.enum(["auto", "fairytale", "campus", "youth"]),
+  ageMode: z.enum(["auto", "fairytale", "campus", "youth", "global"]),
 });
 
 export async function POST(req: Request) {

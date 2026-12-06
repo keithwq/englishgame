@@ -233,6 +233,92 @@ export function WorldCrest({ code, className = "h-11 w-11" }: { code: string; cl
       </svg>
     );
   }
+  if (code === "toddler") {
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <circle cx="24" cy="24" r="19" fill="#9a3412" stroke="#fdba74" strokeWidth="2.5" />
+        <path d="M24 11 27.6 19.5 36.8 20.6 29.8 26.8 31.6 35.8 24 31.2 16.4 35.8 18.2 26.8 11.2 20.6 20.4 19.5z" fill="#fde047" stroke="#fef3c7" strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="24" cy="24" r="3" fill="#fb923c" />
+      </svg>
+    );
+  }
+  if (code === "oxford") {
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <circle cx="24" cy="24" r="19" fill="#064e3b" stroke="#86efac" strokeWidth="2.5" />
+        <path d="M13 18c4.5-2 8.5-1.5 11 1.5 2.5-3 6.5-3.5 11-1.5v14c-4.5-1.8-8.5-1.2-11 1.5-2.5-2.7-6.5-3.3-11-1.5z" fill="#d1fae5" stroke="#047857" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M24 19.5v14" stroke="#047857" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="24" cy="13" r="2.6" fill="#fde047" />
+      </svg>
+    );
+  }
+  if (code === "transition") {
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <circle cx="24" cy="24" r="19" fill="#0369a1" stroke="#bae6fd" strokeWidth="2.5" />
+        <path d="M11 31h26M14 31c1.5-7 5-11 10-11s8.5 4 10 11" fill="none" stroke="#fef08a" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M18 31v-5M24 31v-11M30 31v-5" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="24" cy="14" r="2.3" fill="#fde047" />
+      </svg>
+    );
+  }
+  if (code === "nce") {
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <circle cx="24" cy="24" r="19" fill="#1e293b" stroke="#93c5fd" strokeWidth="2.5" />
+        <rect x="14" y="13" width="20" height="22" rx="3" fill="#fef3c7" stroke="#1e3a8a" strokeWidth="2" />
+        <path d="M19 19h10M19 24h10M19 29h6" stroke="#1d4ed8" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="33" cy="15" r="3" fill="#fbbf24" stroke="#92400e" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+  if (code === "pet") {
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <defs>
+          <linearGradient id="crest-pet" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#4338ca" />
+            <stop offset="100%" stopColor="#1e1b4b" />
+          </linearGradient>
+        </defs>
+        <path d="M24 4 41 10v13c0 10.5-7 17.5-17 21C14 40.5 7 33.5 7 23V10z" fill="url(#crest-pet)" stroke="#7dd3fc" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="m17 22 3-7 4 4 4-4 3 7z" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M18 28h12" stroke="#fde047" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (code === "fce") {
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <defs>
+          <linearGradient id="crest-fce" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#7e22ce" />
+            <stop offset="100%" stopColor="#3b0764" />
+          </linearGradient>
+        </defs>
+        <path d="M24 4 41 10v13c0 10.5-7 17.5-17 21C14 40.5 7 33.5 7 23V10z" fill="url(#crest-fce)" stroke="#fbbf24" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M24 12 31 22 24 34 17 22z" fill="#f0abfc" stroke="#fef3c7" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M24 16 27.5 22 24 29 20.5 22z" fill="#fde047" />
+      </svg>
+    );
+  }
+  if (code === "ielts") {
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <defs>
+          <linearGradient id="crest-ielts" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0f766e" />
+            <stop offset="100%" stopColor="#0f172a" />
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="24" r="19" fill="url(#crest-ielts)" stroke="#5eead4" strokeWidth="2.5" />
+        <circle cx="24" cy="24" r="10" fill="none" stroke="#ccfbf1" strokeWidth="1.8" />
+        <ellipse cx="24" cy="24" rx="4.5" ry="10" fill="none" stroke="#99f6e4" strokeWidth="1.6" />
+        <path d="M14 24h20" stroke="#99f6e4" strokeWidth="1.6" />
+        <circle cx="34" cy="14" r="2.6" fill="#fde047" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden>
       <circle cx="24" cy="24" r="19" fill="#312e81" stroke="#fbbf24" strokeWidth="2.5" />

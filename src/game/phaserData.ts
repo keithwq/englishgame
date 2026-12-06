@@ -1,13 +1,17 @@
 // 纯领域层：Phaser 3 垂直切片关卡波次、故事分镜与装扮视觉映射（无 React / Phaser / Prisma 依赖）
 
 import {
+  AGE_TIER_META,
   buildBossStageWaves,
+  getCampaignStagesForTier,
+  getRebuttalStageRounds,
   getStoryStageBeats,
   type AgeTier,
   type BeeBeatMode,
   type BeeStoryBeat,
   type LevelCode,
   type NagWave,
+  type RebuttalRound,
   type SpellTile,
   type WeakWordSeed,
   toLevelCode,
@@ -19,6 +23,7 @@ export {
   type BeeStoryBeat,
   type LevelCode,
   type NagWave,
+  type RebuttalRound,
   type SpellTile,
   type WeakWordSeed,
 };
@@ -50,6 +55,22 @@ export function getPetPassive(species: string): PetPassive {
       return { label: "谜题反制 · 1盾 + 提示+1", extraHints: 1, startShield: 1, chargeSpeedMult: 1 };
     case "tribunal_spirit":
       return { label: "星海威压 · 1盾 · 敌速-15%", extraHints: 0, startShield: 1, chargeSpeedMult: 0.85 };
+    case "hallway_cat_spirit":
+      return { label: "潜行洞察 · 提示+1", extraHints: 1, startShield: 0, chargeSpeedMult: 0.95 };
+    case "proctor_spirit":
+      return { label: "考场守护 · 开局1盾", extraHints: 0, startShield: 1, chargeSpeedMult: 1 };
+    case "witness_spirit":
+      return { label: "双倍洞察 · 提示+2", extraHints: 2, startShield: 0, chargeSpeedMult: 1 };
+    case "advocate_spirit":
+      return { label: "辩护盾徽 · 1盾 + 提示+1", extraHints: 1, startShield: 1, chargeSpeedMult: 1 };
+    case "airport_spirit":
+      return { label: "从容航行 · 敌速-15%", extraHints: 0, startShield: 0, chargeSpeedMult: 0.85 };
+    case "seminar_spirit":
+      return { label: "实证之瞳 · 提示+2", extraHints: 2, startShield: 0, chargeSpeedMult: 1 };
+    case "diplomat_spirit":
+      return { label: "稳健谈判 · 1盾 + 提示+1", extraHints: 1, startShield: 1, chargeSpeedMult: 1 };
+    case "summit_spirit":
+      return { label: "国际视野 · 1盾 · 敌速-15%", extraHints: 0, startShield: 1, chargeSpeedMult: 0.85 };
     default:
       return { label: "灵巧洞察 · 提示+1", extraHints: 1, startShield: 0, chargeSpeedMult: 1 };
   }
@@ -232,18 +253,111 @@ export type QuestObjective = {
   target?: "bee" | "nag" | null;
 };
 
-export function resolveStoryStage(clearedNodeKeys: string[]): StoryStage {
+export function getRebuttalRounds(
+  stageKey: string,
+  courseCode: string,
+  petName: string,
+  ageTier: AgeTier = "youth",
+): RebuttalRound[] {
+  return getRebuttalStageRounds(stageKey, courseCode, ageTier, petName);
+}
+
+export function resolveStoryStage(
+  clearedNodeKeys: string[],
+  ageTier: AgeTier = "fairytale",
+): StoryStage {
   const set = new Set(clearedNodeKeys);
-  if (set.has("ch1_bee_meadow") && set.has("ch1_nag_bridge")) {
+  const tierStages = getCampaignStagesForTier(ageTier);
+  const bossStage = tierStages.find((s) => s.kind === "boss") ?? tierStages[tierStages.length - 1];
+  const clearedInTier = tierStages.filter((s) => set.has(s.key)).length;
+  if (bossStage && set.has(bossStage.key)) {
     return "chapter1_done";
   }
-  if (set.has("ch1_bee_meadow")) {
+  if (clearedInTier > 0) {
     return "act2_ambush";
   }
   return "act1_intro";
 }
 
-export function getQuestObjective(stage: StoryStage): QuestObjective {
+export function getQuestObjective(
+  stage: StoryStage,
+  ageTier: AgeTier = "fairytale",
+): QuestObjective {
+  if (ageTier === "campus") {
+    if (stage === "act1_intro") {
+      return {
+        chapterLabel: "校园循环 · 第 1 关",
+        title: "逃离早八闹钟：赶往午夜钟楼",
+        hint: "向右探索学园，找到拖延时钟蜂打破早八循环",
+        target: "bee",
+      };
+    }
+    if (stage === "act2_ambush") {
+      return {
+        chapterLabel: "校园循环 · 终章",
+        title: "备战午夜考场：正面迎战毒舌监考官",
+        hint: "向左前往考场门前，或点开大地图推进后续关卡",
+        target: "nag",
+      };
+    }
+    return {
+      chapterLabel: "校园循环 · 已打破",
+      title: "满分毕业 · 自由探索午夜学园",
+      hint: "探索词印、换装或重温校园怪谈各关",
+      target: null,
+    };
+  }
+
+  if (ageTier === "youth") {
+    if (stage === "act1_intro") {
+      return {
+        chapterLabel: "悬案推理 · 第 1 关",
+        title: "勘查停摆现场：询问档案馆证人",
+        hint: "向右前往东侧档案馆，找出监控断电的破绽",
+        target: "bee",
+      };
+    }
+    if (stage === "act2_ambush") {
+      return {
+        chapterLabel: "悬案推理 · 决审",
+        title: "控辩交锋与终极裁决",
+        hint: "前往星海法庭或通过大地图进入下一推理关卡",
+        target: "nag",
+      };
+    }
+    return {
+      chapterLabel: "悬案推理 · 已告破",
+      title: "真相大白 · 自由探索星海法庭",
+      hint: "复习逻辑反驳案例或重温推理对决",
+      target: null,
+    };
+  }
+
+  if (ageTier === "global") {
+    if (stage === "act1_intro") {
+      return {
+        chapterLabel: "环球实战 · 第 1 关",
+        title: "国际枢纽报到：应对入境与改签",
+        hint: "向右前往国际航站柜台，解决转机应急问题",
+        target: "bee",
+      };
+    }
+    if (stage === "act2_ambush") {
+      return {
+        chapterLabel: "环球实战 · 峰会",
+        title: "研讨答辩与峰会终审对决",
+        hint: "向左前往峰会主厅，或点大地图推进实战关卡",
+        target: "nag",
+      };
+    }
+    return {
+      chapterLabel: "环球实战 · 已达成",
+      title: "峰会满分收官 · 自由探索",
+      hint: "复盘商业谈判案例或重温雅思议题交锋",
+      target: null,
+    };
+  }
+
   if (stage === "act1_intro") {
     return {
       chapterLabel: "第一章 · 第 1 幕",
@@ -268,14 +382,436 @@ export function getQuestObjective(stage: StoryStage): QuestObjective {
   };
 }
 
+function normalizeCutsceneTier(ageMode: string): AgeTier {
+  if (ageMode === "fairytale" || ageMode === "campus" || ageMode === "youth" || ageMode === "global") {
+    return ageMode;
+  }
+  return "campus";
+}
+
 export function getChapter1Cutscene(
   id: CutsceneId,
   petName: string,
   ageMode = "campus",
   petSpecies = "fox",
 ): StoryDialogueLine[] {
-  const isFairytale = ageMode === "fairytale";
-  const petPortrait = petSpecies === "fox" ? "/game-art/v9/pet-fox.png" : undefined;
+  const tier = normalizeCutsceneTier(ageMode);
+  const petPortrait =
+    petSpecies === "dragon"
+      ? "/game-art/v9/pet-dragon.png"
+      : petSpecies === "cat"
+        ? "/game-art/v9/pet-cat.svg"
+        : petSpecies === "fox"
+          ? "/game-art/v9/pet-fox.png"
+          : undefined;
+
+  if (tier === "campus") {
+    if (id === "intro") {
+      return [
+        {
+          speaker: "narrator",
+          name: AGE_TIER_META.campus.chapterTitle,
+          text: "奇怪的铃声反复把整座学园拉回周一早八前夕——只有冲破四道校园时间关卡，才能结束这场循环！",
+          enText: "A strange bell keeps pulling the entire campus back to Monday morning—clear four campus trials to break the time loop!",
+          cameraFocus: "castle",
+          sfx: "hint",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "又回到了周一清晨！快看东边教学楼，拖延时钟蜂正把早八倒计时锁在半空呢！",
+          enText: "Back to Monday morning again! Look toward the east wing—the Clockwork Bee locked the countdown mid-air!",
+          cameraFocus: "fox",
+          sfx: "foxHappy",
+        },
+        {
+          speaker: "bee",
+          name: "拖延时钟蜂",
+          portrait: "/game-art/v9/spirit-clock.svg",
+          text: "嘀嗒！闹钟响过五轮还想靠运气溜进教室？先把早八抢救词全都接住再说！",
+          enText: "Tick-tock! Think you can slip past five alarms on pure luck? Catch every morning-rush word first!",
+          cameraFocus: "bee",
+          sfx: "beeBuzz",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "别慌！往东走到时钟蜂面前，我们抢在打铃前一秒把早八单词全都点亮！",
+          enText: "Stay sharp! Head east to the Clockwork Bee and light up every morning-rush phrase before the bell!",
+          cameraFocus: "fox",
+        },
+      ];
+    }
+    if (id === "bee_pre") {
+      return [
+        {
+          speaker: "bee",
+          name: "拖延时钟蜂",
+          portrait: "/game-art/v9/spirit-clock.svg",
+          text: "嘀嗒！只剩最后一分钟打铃了，你的作业和书包都整理妥当了吗？",
+          enText: "Tick-tock! One minute until the bell—did you actually pack your notes and survive the morning rush?",
+          cameraFocus: "bee",
+          sfx: "beeAnnoyed",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "早八封印交给我们来破！看我们一拍一个准，准时跨进教室门槛！",
+          enText: "Leave this morning seal to us—watch us hit every beat and beat the bell!",
+          cameraFocus: "fox",
+          sfx: "foxCast",
+        },
+      ];
+    }
+    if (id === "nag_ambush") {
+      return [
+        {
+          speaker: "bee",
+          name: "拖延时钟蜂",
+          portrait: "/game-art/v9/spirit-clock.svg",
+          text: "嘀嗒停！算你准时过关，不过考场正门那位毒舌监考官已经拿着秒表等你了！",
+          enText: "Time froze! Nice rush—but the Strict Proctor is already waiting at the exam hall gate with a stopwatch!",
+          cameraFocus: "bee",
+          sfx: "beeHappy",
+        },
+        {
+          speaker: "nag",
+          name: "毒舌监考官",
+          portrait: "/game-art/v9/boss-teacher.svg",
+          text: "动作磨蹭可拿不到高分！想走出这场月考循环，先接住我的考场连环发问！",
+          enText: "Dawdling never earns top marks! Survive my rapid-fire exam barrage if you want to leave this loop!",
+          cameraFocus: "nag",
+          sfx: "nagLaunch",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "走廊潜行、谜语回廊和考场大地图都已解锁——准备迎战吧！",
+          enText: "The Overworld Map is open! Let's tackle the hallway patrol, riddle corridor, and the final exam!",
+          cameraFocus: "fox",
+          sfx: "foxHappy",
+        },
+      ];
+    }
+    if (id === "nag_pre") {
+      return [
+        {
+          speaker: "nag",
+          name: "毒舌监考官",
+          portrait: "/game-art/v9/boss-teacher.svg",
+          text: "最后十分钟交卷倒计时！审题粗心、拼写走神，统统都会暴露出来！",
+          enText: "Ten minutes on the exam clock! Any careless slip or misread rule will cost you dearly!",
+          cameraFocus: "nag",
+          sfx: "nagLaunch",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "草稿已列好，关键词全在掌握中——看我们零失误反击交卷！",
+          enText: "Our draft is ready and every keyword is locked—watch us turn in a spotless exam!",
+          cameraFocus: "fox",
+          sfx: "foxCast",
+        },
+      ];
+    }
+    return [
+      {
+        speaker: "narrator",
+        name: AGE_TIER_META.campus.chapterTitle,
+        text: "月考秒表清零！午夜学园的时间循环应声碎裂，阳光重新洒满教室走廊。",
+        enText: "The stopwatch resets to zero! The campus time loop shatters as sunlight floods the hallway.",
+        cameraFocus: "castle",
+        sfx: "victory",
+      },
+      {
+        speaker: "fox",
+        name: petName,
+        portrait: petPortrait,
+        text: "早八时间循环彻底打破啦！大地图上的所有校园关卡都可以随时重温挑战！",
+        enText: "The campus time loop is broken! Feel free to revisit any hallway or exam challenge on the map!",
+        cameraFocus: "fox",
+        sfx: "foxHappy",
+      },
+    ];
+  }
+
+  if (tier === "youth") {
+    if (id === "intro") {
+      return [
+        {
+          speaker: "narrator",
+          name: AGE_TIER_META.youth.chapterTitle,
+          text: "正午十二点整，星海钟楼指针骤然停摆，档案馆内同时传出加密硬盘失踪的警报……",
+          enText: "At exact noon, the Starlight Clocktower froze—moments later, an encrypted drive vanished from the sealed archive.",
+          cameraFocus: "castle",
+          sfx: "hint",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "东侧档案馆还保留着第一现场！我们先去核对目击证词与监控断电记录的矛盾。",
+          enText: "The eastern archive is still sealed! Let's inspect the scene and check for contradictions in the testimony.",
+          cameraFocus: "fox",
+          sfx: "foxHappy",
+        },
+        {
+          speaker: "bee",
+          name: "档案室证人",
+          portrait: "/game-art/v9/boss-principal.svg",
+          text: "别白费力气了，昨晚是我亲自锁的门——有本事就找出我证词里的漏洞！",
+          enText: "Save your breath—I locked up personally last night. Prove there's a flaw in my statement if you can!",
+          cameraFocus: "bee",
+          sfx: "beeBuzz",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "去东侧档案馆与证人对质，用严谨的推理词汇拆穿伪造的不在场证明！",
+          enText: "Let's head east to the archive and dismantle that fabricated alibi with sharp deduction!",
+          cameraFocus: "fox",
+        },
+      ];
+    }
+    if (id === "bee_pre") {
+      return [
+        {
+          speaker: "bee",
+          name: "档案室证人",
+          portrait: "/game-art/v9/boss-principal.svg",
+          text: "封锁线外止步！既然敢来勘查现场，先说出是谁在十一点动了手脚！",
+          enText: "Stay behind the tape! If you claim to investigate, show me what actually happened at eleven!",
+          cameraFocus: "bee",
+          sfx: "beeAnnoyed",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "门禁日志和泥泞脚印不会说谎——现在就逐条还原现场真相！",
+          enText: "Entry logs and footprints never lie—let's reconstruct the truth line by line!",
+          cameraFocus: "fox",
+          sfx: "foxCast",
+        },
+      ];
+    }
+    if (id === "nag_ambush") {
+      return [
+        {
+          speaker: "bee",
+          name: "档案室证人",
+          portrait: "/game-art/v9/boss-principal.svg",
+          text: "啧……那枚加密硬盘果然被你起获了。后续的暗码长廊和法庭辩论，你可未必应付得了！",
+          enText: "Tch... you actually recovered the encrypted drive. Let's see how you survive the Cipher Gallery and tribunal!",
+          cameraFocus: "bee",
+          sfx: "beeHappy",
+        },
+        {
+          speaker: "nag",
+          name: "回声裁决者",
+          portrait: "/game-art/v9/spirit-tribunal.svg",
+          text: "星海法庭已开庭！通过暗码推演与控辩交锋后，本裁决者将在终审席检验你的逻辑！",
+          enText: "The Starlight Tribunal is in session! Clear the Cipher Gallery and cross-examination, then face my final hearing!",
+          cameraFocus: "nag",
+          sfx: "nagLaunch",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "调查大地图已经展开！暗码推演、控辩逻辑反驳战与终审裁决全部就绪！",
+          enText: "The investigation map is unlocked—Cipher Gallery, Rebuttal Duel, and the Final Tribunal await!",
+          cameraFocus: "fox",
+          sfx: "foxHappy",
+        },
+      ];
+    }
+    if (id === "nag_pre") {
+      return [
+        {
+          speaker: "nag",
+          name: "回声裁决者",
+          portrait: "/game-art/v9/spirit-tribunal.svg",
+          text: "秒表按下！庭审不容含糊臆断，立刻用精准的英文逻辑词弹回应质询！",
+          enText: "Stopwatch running! No vague guesses on the stand—answer every challenge with crisp English precision!",
+          cameraFocus: "nag",
+          sfx: "nagLaunch",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "所有证据链已经闭合——看我们正面通过星海法庭终审！",
+          enText: "Every link in our evidence chain is locked—let's win the final verdict!",
+          cameraFocus: "fox",
+          sfx: "foxCast",
+        },
+      ];
+    }
+    return [
+      {
+        speaker: "narrator",
+        name: AGE_TIER_META.youth.chapterTitle,
+        text: "星海法庭落槌定音！停摆钟楼重现轰鸣，悬案真凶与篡改记录全盘水落石出。",
+        enText: "The gavel falls! As the Starlight Clocktower chimes again, every secret behind the conspiracy stands exposed.",
+        cameraFocus: "castle",
+        sfx: "victory",
+      },
+      {
+        speaker: "fox",
+        name: petName,
+        portrait: petPortrait,
+        text: "悬案圆满告破！你随时可以在推理手帐或大地图重温控辩反驳对决！",
+        enText: "Case closed! Revisit the rebuttal duel or case files anytime from your map or codex!",
+        cameraFocus: "fox",
+        sfx: "foxHappy",
+      },
+    ];
+  }
+
+  if (tier === "global") {
+    if (id === "intro") {
+      return [
+        {
+          speaker: "narrator",
+          name: AGE_TIER_META.global.chapterTitle,
+          text: "跨国专题峰会倒计时开启——然而浓雾航班延误、行李遗失与开题答辩接踵而至，全英文实战正式开始！",
+          enText: "Countdown to the international summit begins—fog delays, border checks, and high-stakes panels await!",
+          cameraFocus: "castle",
+          sfx: "hint",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "航站楼转机柜台就在东侧！我们先去解决海关申报与航班改签，准时赶赴峰会！",
+          enText: "The transfer desk is just ahead! Let's sort out customs and rebooking smoothly so we make the summit.",
+          cameraFocus: "fox",
+          sfx: "foxHappy",
+        },
+        {
+          speaker: "bee",
+          name: "海关核验官",
+          portrait: "/game-art/v9/spirit-clock.svg",
+          text: "请出示护照与完整行程单——国际枢纽讲究分秒必争，用得体准确的英文来交涉吧！",
+          enText: "Passport and full itinerary, please—international transit demands clarity and precision!",
+          cameraFocus: "bee",
+          sfx: "beeBuzz",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "走，去柜台办理加急通关，随后直奔学术研讨会与跨国谈判圆桌！",
+          enText: "Let's clear priority transit and head straight for the seminar hall and negotiation roundtable!",
+          cameraFocus: "fox",
+        },
+      ];
+    }
+    if (id === "bee_pre") {
+      return [
+        {
+          speaker: "bee",
+          name: "海关核验官",
+          portrait: "/game-art/v9/spirit-clock.svg",
+          text: "转机时间紧迫，你的行李追踪和免除改签费申请准备好了吗？",
+          enText: "Tight layover ahead—are you ready to handle baggage tracking and fee-waiver negotiation?",
+          cameraFocus: "bee",
+          sfx: "beeAnnoyed",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "条理清晰、礼貌坚定——看我们无缝拿下优先登机凭证！",
+          enText: "Calm, clear, and diplomatic—watch us secure that priority boarding pass!",
+          cameraFocus: "fox",
+          sfx: "foxCast",
+        },
+      ];
+    }
+    if (id === "nag_ambush") {
+      return [
+        {
+          speaker: "bee",
+          name: "海关核验官",
+          portrait: "/game-art/v9/spirit-clock.svg",
+          text: "通关顺畅！接下来的海外研讨会质询与跨国圆桌谈判，才是真正的雅思硬仗。",
+          enText: "Smooth transit! Next up are the academic seminar review and executive negotiation table.",
+          cameraFocus: "bee",
+          sfx: "beeHappy",
+        },
+        {
+          speaker: "nag",
+          name: "峰会首席评审",
+          portrait: "/game-art/v9/boss-examiner.svg",
+          text: "主厅终审席已就位！通过论文质询与商业反驳战后，用全球格局与精准词锋拿下全票通过！",
+          enText: "The summit chair is waiting! Pass the seminar review and rebuttal table, then defend your global proposal!",
+          cameraFocus: "nag",
+          sfx: "nagLaunch",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "环球航线大地图已开启！去直面开题答辩、商业立场反驳战与峰会终审吧！",
+          enText: "Your global mission map is open—take on the seminar, negotiation rebuttal, and final summit!",
+          cameraFocus: "fox",
+          sfx: "foxHappy",
+        },
+      ];
+    }
+    if (id === "nag_pre") {
+      return [
+        {
+          speaker: "nag",
+          name: "峰会首席评审",
+          portrait: "/game-art/v9/boss-examiner.svg",
+          text: "终审倒计时开启！政策可行性、气候承诺与多方共识，容不得半句空话！",
+          enText: "Final review clock ticking! Feasibility, climate pledges, and consensus demand razor-sharp vocabulary!",
+          cameraFocus: "nag",
+          sfx: "nagLaunch",
+        },
+        {
+          speaker: "fox",
+          name: petName,
+          portrait: petPortrait,
+          text: "实证数据与国际视野都已就位——拿下终审全票赞成！",
+          enText: "Data and global vision are locked—let's win unanimous approval!",
+          cameraFocus: "fox",
+          sfx: "foxCast",
+        },
+      ];
+    }
+    return [
+      {
+        speaker: "narrator",
+        name: AGE_TIER_META.global.chapterTitle,
+        text: "掌声响彻跨国峰会主厅！你的提案获得全体代表一致赞成，环球英语实战任务圆满收官。",
+        enText: "Applause fills the summit hall! Your proposal passes unanimously, capping off a flawless global mission.",
+        cameraFocus: "castle",
+        sfx: "victory",
+      },
+      {
+        speaker: "fox",
+        name: petName,
+        portrait: petPortrait,
+        text: "从机场到圆桌全程稳控！随时可以在航线图或图鉴里复盘所有实战表达！",
+        enText: "Flawless from terminal to roundtable! Revisit any negotiation or seminar briefing anytime!",
+        cameraFocus: "fox",
+        sfx: "foxHappy",
+      },
+    ];
+  }
+
+  // fairytale（启蒙童话线）
+  const isFairytale = tier === "fairytale";
 
   if (id === "intro") {
     return [

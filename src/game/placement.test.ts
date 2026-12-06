@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PLACEMENT_QUESTIONS, recommendCourseCode } from "./placement";
+import {
+  ALL_COURSE_CODES,
+  COURSE_ADVENTURE_META,
+  PLACEMENT_QUESTIONS,
+  adventureMetaFor,
+  recommendCourseCode,
+  shortLevelLabel,
+} from "./placement";
 
 test("定级题共 6 题且全错推荐小学启蒙", () => {
   assert.equal(PLACEMENT_QUESTIONS.length, 6);
@@ -24,4 +31,38 @@ test("全部答对推荐 high", () => {
   const answers = PLACEMENT_QUESTIONS.map((q) => q.answer);
   const res = recommendCourseCode(answers);
   assert.equal(res.courseCode, "high");
+});
+
+test("全部 11 门课程均有完整中文冒险元数据且不触发兜底文案", () => {
+  assert.equal(ALL_COURSE_CODES.length, 11);
+  for (const code of ALL_COURSE_CODES) {
+    const meta = COURSE_ADVENTURE_META[code];
+    assert.ok(meta, `${code} 应存在于 COURSE_ADVENTURE_META`);
+    const resolved = adventureMetaFor(code);
+    assert.deepEqual(resolved, meta);
+    assert.ok(resolved.badge.length > 0 && resolved.badge !== code.toUpperCase());
+    assert.ok(resolved.adventureTitle.length > 0 && resolved.adventureTitle !== `${code} 冒险篇章`);
+    assert.ok(resolved.tagline.length > 0 && resolved.tagline !== "挂载专属词汇与试炼副本");
+    assert.ok(resolved.recommendedFor.length > 0 && resolved.recommendedFor !== "全阶段");
+  }
+});
+
+test("shortLevelLabel 为全部 11 门课程提供规范短标签而不截断英文", () => {
+  const expected: Record<string, string> = {
+    toddler: "启蒙",
+    primary: "小学",
+    transition: "小升初",
+    middle: "中考",
+    high: "高考",
+    ket: "KET",
+    pet: "PET",
+    fce: "FCE",
+    oxford: "牛津树",
+    nce: "新概念",
+    ielts: "雅思",
+  };
+  for (const code of ALL_COURSE_CODES) {
+    assert.equal(shortLevelLabel(code), expected[code]);
+  }
+  assert.equal(shortLevelLabel("unknown_code"), "UNKN");
 });

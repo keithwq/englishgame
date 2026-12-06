@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { CAMPAIGN_STAGES } from "../campaign";
 import {
   BLIND_BOX_POOLS,
   COSMETICS,
@@ -66,21 +67,12 @@ test("parseUnlockedSpecies 与 parseEquippedCosmetics 兜底非法值", () => {
   });
 });
 
-test("7 个战役关卡均有对应可收编语灵且可用 capturedSpiritForStage 查出", () => {
-  const expectedStageKeys = [
-    "ch1_bee_meadow",
-    "ch1_nag_bridge",
-    "ch1_ft_firefly",
-    "ch1_cp_clocktower",
-    "ch1_yt_cipher",
-    "ch2_cp_riddle",
-    "ch2_yt_tribunal",
-  ];
+test("全部 15 个战役关卡均有对应可收编语灵且可用 capturedSpiritForStage 查出", () => {
   const captured = PET_CATALOG.filter((p) => p.tier === "captured");
-  assert.equal(captured.length, 7);
-  for (const stageKey of expectedStageKeys) {
-    const sp = capturedSpiritForStage(stageKey);
-    assert.ok(sp, `关卡 ${stageKey} 应对应一只可收编语灵`);
+  assert.equal(captured.length, CAMPAIGN_STAGES.length);
+  for (const st of CAMPAIGN_STAGES) {
+    const sp = capturedSpiritForStage(st.key);
+    assert.ok(sp, `关卡 ${st.key} 应对应一只可收编语灵`);
     assert.equal(sp.tier, "captured");
     assert.ok(sp.artImage && sp.captureHint);
   }

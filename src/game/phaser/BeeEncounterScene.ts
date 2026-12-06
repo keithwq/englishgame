@@ -254,6 +254,7 @@ export class BeeEncounterScene extends Phaser.Scene {
         if (weakWords) this.registry.set("weakWords", weakWords);
         if (scene === "bee") this.scene.restart();
         if (scene === "nag") this.scene.start("NagBubbleScene");
+        if (scene === "rebuttal") this.scene.start("RebuttalDuelScene");
         if (scene === "world") this.scene.start("WorldMapScene");
       }),
       bridge.toPhaser.on("update-weak-words", ({ weakWords }) => {
@@ -854,11 +855,20 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.pet?.playHappyJump();
     if (this.pet) {
       const ht = this.pet.getHeadTopWorld();
+      const ageTierNow = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
+      const winText =
+        this.voiceLang === "en"
+          ? ageTierNow === "fairytale"
+            ? "Yay! The page is shining!"
+            : "Every phrase locked in—clear!"
+          : ageTierNow === "fairytale"
+            ? "太好啦，书页完全点亮啦！"
+            : "全数命中，顺利通关！";
       spawnComicBubble(
         this,
         ht.x,
         ht.y,
-        this.voiceLang === "en" ? "Yay! The page is shining!" : "太好啦，书页完全点亮啦！",
+        winText,
         {
           borderColor: 0xfde047,
         },

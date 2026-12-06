@@ -17,6 +17,7 @@ const TIER_MAP_BG: Record<AgeTier, string> = {
   fairytale: "/game-art/v9/map-fairytale.svg",
   campus: "/game-art/v9/map-campus.svg",
   youth: "/game-art/v9/map-mystery.svg",
+  global: "/game-art/v9/map-mystery.svg",
 };
 
 const NODE_COORDS_BY_COUNT: Record<number, { x: number; y: number }[]> = {
@@ -101,7 +102,7 @@ export default function WorldOverworldOverlay({
             </span>
           </div>
           <h2 className="font-game-display mt-0.5 truncate text-lg font-black text-[#FFF3D6]">
-            星语世界大地图
+            {ageMeta.worldTitle}
           </h2>
         </div>
         <button
@@ -177,7 +178,7 @@ export default function WorldOverworldOverlay({
                 >
                   {entry.unlocked ? (
                     <span className="text-lg font-black text-amber-100">
-                      {entry.stage.kind === "boss" ? "⚔️" : idx + 1}
+                      {entry.stage.kind === "boss" ? "⚔️" : entry.stage.kind === "rebuttal" ? "⚖️" : idx + 1}
                     </span>
                   ) : (
                     <LockIcon className="h-4 w-4 text-white/55" />
@@ -253,7 +254,7 @@ export default function WorldOverworldOverlay({
             </div>
 
             <div className="mt-1.5 text-xs font-extrabold text-[#1E5B94]">
-              {selectedBrief.wordCount} 枚星语词印 · {selectedEntry.stage.kind === "boss" ? "弹幕对决" : "5 幕冒险"}
+              {selectedBrief.wordCount} 枚星语词印 · {selectedBrief.modeSummary}
             </div>
 
             <div className="mt-2.5 space-y-1 border-t border-[#EFE3D0] pt-2.5 text-xs">

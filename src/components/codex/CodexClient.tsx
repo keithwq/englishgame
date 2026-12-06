@@ -153,7 +153,7 @@ export default function CodexClient({
       <div>
         <h1 className="font-game-display text-xl font-black text-[#FFF3D6]">星语图鉴馆</h1>
         <p className="text-xs font-bold text-amber-100/75">
-          收编羁绊语灵、重温失窃书页 · {courseBadge}
+          收编羁绊语灵、重温冒险篇章与辩论手帐 · {courseBadge}
         </p>
       </div>
 
@@ -181,7 +181,7 @@ export default function CodexClient({
             tab === "works" ? "bg-[#FFB84D] text-white shadow-xs" : "text-[#7A685E]"
           }`}
         >
-          📖 书页 ({works.filter((w) => w.unlocked).length}/{works.length})
+          📖 篇章 ({works.filter((w) => w.unlocked).length}/{works.length})
         </button>
         <button
           type="button"
@@ -275,7 +275,7 @@ export default function CodexClient({
                           )
                         ) : (
                           <Link
-                            href={`/play?stage=${sp.captureStageKey ?? "ch1_bee_meadow"}`}
+                            href={`/play?stage=${sp.captureStageKey ?? AGE_TIER_META[activeTier].firstStageKey}`}
                             className="kid-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs font-black"
                           >
                             <LockIcon className="h-3.5 w-3.5" />
@@ -365,7 +365,7 @@ export default function CodexClient({
             >
               全部篇章
             </button>
-            {(["fairytale", "campus", "youth"] as AgeTier[]).map((t) => (
+            {(["fairytale", "campus", "youth", "global"] as AgeTier[]).map((t) => (
               <button
                 key={t}
                 type="button"

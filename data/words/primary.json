@@ -5,7 +5,8 @@
   },
   {
     "text": "a little",
-    "meaning": "一些, 一点点, 一点儿, 稍微, 些许"
+    "meaning": "一些, 一点点, 一点儿, 稍微, 些许",
+    "phonetic": "/'lɪtl/"
   },
   {
     "text": "a lot of",
@@ -21,59 +22,94 @@
   },
   {
     "text": "able",
-    "meaning": "a. 能干的, 能够的"
+    "meaning": "a. 能干的, 能够的",
+    "phonetic": "/ˈeɪbl/",
+    "example": "He is an able student."
   },
   {
     "text": "act",
-    "meaning": "n. 行动, 行为, 幕, 法案"
+    "meaning": "n. 行动, 行为, 幕, 法案",
+    "phonetic": "/ækt/",
+    "example": "I decided to act dumb."
   },
   {
     "text": "adult",
-    "meaning": "n. 成人, 成虫"
+    "meaning": "n. 成人, 成虫",
+    "phonetic": "/ˈædʌlt/",
+    "example": "Let's try to be adult about this."
   },
   {
     "text": "afternoon",
-    "meaning": "n. 午后, 下午"
+    "meaning": "n. 午后, 下午",
+    "phonetic": "/ˌɑːftəˈnuːn/",
+    "example": "Good afternoon!",
+    "exampleMeaning": "下午好！"
   },
   {
     "text": "age",
-    "meaning": "n. 年龄, 老年, 成年, 寿命, 时代, 时期"
+    "meaning": "n. 年龄, 老年, 成年, 寿命, 时代, 时期",
+    "phonetic": "/eɪdʒ/",
+    "example": "Carlos left ages ago."
   },
   {
     "text": "air",
-    "meaning": "n. 空气, 旋律, 态度"
+    "meaning": "n. 空气, 旋律, 态度",
+    "phonetic": "/eə(r)/",
+    "example": "Music filled the night air."
   },
   {
     "text": "alive",
-    "meaning": "a. 活着的, 活泼的, 敏感的, 热闹的"
+    "meaning": "a. 活着的, 活泼的, 敏感的, 热闹的",
+    "phonetic": "/əˈlaɪv/",
+    "example": "Ed was alive with happiness."
   },
   {
     "text": "all",
-    "meaning": "a. 所有的, 全部的, 一切的"
+    "meaning": "a. 所有的, 全部的, 一切的",
+    "phonetic": "/ɔːl/",
+    "example": "Don't get all upset."
   },
   {
     "text": "and",
-    "meaning": "conj. 和, 与"
+    "meaning": "conj. 和, 与",
+    "phonetic": "/ænd/",
+    "example": "You and me are friends.",
+    "exampleMeaning": "你和我是朋友。"
   },
   {
     "text": "angry",
-    "meaning": "a. 生气的, 愤怒的"
+    "meaning": "a. 生气的, 愤怒的",
+    "phonetic": "/ˈæŋɡri/",
+    "example": "He is angry.",
+    "exampleMeaning": "他生气了。"
   },
   {
     "text": "answer",
-    "meaning": "n. 答案, 回答, 回报, 答辩"
+    "meaning": "n. 答案, 回答, 回报, 答辩",
+    "phonetic": "/ˈɑːnsə(r)/",
+    "example": "Answer me.",
+    "exampleMeaning": "回答我。"
   },
   {
     "text": "apple",
-    "meaning": "n. 苹果, 家伙"
+    "meaning": "n. 苹果, 家伙",
+    "phonetic": "/ˈæpl/",
+    "example": "I eat an apple.",
+    "exampleMeaning": "我吃一个苹果。"
   },
   {
     "text": "are",
-    "meaning": "be的现在时复数或第二人称单数"
+    "meaning": "be的现在时复数或第二人称单数",
+    "phonetic": "/ɑː(r)/",
+    "example": "They are students.",
+    "exampleMeaning": "他们是学生。"
   },
   {
     "text": "arrive",
-    "meaning": "vi. 到达, 抵达"
+    "meaning": "vi. 到达, 抵达",
+    "phonetic": "/əˈraɪv/",
+    "example": "Arrive on time.",
+    "exampleMeaning": "准时到达。"
   },
   {
     "text": "as if",
@@ -81,335 +117,532 @@
   },
   {
     "text": "ask",
-    "meaning": "vi. 问, 要求"
+    "meaning": "vi. 问, 要求",
+    "phonetic": "/ɑːsk/",
+    "example": "Ask the teacher.",
+    "exampleMeaning": "问老师。"
   },
   {
     "text": "asleep",
-    "meaning": "a. 睡着的, 长眠的, 麻木的"
+    "meaning": "a. 睡着的, 长眠的, 麻木的",
+    "phonetic": "/əˈsliːp/",
+    "example": "The police found him asleep in a garage."
   },
   {
     "text": "at",
-    "meaning": "prep. 在, 向, 对"
+    "meaning": "prep. 在, 向, 对",
+    "phonetic": "/æt/",
+    "example": "At home.",
+    "exampleMeaning": "在家。"
   },
   {
     "text": "at the weekend",
-    "meaning": "在周末"
+    "meaning": "在周末",
+    "phonetic": "/æt ðə ˌwi:kˈend/"
   },
   {
     "text": "August",
-    "meaning": "n. 八月"
+    "meaning": "n. 八月",
+    "phonetic": "/ɔːˈɡʌst/",
+    "example": "They got married last August."
   },
   {
     "text": "aunt",
-    "meaning": "n. 阿姨, 姨妈, 舅妈, 姑妈, 伯母"
+    "meaning": "n. 阿姨, 姨妈, 舅妈, 姑妈, 伯母",
+    "phonetic": "/ɑːnt/",
+    "example": "Aunt Mary is nice.",
+    "exampleMeaning": "玛丽阿姨很好。"
   },
   {
     "text": "autumn",
-    "meaning": "n. 秋天, 成熟期"
+    "meaning": "n. 秋天, 成熟期",
+    "phonetic": "/ˈɔːtəm/",
+    "example": "Autumn is my favorite.",
+    "exampleMeaning": "秋天是我最爱。"
   },
   {
     "text": "awake",
-    "meaning": "a. 醒着的"
+    "meaning": "a. 醒着的",
+    "phonetic": "/əˈweɪk/",
+    "example": "I was finding it hard to stay awake."
   },
   {
     "text": "back",
-    "meaning": "a. 后面的"
+    "meaning": "a. 后面的",
+    "phonetic": "/bæk/",
+    "example": "He sat back on the couch."
   },
   {
     "text": "bad",
-    "meaning": "a. 坏的"
+    "meaning": "a. 坏的",
+    "phonetic": "/bæd/",
+    "example": "Don't be bad.",
+    "exampleMeaning": "别淘气。"
   },
   {
     "text": "badminton",
-    "meaning": "n. 羽毛球运动"
+    "meaning": "n. 羽毛球运动",
+    "phonetic": "/ˈbædmɪntən/"
   },
   {
     "text": "bag",
-    "meaning": "n. 袋子, 袋状物"
+    "meaning": "n. 袋子, 袋状物",
+    "phonetic": "/bæɡ/",
+    "example": "My bag is red.",
+    "exampleMeaning": "我的书包是红色的。"
   },
   {
     "text": "balloon",
-    "meaning": "n. 气球"
+    "meaning": "n. 气球",
+    "phonetic": "/bəˈluːn/",
+    "example": "We went up in a balloon."
   },
   {
     "text": "bank",
-    "meaning": "n. 银行, 堤, 岸"
+    "meaning": "n. 银行, 堤, 岸",
+    "phonetic": "/bæŋk/",
+    "example": "I used to bank with Lloyd's."
   },
   {
     "text": "basketball",
-    "meaning": "n. 篮球"
+    "meaning": "n. 篮球",
+    "phonetic": "/ˈbɑːskɪtbɔːl/",
+    "example": "He plays basketball.",
+    "exampleMeaning": "他打篮球。"
   },
   {
     "text": "bath",
-    "meaning": "n. 沐浴, 浴室"
+    "meaning": "n. 沐浴, 浴室",
+    "phonetic": "/bɑːθ/",
+    "example": "She baths every morning."
   },
   {
     "text": "be born",
-    "meaning": "出生于…; 落地; 诞; 下生"
+    "meaning": "出生于…; 落地; 诞; 下生",
+    "phonetic": "/bi: bɔ:n/"
   },
   {
     "text": "beach",
-    "meaning": "n. 海滩"
+    "meaning": "n. 海滩",
+    "phonetic": "/biːtʃ/",
+    "example": "We went to the beach.",
+    "exampleMeaning": "我们去了海滩。"
   },
   {
     "text": "bean",
-    "meaning": "n. 豆子"
+    "meaning": "n. 豆子",
+    "phonetic": "/biːn/",
+    "example": "She grows her own broad beans."
   },
   {
     "text": "beanstalk",
-    "meaning": "n. 豆茎"
+    "meaning": "n. 豆茎",
+    "phonetic": "/ˈbiːnstɔːk/"
   },
   {
     "text": "bear",
-    "meaning": "n. 熊"
+    "meaning": "n. 熊",
+    "phonetic": "/beə(r)/",
+    "example": "Bears are big.",
+    "exampleMeaning": "熊很大。"
   },
   {
     "text": "because",
-    "meaning": "conj. 因为"
+    "meaning": "conj. 因为",
+    "phonetic": "/bɪˈkəz/",
+    "example": "I did it because he told me to."
   },
   {
     "text": "become",
-    "meaning": "vi. 变成, 变得"
+    "meaning": "vi. 变成, 变得",
+    "phonetic": "/bɪˈkʌm/",
+    "example": "He has just become a father."
   },
   {
     "text": "bed",
-    "meaning": "n. 床, 睡眠处, 河床, 底座, 路基, 一层"
+    "meaning": "n. 床, 睡眠处, 河床, 底座, 路基, 一层",
+    "phonetic": "/bed/",
+    "example": "My cozy bed.",
+    "exampleMeaning": "我的舒服小床。"
   },
   {
     "text": "bedroom",
-    "meaning": "n. 卧室"
+    "meaning": "n. 卧室",
+    "phonetic": "/ˈbedruːm/",
+    "example": "My bedroom is small.",
+    "exampleMeaning": "我的卧室很小。"
   },
   {
     "text": "bee",
-    "meaning": "n. 蜜蜂, 聚会"
+    "meaning": "n. 蜜蜂, 聚会",
+    "phonetic": "/biː/",
+    "example": "Bees make honey.",
+    "exampleMeaning": "蜜蜂产蜜。"
   },
   {
     "text": "begin",
-    "meaning": "v. 开始"
+    "meaning": "v. 开始",
+    "phonetic": "/bɪˈɡɪn/",
+    "example": "Let's begin at page 9."
   },
   {
     "text": "behind",
-    "meaning": "adv. 在后地"
+    "meaning": "adv. 在后地",
+    "phonetic": "/bɪˈhaɪnd/",
+    "example": "Behind the door.",
+    "exampleMeaning": "在门后。"
   },
   {
     "text": "bell",
-    "meaning": "n. 铃, 钟"
+    "meaning": "n. 铃, 钟",
+    "phonetic": "/bel/",
+    "example": "An alarm bell went off."
   },
   {
     "text": "belt",
-    "meaning": "n. 带子, 地带"
+    "meaning": "n. 带子, 地带",
+    "phonetic": "/belt/",
+    "example": "I belted my coat tightly."
   },
   {
     "text": "bench",
-    "meaning": "n. 长椅子"
+    "meaning": "n. 长椅子",
+    "phonetic": "/bentʃ/",
+    "example": "His lawyer turned to address the bench."
   },
   {
     "text": "berry",
-    "meaning": "n. 浆果"
+    "meaning": "n. 浆果",
+    "phonetic": "/ˈberi/",
+    "example": "We picked a few of the berries."
   },
   {
     "text": "beside",
-    "meaning": "prep. 在旁边"
+    "meaning": "prep. 在旁边",
+    "phonetic": "/bɪˈsaɪd/",
+    "example": "He sat beside her all night."
   },
   {
     "text": "between",
-    "meaning": "prep. 在...之间"
+    "meaning": "prep. 在...之间",
+    "phonetic": "/bɪˈtwiːn/",
+    "example": "Don't eat between meals."
   },
   {
     "text": "bicycle",
-    "meaning": "n. 自行车"
+    "meaning": "n. 自行车",
+    "phonetic": "/ˈbaɪsɪkl/",
+    "example": "My bicycle is red.",
+    "exampleMeaning": "我的自行车是红色的。"
   },
   {
     "text": "big",
-    "meaning": "a. 大的, 重要的"
+    "meaning": "a. 大的, 重要的",
+    "phonetic": "/bɪɡ/",
+    "example": "The elephant is big.",
+    "exampleMeaning": "大象很大。"
   },
   {
     "text": "bin",
-    "meaning": "n. (贮存谷物等的)容器, 箱子"
+    "meaning": "n. (贮存谷物等的)容器, 箱子",
+    "phonetic": "/bɪn/",
+    "example": "Grey bins will be emptied weekly."
   },
   {
     "text": "bird",
-    "meaning": "n. 鸟, 羽毛球"
+    "meaning": "n. 鸟, 羽毛球",
+    "phonetic": "/bɜːd/",
+    "example": "Birds fly.",
+    "exampleMeaning": "鸟会飞。"
   },
   {
     "text": "biscuit",
-    "meaning": "n. 饼干"
+    "meaning": "n. 饼干",
+    "phonetic": "/ˈbɪskɪt/",
+    "example": "We had tea and biscuits at half past three."
   },
   {
     "text": "blackboard",
-    "meaning": "n. 黑板"
+    "meaning": "n. 黑板",
+    "phonetic": "/ˈblækbɔːd/",
+    "example": "Write on the blackboard.",
+    "exampleMeaning": "写在黑板上。"
   },
   {
     "text": "blind",
-    "meaning": "n. 蒙蔽物, 窗帘"
+    "meaning": "n. 蒙蔽物, 窗帘",
+    "phonetic": "/blaɪnd/",
+    "example": "One of her parents is blind."
   },
   {
     "text": "board",
-    "meaning": "n. 木板, 甲板, 膳食, 会议桌"
+    "meaning": "n. 木板, 甲板, 膳食, 会议桌",
+    "phonetic": "/bɔːd/",
+    "example": "School board.",
+    "exampleMeaning": "学校董事会。"
   },
   {
     "text": "boat",
-    "meaning": "n. 船"
+    "meaning": "n. 船",
+    "phonetic": "/bəʊt/",
+    "example": "We sailed in a boat.",
+    "exampleMeaning": "我们乘船出海。"
   },
   {
     "text": "book",
-    "meaning": "n. 书, 书籍, 帐簿, 名册, 工作簿"
+    "meaning": "n. 书, 书籍, 帐簿, 名册, 工作簿",
+    "phonetic": "/bʊk/",
+    "example": "This is my book.",
+    "exampleMeaning": "这是我的书。"
   },
   {
     "text": "boot",
-    "meaning": "n. 长靴, 踢, 解雇, 效用"
+    "meaning": "n. 长靴, 踢, 解雇, 效用",
+    "phonetic": "/buːt/",
+    "example": "They booted him in the head."
   },
   {
     "text": "botanical",
-    "meaning": "a. 植物学的"
+    "meaning": "a. 植物学的",
+    "phonetic": "/bəˈtænɪkl/",
+    "example": "There are over 100 botanicals that can be used in gin."
   },
   {
     "text": "bow",
-    "meaning": "n. 弓, 眼睛框"
+    "meaning": "n. 弓, 眼睛框",
+    "phonetic": "/bәu.bau/",
+    "example": "They bowed to the Queen."
   },
   {
     "text": "box",
-    "meaning": "n. 盒子, 箱, 方框, 一巴掌"
+    "meaning": "n. 盒子, 箱, 方框, 一巴掌",
+    "phonetic": "/bɒks/",
+    "example": "He used to box every weekend."
   },
   {
     "text": "boy",
-    "meaning": "n. 男孩"
+    "meaning": "n. 男孩",
+    "phonetic": "/bɔɪ/",
+    "example": "I used to play here as a boy."
   },
   {
     "text": "brave",
-    "meaning": "a. 勇敢的, 美好的, 华丽的"
+    "meaning": "a. 勇敢的, 美好的, 华丽的",
+    "phonetic": "/breɪv/",
+    "example": "A brave act.",
+    "exampleMeaning": "勇敢的行为。"
   },
   {
     "text": "breakfast",
-    "meaning": "n. 早餐"
+    "meaning": "n. 早餐",
+    "phonetic": "/ˈbrekfəst/",
+    "example": "I eat breakfast at seven.",
+    "exampleMeaning": "我七点吃早餐。"
   },
   {
     "text": "breathe",
-    "meaning": "vi. 呼吸, 生存, 低语"
+    "meaning": "vi. 呼吸, 生存, 低语",
+    "phonetic": "/briːð/",
+    "example": "\"I'm over here,\" she breathed."
   },
   {
     "text": "bright",
-    "meaning": "a. 明亮的, 聪明的, 鲜明的, 欢快的"
+    "meaning": "a. 明亮的, 聪明的, 鲜明的, 欢快的",
+    "phonetic": "/braɪt/",
+    "example": "I like bright colours."
   },
   {
     "text": "bring",
-    "meaning": "vt. 带来, 产生, 促使, 提出"
+    "meaning": "vt. 带来, 产生, 促使, 提出",
+    "phonetic": "/brɪŋ/",
+    "example": "Bring your bag.",
+    "exampleMeaning": "带上你的包。"
   },
   {
     "text": "broken",
-    "meaning": "a. 坏掉的, 打破的, 断掉的"
+    "meaning": "a. 坏掉的, 打破的, 断掉的",
+    "phonetic": "/ˈbrəʊkən/",
+    "example": "My camera is broken."
   },
   {
     "text": "brown",
-    "meaning": "n. 褐色"
+    "meaning": "n. 褐色",
+    "phonetic": "/braʊn/",
+    "example": "The bear is brown.",
+    "exampleMeaning": "熊是棕色的。"
   },
   {
     "text": "brush",
-    "meaning": "n. 刷子, 毛笔, 争吵"
+    "meaning": "n. 刷子, 毛笔, 争吵",
+    "phonetic": "/brʌʃ/",
+    "example": "Brush your teeth twice a day.",
+    "exampleMeaning": "每天刷牙两次。"
   },
   {
     "text": "build",
-    "meaning": "v. 建立, 建筑"
+    "meaning": "v. 建立, 建筑",
+    "phonetic": "/bɪld/",
+    "example": "Prices for new builds fell 3%."
   },
   {
     "text": "builder",
-    "meaning": "n. 建立者"
+    "meaning": "n. 建立者",
+    "phonetic": "/ˈbɪldə(r)/",
+    "example": "We got a local builder to do the work for us."
   },
   {
     "text": "building",
-    "meaning": "n. 建筑物, 建筑"
+    "meaning": "n. 建筑物, 建筑",
+    "phonetic": "/ˈbɪldɪŋ/",
+    "example": "The museum is an impressive building."
   },
   {
     "text": "burn",
-    "meaning": "vt. 烧, 烧毁, 烧伤"
+    "meaning": "vt. 烧, 烧毁, 烧伤",
+    "phonetic": "/bɜːn/",
+    "example": "Sorry—I burnt the toast."
   },
   {
     "text": "bus",
-    "meaning": "n. 公共汽车"
+    "meaning": "n. 公共汽车",
+    "phonetic": "/bʌs/",
+    "example": "Take the bus to school.",
+    "exampleMeaning": "坐公交去学校。"
   },
   {
     "text": "bus-stop",
-    "meaning": "n. 公共汽车站"
+    "meaning": "n. 公共汽车站",
+    "phonetic": "/'bʌs'stɒp/",
+    "example": "I was waiting at the bus stop."
   },
   {
     "text": "businessman",
-    "meaning": "n. 商人, 实业家, 工商业家"
+    "meaning": "n. 商人, 实业家, 工商业家",
+    "phonetic": "/ˈbɪznəsmæn/",
+    "example": "He has a reputation as a shrewd businessman."
   },
   {
     "text": "businesswoman",
-    "meaning": "n. 商人, 办理实务的人, 经商者"
+    "meaning": "n. 商人, 办理实务的人, 经商者",
+    "phonetic": "/ˈbɪznəswʊmən/",
+    "example": "She's a good/shrewd businesswoman."
   },
   {
     "text": "but",
-    "meaning": "prep. 除了"
+    "meaning": "prep. 除了",
+    "phonetic": "/bʌt/",
+    "example": "I like apples but not oranges.",
+    "exampleMeaning": "我喜欢苹果但不喜欢橙子。"
   },
   {
     "text": "butter",
-    "meaning": "n. 奶油, 黄油"
+    "meaning": "n. 奶油, 黄油",
+    "phonetic": "/ˈbʌtə(r)/",
+    "example": "Fry the onions in butter."
   },
   {
     "text": "butterfly",
-    "meaning": "n. 蝴蝶"
+    "meaning": "n. 蝴蝶",
+    "phonetic": "/ˈbʌtəflaɪ/",
+    "example": "Butterflies are beautiful.",
+    "exampleMeaning": "蝴蝶很漂亮。"
   },
   {
     "text": "button",
-    "meaning": "n. 钮扣, 按钮"
+    "meaning": "n. 钮扣, 按钮",
+    "phonetic": "/ˈbʌtn/",
+    "example": "He buttoned his shirt."
   },
   {
     "text": "buy",
-    "meaning": "vt. 买, 获得"
+    "meaning": "vt. 买, 获得",
+    "phonetic": "/baɪ/",
+    "example": "Buy some apples.",
+    "exampleMeaning": "买些苹果。"
   },
   {
     "text": "call",
-    "meaning": "n. 呼叫, 访问, 打电话, 号召, 召集, 要求"
+    "meaning": "n. 呼叫, 访问, 打电话, 号召, 召集, 要求",
+    "phonetic": "/kɔːl/",
+    "example": "Call me tonight.",
+    "exampleMeaning": "今晚给我打电话。"
   },
   {
     "text": "camera",
-    "meaning": "n. 照相机, 摄影机, 密谈室, 暗箱"
+    "meaning": "n. 照相机, 摄影机, 密谈室, 暗箱",
+    "phonetic": "/ˈkæmərə/",
+    "example": "My camera is new.",
+    "exampleMeaning": "我的相机是新的。"
   },
   {
     "text": "can",
-    "meaning": "vt. 装罐"
+    "meaning": "vt. 装罐",
+    "phonetic": "/kæn/",
+    "example": "You can park over there."
   },
   {
     "text": "Canada",
-    "meaning": "n. 加拿大"
+    "meaning": "n. 加拿大",
+    "phonetic": "/ˈkænədə/"
   },
   {
     "text": "car",
-    "meaning": "n. 汽车, 客车"
+    "meaning": "n. 汽车, 客车",
+    "phonetic": "/kɑː(r)/",
+    "example": "Dad drives a car.",
+    "exampleMeaning": "爸爸开车。"
   },
   {
     "text": "card",
-    "meaning": "n. 卡片, 纸牌, 节目单, 明信片, 梳棉机"
+    "meaning": "n. 卡片, 纸牌, 节目单, 明信片, 梳棉机",
+    "phonetic": "/kɑːd/",
+    "example": "She won £20 at cards."
   },
   {
     "text": "careful",
-    "meaning": "a. 小心的, 谨慎的"
+    "meaning": "a. 小心的, 谨慎的",
+    "phonetic": "/ˈkeəfl/",
+    "example": "Be careful what you say."
   },
   {
     "text": "carrot",
-    "meaning": "n. 胡萝卜"
+    "meaning": "n. 胡萝卜",
+    "phonetic": "/ˈkærət/",
+    "example": "It's a big carrot he's dangling in front of Marler's nose."
   },
   {
     "text": "carton",
-    "meaning": "n. 硬纸盒, 纸板箱"
+    "meaning": "n. 硬纸盒, 纸板箱",
+    "phonetic": "/ˈkɑːtn/",
+    "example": "Empty egg cartons can be reused or recycled."
   },
   {
     "text": "castle",
-    "meaning": "n. 城堡, 象棋中的车"
+    "meaning": "n. 城堡, 象棋中的车",
+    "phonetic": "/ˈkɑːsl/",
+    "example": "A haunted castle.",
+    "exampleMeaning": "闹鬼的城堡。"
   },
   {
     "text": "cat",
-    "meaning": "n. 猫, 恶妇"
+    "meaning": "n. 猫, 恶妇",
+    "phonetic": "/kæt/",
+    "example": "The cat is cute.",
+    "exampleMeaning": "这只猫很可爱。"
   },
   {
     "text": "catch",
-    "meaning": "n. 捕捉, 陷阱, 捕捉之物, 抓, 拉手"
+    "meaning": "n. 捕捉, 陷阱, 捕捉之物, 抓, 拉手",
+    "phonetic": "/kætʃ/",
+    "example": "Catch it!",
+    "exampleMeaning": "接住它！"
   },
   {
     "text": "cave",
-    "meaning": "n. 洞, 穴"
+    "meaning": "n. 洞, 穴",
+    "phonetic": "/keɪv/",
+    "example": "A dark cave.",
+    "exampleMeaning": "黑暗的洞穴。"
   },
   {
     "text": "cereals",
@@ -417,43 +650,61 @@
   },
   {
     "text": "change",
-    "meaning": "n. 变化, 找回的零钱, 找头, 更换"
+    "meaning": "n. 变化, 找回的零钱, 找头, 更换",
+    "phonetic": "/tʃeɪndʒ/",
+    "example": "Our ship changed course."
   },
   {
     "text": "charcoal",
-    "meaning": "n. 木炭"
+    "meaning": "n. 木炭",
+    "phonetic": "/ˈtʃɑːkəʊl/",
+    "example": "I prefer sketching in charcoal to pencil."
   },
   {
     "text": "cheap",
-    "meaning": "a. 便宜的, 不值钱的, 可鄙的"
+    "meaning": "a. 便宜的, 不值钱的, 可鄙的",
+    "phonetic": "/tʃiːp/",
+    "example": "He's just a cheap crook."
   },
   {
     "text": "cheese",
-    "meaning": "n. 乳酪"
+    "meaning": "n. 乳酪",
+    "phonetic": "/tʃiːz/",
+    "example": "I prefer hard cheeses, like cheddar."
   },
   {
     "text": "cherry",
-    "meaning": "n. 樱桃, 樱桃树, 樱桃色"
+    "meaning": "n. 樱桃, 樱桃树, 樱桃色",
+    "phonetic": "/ˈtʃeri/",
+    "example": "You only get one bite at the cherry in life."
   },
   {
     "text": "chick",
-    "meaning": "n. 小鸡, 小鸟, 竹帘"
+    "meaning": "n. 小鸡, 小鸟, 竹帘",
+    "phonetic": "/tʃɪk/"
   },
   {
     "text": "chicken wing",
-    "meaning": "锁双臂"
+    "meaning": "锁双臂",
+    "phonetic": "/ˈtʃikin wiŋ/"
   },
   {
     "text": "child",
-    "meaning": "n. 孩子, 产物, 追随者"
+    "meaning": "n. 孩子, 产物, 追随者",
+    "phonetic": "/tʃaɪld/",
+    "example": "They can't have children."
   },
   {
     "text": "children",
-    "meaning": "pl. 孩子, 孩子们"
+    "meaning": "pl. 孩子, 孩子们",
+    "phonetic": "/'tʃildrәn/"
   },
   {
     "text": "Chinese",
-    "meaning": "n. 中文, 中国话, 中国人"
+    "meaning": "n. 中文, 中国话, 中国人",
+    "phonetic": "/ˌtʃaɪˈniːz/",
+    "example": "We study Chinese.",
+    "exampleMeaning": "我们学中文。"
   },
   {
     "text": "chinese new year",
@@ -461,115 +712,188 @@
   },
   {
     "text": "chocolate",
-    "meaning": "n. 巧克力"
+    "meaning": "n. 巧克力",
+    "phonetic": "/ˈtʃɒklət/",
+    "example": "Chocolate is sweet.",
+    "exampleMeaning": "巧克力很甜。"
   },
   {
     "text": "choir",
-    "meaning": "n. 唱诗班, 唱诗班的席位"
+    "meaning": "n. 唱诗班, 唱诗班的席位",
+    "phonetic": "/ˈkwaɪə(r)/",
+    "example": "He sings in the church choir."
   },
   {
     "text": "choose",
-    "meaning": "vt. 选择, 宁愿, 欲"
+    "meaning": "vt. 选择, 宁愿, 欲",
+    "phonetic": "/tʃuːz/",
+    "example": "Choose one, please.",
+    "exampleMeaning": "请选一个。"
   },
   {
     "text": "chopsticks",
-    "meaning": "n. 筷子"
+    "meaning": "n. 筷子",
+    "phonetic": "/'tʃɒpstiks/"
   },
   {
     "text": "cigarette",
-    "meaning": "n. 香烟, 纸烟"
+    "meaning": "n. 香烟, 纸烟",
+    "phonetic": "/ˌsɪɡəˈret/",
+    "example": "She lit a cigarette."
   },
   {
     "text": "cinema",
-    "meaning": "n. 电影院, 电影"
+    "meaning": "n. 电影院, 电影",
+    "phonetic": "/ˈsɪnəmə/",
+    "example": "We went to the cinema.",
+    "exampleMeaning": "我们去了电影院。"
   },
   {
     "text": "circle",
-    "meaning": "n. 圆周, 社交圈, 循环, 范围"
+    "meaning": "n. 圆周, 社交圈, 循环, 范围",
+    "phonetic": "/ˈsɜːkl/",
+    "example": "We had seats in the circle."
   },
   {
     "text": "city",
-    "meaning": "n. 城市, 市"
+    "meaning": "n. 城市, 市",
+    "phonetic": "/ˈsɪti/",
+    "example": "London is a big city.",
+    "exampleMeaning": "伦敦是个大城市。"
   },
   {
     "text": "clap",
-    "meaning": "n. 拍手, 拍手声, 霹雳声, 花柳病"
+    "meaning": "n. 拍手, 拍手声, 霹雳声, 花柳病",
+    "phonetic": "/klæp/",
+    "example": "Clap your hands!",
+    "exampleMeaning": "拍拍手！"
   },
   {
     "text": "class",
-    "meaning": "n. 班级, 阶级, 种类, 课"
+    "meaning": "n. 班级, 阶级, 种类, 课",
+    "phonetic": "/klɑːs/",
+    "example": "Our class has 30 students.",
+    "exampleMeaning": "我们班有30名学生。"
   },
   {
     "text": "classmate",
-    "meaning": "n. 同班同学"
+    "meaning": "n. 同班同学",
+    "phonetic": "/ˈklɑːsmeɪt/",
+    "example": "Tom is my classmate.",
+    "exampleMeaning": "汤姆是我的同学。"
   },
   {
     "text": "classroom",
-    "meaning": "n. 教室"
+    "meaning": "n. 教室",
+    "phonetic": "/ˈklɑːsruːm/",
+    "example": "Our classroom is big.",
+    "exampleMeaning": "我们的教室很大。"
   },
   {
     "text": "clean",
-    "meaning": "a. 干净的, 清白的, 简洁的"
+    "meaning": "a. 干净的, 清白的, 简洁的",
+    "phonetic": "/kliːn/",
+    "example": "Clean your room.",
+    "exampleMeaning": "打扫你的房间。"
   },
   {
     "text": "clerk",
-    "meaning": "n. 办事员, 职员, 文书"
+    "meaning": "n. 办事员, 职员, 文书",
+    "phonetic": "/klɑːk/",
+    "example": "The hotel clerk greeted us warmly."
   },
   {
     "text": "climb",
-    "meaning": "v. 攀登, 上升, 爬"
+    "meaning": "v. 攀登, 上升, 爬",
+    "phonetic": "/klaɪm/",
+    "example": "Don't climb.",
+    "exampleMeaning": "别爬。"
   },
   {
     "text": "clock",
-    "meaning": "n. 时钟, 计时器, (袜子上的)绣花边花"
+    "meaning": "n. 时钟, 计时器, (袜子上的)绣花边花",
+    "phonetic": "/klɒk/",
+    "example": "The clock is big.",
+    "exampleMeaning": "这个钟很大。"
   },
   {
     "text": "close",
-    "meaning": "n. 结束, 完结"
+    "meaning": "n. 结束, 完结",
+    "phonetic": "/kləʊz/",
+    "example": "Close the window.",
+    "exampleMeaning": "关窗。"
   },
   {
     "text": "closed",
-    "meaning": "a. 关闭的, 限于少数人的"
+    "meaning": "a. 关闭的, 限于少数人的",
+    "phonetic": "/kləʊzd/",
+    "example": "Keep the door closed."
   },
   {
     "text": "clothes",
-    "meaning": "n. 衣服"
+    "meaning": "n. 衣服",
+    "phonetic": "/kləʊðz/",
+    "example": "Put on your clothes.",
+    "exampleMeaning": "穿上衣服。"
   },
   {
     "text": "cloud",
-    "meaning": "n. 云, 阴暗, 烟雾, 疑团"
+    "meaning": "n. 云, 阴暗, 烟雾, 疑团",
+    "phonetic": "/klaʊd/",
+    "example": "White cloud.",
+    "exampleMeaning": "白云。"
   },
   {
     "text": "cloudy",
-    "meaning": "a. 多云的, 有愁容的, 云的, 浑浊的"
+    "meaning": "a. 多云的, 有愁容的, 云的, 浑浊的",
+    "phonetic": "/ˈklaʊdi/",
+    "example": "The sky is cloudy.",
+    "exampleMeaning": "天空多云。"
   },
   {
     "text": "club",
-    "meaning": "n. 俱乐部, 木棍, 球棒"
+    "meaning": "n. 俱乐部, 木棍, 球棒",
+    "phonetic": "/klʌb/",
+    "example": "He was clubbed over the head."
   },
   {
     "text": "coat",
-    "meaning": "n. 外套"
+    "meaning": "n. 外套",
+    "phonetic": "/kəʊt/",
+    "example": "Put on your coat.",
+    "exampleMeaning": "穿上外套。"
   },
   {
     "text": "cocoon",
-    "meaning": "n. 茧"
+    "meaning": "n. 茧",
+    "phonetic": "/kəˈkuːn/",
+    "example": "As a student you're cocooned against/from the real world."
   },
   {
     "text": "coffee",
-    "meaning": "n. 咖啡, 咖啡色"
+    "meaning": "n. 咖啡, 咖啡色",
+    "phonetic": "/ˈkɒfi/",
+    "example": "Dad drinks coffee.",
+    "exampleMeaning": "爸爸喝咖啡。"
   },
   {
     "text": "coke",
-    "meaning": "n. 可口可乐, 焦炭"
+    "meaning": "n. 可口可乐, 焦炭",
+    "phonetic": "/kəʊk/"
   },
   {
     "text": "cold",
-    "meaning": "n. 感冒, 寒冷"
+    "meaning": "n. 感冒, 寒冷",
+    "phonetic": "/kəʊld/",
+    "example": "Winter is cold.",
+    "exampleMeaning": "冬天很冷。"
   },
   {
     "text": "collect",
-    "meaning": "v. 收集, 聚集, 集中, 搜集"
+    "meaning": "v. 收集, 聚集, 集中, 搜集",
+    "phonetic": "/kəˈlekt/",
+    "example": "I collect stamps.",
+    "exampleMeaning": "我收集邮票。"
   },
   {
     "text": "collect stamps",
@@ -577,111 +901,167 @@
   },
   {
     "text": "colour",
-    "meaning": "n. 颜色, 面色, 颜料, 外貌"
+    "meaning": "n. 颜色, 面色, 颜料, 外貌",
+    "phonetic": "/ˈkʌlə(r)/",
+    "example": "She always wears dark colours."
   },
   {
     "text": "come from",
-    "meaning": "来自, 出生于"
+    "meaning": "来自, 出生于",
+    "example": "She comes from London."
   },
   {
     "text": "compass",
-    "meaning": "n. 指南针, 范围, 音域"
+    "meaning": "n. 指南针, 范围, 音域",
+    "phonetic": "/ˈkʌmpəs/",
+    "example": "The discussion went beyond the compass of my brain."
   },
   {
     "text": "computer",
-    "meaning": "n. 电脑, 电子计算机"
+    "meaning": "n. 电脑, 电子计算机",
+    "phonetic": "/kəmˈpjuːtə(r)/",
+    "example": "Personal computer.",
+    "exampleMeaning": "个人电脑。"
   },
   {
     "text": "congee",
-    "meaning": "vi. 告别, 鞠躬告辞"
+    "meaning": "vi. 告别, 鞠躬告辞",
+    "phonetic": "/'kɒndʒi:/"
   },
   {
     "text": "constable",
-    "meaning": "n. 治安官, 警官, 总管"
+    "meaning": "n. 治安官, 警官, 总管",
+    "phonetic": "/ˈkʌnstəbl/"
   },
   {
     "text": "construction site",
-    "meaning": "工地"
+    "meaning": "工地",
+    "phonetic": "/kənˈstrʌkʃn saɪt/"
   },
   {
     "text": "cook",
-    "meaning": "n. 厨子, 厨师"
+    "meaning": "n. 厨子, 厨师",
+    "phonetic": "/kʊk/",
+    "example": "Mom cooks dinner.",
+    "exampleMeaning": "妈妈做晚饭。"
   },
   {
     "text": "cooked",
-    "meaning": "a. 精疲力竭的, 被揍得昏厥的, 未达到目的就完蛋的, 喝醉了的"
+    "meaning": "a. 精疲力竭的, 被揍得昏厥的, 未达到目的就完蛋的, 喝醉了的",
+    "phonetic": "/kukt/",
+    "example": "I don't think the chicken is completely cooked."
   },
   {
     "text": "cool",
-    "meaning": "n. 凉爽, 凉爽的空气"
+    "meaning": "n. 凉爽, 凉爽的空气",
+    "phonetic": "/kuːl/",
+    "example": "Autumn is cool.",
+    "exampleMeaning": "秋天很凉爽。"
   },
   {
     "text": "corn",
-    "meaning": "n. 玉蜀黍, 谷类, 谷粒, 鸡眼"
+    "meaning": "n. 玉蜀黍, 谷类, 谷粒, 鸡眼",
+    "phonetic": "/kɔːn/",
+    "example": "The corn is still green."
   },
   {
     "text": "corner",
-    "meaning": "n. 角落, 转角, 窘境"
+    "meaning": "n. 角落, 转角, 窘境",
+    "phonetic": "/ˈkɔːnə(r)/",
+    "example": "Moore took the corner."
   },
   {
     "text": "cost",
-    "meaning": "n. 代价, 价值, 费用"
+    "meaning": "n. 代价, 价值, 费用",
+    "phonetic": "/kɒst/",
+    "example": "It costs ten yuan.",
+    "exampleMeaning": "它花了十元。"
   },
   {
     "text": "countryside",
-    "meaning": "n. 乡下地方, 乡下居民"
+    "meaning": "n. 乡下地方, 乡下居民",
+    "phonetic": "/ˈkʌntrisaɪd/",
+    "example": "The countryside around there is beautiful."
   },
   {
     "text": "covered",
-    "meaning": "a. 隐蔽着的, 掩藏着的, 有屋顶的"
+    "meaning": "a. 隐蔽着的, 掩藏着的, 有屋顶的",
+    "phonetic": "/ˈkʌvəd/",
+    "example": "His face was covered in blood."
   },
   {
     "text": "cow",
-    "meaning": "n. 母牛, 母兽"
+    "meaning": "n. 母牛, 母兽",
+    "phonetic": "/kaʊ/",
+    "example": "Cows give milk.",
+    "exampleMeaning": "牛产牛奶。"
   },
   {
     "text": "crab",
-    "meaning": "n. 螃蟹, 偏航, 脾气乖戾的人, 沙果"
+    "meaning": "n. 螃蟹, 偏航, 脾气乖戾的人, 沙果",
+    "phonetic": "/kræb/",
+    "example": "We walked along the beach collecting small crabs."
   },
   {
     "text": "crayon",
-    "meaning": "n. 蜡笔, 蜡笔画"
+    "meaning": "n. 蜡笔, 蜡笔画",
+    "phonetic": "/ˈkreɪən/",
+    "example": "When I left her she was busy crayoning."
   },
   {
     "text": "crisp",
-    "meaning": "a. 脆的, 新鲜的, 活泼的"
+    "meaning": "a. 脆的, 新鲜的, 活泼的",
+    "phonetic": "/krɪsp/",
+    "example": "It was a crisp winter morning."
   },
   {
     "text": "cross",
-    "meaning": "n. 十字架, 十字架形物件, 交叉, 十字标, 交叉路, 磨难, 杂交"
+    "meaning": "n. 十字架, 十字架形物件, 交叉, 十字标, 交叉路, 磨难, 杂交",
+    "phonetic": "/krɒs/",
+    "example": "Christ died on the Cross."
   },
   {
     "text": "crossing",
-    "meaning": "n. 横越, 横渡, 交叉点, 渡口"
+    "meaning": "n. 横越, 横渡, 交叉点, 渡口",
+    "phonetic": "/ˈkrɒsɪŋ/",
+    "example": "The next crossing point is a long way downstream."
   },
   {
     "text": "crowded",
-    "meaning": "a. 拥挤的, 塞满的"
+    "meaning": "a. 拥挤的, 塞满的",
+    "phonetic": "/ˈkraʊdɪd/",
+    "example": "London was very crowded."
   },
   {
     "text": "cry",
-    "meaning": "n. 叫声, 哭声, 大叫"
+    "meaning": "n. 叫声, 哭声, 大叫",
+    "phonetic": "/kraɪ/",
+    "example": "Don't cry.",
+    "exampleMeaning": "别哭。"
   },
   {
     "text": "cup",
-    "meaning": "n. 杯子, 茶杯, 优胜杯"
+    "meaning": "n. 杯子, 茶杯, 优胜杯",
+    "phonetic": "/kʌp/",
+    "example": "She drank the whole cup."
   },
   {
     "text": "cupboard",
-    "meaning": "n. 食橱, 碗柜, 餐具柜"
+    "meaning": "n. 食橱, 碗柜, 餐具柜",
+    "phonetic": "/ˈkʌbəd/",
+    "example": "There's plenty of food in the cupboards."
   },
   {
     "text": "cushion",
-    "meaning": "n. 垫子, 橡皮软垫"
+    "meaning": "n. 垫子, 橡皮软垫",
+    "phonetic": "/ˈkʊʃn/",
+    "example": "I rested my elbow on a cushion."
   },
   {
     "text": "cut",
-    "meaning": "n. 切口, 割伤, 降低, 切, 割, 砍, 削, 伤口, 削减, 缩短, 删节, 通路"
+    "meaning": "n. 切口, 割伤, 降低, 切, 割, 砍, 削, 伤口, 削减, 缩短, 删节, 通路",
+    "phonetic": "/kʌt/",
+    "example": "This knife won't cut."
   },
   {
     "text": "dairy product",
@@ -689,139 +1069,217 @@
   },
   {
     "text": "dance",
-    "meaning": "n. 跳舞, 舞蹈, 舞会"
+    "meaning": "n. 跳舞, 舞蹈, 舞会",
+    "phonetic": "/dɑːns/",
+    "example": "She dances well.",
+    "exampleMeaning": "她跳舞很好。"
   },
   {
     "text": "danger",
-    "meaning": "n. 危险, 威胁"
+    "meaning": "n. 危险, 威胁",
+    "phonetic": "/ˈdeɪndʒə(r)/",
+    "example": "I felt my life was in danger."
   },
   {
     "text": "daughter",
-    "meaning": "n. 女儿"
+    "meaning": "n. 女儿",
+    "phonetic": "/ˈdɔːtə(r)/",
+    "example": "Their daughter is lovely.",
+    "exampleMeaning": "他们的女儿很可爱。"
   },
   {
     "text": "day",
-    "meaning": "n. 天, 日子, 白天, 工作日"
+    "meaning": "n. 天, 日子, 白天, 工作日",
+    "phonetic": "/deɪ/",
+    "example": "January has 31 days."
   },
   {
     "text": "dead",
-    "meaning": "a. 死的, 不活泼的, 麻木的, 熄灭的"
+    "meaning": "a. 死的, 不活泼的, 麻木的, 熄灭的",
+    "phonetic": "/ded/",
+    "example": "The exam was dead easy."
   },
   {
     "text": "dear",
-    "meaning": "n. 亲爱的人"
+    "meaning": "n. 亲爱的人",
+    "phonetic": "/dɪə(r)/",
+    "example": "She's a dear friend."
   },
   {
     "text": "December",
-    "meaning": "n. 十二月"
+    "meaning": "n. 十二月",
+    "phonetic": "/dɪˈsembə(r)/",
+    "example": "She was born in December."
   },
   {
     "text": "decoration",
-    "meaning": "n. 装饰, 装饰品"
+    "meaning": "n. 装饰, 装饰品",
+    "phonetic": "/ˌdekəˈreɪʃn/",
+    "example": "We made our own decorations."
   },
   {
     "text": "degree",
-    "meaning": "n. 程度, 度数, 学位, 度"
+    "meaning": "n. 程度, 度数, 学位, 度",
+    "phonetic": "/dɪˈɡriː/",
+    "example": "I'm hoping to do a chemistry degree."
   },
   {
     "text": "dentist",
-    "meaning": "n. 牙科医生"
+    "meaning": "n. 牙科医生",
+    "phonetic": "/ˈdentɪst/",
+    "example": "I hate going to the dentist."
   },
   {
     "text": "department store",
-    "meaning": "百货公司"
+    "meaning": "百货公司",
+    "phonetic": "/dɪˈpɑːtmənt stɔː(r)/",
+    "example": "She took a job as a sales assistant in the lingerie section of a department store."
   },
   {
     "text": "dessert",
-    "meaning": "n. 餐后甜点"
+    "meaning": "n. 餐后甜点",
+    "phonetic": "/dɪˈzɜːt/",
+    "example": "For dessert there's apple pie or fruit."
   },
   {
     "text": "diamond",
-    "meaning": "n. 钻石, 菱形"
+    "meaning": "n. 钻石, 菱形",
+    "phonetic": "/ˈdaɪəmənd/",
+    "example": "Diamond necklace.",
+    "exampleMeaning": "钻石项链。"
   },
   {
     "text": "dictionary",
-    "meaning": "n. 字典, 词典"
+    "meaning": "n. 字典, 词典",
+    "phonetic": "/ˈdɪkʃənri/",
+    "example": "I decided to consult a medical dictionary."
   },
   {
     "text": "diet",
-    "meaning": "n. 日常饮食, 议会"
+    "meaning": "n. 日常饮食, 议会",
+    "phonetic": "/ˈdaɪət/",
+    "example": "He followed a strict low-fat diet."
   },
   {
     "text": "different",
-    "meaning": "a. 不同的"
+    "meaning": "a. 不同的",
+    "phonetic": "/ˈdɪfrənt/",
+    "example": "Different countries.",
+    "exampleMeaning": "不同的国家。"
   },
   {
     "text": "dig",
-    "meaning": "vt. 挖, 翻土, 发掘"
+    "meaning": "vt. 挖, 翻土, 发掘",
+    "phonetic": "/dɪɡ/",
+    "example": "I've been digging the garden."
   },
   {
     "text": "dining-room",
-    "meaning": "n. 餐厅"
+    "meaning": "n. 餐厅",
+    "phonetic": "/ˈdaɪnɪŋ ruːm/",
+    "example": "The dining room seats up to 60 guests."
   },
   {
     "text": "dinner",
-    "meaning": "n. 晚餐, 正餐, 宴会"
+    "meaning": "n. 晚餐, 正餐, 宴会",
+    "phonetic": "/ˈdɪnə(r)/",
+    "example": "Dinner is at six.",
+    "exampleMeaning": "晚餐在六点。"
   },
   {
     "text": "dinosaur",
-    "meaning": "n. 恐龙"
+    "meaning": "n. 恐龙",
+    "phonetic": "/ˈdaɪnəsɔː(r)/",
+    "example": "The old car was a gas-guzzling dinosaur and we had to get rid of it."
   },
   {
     "text": "dirty",
-    "meaning": "a. 肮脏的, 卑鄙的"
+    "meaning": "a. 肮脏的, 卑鄙的",
+    "phonetic": "/ˈdɜːti/",
+    "example": "She's a dirty player."
   },
   {
     "text": "dish",
-    "meaning": "n. 盘子, 碟, 菜肴"
+    "meaning": "n. 盘子, 碟, 菜肴",
+    "phonetic": "/dɪʃ/",
+    "example": "I'll do the dishes (= wash them)."
   },
   {
     "text": "district",
-    "meaning": "n. 区域, 地方"
+    "meaning": "n. 区域, 地方",
+    "phonetic": "/ˈdɪstrɪkt/",
+    "example": "The house is in a historic district."
   },
   {
     "text": "dive",
-    "meaning": "n. 潜水, 跳水"
+    "meaning": "n. 潜水, 跳水",
+    "phonetic": "/daɪv/",
+    "example": "He dived off the bridge."
   },
   {
     "text": "diver",
-    "meaning": "n. 潜水者"
+    "meaning": "n. 潜水者",
+    "phonetic": "/ˈdaɪvə(r)/",
+    "example": "He was a diver on a North Sea oil rig."
   },
   {
     "text": "do",
-    "meaning": "v. 做, 进行, 完成"
+    "meaning": "v. 做, 进行, 完成",
+    "phonetic": "/duː/",
+    "example": "Do your homework.",
+    "exampleMeaning": "做作业。"
   },
   {
     "text": "doctor",
-    "meaning": "n. 医生, 博士"
+    "meaning": "n. 医生, 博士",
+    "phonetic": "/ˈdɒktə(r)/",
+    "example": "The doctor helps people.",
+    "exampleMeaning": "医生帮助人。"
   },
   {
     "text": "dog",
-    "meaning": "n. 狗, 坏蛋"
+    "meaning": "n. 狗, 坏蛋",
+    "phonetic": "/dɒɡ/",
+    "example": "I have a dog.",
+    "exampleMeaning": "我有一只狗。"
   },
   {
     "text": "doll",
-    "meaning": "n. 洋娃娃, 无头脑的美丽女人"
+    "meaning": "n. 洋娃娃, 无头脑的美丽女人",
+    "phonetic": "/dɒl/",
+    "example": "My pretty doll.",
+    "exampleMeaning": "我的漂亮娃娃。"
   },
   {
     "text": "dolphin",
-    "meaning": "n. 海豚"
+    "meaning": "n. 海豚",
+    "phonetic": "/ˈdɒlfɪn/"
   },
   {
     "text": "donkey",
-    "meaning": "n. 驴子, 笨蛋, 顽固者, 辅助发动机, 辅助泵"
+    "meaning": "n. 驴子, 笨蛋, 顽固者, 辅助发动机, 辅助泵",
+    "phonetic": "/ˈdɒŋki/",
+    "example": "We've known each other for donkey's years."
   },
   {
     "text": "door",
-    "meaning": "n. 门"
+    "meaning": "n. 门",
+    "phonetic": "/dɔː(r)/",
+    "example": "Open the door.",
+    "exampleMeaning": "打开门。"
   },
   {
     "text": "dot",
-    "meaning": "n. 点, 圆点, 小数点, 小东西, 嫁妆"
+    "meaning": "n. 点, 圆点, 小数点, 小东西, 嫁妆",
+    "phonetic": "/dɒt/",
+    "example": "The taxi showed up on the dot."
   },
   {
     "text": "down",
-    "meaning": "a. 向下的"
+    "meaning": "a. 向下的",
+    "phonetic": "/daʊn/",
+    "example": "Slide down!",
+    "exampleMeaning": "滑下来！"
   },
   {
     "text": "Dragon Boat Festival",
@@ -829,471 +1287,737 @@
   },
   {
     "text": "draw",
-    "meaning": "vi. 拉, 拖, 拔剑"
+    "meaning": "vi. 拉, 拖, 拔剑",
+    "phonetic": "/drɔː/",
+    "example": "Draw a cat.",
+    "exampleMeaning": "画一只猫。"
   },
   {
     "text": "dress",
-    "meaning": "n. 服装, 覆盖物"
+    "meaning": "n. 服装, 覆盖物",
+    "phonetic": "/dres/",
+    "example": "She wears a red dress.",
+    "exampleMeaning": "她穿着红裙子。"
   },
   {
     "text": "drill",
-    "meaning": "n. 钻孔机, 钻子, 播种机, 粗斜纹布"
+    "meaning": "n. 钻孔机, 钻子, 播种机, 粗斜纹布",
+    "phonetic": "/drɪl/",
+    "example": "They are going to drill for oil nearby."
   },
   {
     "text": "drink",
-    "meaning": "n. 饮料, 酒"
+    "meaning": "n. 饮料, 酒",
+    "phonetic": "/drɪŋk/",
+    "example": "Drink more water.",
+    "exampleMeaning": "多喝水。"
   },
   {
     "text": "drive",
-    "meaning": "n. 驾车, 快车道, 推进力, 驱动, 动力, 击球, 驱动器"
+    "meaning": "n. 驾车, 快车道, 推进力, 驱动, 动力, 击球, 驱动器",
+    "phonetic": "/draɪv/",
+    "example": "I'm learning to drive."
   },
   {
     "text": "drop",
-    "meaning": "n. 滴, 微量, 落下, 空投"
+    "meaning": "n. 滴, 微量, 落下, 空投",
+    "phonetic": "/drɒp/",
+    "example": "He dropped his pants."
   },
   {
     "text": "drum",
-    "meaning": "n. 鼓, 鼓声"
+    "meaning": "n. 鼓, 鼓声",
+    "phonetic": "/drʌm/",
+    "example": "He plays the drums.",
+    "exampleMeaning": "他打架子鼓。"
   },
   {
     "text": "dry",
-    "meaning": "a. 干的, 无酒的, 枯燥无味的, 干燥的"
+    "meaning": "a. 干的, 无酒的, 枯燥无味的, 干燥的",
+    "phonetic": "/draɪ/",
+    "example": "Hang the clothes up to dry."
   },
   {
     "text": "duck",
-    "meaning": "n. 鸭子"
+    "meaning": "n. 鸭子",
+    "phonetic": "/dʌk/",
+    "example": "Ducks swim in water.",
+    "exampleMeaning": "鸭子在水里游。"
   },
   {
     "text": "duckling",
-    "meaning": "n. 小鸭子"
+    "meaning": "n. 小鸭子",
+    "phonetic": "/ˈdʌklɪŋ/"
   },
   {
     "text": "dumpling",
-    "meaning": "n. 面团布丁, 团子"
+    "meaning": "n. 面团布丁, 团子",
+    "phonetic": "/ˈdʌmplɪŋ/",
+    "example": "We had lamb stew and dumplings."
   },
   {
     "text": "dust",
-    "meaning": "n. 灰尘, 尘埃, 粉末, 花粉, 土, 骚乱"
+    "meaning": "n. 灰尘, 尘埃, 粉末, 花粉, 土, 骚乱",
+    "phonetic": "/dʌst/",
+    "example": "She is allergic to house dust."
   },
   {
     "text": "each",
-    "meaning": "a. 每个, 每一"
+    "meaning": "a. 每个, 每一",
+    "phonetic": "/iːtʃ/",
+    "example": "It's 500 miles each way."
   },
   {
     "text": "ear",
-    "meaning": "n. 耳朵, 倾听, 听觉, 穗"
+    "meaning": "n. 耳朵, 倾听, 听觉, 穗",
+    "phonetic": "/ɪə(r)/",
+    "example": "I hear with my ears.",
+    "exampleMeaning": "我用耳朵听。"
   },
   {
     "text": "earth",
-    "meaning": "n. 地球, 泥土, 世界, 尘世"
+    "meaning": "n. 地球, 泥土, 世界, 尘世",
+    "phonetic": "/ɜːθ/",
+    "example": "The earth revolves around the sun."
   },
   {
     "text": "east",
-    "meaning": "n. 东方, 东"
+    "meaning": "n. 东方, 东",
+    "phonetic": "/iːst/",
+    "example": "Nacogdoches is in East Texas."
   },
   {
     "text": "eat",
-    "meaning": "v. 吃, 腐蚀"
+    "meaning": "v. 吃, 腐蚀",
+    "phonetic": "/iːt/",
+    "example": "I eat breakfast.",
+    "exampleMeaning": "我吃早饭。"
   },
   {
     "text": "egg",
-    "meaning": "n. 蛋, 卵"
+    "meaning": "n. 蛋, 卵",
+    "phonetic": "/eɡ/",
+    "example": "I eat an egg.",
+    "exampleMeaning": "我吃一个鸡蛋。"
   },
   {
     "text": "eight",
-    "meaning": "num. 八, 八个"
+    "meaning": "num. 八, 八个",
+    "phonetic": "/eɪt/",
+    "example": "Eight frogs.",
+    "exampleMeaning": "八只青蛙。"
   },
   {
     "text": "electricity",
-    "meaning": "n. 电, 电流, 电学, 热情, 电力供应"
+    "meaning": "n. 电, 电流, 电学, 热情, 电力供应",
+    "phonetic": "/ɪˌlekˈtrɪsəti/",
+    "example": "The electricity has been turned off."
   },
   {
     "text": "elephant",
-    "meaning": "n. 象"
+    "meaning": "n. 象",
+    "phonetic": "/ˈelɪfənt/",
+    "example": "Elephants are big.",
+    "exampleMeaning": "大象很大。"
   },
   {
     "text": "eleven",
-    "meaning": "num. 十一, 十一个"
+    "meaning": "num. 十一, 十一个",
+    "phonetic": "/ɪˈlevn/",
+    "example": "Eleven o'clock.",
+    "exampleMeaning": "十一点。"
   },
   {
     "text": "else",
-    "meaning": "a. 别的, 其他的"
+    "meaning": "a. 别的, 其他的",
+    "phonetic": "/els/",
+    "example": "Ask somebody else to help you."
   },
   {
     "text": "empty",
-    "meaning": "a. 空的, 空虚的, 空腹的, 空洞的"
+    "meaning": "a. 空的, 空虚的, 空腹的, 空洞的",
+    "phonetic": "/ˈempti/",
+    "example": "They're just empty promises."
   },
   {
     "text": "end",
-    "meaning": "n. 结束, 终点, 目标, 末端, 梢, 死亡, 残余"
+    "meaning": "n. 结束, 终点, 目标, 末端, 梢, 死亡, 残余",
+    "phonetic": "/end/",
+    "example": "Stand the box on end."
   },
   {
     "text": "engine",
-    "meaning": "n. 引擎, 发动机, 机车"
+    "meaning": "n. 引擎, 发动机, 机车",
+    "phonetic": "/ˈendʒɪn/",
+    "example": "The engine runs on diesel."
   },
   {
     "text": "English",
-    "meaning": "n. 英语"
+    "meaning": "n. 英语",
+    "phonetic": "/ˈɪŋɡlɪʃ/",
+    "example": "I study English.",
+    "exampleMeaning": "我学英语。"
   },
   {
     "text": "enough",
-    "meaning": "n. 充足, 够, 很多"
+    "meaning": "n. 充足, 够, 很多",
+    "phonetic": "/ɪˈnʌf/",
+    "example": "I think we've heard enough."
   },
   {
     "text": "entrance",
-    "meaning": "n. 入口, 进入点, 入场, 入学, 进入, 开始(阶段), 就任"
+    "meaning": "n. 入口, 进入点, 入场, 入学, 进入, 开始(阶段), 就任",
+    "phonetic": "/'entrәns/",
+    "example": "Entrance to the museum is free on Sundays."
   },
   {
     "text": "environment",
-    "meaning": "n. 环境, 外界, 围绕"
+    "meaning": "n. 环境, 外界, 围绕",
+    "phonetic": "/ɪnˈvaɪrənmənt/",
+    "example": "Protect environment.",
+    "exampleMeaning": "保护环境。"
   },
   {
     "text": "evening",
-    "meaning": "n. 傍晚, 晚间, 末期"
+    "meaning": "n. 傍晚, 晚间, 末期",
+    "phonetic": "/ˈiːvnɪŋ/",
+    "example": "Good evening!",
+    "exampleMeaning": "晚上好！"
   },
   {
     "text": "ever",
-    "meaning": "adv. 曾经, 究竟, 永远"
+    "meaning": "adv. 曾经, 究竟, 永远",
+    "phonetic": "/ˈevə(r)/",
+    "example": "She's ever so pretty."
   },
   {
     "text": "every",
-    "meaning": "a. 每一, 所有的"
+    "meaning": "a. 每一, 所有的",
+    "phonetic": "/ˈevri/",
+    "example": "They're open every day."
   },
   {
     "text": "everything",
-    "meaning": "pron. 每件事物, 所有事物"
+    "meaning": "pron. 每件事物, 所有事物",
+    "phonetic": "/ˈevriθɪŋ/",
+    "example": "Everything had gone."
   },
   {
     "text": "everywhere",
-    "meaning": "adv. 各处, 到处"
+    "meaning": "adv. 各处, 到处",
+    "phonetic": "/ˈevriweə(r)/",
+    "example": "I've looked everywhere."
   },
   {
     "text": "except",
-    "meaning": "vt. 除, 除外"
+    "meaning": "vt. 除, 除外",
+    "phonetic": "/ɪkˈsept/",
+    "example": "They all came except Matt."
   },
   {
     "text": "exciting",
-    "meaning": "a. 令人兴奋的, 刺激的"
+    "meaning": "a. 令人兴奋的, 刺激的",
+    "phonetic": "/ɪkˈsaɪtɪŋ/",
+    "example": "An exciting trip.",
+    "exampleMeaning": "激动人心的旅行。"
   },
   {
     "text": "eye",
-    "meaning": "n. 眼睛, 视力, 看"
+    "meaning": "n. 眼睛, 视力, 看",
+    "phonetic": "/aɪ/",
+    "example": "Close your eyes.",
+    "exampleMeaning": "闭上眼睛。"
   },
   {
     "text": "face",
-    "meaning": "n. 脸, 面容, 正面, 外观"
+    "meaning": "n. 脸, 面容, 正面, 外观",
+    "phonetic": "/feɪs/",
+    "example": "Wash your face.",
+    "exampleMeaning": "洗脸。"
   },
   {
     "text": "factory",
-    "meaning": "n. 工厂, 产生地, 代理店"
+    "meaning": "n. 工厂, 产生地, 代理店",
+    "phonetic": "/ˈfæktri/",
+    "example": "She works in a car factory."
   },
   {
     "text": "family",
-    "meaning": "n. 家庭, 家人, 族"
+    "meaning": "n. 家庭, 家人, 族",
+    "phonetic": "/ˈfæməli/",
+    "example": "I love my family.",
+    "exampleMeaning": "我爱我的家人。"
   },
   {
     "text": "fan",
-    "meaning": "n. 风扇, 迷, 狂热者, 爱好者"
+    "meaning": "n. 风扇, 迷, 狂热者, 爱好者",
+    "phonetic": "/fæn/",
+    "example": "I'm a huge fan of Rihanna."
   },
   {
     "text": "farmer",
-    "meaning": "n. 农夫, 农场主"
+    "meaning": "n. 农夫, 农场主",
+    "phonetic": "/ˈfɑːmə(r)/",
+    "example": "A hardworking farmer.",
+    "exampleMeaning": "勤劳的农夫。"
   },
   {
     "text": "fast",
-    "meaning": "a. 快速的, 紧的"
+    "meaning": "a. 快速的, 紧的",
+    "phonetic": "/fɑːst/",
+    "example": "Run fast.",
+    "exampleMeaning": "快跑。"
   },
   {
     "text": "fat",
-    "meaning": "n. 脂肪, 脂油, 肥肉"
+    "meaning": "n. 脂肪, 脂油, 肥肉",
+    "phonetic": "/fæt/",
+    "example": "I hate my fat thighs."
   },
   {
     "text": "father",
-    "meaning": "n. 父亲, 祖先, 长辈, 神父, 创始者"
+    "meaning": "n. 父亲, 祖先, 长辈, 神父, 创始者",
+    "phonetic": "/ˈfɑːðə(r)/",
+    "example": "My father is tall.",
+    "exampleMeaning": "我爸爸很高。"
   },
   {
     "text": "favourite",
-    "meaning": "n. 喜欢的事物"
+    "meaning": "n. 喜欢的事物",
+    "phonetic": "/ˈfeɪvərɪt/",
+    "example": "The \"Favourites\" tab lets you access places you've favourited."
   },
   {
     "text": "fax",
-    "meaning": "n. 传真"
+    "meaning": "n. 传真",
+    "phonetic": "/fæks/"
   },
   {
     "text": "feather",
-    "meaning": "n. 羽毛"
+    "meaning": "n. 羽毛",
+    "phonetic": "/ˈfeðə(r)/",
+    "example": "The bird ruffled its feathers."
   },
   {
     "text": "February",
-    "meaning": "n. 二月"
+    "meaning": "n. 二月",
+    "phonetic": "/ˈfebruəri/",
+    "example": "We moved last February."
   },
   {
     "text": "feed",
-    "meaning": "n. 饲料, 一餐, 饲养"
+    "meaning": "n. 饲料, 一餐, 饲养",
+    "phonetic": "/fiːd/",
+    "example": "Feed the world/starving."
   },
   {
     "text": "feel",
-    "meaning": "vt. 感觉, 觉得, 触摸, 以为"
+    "meaning": "vt. 感觉, 觉得, 触摸, 以为",
+    "phonetic": "/fiːl/",
+    "example": "I feel like a drink."
   },
   {
     "text": "feeler",
-    "meaning": "n. 触角, 试探者, 试探手段"
+    "meaning": "n. 触角, 试探者, 试探手段",
+    "phonetic": "/ˈfiːlə(r)/",
+    "example": "The government has put out some feelers to gauge people's reactions to the plan."
   },
   {
     "text": "felt pen",
-    "meaning": "n. 毡头笔，水笔 （油墨）毡笔"
+    "meaning": "n. 毡头笔，水笔 （油墨）毡笔",
+    "phonetic": "/felt pen/"
   },
   {
     "text": "ferry",
-    "meaning": "n. 渡船, 渡口"
+    "meaning": "n. 渡船, 渡口",
+    "phonetic": "/ˈferi/",
+    "example": "Take the ferry.",
+    "exampleMeaning": "坐渡轮。"
   },
   {
     "text": "festival",
-    "meaning": "a. 节日的, 喜庆的, 快乐的"
+    "meaning": "a. 节日的, 喜庆的, 快乐的",
+    "phonetic": "/ˈfestɪvl/",
+    "example": "The family always celebrates the Jewish festivals."
   },
   {
     "text": "few",
-    "meaning": "a. 很少的, 不多的, 少数的"
+    "meaning": "a. 很少的, 不多的, 少数的",
+    "phonetic": "/fjuː/",
+    "example": "We get few complaints."
   },
   {
     "text": "fifty",
-    "meaning": "num. 五十, 五十个"
+    "meaning": "num. 五十, 五十个",
+    "phonetic": "/ˈfɪfti/",
+    "example": "My father is fifty."
   },
   {
     "text": "fight",
-    "meaning": "n. 打架, 争吵, 斗志"
+    "meaning": "n. 打架, 争吵, 斗志",
+    "phonetic": "/faɪt/",
+    "example": "We must fight hatred with love."
   },
   {
     "text": "find out",
-    "meaning": "找出, 发现, 想出, 揭发"
+    "meaning": "找出, 发现, 想出, 揭发",
+    "example": "Visit our website to find out more."
   },
   {
     "text": "fine",
-    "meaning": "n. 罚款, 罚金, 晴天, 精细"
+    "meaning": "n. 罚款, 罚金, 晴天, 精细",
+    "phonetic": "/faɪn/",
+    "example": "The team is in fine fettle."
   },
   {
     "text": "finger",
-    "meaning": "n. 手指, 指状物, (手套的)手指部分, 指针"
+    "meaning": "n. 手指, 指状物, (手套的)手指部分, 指针",
+    "phonetic": "/ˈfɪŋɡə(r)/",
+    "example": "I have ten fingers.",
+    "exampleMeaning": "我有十根手指。"
   },
   {
     "text": "finish",
-    "meaning": "n. 完成, 结束, 末道漆, 磨光, 完美"
+    "meaning": "n. 完成, 结束, 末道漆, 磨光, 完美",
+    "phonetic": "/ˈfɪnɪʃ/",
+    "example": "Finish your homework.",
+    "exampleMeaning": "完成你的作业。"
   },
   {
     "text": "fire",
-    "meaning": "n. 火, 炉火, 电炉, 火灾, 闪光体, 炮火, 热情"
+    "meaning": "n. 火, 炉火, 电炉, 火灾, 闪光体, 炮火, 热情",
+    "phonetic": "/ˈfaɪə(r)/",
+    "example": "The car was on fire."
   },
   {
     "text": "fire-engine",
-    "meaning": "消防车"
+    "meaning": "消防车",
+    "phonetic": "/ˈfaɪər endʒɪn/"
   },
   {
     "text": "fireman",
-    "meaning": "n. 救火队员, 消防队员"
+    "meaning": "n. 救火队员, 消防队员",
+    "phonetic": "/ˈfaɪəmən/"
   },
   {
     "text": "first",
-    "meaning": "adv. 首先, 第一, 优先"
+    "meaning": "adv. 首先, 第一, 优先",
+    "phonetic": "/fɜːst/",
+    "example": "Tom came first in the race."
   },
   {
     "text": "fish",
-    "meaning": "n. 鱼, 鱼肉, 鱼类, 接合板"
+    "meaning": "n. 鱼, 鱼肉, 鱼类, 接合板",
+    "phonetic": "/fɪʃ/",
+    "example": "Fish is healthy.",
+    "exampleMeaning": "鱼很健康。"
   },
   {
     "text": "fish finger",
-    "meaning": "n. 冻鱼条"
+    "meaning": "n. 冻鱼条",
+    "phonetic": "/ˌfɪʃ ˈfɪŋɡə(r)/"
   },
   {
     "text": "fisherman",
-    "meaning": "n. 渔夫, 钓鱼者, 渔船"
+    "meaning": "n. 渔夫, 钓鱼者, 渔船",
+    "phonetic": "/ˈfɪʃəmən/",
+    "example": "An old fisherman.",
+    "exampleMeaning": "老渔夫。"
   },
   {
     "text": "fishing",
-    "meaning": "n. 钓鱼, 鱼业"
+    "meaning": "n. 钓鱼, 鱼业",
+    "phonetic": "/ˈfɪʃɪŋ/",
+    "example": "They often go fishing."
   },
   {
     "text": "five",
-    "meaning": "num. 五, 五个"
+    "meaning": "num. 五, 五个",
+    "phonetic": "/faɪv/",
+    "example": "Five books.",
+    "exampleMeaning": "五本书。"
   },
   {
     "text": "flat",
-    "meaning": "a. 平坦的, 单调的, 无力的, 浅的, 萧条的, 干脆的, 无聊的"
+    "meaning": "a. 平坦的, 单调的, 无力的, 浅的, 萧条的, 干脆的, 无聊的",
+    "phonetic": "/flæt/",
+    "example": "We had to stop to fix a flat."
   },
   {
     "text": "flour",
-    "meaning": "n. 面粉, 粉沫, 碎粉"
+    "meaning": "n. 面粉, 粉沫, 碎粉",
+    "phonetic": "/ˈflaʊə(r)/",
+    "example": "Sift the flour and salt into a bowl."
   },
   {
     "text": "flower",
-    "meaning": "n. 花, 开花植物, 精华, 盛时"
+    "meaning": "n. 花, 开花植物, 精华, 盛时",
+    "phonetic": "/ˈflaʊə(r)/",
+    "example": "The flower is pretty.",
+    "exampleMeaning": "这朵花很漂亮。"
   },
   {
     "text": "fluffy",
-    "meaning": "a. 毛绒绒的, 蓬松的, 空洞的, 无内容的, 不明确的"
+    "meaning": "a. 毛绒绒的, 蓬松的, 空洞的, 无内容的, 不明确的",
+    "phonetic": "/ˈflʌfi/",
+    "example": "It's a fluffy romantic comedy."
   },
   {
     "text": "fly",
-    "meaning": "n. 苍蝇, 两翼昆虫, 飞行"
+    "meaning": "n. 苍蝇, 两翼昆虫, 飞行",
+    "phonetic": "/flaɪ/",
+    "example": "Birds can fly.",
+    "exampleMeaning": "鸟会飞。"
   },
   {
     "text": "foil",
-    "meaning": "n. 箔, 烘托, 衬托"
+    "meaning": "n. 箔, 烘托, 衬托",
+    "phonetic": "/fɔɪl/",
+    "example": "I wrapped the sandwiches in kitchen foil."
   },
   {
     "text": "fold",
-    "meaning": "n. 折层, 折, 羊栏, 折痕, 信徒"
+    "meaning": "n. 折层, 折, 羊栏, 折痕, 信徒",
+    "phonetic": "/fəʊld/",
+    "example": "The bird folded its wings."
   },
   {
     "text": "follow",
-    "meaning": "vt. 跟随, 沿行, 遵循, 追求"
+    "meaning": "vt. 跟随, 沿行, 遵循, 追求",
+    "phonetic": "/ˈfɒləʊ/",
+    "example": "Follow me.",
+    "exampleMeaning": "跟我来。"
   },
   {
     "text": "foot",
-    "meaning": "n. 脚, 步调, 英尺, 底部, 末尾, 步兵"
+    "meaning": "n. 脚, 步调, 英尺, 底部, 末尾, 步兵",
+    "phonetic": "/fʊt/",
+    "example": "My foot hurts.",
+    "exampleMeaning": "我脚疼。"
   },
   {
     "text": "football",
-    "meaning": "n. 足球, 橄榄球"
+    "meaning": "n. 足球, 橄榄球",
+    "phonetic": "/ˈfʊtbɔːl/",
+    "example": "We play football after school.",
+    "exampleMeaning": "放学后我们踢足球。"
   },
   {
     "text": "for",
-    "meaning": "prep. 为, 因为, 至于"
+    "meaning": "prep. 为, 因为, 至于",
+    "phonetic": "/fə(r)/",
+    "example": "Let's go for a walk."
   },
   {
     "text": "forecast",
-    "meaning": "n. 预想, 预测, 预报"
+    "meaning": "n. 预想, 预测, 预报",
+    "phonetic": "/ˈfɔːkɑːst/",
+    "example": "Snow has been forecast for tonight."
   },
   {
     "text": "forest",
-    "meaning": "n. 森林, 林区"
+    "meaning": "n. 森林, 林区",
+    "phonetic": "/ˈfɒrɪst/",
+    "example": "The children got lost in the forest."
   },
   {
     "text": "fork",
-    "meaning": "n. 叉子, 叉状物, 分岔"
+    "meaning": "n. 叉子, 叉状物, 分岔",
+    "phonetic": "/fɔːk/",
+    "example": "Take the right fork."
   },
   {
     "text": "forward",
-    "meaning": "a. 向前的, 早的, 迅速的, 在前的, 进步的"
+    "meaning": "a. 向前的, 早的, 迅速的, 在前的, 进步的",
+    "phonetic": "/ˈfɔːwəd/",
+    "example": "He took two steps forwards."
   },
   {
     "text": "fountain",
-    "meaning": "n. 水源, 源, 喷泉, 泉水, 本源"
+    "meaning": "n. 水源, 源, 喷泉, 泉水, 本源",
+    "phonetic": "/ˈfaʊntən/",
+    "example": "Tourism is a fountain of wealth for the city."
   },
   {
     "text": "four",
-    "meaning": "num. 四, 四个"
+    "meaning": "num. 四, 四个",
+    "phonetic": "/fɔː(r)/",
+    "example": "Four dogs.",
+    "exampleMeaning": "四只狗。"
   },
   {
     "text": "fox",
-    "meaning": "n. 狐狸, 狡猾的人"
+    "meaning": "n. 狐狸, 狡猾的人",
+    "phonetic": "/fɒks/",
+    "example": "The fox is clever.",
+    "exampleMeaning": "狐狸很聪明。"
   },
   {
     "text": "Friday",
-    "meaning": "n. 星期五"
+    "meaning": "n. 星期五",
+    "phonetic": "/ˈfraɪdeɪ/",
+    "example": "Friday is fun.",
+    "exampleMeaning": "星期五很有趣。"
   },
   {
     "text": "fridge",
-    "meaning": "n. 电冰箱"
+    "meaning": "n. 电冰箱",
+    "phonetic": "/frɪdʒ/",
+    "example": "Don't forget to put the milk back in the fridge."
   },
   {
     "text": "fried",
-    "meaning": "a. 油炸的"
+    "meaning": "a. 油炸的",
+    "phonetic": "/fraɪd/"
   },
   {
     "text": "friendly",
-    "meaning": "a. 友好的, 亲切的, 互助的"
+    "meaning": "a. 友好的, 亲切的, 互助的",
+    "phonetic": "/ˈfrendli/",
+    "example": "A friendly waiter.",
+    "exampleMeaning": "友好的服务员。"
   },
   {
     "text": "frightening",
-    "meaning": "a. 令人恐惧的；引起突然惊恐的"
+    "meaning": "a. 令人恐惧的；引起突然惊恐的",
+    "phonetic": "/ˈfraɪtnɪŋ/",
+    "example": "The noise was frightening."
   },
   {
     "text": "frog",
-    "meaning": "n. 青蛙"
+    "meaning": "n. 青蛙",
+    "phonetic": "/frɒɡ/",
+    "example": "Frogs jump.",
+    "exampleMeaning": "青蛙会跳。"
   },
   {
     "text": "from",
-    "meaning": "prep. 从, 来自, 根据"
+    "meaning": "prep. 从, 来自, 根据",
+    "phonetic": "/frəm/",
+    "example": "She ran away from home."
   },
   {
     "text": "frozen",
-    "meaning": "a. 冻结的, 冰冷的, 严寒的, 冻伤的, 冷酷的"
+    "meaning": "a. 冻结的, 冰冷的, 严寒的, 冻伤的, 冷酷的",
+    "phonetic": "/ˈfrəʊzn/",
+    "example": "My hands are frozen."
   },
   {
     "text": "fruit",
-    "meaning": "n. 水果, 果类, 结果"
+    "meaning": "n. 水果, 果类, 结果",
+    "phonetic": "/fruːt/",
+    "example": "Eat more fruit.",
+    "exampleMeaning": "多吃水果。"
   },
   {
     "text": "full",
-    "meaning": "n. 全部, 完整"
+    "meaning": "n. 全部, 完整",
+    "phonetic": "/fʊl/",
+    "example": "She has a very full life."
   },
   {
     "text": "garden",
-    "meaning": "n. 花园, 果园, 菜园"
+    "meaning": "n. 花园, 果园, 菜园",
+    "phonetic": "/ˈɡɑːdn/",
+    "example": "There are flowers in the garden.",
+    "exampleMeaning": "花园里有花。"
   },
   {
     "text": "gas",
-    "meaning": "n. 气体, 汽油, 瓦斯"
+    "meaning": "n. 气体, 汽油, 瓦斯",
+    "phonetic": "/ɡæs/",
+    "example": "The party was a real gas."
   },
   {
     "text": "gate",
-    "meaning": "n. 门, 牌楼, 大门, 通道, 闸"
+    "meaning": "n. 门, 牌楼, 大门, 通道, 闸",
+    "phonetic": "/ɡeɪt/",
+    "example": "He pushed open the garden gate."
   },
   {
     "text": "gently",
-    "meaning": "adv. 温和地, 温柔地, 轻轻地, 逐渐地"
+    "meaning": "adv. 温和地, 温柔地, 轻轻地, 逐渐地",
+    "phonetic": "/ˈdʒentli/",
+    "example": "The door closed gently."
   },
   {
     "text": "get",
-    "meaning": "vt. 得到, 获得, 变成, 使得, 收获, 接通, 抓住, 染上"
+    "meaning": "vt. 得到, 获得, 变成, 使得, 收获, 接通, 抓住, 染上",
+    "phonetic": "/ɡet/",
+    "example": "Get an apple.",
+    "exampleMeaning": "拿一个苹果。"
   },
   {
     "text": "get it right",
-    "meaning": "回答正确"
+    "meaning": "回答正确",
+    "phonetic": "/ɡet it rait/"
   },
   {
     "text": "get off",
-    "meaning": "下来, 脱下, 出发, 动身, 开始, 被容忍"
+    "meaning": "下来, 脱下, 出发, 动身, 开始, 被容忍",
+    "example": "He was lucky to get off with a small fine."
   },
   {
     "text": "get on",
-    "meaning": "生活, 融洽相处, 进展, 穿上, 上去, 使前进"
+    "meaning": "生活, 融洽相处, 进展, 穿上, 上去, 使前进",
+    "example": "He doesn't get on with his daughter."
   },
   {
     "text": "get to",
-    "meaning": "到达, 接触到, 开始, 对...有影响"
+    "meaning": "到达, 接触到, 开始, 对...有影响",
+    "example": "The pressure of work is beginning to get to him."
   },
   {
     "text": "giant",
-    "meaning": "n. 巨人, 大力士, 巨大怪物"
+    "meaning": "n. 巨人, 大力士, 巨大怪物",
+    "phonetic": "/ˈdʒaɪənt/",
+    "example": "A gentle giant.",
+    "exampleMeaning": "温柔的巨人。"
   },
   {
     "text": "girl",
-    "meaning": "n. 女孩, 少女, 女佣"
+    "meaning": "n. 女孩, 少女, 女佣",
+    "phonetic": "/ɡɜːl/",
+    "example": "My little girl is five."
   },
   {
     "text": "give",
-    "meaning": "n. 弹性, 适应性"
+    "meaning": "n. 弹性, 适应性",
+    "phonetic": "/ɡɪv/",
+    "example": "Give me a book.",
+    "exampleMeaning": "给我一本书。"
   },
   {
     "text": "glass",
-    "meaning": "n. 玻璃, 玻璃杯, 透镜"
+    "meaning": "n. 玻璃, 玻璃杯, 透镜",
+    "phonetic": "/ɡlɑːs/",
+    "example": "I wear glasses for driving."
   },
   {
     "text": "glasses",
-    "meaning": "n. 眼镜；双筒望远镜；玻璃（glass的复数形式）"
+    "meaning": "n. 眼镜；双筒望远镜；玻璃（glass的复数形式）",
+    "phonetic": "/ˈɡlɑːsɪz/",
+    "example": "Grandpa wears glasses.",
+    "exampleMeaning": "爷爷戴眼镜。"
   },
   {
     "text": "glove",
-    "meaning": "n. 手套"
+    "meaning": "n. 手套",
+    "phonetic": "/ɡlʌv/",
+    "example": "The dress fits me like a glove."
   },
   {
     "text": "glue",
-    "meaning": "n. 胶, 粘性物"
+    "meaning": "n. 胶, 粘性物",
+    "phonetic": "/ɡluː/",
+    "example": "I'll just glue the handle back on the cup."
   },
   {
     "text": "go",
-    "meaning": "vi. 去, 走, 达到, 运转, 查阅, 消失, 结束, 放弃, 花费, 流传, 趋于, 打算, 剩下"
+    "meaning": "vi. 去, 走, 达到, 运转, 查阅, 消失, 结束, 放弃, 花费, 流传, 趋于, 打算, 剩下",
+    "phonetic": "/ɡəʊ/",
+    "example": "I go to school.",
+    "exampleMeaning": "我去上学。"
   },
   {
     "text": "go on a trip",
@@ -1305,127 +2029,199 @@
   },
   {
     "text": "goal",
-    "meaning": "n. 目标, 终点, 得分, 球门, 守门员"
+    "meaning": "n. 目标, 终点, 得分, 球门, 守门员",
+    "phonetic": "/ɡəʊl/",
+    "example": "Brazil won by three goals to one."
   },
   {
     "text": "good",
-    "meaning": "n. 善行, 好处, 利益"
+    "meaning": "n. 善行, 好处, 利益",
+    "phonetic": "/ɡʊd/",
+    "example": "Good boy.",
+    "exampleMeaning": "好孩子。"
   },
   {
     "text": "goodbye",
-    "meaning": "interj. 再见"
+    "meaning": "interj. 再见",
+    "phonetic": "/ˌɡʊdˈbaɪ/",
+    "example": "Goodbye, Dad!",
+    "exampleMeaning": "爸爸再见！"
   },
   {
     "text": "goose",
-    "meaning": "n. 鹅, 雌鹅, 鹅肉, 弯把熨斗"
+    "meaning": "n. 鹅, 雌鹅, 鹅肉, 弯把熨斗",
+    "phonetic": "/ɡuːs/",
+    "example": "He's so nervous he wouldn't say boo to a goose."
   },
   {
     "text": "granddaughter",
-    "meaning": "n. 孙女, 外孙女"
+    "meaning": "n. 孙女, 外孙女",
+    "phonetic": "/ˈɡrændɔːtə(r)/"
   },
   {
     "text": "grandfather",
-    "meaning": "n. 祖父, 始祖"
+    "meaning": "n. 祖父, 始祖",
+    "phonetic": "/ˈɡrænfɑːðə(r)/",
+    "example": "My grandfather likes fishing.",
+    "exampleMeaning": "我爷爷喜欢钓鱼。"
   },
   {
     "text": "grandma",
-    "meaning": "n. 奶奶, 外婆"
+    "meaning": "n. 奶奶, 外婆",
+    "phonetic": "/ˈɡrænmɑː/",
+    "example": "Grandma tells stories.",
+    "exampleMeaning": "奶奶讲故事。"
   },
   {
     "text": "grandmother",
-    "meaning": "n. 祖母, 女祖先"
+    "meaning": "n. 祖母, 女祖先",
+    "phonetic": "/ˈɡrænmʌðə(r)/",
+    "example": "My grandmother tells stories.",
+    "exampleMeaning": "我奶奶会讲故事。"
   },
   {
     "text": "grandson",
-    "meaning": "n. 孙子, 外孙"
+    "meaning": "n. 孙子, 外孙",
+    "phonetic": "/ˈɡrænsʌn/"
   },
   {
     "text": "grape",
-    "meaning": "n. 葡萄, 葡萄树"
+    "meaning": "n. 葡萄, 葡萄树",
+    "phonetic": "/ɡreɪp/",
+    "example": "Grapes are sweet.",
+    "exampleMeaning": "葡萄很甜。"
   },
   {
     "text": "grass",
-    "meaning": "n. 草, 草原, 牧场"
+    "meaning": "n. 草, 草原, 牧场",
+    "phonetic": "/ɡrɑːs/",
+    "example": "Don't walk on grass.",
+    "exampleMeaning": "不要踩草地。"
   },
   {
     "text": "green",
-    "meaning": "n. 绿色, 绿色颜料"
+    "meaning": "n. 绿色, 绿色颜料",
+    "phonetic": "/ɡriːn/",
+    "example": "Grass is green.",
+    "exampleMeaning": "草是绿色的。"
   },
   {
     "text": "grey",
-    "meaning": "n. 灰色"
+    "meaning": "n. 灰色",
+    "phonetic": "/ɡreɪ/",
+    "example": "He's gone very grey."
   },
   {
     "text": "grow",
-    "meaning": "vt. 种植, 使长满"
+    "meaning": "vt. 种植, 使长满",
+    "phonetic": "/ɡrəʊ/",
+    "example": "Sales are growing fast."
   },
   {
     "text": "guitar",
-    "meaning": "n. 吉他"
+    "meaning": "n. 吉他",
+    "phonetic": "/ɡɪˈtɑː(r)/",
+    "example": "He plays the guitar.",
+    "exampleMeaning": "他弹吉他。"
   },
   {
     "text": "hair",
-    "meaning": "n. 头发, 毛发, 些微"
+    "meaning": "n. 头发, 毛发, 些微",
+    "phonetic": "/heə(r)/",
+    "example": "I have long hair.",
+    "exampleMeaning": "我有长发。"
   },
   {
     "text": "hall",
-    "meaning": "n. 门厅, 走廊, 会堂"
+    "meaning": "n. 门厅, 走廊, 会堂",
+    "phonetic": "/hɔːl/",
+    "example": "She's living in hall(s)."
   },
   {
     "text": "ham",
-    "meaning": "n. 火腿, 后腿, 笨拙演员"
+    "meaning": "n. 火腿, 后腿, 笨拙演员",
+    "phonetic": "/hæm/",
+    "example": "The hams were cooked whole."
   },
   {
     "text": "hammer",
-    "meaning": "n. 锤, 铁锤, 钉锤"
+    "meaning": "n. 锤, 铁锤, 钉锤",
+    "phonetic": "/ˈhæmə(r)/",
+    "example": "We were hammered in both games."
   },
   {
     "text": "hand",
-    "meaning": "n. 手, 爪, 指针, 掌握, 协助, 人手, 手艺, 手迹, 支配, 插手"
+    "meaning": "n. 手, 爪, 指针, 掌握, 协助, 人手, 手艺, 手迹, 支配, 插手",
+    "phonetic": "/hænd/",
+    "example": "Wash your hands.",
+    "exampleMeaning": "洗手。"
   },
   {
     "text": "handkerchief",
-    "meaning": "n. 手帕, 头巾, 围巾"
+    "meaning": "n. 手帕, 头巾, 围巾",
+    "phonetic": "/ˈhæŋkətʃɪf/",
+    "example": "He blew his nose on a dirty handkerchief."
   },
   {
     "text": "happen",
-    "meaning": "vi. 发生, 发生, 恰巧"
+    "meaning": "vi. 发生, 发生, 恰巧",
+    "phonetic": "/ˈhæpən/",
+    "example": "What happened?",
+    "exampleMeaning": "发生了什么？"
   },
   {
     "text": "harbour",
-    "meaning": "n. 港, 避难所"
+    "meaning": "n. 港, 避难所",
+    "phonetic": "/ˈhɑːbə(r)/",
+    "example": "Bathroom door handles can harbour germs."
   },
   {
     "text": "hard",
-    "meaning": "a. 坚硬的, 硬的, 难的, 艰苦的, 困难的, 坚固的, 猛烈的, 艰难的, 结实的, 确实的"
+    "meaning": "a. 坚硬的, 硬的, 难的, 艰苦的, 困难的, 坚固的, 猛烈的, 艰难的, 结实的, 确实的",
+    "phonetic": "/hɑːd/",
+    "example": "She's had a hard life."
   },
   {
     "text": "hardworking",
-    "meaning": "a. 苦干的, 不辞辛劳的"
+    "meaning": "a. 苦干的, 不辞辛劳的",
+    "phonetic": "/'hɑ:d.wә:kiŋ/"
   },
   {
     "text": "have a swim",
-    "meaning": "游泳"
+    "meaning": "游泳",
+    "phonetic": "/hæv ə swim/"
   },
   {
     "text": "hay",
-    "meaning": "n. 干草"
+    "meaning": "n. 干草",
+    "phonetic": "/heɪ/",
+    "example": "I decided to hit the sack and have an early night."
   },
   {
     "text": "head",
-    "meaning": "n. 头, 头脑, 领袖, 脑袋, 最前的部分"
+    "meaning": "n. 头, 头脑, 领袖, 脑袋, 最前的部分",
+    "phonetic": "/hed/",
+    "example": "My head hurts.",
+    "exampleMeaning": "我头疼。"
   },
   {
     "text": "healthy",
-    "meaning": "a. 健康的, 有益健康的, 卫生的"
+    "meaning": "a. 健康的, 有益健康的, 卫生的",
+    "phonetic": "/ˈhelθi/",
+    "example": "Eat healthy food.",
+    "exampleMeaning": "吃健康的食物。"
   },
   {
     "text": "heat",
-    "meaning": "n. 热, 热度, 体温, 高潮"
+    "meaning": "n. 热, 热度, 体温, 高潮",
+    "phonetic": "/hiːt/",
+    "example": "He fell in the first heat."
   },
   {
     "text": "heavily",
-    "meaning": "adv. 很重地, 严重地, 难以忍受地"
+    "meaning": "adv. 很重地, 严重地, 难以忍受地",
+    "phonetic": "/ˈhevɪli/",
+    "example": "It was raining heavily."
   },
   {
     "text": "heavy rain",
@@ -1433,95 +2229,149 @@
   },
   {
     "text": "helicopter",
-    "meaning": "n. 直升机"
+    "meaning": "n. 直升机",
+    "phonetic": "/ˈhelɪkɒptə(r)/",
+    "example": "He was rushed to the hospital by helicopter."
   },
   {
     "text": "help",
-    "meaning": "n. 帮忙, 帮助者, 补救办法, 有益的东西"
+    "meaning": "n. 帮忙, 帮助者, 补救办法, 有益的东西",
+    "phonetic": "/help/",
+    "example": "Can you help me?",
+    "exampleMeaning": "你能帮我吗？"
   },
   {
     "text": "helpful",
-    "meaning": "a. 有帮助的, 有益的, 有用的"
+    "meaning": "a. 有帮助的, 有益的, 有用的",
+    "phonetic": "/ˈhelpfl/",
+    "example": "Sorry I can't be more helpful."
   },
   {
     "text": "hen",
-    "meaning": "n. 母鸡, 雌禽"
+    "meaning": "n. 母鸡, 雌禽",
+    "phonetic": "/hen/"
   },
   {
     "text": "her",
-    "meaning": "pron. 她的, 她"
+    "meaning": "pron. 她的, 她",
+    "phonetic": "/hɜː(r)/",
+    "example": "Give her the book.",
+    "exampleMeaning": "把书给她。"
   },
   {
     "text": "hers",
-    "meaning": "pron. 她的"
+    "meaning": "pron. 她的",
+    "phonetic": "/hɜːz/",
+    "example": "The choice was hers."
   },
   {
     "text": "high",
-    "meaning": "n. 高度, 高处"
+    "meaning": "n. 高度, 高处",
+    "phonetic": "/haɪ/",
+    "example": "She has a high voice."
   },
   {
     "text": "high jump",
-    "meaning": "跳高"
+    "meaning": "跳高",
+    "phonetic": "/ðə ˈhaɪ dʒʌmp/",
+    "example": "She won a silver medal in the high jump."
   },
   {
     "text": "hill",
-    "meaning": "n. 小山, 丘陵, 小土堆"
+    "meaning": "n. 小山, 丘陵, 小土堆",
+    "phonetic": "/hɪl/",
+    "example": "Rolling hills.",
+    "exampleMeaning": "起伏的小山。"
   },
   {
     "text": "history",
-    "meaning": "n. 历史, 过去, 经历, 发展过程, 历史学, 过去的事, 历史记录"
+    "meaning": "n. 历史, 过去, 经历, 发展过程, 历史学, 过去的事, 历史记录",
+    "phonetic": "/ˈhɪstri/",
+    "example": "That's past history now."
   },
   {
     "text": "hit",
-    "meaning": "n. 打击, 打, 冲撞, 讽刺"
+    "meaning": "n. 打击, 打, 冲撞, 讽刺",
+    "phonetic": "/hɪt/",
+    "example": "The bus hit the bridge."
   },
   {
     "text": "hole",
-    "meaning": "n. 孔, 洞, 穴, 漏洞"
+    "meaning": "n. 孔, 洞, 穴, 漏洞",
+    "phonetic": "/həʊl/",
+    "example": "She won by one hole."
   },
   {
     "text": "holiday",
-    "meaning": "n. 假日, 假期, 节日"
+    "meaning": "n. 假日, 假期, 节日",
+    "phonetic": "/ˈhɒlədeɪ/",
+    "example": "Where do you go for holidays?",
+    "exampleMeaning": "你假期去哪里？"
   },
   {
     "text": "home",
-    "meaning": "n. 家, 避难所, 故乡"
+    "meaning": "n. 家, 避难所, 故乡",
+    "phonetic": "/həʊm/",
+    "example": "I go home after school.",
+    "exampleMeaning": "放学后我回家。"
   },
   {
     "text": "homework",
-    "meaning": "n. 家庭作业, 家里做的工作"
+    "meaning": "n. 家庭作业, 家里做的工作",
+    "phonetic": "/ˈhəʊmwɜːk/",
+    "example": "Do your homework.",
+    "exampleMeaning": "做作业。"
   },
   {
     "text": "hoop",
-    "meaning": "n. 箍, 铁环, 呼呼声"
+    "meaning": "n. 箍, 铁环, 呼呼声",
+    "phonetic": "/huːp/",
+    "example": "Let's shoot some hoops."
   },
   {
     "text": "hot",
-    "meaning": "a. 热的, 热心的, 辣的, 热情的, 激动的, 猛烈的, 紧迫的"
+    "meaning": "a. 热的, 热心的, 辣的, 热情的, 激动的, 猛烈的, 紧迫的",
+    "phonetic": "/hɒt/",
+    "example": "Summer is hot.",
+    "exampleMeaning": "夏天很热。"
   },
   {
     "text": "hot dog",
-    "meaning": "n. <口>热狗（一种中间夹有熏红肠并配有芥菜, 作料等的面包）"
+    "meaning": "n. <口>热狗（一种中间夹有熏红肠并配有芥菜, 作料等的面包）",
+    "phonetic": "/ˈhɒt dɒɡ/",
+    "example": "He's a real hot dog."
   },
   {
     "text": "hotel",
-    "meaning": "n. 旅馆, 客栈"
+    "meaning": "n. 旅馆, 客栈",
+    "phonetic": "/həʊˈtel/",
+    "example": "We stayed in a hotel.",
+    "exampleMeaning": "我们住了一家酒店。"
   },
   {
     "text": "hour",
-    "meaning": "n. 小时, 钟头, 时间, ...点钟, 课时"
+    "meaning": "n. 小时, 钟头, 时间, ...点钟, 课时",
+    "phonetic": "/ˈaʊə(r)/",
+    "example": "One hour.",
+    "exampleMeaning": "一个小时。"
   },
   {
     "text": "how",
-    "meaning": "adv. 如何, 怎样, 多少, 多么"
+    "meaning": "adv. 如何, 怎样, 多少, 多么",
+    "phonetic": "/haʊ/",
+    "example": "I didn't know how much to bring."
   },
   {
     "text": "however",
-    "meaning": "adv. 然而, 无论如何, 究竟怎样"
+    "meaning": "adv. 然而, 无论如何, 究竟怎样",
+    "phonetic": "/haʊˈevə(r)/",
+    "example": "He wanted to take no risks, however small."
   },
   {
     "text": "hundred",
-    "meaning": "n. 百, 百个东西"
+    "meaning": "n. 百, 百个东西",
+    "phonetic": "/ˈhʌndrəd/",
+    "example": "Men died in their hundreds."
   },
   {
     "text": "hundreds of",
@@ -1529,23 +2379,35 @@
   },
   {
     "text": "hurt",
-    "meaning": "n. 伤害, 创伤, 损害"
+    "meaning": "n. 伤害, 创伤, 损害",
+    "phonetic": "/hɜːt/",
+    "example": "My foot hurts.",
+    "exampleMeaning": "我的脚疼。"
   },
   {
     "text": "ice-cream",
-    "meaning": "a. 冰淇淋的, 乳白色的"
+    "meaning": "a. 冰淇淋的, 乳白色的",
+    "phonetic": "/'aiskri:m/",
+    "example": "Desserts are served with cream or ice cream."
   },
   {
     "text": "idea",
-    "meaning": "n. 主意, 办法, 理想, 思想, 概念, 意见"
+    "meaning": "n. 主意, 办法, 理想, 思想, 概念, 意见",
+    "phonetic": "/aɪˈdɪə/",
+    "example": "Ben is the idea man."
   },
   {
     "text": "if",
-    "meaning": "conj. 如果, 是否, 无论何时, 假设, 即使"
+    "meaning": "conj. 如果, 是否, 无论何时, 假设, 即使",
+    "phonetic": "/ɪf/",
+    "example": "If only I were rich."
   },
   {
     "text": "in",
-    "meaning": "prep. 在...期间, 在...之内, 处于...之中, 从事于, 按照, 穿着"
+    "meaning": "prep. 在...期间, 在...之内, 处于...之中, 从事于, 按照, 穿着",
+    "phonetic": "/ɪn/",
+    "example": "In the box.",
+    "exampleMeaning": "在盒子里。"
   },
   {
     "text": "in front of",
@@ -1553,95 +2415,149 @@
   },
   {
     "text": "information",
-    "meaning": "n. 消息, 知识, 通知, 情报, 信息, 问讯处, 起诉"
+    "meaning": "n. 消息, 知识, 通知, 情报, 信息, 问讯处, 起诉",
+    "phonetic": "/ˌɪnfəˈmeɪʃn/",
+    "example": "The internet can be a mine of information."
   },
   {
     "text": "insect",
-    "meaning": "n. 昆虫, 卑鄙的人"
+    "meaning": "n. 昆虫, 卑鄙的人",
+    "phonetic": "/ˈɪnsekt/",
+    "example": "I have some sort of insect bite on my leg."
   },
   {
     "text": "instrument",
-    "meaning": "n. 工具, 手段, 仪器"
+    "meaning": "n. 工具, 手段, 仪器",
+    "phonetic": "/ˈɪnstrəmənt/",
+    "example": "The first optical instruments were telescopes."
   },
   {
     "text": "interesting",
-    "meaning": "a. 有趣的"
+    "meaning": "a. 有趣的",
+    "phonetic": "/ˈɪntrəstɪŋ/",
+    "example": "She's quite an interesting woman."
   },
   {
     "text": "invitation",
-    "meaning": "n. 邀请, 请柬, 引诱"
+    "meaning": "n. 邀请, 请柬, 引诱",
+    "phonetic": "/ˌɪnvɪˈteɪʃn/",
+    "example": "Admission is by invitation only."
   },
   {
     "text": "invite",
-    "meaning": "vt. 邀请, 请求, 引起, 招致"
+    "meaning": "vt. 邀请, 请求, 引起, 招致",
+    "phonetic": "/ɪnˈvaɪt/",
+    "example": "I invite you to dinner.",
+    "exampleMeaning": "我邀请你吃晚饭。"
   },
   {
     "text": "is",
-    "meaning": "be的现在式第三人称"
+    "meaning": "be的现在式第三人称",
+    "phonetic": "/ɪz/",
+    "example": "This is a pen.",
+    "exampleMeaning": "这是一支笔。"
   },
   {
     "text": "island",
-    "meaning": "n. 岛, 岛屿, 孤立地区, 安全岛"
+    "meaning": "n. 岛, 岛屿, 孤立地区, 安全岛",
+    "phonetic": "/ˈaɪlənd/",
+    "example": "A tropical island.",
+    "exampleMeaning": "热带岛屿。"
   },
   {
     "text": "it",
-    "meaning": "pron. 它"
+    "meaning": "pron. 它",
+    "phonetic": "/ɪt/",
+    "example": "It is a dog.",
+    "exampleMeaning": "它是一只狗。"
   },
   {
     "text": "its",
-    "meaning": "pron. 它的"
+    "meaning": "pron. 它的",
+    "phonetic": "/ɪts/",
+    "example": "Its tail is short.",
+    "exampleMeaning": "它的尾巴很短。"
   },
   {
     "text": "jam",
-    "meaning": "n. 果酱, 拥塞之物, 堵塞, 困境"
+    "meaning": "n. 果酱, 拥塞之物, 堵塞, 困境",
+    "phonetic": "/dʒæm/",
+    "example": "My key jammed in the lock."
   },
   {
     "text": "January",
-    "meaning": "n. 一月"
+    "meaning": "n. 一月",
+    "phonetic": "/ˈdʒænjuəri/",
+    "example": "She was born in January."
   },
   {
     "text": "Japan",
-    "meaning": "n. 日本"
+    "meaning": "n. 日本",
+    "phonetic": "/dʒəˈpæn/"
   },
   {
     "text": "jelly",
-    "meaning": "n. 果冻, 果冻甜食, 胶状物"
+    "meaning": "n. 果冻, 果冻甜食, 胶状物",
+    "phonetic": "/ˈdʒeli/",
+    "example": "I've made a strawberry jelly for the children's tea."
   },
   {
     "text": "job",
-    "meaning": "n. 工作, 零活, 职业, 事情"
+    "meaning": "n. 工作, 零活, 职业, 事情",
+    "phonetic": "/dʒɒb/",
+    "example": "He's trying to get a job."
   },
   {
     "text": "join",
-    "meaning": "vi. 参加, 结合, 加入"
+    "meaning": "vi. 参加, 结合, 加入",
+    "phonetic": "/dʒɔɪn/",
+    "example": "It costs £20 to join."
   },
   {
     "text": "juice",
-    "meaning": "n. 汁, 活力, 体液"
+    "meaning": "n. 汁, 活力, 体液",
+    "phonetic": "/dʒuːs/",
+    "example": "I want juice.",
+    "exampleMeaning": "我想要果汁。"
   },
   {
     "text": "July",
-    "meaning": "n. 七月"
+    "meaning": "n. 七月",
+    "phonetic": "/dʒuˈlaɪ/",
+    "example": "She was born in July."
   },
   {
     "text": "jump",
-    "meaning": "n. 跳跃, 跳动, 暴涨, 惊跳"
+    "meaning": "n. 跳跃, 跳动, 暴涨, 惊跳",
+    "phonetic": "/dʒʌmp/",
+    "example": "The rabbit can jump.",
+    "exampleMeaning": "兔子会跳。"
   },
   {
     "text": "June",
-    "meaning": "n. 六月"
+    "meaning": "n. 六月",
+    "phonetic": "/dʒuːn/",
+    "example": "She was born in June."
   },
   {
     "text": "jungle",
-    "meaning": "n. 丛林, 杂乱的一堆, 弱肉强食的地方"
+    "meaning": "n. 丛林, 杂乱的一堆, 弱肉强食的地方",
+    "phonetic": "/ˈdʒʌŋɡl/",
+    "example": "A thick jungle.",
+    "exampleMeaning": "茂密的丛林。"
   },
   {
     "text": "just",
-    "meaning": "a. 正直的, 合理的, 正确的, 应得的"
+    "meaning": "a. 正直的, 合理的, 正确的, 应得的",
+    "phonetic": "/dʒʌst/",
+    "example": "I just want to help."
   },
   {
     "text": "keep",
-    "meaning": "n. 生计, 维持, 保持"
+    "meaning": "n. 生计, 维持, 保持",
+    "phonetic": "/kiːp/",
+    "example": "Keep trying.",
+    "exampleMeaning": "继续努力。"
   },
   {
     "text": "keep a promise",
@@ -1649,63 +2565,97 @@
   },
   {
     "text": "key",
-    "meaning": "n. 钥匙, 键, 解答, 关键, 要害, 基调, 线索, 答案, 暗礁"
+    "meaning": "n. 钥匙, 键, 解答, 关键, 要害, 基调, 线索, 答案, 暗礁",
+    "phonetic": "/kiː/",
+    "example": "Someone keyed his Porsche."
   },
   {
     "text": "kill",
-    "meaning": "n. 杀, 杀戮, 小河"
+    "meaning": "n. 杀, 杀戮, 小河",
+    "phonetic": "/kɪl/",
+    "example": "My feet are killing me."
   },
   {
     "text": "kilometre",
-    "meaning": "n. 公里, 千米"
+    "meaning": "n. 公里, 千米",
+    "phonetic": "/kɪˈlɒmɪtə(r)/",
+    "example": "Monaco is only two square kilometres in size."
   },
   {
     "text": "kind",
-    "meaning": "n. 种类, 性质, 方式"
+    "meaning": "n. 种类, 性质, 方式",
+    "phonetic": "/kaɪnd/",
+    "example": "Kind teacher.",
+    "exampleMeaning": "善良的老师。"
   },
   {
     "text": "kindergarten",
-    "meaning": "n. 幼稚园"
+    "meaning": "n. 幼稚园",
+    "phonetic": "/ˈkɪndəɡɑːtn/",
+    "example": "Callie will start kindergarten in September."
   },
   {
     "text": "kitchen",
-    "meaning": "n. 厨房, 全套炊具"
+    "meaning": "n. 厨房, 全套炊具",
+    "phonetic": "/ˈkɪtʃɪn/",
+    "example": "Mom is in the kitchen.",
+    "exampleMeaning": "妈妈在厨房里。"
   },
   {
     "text": "kite",
-    "meaning": "n. 风筝, 筝帆, 空头支票, 骗子"
+    "meaning": "n. 风筝, 筝帆, 空头支票, 骗子",
+    "phonetic": "/kaɪt/",
+    "example": "Let's fly a kite.",
+    "exampleMeaning": "我们放风筝吧。"
   },
   {
     "text": "knee",
-    "meaning": "n. 膝, 膝盖"
+    "meaning": "n. 膝, 膝盖",
+    "phonetic": "/niː/",
+    "example": "She kneed him in the groin."
   },
   {
     "text": "knife",
-    "meaning": "n. 小刀, 匕首"
+    "meaning": "n. 小刀, 匕首",
+    "phonetic": "/naɪf/",
+    "example": "He knifed her in the back."
   },
   {
     "text": "know",
-    "meaning": "v. 知道, 了解, 认识, 确信"
+    "meaning": "v. 知道, 了解, 认识, 确信",
+    "phonetic": "/nəʊ/",
+    "example": "I know the answer.",
+    "exampleMeaning": "我知道答案。"
   },
   {
     "text": "lady",
-    "meaning": "n. 淑女, 夫人, 女士, 贵妇"
+    "meaning": "n. 淑女, 夫人, 女士, 贵妇",
+    "phonetic": "/ˈleɪdi/",
+    "example": "An elegant lady.",
+    "exampleMeaning": "优雅的女士。"
   },
   {
     "text": "ladybird",
-    "meaning": "n. 瓢虫"
+    "meaning": "n. 瓢虫",
+    "phonetic": "/ˈleɪdibɜːd/"
   },
   {
     "text": "lamp",
-    "meaning": "n. 灯"
+    "meaning": "n. 灯",
+    "phonetic": "/læmp/",
+    "example": "The specimen was viewed under an ultraviolet lamp."
   },
   {
     "text": "lamp post",
-    "meaning": "灯柱, 照明柱"
+    "meaning": "灯柱, 照明柱",
+    "phonetic": "/ˈlæmp pəʊst/",
+    "example": "The car skidded and hit a lamp post."
   },
   {
     "text": "land",
-    "meaning": "n. 陆地, 地面, 地界, 地产, 国土, 土地"
+    "meaning": "n. 陆地, 地面, 地界, 地产, 国土, 土地",
+    "phonetic": "/lænd/",
+    "example": "He landed a huge salmon."
   },
   {
     "text": "Lantern Festival",
@@ -1713,23 +2663,35 @@
   },
   {
     "text": "large",
-    "meaning": "a. 大的, 大量的, 宽大的, 广博的"
+    "meaning": "a. 大的, 大量的, 宽大的, 广博的",
+    "phonetic": "/lɑːdʒ/",
+    "example": "We need a larger car."
   },
   {
     "text": "last",
-    "meaning": "a. 最后的, 末尾的, 最近的"
+    "meaning": "a. 最后的, 末尾的, 最近的",
+    "phonetic": "/lɑ:st/",
+    "example": "We last saw Grandma in 1994."
   },
   {
     "text": "late",
-    "meaning": "a. 迟的, 晚的, 已故的"
+    "meaning": "a. 迟的, 晚的, 已故的",
+    "phonetic": "/leɪt/",
+    "example": "Don't be late.",
+    "exampleMeaning": "不要迟到。"
   },
   {
     "text": "laugh",
-    "meaning": "n. 笑, 笑声"
+    "meaning": "n. 笑, 笑声",
+    "phonetic": "/lɑːf/",
+    "example": "Ha ha, laugh!",
+    "exampleMeaning": "哈哈哈，笑！"
   },
   {
     "text": "lay",
-    "meaning": "vt. 放置, 产, 铺设, 布置, 提出, 平息"
+    "meaning": "vt. 放置, 产, 铺设, 布置, 提出, 平息",
+    "phonetic": "/leɪ/",
+    "example": "She began to lay her plans for her escape."
   },
   {
     "text": "lay the table",
@@ -1737,31 +2699,46 @@
   },
   {
     "text": "leaf",
-    "meaning": "n. 叶, 树叶, 花瓣, 页"
+    "meaning": "n. 叶, 树叶, 花瓣, 页",
+    "phonetic": "/liːf/",
+    "example": "Few trees are in leaf yet."
   },
   {
     "text": "leap year",
-    "meaning": "闰年"
+    "meaning": "闰年",
+    "phonetic": "/ˈliːp jɪə(r)/"
   },
   {
     "text": "learn",
-    "meaning": "vt. 学习；认识到；得知"
+    "meaning": "vt. 学习；认识到；得知",
+    "phonetic": "/lɜːn/",
+    "example": "I learn English.",
+    "exampleMeaning": "我学英语。"
   },
   {
     "text": "leave",
-    "meaning": "n. 许可, 告别, 请假, 休假"
+    "meaning": "n. 许可, 告别, 请假, 休假",
+    "phonetic": "/liːv/",
+    "example": "I'll never leave you."
   },
   {
     "text": "left",
-    "meaning": "a. 左边的, 左倾的, 左侧的, 左派的"
+    "meaning": "a. 左边的, 左倾的, 左侧的, 左派的",
+    "phonetic": "/left/",
+    "example": "Turn left at the lights."
   },
   {
     "text": "leg",
-    "meaning": "n. 腿, 假腿, 路程"
+    "meaning": "n. 腿, 假腿, 路程",
+    "phonetic": "/leɡ/",
+    "example": "Legs are for running.",
+    "exampleMeaning": "腿是用来跑的。"
   },
   {
     "text": "lemon",
-    "meaning": "n. 柠檬, 柠檬树, 柠檬色"
+    "meaning": "n. 柠檬, 柠檬树, 柠檬色",
+    "phonetic": "/ˈlemən/",
+    "example": "Add a squeeze of lemon juice."
   },
   {
     "text": "lemon juice",
@@ -1769,215 +2746,337 @@
   },
   {
     "text": "lemonade",
-    "meaning": "n. 柠檬水"
+    "meaning": "n. 柠檬水",
+    "phonetic": "/ˌleməˈneɪd/"
   },
   {
     "text": "length",
-    "meaning": "n. 长度, 长, 期间, 一段"
+    "meaning": "n. 长度, 长, 期间, 一段",
+    "phonetic": "/leŋkθ/",
+    "example": "We won by two lengths."
   },
   {
     "text": "lesson",
-    "meaning": "n. 课, 课业, 教训"
+    "meaning": "n. 课, 课业, 教训",
+    "phonetic": "/ˈlesn/",
+    "example": "We have a math lesson.",
+    "exampleMeaning": "我们有数学课。"
   },
   {
     "text": "letter",
-    "meaning": "n. 信, 字母, 证书, 字面意义, 铅字, 学问, 出租人"
+    "meaning": "n. 信, 字母, 证书, 字面意义, 铅字, 学问, 出租人",
+    "phonetic": "/ˈletə(r)/",
+    "example": "You will be notified by letter."
   },
   {
     "text": "lettuce",
-    "meaning": "n. 莴苣, 生菜, 纸币"
+    "meaning": "n. 莴苣, 生菜, 纸币",
+    "phonetic": "/ˈletɪs/",
+    "example": "Buy a lettuce and some tomatoes."
   },
   {
     "text": "library",
-    "meaning": "n. 图书馆, 藏书, 库"
+    "meaning": "n. 图书馆, 藏书, 库",
+    "phonetic": "/ˈlaɪbrəri/",
+    "example": "I read in the library.",
+    "exampleMeaning": "我在图书馆看书。"
   },
   {
     "text": "lie",
-    "meaning": "n. 谎言, 假象, 位置"
+    "meaning": "n. 谎言, 假象, 位置",
+    "phonetic": "/lai/",
+    "example": "I suspect he lies about his age."
   },
   {
     "text": "lift",
-    "meaning": "n. 举起, 帮助, 昂扬, 电梯"
+    "meaning": "n. 举起, 帮助, 昂扬, 电梯",
+    "phonetic": "/lɪft/",
+    "example": "The fog began to lift."
   },
   {
     "text": "light",
-    "meaning": "n. 光, 光亮, 灯, 日光, 发光体, 光源, 杰出人物, 火花, 眼光"
+    "meaning": "n. 光, 光亮, 灯, 日光, 发光体, 光源, 杰出人物, 火花, 眼光",
+    "phonetic": "/laɪt/",
+    "example": "The bag is light.",
+    "exampleMeaning": "这个包很轻。"
   },
   {
     "text": "like",
-    "meaning": "a. 相似的, 同样的"
+    "meaning": "a. 相似的, 同样的",
+    "phonetic": "/laɪk/",
+    "example": "I like cats.",
+    "exampleMeaning": "我喜欢猫。"
   },
   {
     "text": "lime juice",
-    "meaning": "梨莓汁, 澄清汁"
+    "meaning": "梨莓汁, 澄清汁",
+    "phonetic": "/laɪmdʒusː/"
   },
   {
     "text": "lion",
-    "meaning": "n. 狮子, 狮子(星)座, 国际狮子会会员"
+    "meaning": "n. 狮子, 狮子(星)座, 国际狮子会会员",
+    "phonetic": "/ˈlaɪən/",
+    "example": "Lions are the king.",
+    "exampleMeaning": "狮子是王。"
   },
   {
     "text": "list",
-    "meaning": "n. 目录, 名单, 明细表, 布条, 条纹, 列表, 序列, 数据清单"
+    "meaning": "n. 目录, 名单, 明细表, 布条, 条纹, 列表, 序列, 数据清单",
+    "phonetic": "/lɪst/",
+    "example": "Make a list.",
+    "exampleMeaning": "列个清单。"
   },
   {
     "text": "listen",
-    "meaning": "vi. 听, 倾听, 听从"
+    "meaning": "vi. 听, 倾听, 听从",
+    "phonetic": "/ˈlɪsn/",
+    "example": "Listen to the teacher.",
+    "exampleMeaning": "听老师讲。"
   },
   {
     "text": "litre",
-    "meaning": "n. 升, 公升"
+    "meaning": "n. 升, 公升",
+    "phonetic": "/ˈliːtə(r)/",
+    "example": "The tax increase will add 4p to a litre of petrol."
   },
   {
     "text": "litter",
-    "meaning": "n. 垃圾, 杂乱, 轿, 担架"
+    "meaning": "n. 垃圾, 杂乱, 轿, 担架",
+    "phonetic": "/ˈlɪtə(r)/",
+    "example": "There will be fines for people who drop litter."
   },
   {
     "text": "litter bin",
-    "meaning": "废物箱,垃圾箱"
+    "meaning": "废物箱,垃圾箱",
+    "phonetic": "/ˈlɪtə bɪn/",
+    "example": "Please use the litter bin provided."
   },
   {
     "text": "little",
-    "meaning": "n. 一点点, 少许, 一会儿, 短时间"
+    "meaning": "n. 一点点, 少许, 一会儿, 短时间",
+    "phonetic": "/ˈlɪtl/",
+    "example": "He's just a little kid."
   },
   {
     "text": "lizard",
-    "meaning": "n. 蜥蜴"
+    "meaning": "n. 蜥蜴",
+    "phonetic": "/ˈlɪzəd/"
   },
   {
     "text": "log",
-    "meaning": "n. 记录, 圆木, 日志, 计程仪"
+    "meaning": "n. 记录, 圆木, 日志, 计程仪",
+    "phonetic": "/lɒɡ/",
+    "example": "The captain keeps a log."
   },
   {
     "text": "long",
-    "meaning": "a. 长的, 长久的, 冗长的, 做多头的"
+    "meaning": "a. 长的, 长久的, 冗长的, 做多头的",
+    "phonetic": "/lɒŋ/",
+    "example": "Long hair.",
+    "exampleMeaning": "长发。"
   },
   {
     "text": "look",
-    "meaning": "n. 一看, 神色, 样子, 面容"
+    "meaning": "n. 一看, 神色, 样子, 面容",
+    "phonetic": "/lʊk/",
+    "example": "Look at me.",
+    "exampleMeaning": "看着我。"
   },
   {
     "text": "look after",
-    "meaning": "目送, 照顾, 关心"
+    "meaning": "目送, 照顾, 关心",
+    "example": "Don't worry about me—I can look after myself (= I don't need any help)."
   },
   {
     "text": "lorry",
-    "meaning": "n. 卡车, 货车"
+    "meaning": "n. 卡车, 货车",
+    "phonetic": "/ˈlɒri/",
+    "example": "Emergency food supplies were brought in by lorry."
   },
   {
     "text": "lost",
-    "meaning": "a. 失去的, 遗失的, 迷惑的"
+    "meaning": "a. 失去的, 遗失的, 迷惑的",
+    "phonetic": "/lɒst/",
+    "example": "Tell him to get lost."
   },
   {
     "text": "lot",
-    "meaning": "n. 运气, 签, 抽签, 份额, 许多, 一堆"
+    "meaning": "n. 运气, 签, 抽签, 份额, 许多, 一堆",
+    "phonetic": "/lɒt/",
+    "example": "There's lots of food."
   },
   {
     "text": "loud",
-    "meaning": "a. 大声的, 不断的, 喧吵的"
+    "meaning": "a. 大声的, 不断的, 喧吵的",
+    "phonetic": "/laʊd/",
+    "example": "Loud music.",
+    "exampleMeaning": "响亮的音乐。"
   },
   {
     "text": "loudly",
-    "meaning": "adv. 高声地, 大声地, 吵闹地"
+    "meaning": "adv. 高声地, 大声地, 吵闹地",
+    "phonetic": "/ˈlaʊdli/",
+    "example": "Speak loudly.",
+    "exampleMeaning": "大声说话。"
   },
   {
     "text": "love",
-    "meaning": "n. 爱, 恋爱, 爱情, 爱好, 性爱"
+    "meaning": "n. 爱, 恋爱, 爱情, 爱好, 性爱",
+    "phonetic": "/lʌv/",
+    "example": "I love my mom.",
+    "exampleMeaning": "我爱我妈妈。"
   },
   {
     "text": "lunch",
-    "meaning": "n. 午餐"
+    "meaning": "n. 午餐",
+    "phonetic": "/lʌntʃ/",
+    "example": "Lunch is at twelve.",
+    "exampleMeaning": "午餐在12点。"
   },
   {
     "text": "madam",
-    "meaning": "n. 女士, 夫人"
+    "meaning": "n. 女士, 夫人",
+    "phonetic": "/ˈmædəm/",
+    "example": "She's a proper little madam."
   },
   {
     "text": "make",
-    "meaning": "vt. 制造, 安排, 创造, 构成, 使得, 产生, 造成, 整理, 布置, 引起, 到达, 进行"
+    "meaning": "vt. 制造, 安排, 创造, 构成, 使得, 产生, 造成, 整理, 布置, 引起, 到达, 进行",
+    "phonetic": "/meɪk/",
+    "example": "Let's make a cake.",
+    "exampleMeaning": "我们做个蛋糕吧。"
   },
   {
     "text": "mall",
-    "meaning": "n. 林荫路"
+    "meaning": "n. 林荫路",
+    "phonetic": "/mɔːl/",
+    "example": "Let's go to the mall."
   },
   {
     "text": "man",
-    "meaning": "n. 男人, 人类, 人"
+    "meaning": "n. 男人, 人类, 人",
+    "phonetic": "/mæn/",
+    "example": "Come on, now—be a man."
   },
   {
     "text": "many",
-    "meaning": "n. 多数, 多数人"
+    "meaning": "n. 多数, 多数人",
+    "phonetic": "/ˈmeni/",
+    "example": "I don't have many clothes."
   },
   {
     "text": "map",
-    "meaning": "n. 地图, 天体图, 映像"
+    "meaning": "n. 地图, 天体图, 映像",
+    "phonetic": "/mæp/",
+    "example": "Look at the map.",
+    "exampleMeaning": "看地图。"
   },
   {
     "text": "march",
-    "meaning": "n. 三月, 进行, 行军, 步伐, 长途跋涉, 进行曲, 边界"
+    "meaning": "n. 三月, 进行, 行军, 步伐, 长途跋涉, 进行曲, 边界",
+    "phonetic": "/mɑːtʃ/",
+    "example": "He left on March 26."
   },
   {
     "text": "market",
-    "meaning": "n. 市场, 交易, 集市, 推销地区, 行情, 市面, 销路"
+    "meaning": "n. 市场, 交易, 集市, 推销地区, 行情, 市面, 销路",
+    "phonetic": "/ˈmɑːkɪt/",
+    "example": "We buy fruit at the market.",
+    "exampleMeaning": "我们在市场买水果。"
   },
   {
     "text": "mask",
-    "meaning": "n. 面具, 假面具, 掩饰, 石膏面模"
+    "meaning": "n. 面具, 假面具, 掩饰, 石膏面模",
+    "phonetic": "/mɑːsk/",
+    "example": "The robbers wore stocking masks."
   },
   {
     "text": "match",
-    "meaning": "n. 比赛, 火柴, 对手"
+    "meaning": "n. 比赛, 火柴, 对手",
+    "phonetic": "/mætʃ/",
+    "example": "We won/lost the match."
   },
   {
     "text": "maths",
-    "meaning": "n. 数学"
+    "meaning": "n. 数学",
+    "phonetic": "/mæθs/",
+    "example": "Maths is fun.",
+    "exampleMeaning": "数学很有趣。"
   },
   {
     "text": "matter",
-    "meaning": "n. 事件, 物质, 原因, 素材, 实体, 重要"
+    "meaning": "n. 事件, 物质, 原因, 素材, 实体, 重要",
+    "phonetic": "/ˈmætə(r)/",
+    "example": "It's a private matter."
   },
   {
     "text": "may",
-    "meaning": "n. 五月"
+    "meaning": "n. 五月",
+    "phonetic": "/meɪ/",
+    "example": "May she rest in peace."
   },
   {
     "text": "me",
-    "meaning": "pron. 我"
+    "meaning": "pron. 我",
+    "phonetic": "/miː/",
+    "example": "Help me, please.",
+    "exampleMeaning": "请帮我。"
   },
   {
     "text": "meat",
-    "meaning": "n. 肉, 餐, 食物"
+    "meaning": "n. 肉, 餐, 食物",
+    "phonetic": "/miːt/",
+    "example": "Do you eat meat?",
+    "exampleMeaning": "你吃肉吗？"
   },
   {
     "text": "melon",
-    "meaning": "n. 瓜, 甜瓜, 红利, 赃物"
+    "meaning": "n. 瓜, 甜瓜, 红利, 赃物",
+    "phonetic": "/ˈmelən/",
+    "example": "I put orange, banana, and melon in the fruit salad."
   },
   {
     "text": "menu",
-    "meaning": "n. 菜单, (功能)选择单"
+    "meaning": "n. 菜单, (功能)选择单",
+    "phonetic": "/ˈmenjuː/",
+    "example": "Select the Edit menu and then click on Copy."
   },
   {
     "text": "metre",
-    "meaning": "n. 公尺, 格律, 韵律"
+    "meaning": "n. 公尺, 格律, 韵律",
+    "phonetic": "/ˈmiːtə(r)/",
+    "example": "She came second in the 200 metres."
   },
   {
     "text": "might",
-    "meaning": "n. 力量, 权力"
+    "meaning": "n. 力量, 权力",
+    "phonetic": "/maɪt/",
+    "example": "He said he might come tomorrow."
   },
   {
     "text": "milk",
-    "meaning": "n. 奶, 乳状物"
+    "meaning": "n. 奶, 乳状物",
+    "phonetic": "/mɪlk/",
+    "example": "Drink milk.",
+    "exampleMeaning": "喝牛奶。"
   },
   {
     "text": "milkman",
-    "meaning": "n. 牛奶商, 送奶工, 挤奶的男人"
+    "meaning": "n. 牛奶商, 送奶工, 挤奶的男人",
+    "phonetic": "/ˈmɪlkmən/",
+    "example": "Britain is one of the few countries where milk is delivered daily to the doorstep by milkmen."
   },
   {
     "text": "millimetre",
-    "meaning": "n. 毫米"
+    "meaning": "n. 毫米",
+    "phonetic": "/ˈmɪlimiːtə(r)/",
+    "example": "The bullet missed his head by a millimetre."
   },
   {
     "text": "million",
-    "meaning": "n. 百万, 无数"
+    "meaning": "n. 百万, 无数",
+    "phonetic": "/ˈmɪljən/",
+    "example": "He's a man in a million."
   },
   {
     "text": "millions of",
@@ -1985,51 +3084,81 @@
   },
   {
     "text": "mine",
-    "meaning": "n. 矿, 矿藏, 地雷"
+    "meaning": "n. 矿, 矿藏, 地雷",
+    "phonetic": "/maɪn/",
+    "example": "A coal mine.",
+    "exampleMeaning": "煤矿。"
   },
   {
     "text": "minibus",
-    "meaning": "n. 中客车, 小型公共汽车"
+    "meaning": "n. 中客车, 小型公共汽车",
+    "phonetic": "/ˈmɪnibʌs/"
   },
   {
     "text": "minute",
-    "meaning": "n. 分, 分钟, 片刻, 备忘录, 笔记"
+    "meaning": "n. 分, 分钟, 片刻, 备忘录, 笔记",
+    "phonetic": "/ˈmɪnɪt/",
+    "example": "Five minutes.",
+    "exampleMeaning": "五分钟。"
   },
   {
     "text": "mirror",
-    "meaning": "n. 镜子, 写真, 典范"
+    "meaning": "n. 镜子, 写真, 典范",
+    "phonetic": "/ˈmɪrə(r)/",
+    "example": "He looked at himself in the mirror."
   },
   {
     "text": "mix",
-    "meaning": "n. 混合物, 混乱, 糊涂"
+    "meaning": "n. 混合物, 混乱, 糊涂",
+    "phonetic": "/mɪks/",
+    "example": "Mix the colors.",
+    "exampleMeaning": "混合颜色。"
   },
   {
     "text": "mixture",
-    "meaning": "n. 混合, 混淆, 混合物"
+    "meaning": "n. 混合, 混淆, 混合物",
+    "phonetic": "/ˈmɪkstʃə(r)/",
+    "example": "Add the eggs to the mixture and beat well."
   },
   {
     "text": "model",
-    "meaning": "n. 模型, 模范, 模特儿"
+    "meaning": "n. 模型, 模范, 模特儿",
+    "phonetic": "/ˈmɒdl/",
+    "example": "He's a model student."
   },
   {
     "text": "Monday",
-    "meaning": "n. 星期一"
+    "meaning": "n. 星期一",
+    "phonetic": "/ˈmʌndeɪ/",
+    "example": "Monday is the first day.",
+    "exampleMeaning": "星期一是第一天。"
   },
   {
     "text": "money",
-    "meaning": "n. 金钱, 一笔款, 财富, 货币, 金额"
+    "meaning": "n. 金钱, 一笔款, 财富, 货币, 金额",
+    "phonetic": "/ˈmʌni/",
+    "example": "He lost all his money."
   },
   {
     "text": "monkey",
-    "meaning": "n. 猴子, 猿, 打桩锤"
+    "meaning": "n. 猴子, 猿, 打桩锤",
+    "phonetic": "/ˈmʌŋki/",
+    "example": "Monkeys are funny.",
+    "exampleMeaning": "猴子很有趣。"
   },
   {
     "text": "month",
-    "meaning": "n. 月"
+    "meaning": "n. 月",
+    "phonetic": "/mʌnθ/",
+    "example": "There are twelve months.",
+    "exampleMeaning": "有十二个月。"
   },
   {
     "text": "moon",
-    "meaning": "n. 月亮, 月球, 月光"
+    "meaning": "n. 月亮, 月球, 月光",
+    "phonetic": "/muːn/",
+    "example": "The moon is round tonight.",
+    "exampleMeaning": "今晚月亮很圆。"
   },
   {
     "text": "mooncake",
@@ -2037,203 +3166,320 @@
   },
   {
     "text": "mop",
-    "meaning": "n. 拖把, 鬼脸"
+    "meaning": "n. 拖把, 鬼脸",
+    "phonetic": "/mɒp/",
+    "example": "He mopped the bathroom floor."
   },
   {
     "text": "more",
-    "meaning": "n. 更多"
+    "meaning": "n. 更多",
+    "phonetic": "/mɔː(r)/",
+    "example": "You couldn't be more wrong."
   },
   {
     "text": "more than",
-    "meaning": "比...多, 超出预料, 很, 绰绰"
+    "meaning": "比...多, 超出预料, 很, 绰绰",
+    "example": "We will be more than happy to help you in any way we can."
   },
   {
     "text": "morning",
-    "meaning": "n. 早晨, 早上, 初期"
+    "meaning": "n. 早晨, 早上, 初期",
+    "phonetic": "/ˈmɔːnɪŋ/",
+    "example": "Good morning!",
+    "exampleMeaning": "早上好！"
   },
   {
     "text": "most",
-    "meaning": "n. 最多, 最大"
+    "meaning": "n. 最多, 最大",
+    "phonetic": "/məʊst/",
+    "example": "I like most vegetables."
   },
   {
     "text": "moth",
-    "meaning": "n. 蛾害, 蛾, 乌头叶菜豆"
+    "meaning": "n. 蛾害, 蛾, 乌头叶菜豆",
+    "phonetic": "/mɒθ/",
+    "example": "Some types of moth eat holes in clothes."
   },
   {
     "text": "mother",
-    "meaning": "n. 母亲, 修女院长"
+    "meaning": "n. 母亲, 修女院长",
+    "phonetic": "/ˈmʌðə(r)/",
+    "example": "My mother is kind.",
+    "exampleMeaning": "我妈妈很善良。"
   },
   {
     "text": "motorbike",
-    "meaning": "n. 机动脚踏两用车, 摩托车"
+    "meaning": "n. 机动脚踏两用车, 摩托车",
+    "phonetic": "/ˈməʊtəbaɪk/",
+    "example": "Ben drove off on his motorbike."
   },
   {
     "text": "mountain",
-    "meaning": "n. 山, 山脉, 大堆"
+    "meaning": "n. 山, 山脉, 大堆",
+    "phonetic": "/ˈmaʊntɪn/",
+    "example": "We climbed the mountain.",
+    "exampleMeaning": "我们爬了山。"
   },
   {
     "text": "mouse",
-    "meaning": "n. 老鼠, 胆小羞怯的人, 鼠标"
+    "meaning": "n. 老鼠, 胆小羞怯的人, 鼠标",
+    "phonetic": "/maʊs/",
+    "example": "The mouse is small.",
+    "exampleMeaning": "老鼠很小。"
   },
   {
     "text": "mouth",
-    "meaning": "n. 嘴, 口, 口腔, 口状物"
+    "meaning": "n. 嘴, 口, 口腔, 口状物",
+    "phonetic": "/maʊθ/",
+    "example": "Open your mouth.",
+    "exampleMeaning": "张开嘴。"
   },
   {
     "text": "move",
-    "meaning": "n. 移动, 迁居, 步骤"
+    "meaning": "n. 移动, 迁居, 步骤",
+    "phonetic": "/muːv/",
+    "example": "She moved her queen."
   },
   {
     "text": "museum",
-    "meaning": "n. 博物馆"
+    "meaning": "n. 博物馆",
+    "phonetic": "/mjuˈziːəm/",
+    "example": "Visit the museum.",
+    "exampleMeaning": "参观博物馆。"
   },
   {
     "text": "music",
-    "meaning": "n. 音乐, 乐曲"
+    "meaning": "n. 音乐, 乐曲",
+    "phonetic": "/ˈmjuːzɪk/",
+    "example": "Music class is fun.",
+    "exampleMeaning": "音乐课很有趣。"
   },
   {
     "text": "musical",
-    "meaning": "n. 音乐片, 音乐舞台剧"
+    "meaning": "n. 音乐片, 音乐舞台剧",
+    "phonetic": "/ˈmjuːzɪkl/",
+    "example": "The language often sounds musical."
   },
   {
     "text": "my",
-    "meaning": "pron. 我的"
+    "meaning": "pron. 我的",
+    "phonetic": "/maɪ/",
+    "example": "My name is Tom.",
+    "exampleMeaning": "我的名字是汤姆。"
   },
   {
     "text": "name",
-    "meaning": "n. 名字, 名称, 姓名, 名义, 名誉, 文件名"
+    "meaning": "n. 名字, 名称, 姓名, 名义, 名誉, 文件名",
+    "phonetic": "/neɪm/",
+    "example": "Hello, my name is Beth."
   },
   {
     "text": "narrow",
-    "meaning": "n. 狭窄部分, 隘路"
+    "meaning": "n. 狭窄部分, 隘路",
+    "phonetic": "/ˈnærəʊ/",
+    "example": "We won a narrow victory."
   },
   {
     "text": "near",
-    "meaning": "a. 近的, 近亲的, 近似的"
+    "meaning": "a. 近的, 近亲的, 近似的",
+    "phonetic": "/nɪə(r)/",
+    "example": "He's nearer 70 than 60."
   },
   {
     "text": "needle",
-    "meaning": "n. 针, 尖"
+    "meaning": "n. 针, 尖",
+    "phonetic": "/ˈniːdl/",
+    "example": "Vera's knitting needles clicked away."
   },
   {
     "text": "nephew",
-    "meaning": "n. 侄子, 外甥"
+    "meaning": "n. 侄子, 外甥",
+    "phonetic": "/ˈnefjuː/"
   },
   {
     "text": "nest",
-    "meaning": "n. 巢, 窝, 休息所, 隐匿处"
+    "meaning": "n. 巢, 窝, 休息所, 隐匿处",
+    "phonetic": "/nest/",
+    "example": "A bird's nest.",
+    "exampleMeaning": "鸟巢。"
   },
   {
     "text": "new",
-    "meaning": "a. 新的, 陌生的, 最近的, 不熟悉的"
+    "meaning": "a. 新的, 陌生的, 最近的, 不熟悉的",
+    "phonetic": "/njuː/",
+    "example": "New bag.",
+    "exampleMeaning": "新书包。"
   },
   {
     "text": "New Zealand",
-    "meaning": "新西兰"
+    "meaning": "新西兰",
+    "phonetic": "/nju: 'zi:lәnd/"
   },
   {
     "text": "next",
-    "meaning": "n. 下一个"
+    "meaning": "n. 下一个",
+    "phonetic": "/nekst/",
+    "example": "Next Thursday is 12 April."
   },
   {
     "text": "nice",
-    "meaning": "a. 美好的, 和蔼的, 正派的, 做得好的, 精密的, 细微的, 挑剔的, 谨慎的"
+    "meaning": "a. 美好的, 和蔼的, 正派的, 做得好的, 精密的, 细微的, 挑剔的, 谨慎的",
+    "phonetic": "/naɪs/",
+    "example": "She is a nice girl.",
+    "exampleMeaning": "她是个友善的女孩。"
   },
   {
     "text": "niece",
-    "meaning": "n. 侄女, 甥女"
+    "meaning": "n. 侄女, 甥女",
+    "phonetic": "/niːs/"
   },
   {
     "text": "night",
-    "meaning": "n. 夜, 夜晚, 晚上, 黑暗, 夜晚的工作"
+    "meaning": "n. 夜, 夜晚, 晚上, 黑暗, 夜晚的工作",
+    "phonetic": "/naɪt/",
+    "example": "Good night!",
+    "exampleMeaning": "晚安！"
   },
   {
     "text": "nine",
-    "meaning": "num. 九, 九个"
+    "meaning": "num. 九, 九个",
+    "phonetic": "/naɪn/",
+    "example": "Nine stars.",
+    "exampleMeaning": "九颗星。"
   },
   {
     "text": "no",
-    "meaning": "n. 不, 拒绝, 否决票"
+    "meaning": "n. 不, 拒绝, 否决票",
+    "phonetic": "/nəʊ/",
+    "example": "No, thank you.",
+    "exampleMeaning": "不用，谢谢。"
   },
   {
     "text": "nod",
-    "meaning": "n. 点头, 打盹, 晃动"
+    "meaning": "n. 点头, 打盹, 晃动",
+    "phonetic": "/nɒd/",
+    "example": "She nodded approval."
   },
   {
     "text": "noise",
-    "meaning": "n. 噪音, 杂音, 响声, 喧闹"
+    "meaning": "n. 噪音, 杂音, 响声, 喧闹",
+    "phonetic": "/nɔɪz/",
+    "example": "They were making too much noise."
   },
   {
     "text": "noisy",
-    "meaning": "a. 嘈杂的, 喧闹的"
+    "meaning": "a. 嘈杂的, 喧闹的",
+    "phonetic": "/ˈnɔɪzi/",
+    "example": "The party was getting a bit noisy."
   },
   {
     "text": "noodle",
-    "meaning": "n. 面条, 笨蛋"
+    "meaning": "n. 面条, 笨蛋",
+    "phonetic": "/ˈnuːdl/",
+    "example": "Noodles are tasty.",
+    "exampleMeaning": "面条很好吃。"
   },
   {
     "text": "noon",
-    "meaning": "n. 正午, 中午, 全盛期"
+    "meaning": "n. 正午, 中午, 全盛期",
+    "phonetic": "/nuːn/",
+    "example": "My first class is at noon."
   },
   {
     "text": "north",
-    "meaning": "n. 北方, 北"
+    "meaning": "n. 北方, 北",
+    "phonetic": "/nɒ:θ/"
   },
   {
     "text": "nose",
-    "meaning": "n. 鼻子, 突出部分, 嗅觉"
+    "meaning": "n. 鼻子, 突出部分, 嗅觉",
+    "phonetic": "/nəʊz/",
+    "example": "Wipe your nose.",
+    "exampleMeaning": "擦擦鼻子。"
   },
   {
     "text": "not",
-    "meaning": "adv. 不, 非, 未"
+    "meaning": "adv. 不, 非, 未",
+    "phonetic": "/nɒt/",
+    "example": "It is not big.",
+    "exampleMeaning": "它不大。"
   },
   {
     "text": "note",
-    "meaning": "n. 笔记, 记录, 注解, 票据, 符号, 显要, 注重, 便笺, 照会"
+    "meaning": "n. 笔记, 记录, 注解, 票据, 符号, 显要, 注重, 便笺, 照会",
+    "phonetic": "/nəʊt/",
+    "example": "A ten-pound note.",
+    "exampleMeaning": "十英镑纸币。"
   },
   {
     "text": "November",
-    "meaning": "n. 十一月"
+    "meaning": "n. 十一月",
+    "phonetic": "/nəʊˈvembə(r)/",
+    "example": "The factory opened last November."
   },
   {
     "text": "now",
-    "meaning": "adv. 现在, 刚才, 目前"
+    "meaning": "adv. 现在, 刚才, 目前",
+    "phonetic": "/naʊ/",
+    "example": "Do it now!",
+    "exampleMeaning": "现在就做！"
   },
   {
     "text": "number",
-    "meaning": "n. 数, 数字, 数目, 号码"
+    "meaning": "n. 数, 数字, 数目, 号码",
+    "phonetic": "/ˈnʌmbə(r)/",
+    "example": "I gave him my number."
   },
   {
     "text": "nurse",
-    "meaning": "n. 护士, 保姆, 奶妈"
+    "meaning": "n. 护士, 保姆, 奶妈",
+    "phonetic": "/nɜːs/",
+    "example": "The nurse is kind.",
+    "exampleMeaning": "护士很善良。"
   },
   {
     "text": "nut",
-    "meaning": "n. 坚果, 核心, 螺帽"
+    "meaning": "n. 坚果, 核心, 螺帽",
+    "phonetic": "/nʌt/",
+    "example": "She is allergic to nuts."
   },
   {
     "text": "object",
-    "meaning": "n. 物体, 目标, 目的, 对象, 宾语, 客体"
+    "meaning": "n. 物体, 目标, 目的, 对象, 宾语, 客体",
+    "phonetic": "/ˈɒbdʒɪkt/",
+    "example": "Distant objects look blurry to me."
   },
   {
     "text": "ocean",
-    "meaning": "n. 海洋, 广阔, 许多, 一大片"
+    "meaning": "n. 海洋, 广阔, 许多, 一大片",
+    "phonetic": "/ˈəʊʃn/",
+    "example": "Ocean levels are rising."
   },
   {
     "text": "October",
-    "meaning": "n. 十月"
+    "meaning": "n. 十月",
+    "phonetic": "/ɒkˈtəʊbə(r)/",
+    "example": "She was born in October."
   },
   {
     "text": "office",
-    "meaning": "n. 办公室, 部, 公职, 职责"
+    "meaning": "n. 办公室, 部, 公职, 职责",
+    "phonetic": "/ˈɒfɪs/",
+    "example": "Come into my office."
   },
   {
     "text": "old",
-    "meaning": "n. 以前, 往昔"
+    "meaning": "n. 以前, 往昔",
+    "phonetic": "/əʊld/",
+    "example": "Grandpa is old.",
+    "exampleMeaning": "爷爷年纪大了。"
   },
   {
     "text": "on",
-    "meaning": "prep. 在...之上"
+    "meaning": "prep. 在...之上",
+    "phonetic": "/ɒn/",
+    "example": "On the table.",
+    "exampleMeaning": "在桌子上。"
   },
   {
     "text": "on foot",
@@ -2241,247 +3487,388 @@
   },
   {
     "text": "one",
-    "meaning": "n. 一(个)"
+    "meaning": "n. 一(个)",
+    "phonetic": "/wʌn/",
+    "example": "One apple.",
+    "exampleMeaning": "一个苹果。"
   },
   {
     "text": "onion",
-    "meaning": "n. 洋葱"
+    "meaning": "n. 洋葱",
+    "phonetic": "/ˈʌnjən/",
+    "example": "Chop the onions finely."
   },
   {
     "text": "open",
-    "meaning": "n. 公开, 户外, 空旷"
+    "meaning": "n. 公开, 户外, 空旷",
+    "phonetic": "/ˈəʊpən/",
+    "example": "Open the door.",
+    "exampleMeaning": "开门。"
   },
   {
     "text": "or",
-    "meaning": "conj. 或, 或者"
+    "meaning": "conj. 或, 或者",
+    "phonetic": "/ɔː(r)/",
+    "example": "Tea or coffee?",
+    "exampleMeaning": "茶还是咖啡？"
   },
   {
     "text": "orange",
-    "meaning": "n. 柑橘, 桔子, 橘色"
+    "meaning": "n. 柑橘, 桔子, 橘色",
+    "phonetic": "/ˈɒrɪndʒ/",
+    "example": "This orange is sweet.",
+    "exampleMeaning": "这个橙子很甜。"
   },
   {
     "text": "orange juice",
-    "meaning": "橘子汁"
+    "meaning": "橘子汁",
+    "example": "He grabbed a carton of orange juice from the shelf."
   },
   {
     "text": "other",
-    "meaning": "a. 其他的, 另外的, 从前的"
+    "meaning": "a. 其他的, 另外的, 从前的",
+    "phonetic": "/ˈʌðə(r)/",
+    "example": "I saw Jack the other day."
   },
   {
     "text": "others",
-    "meaning": "pron. 其他人"
+    "meaning": "pron. 其他人",
+    "example": "You shouldn't expect others to do your work for you."
   },
   {
     "text": "out",
-    "meaning": "a. 外面的, 熄灭的, 结束的"
+    "meaning": "a. 外面的, 熄灭的, 结束的",
+    "phonetic": "/aʊt/",
+    "example": "Go out.",
+    "exampleMeaning": "出去。"
   },
   {
     "text": "out of",
-    "meaning": "在...外, 离开..., 从...里面, 出于, 由于, 因为, 缺乏, 没有, 放弃, 丧失"
+    "meaning": "在...外, 离开..., 从...里面, 出于, 由于, 因为, 缺乏, 没有, 放弃, 丧失",
+    "example": "We'll soon be out of gas."
   },
   {
     "text": "outside",
-    "meaning": "n. 外面, 外表, 外界"
+    "meaning": "n. 外面, 外表, 外界",
+    "phonetic": "/ˌaʊtˈsaɪd/",
+    "example": "Go outside.",
+    "exampleMeaning": "去外面。"
   },
   {
     "text": "oven",
-    "meaning": "n. 烤箱, 灶, 子宫"
+    "meaning": "n. 烤箱, 灶, 子宫",
+    "phonetic": "/ˈʌvn/",
+    "example": "Take the cake out of the oven."
   },
   {
     "text": "over",
-    "meaning": "adv. 结束, 越过, 从头到尾"
+    "meaning": "adv. 结束, 越过, 从头到尾",
+    "phonetic": "/ˈəʊvə(r)/",
+    "example": "He lives over the road."
   },
   {
     "text": "pack",
-    "meaning": "n. 包裹, 一伙, 一副, 背包, 包装"
+    "meaning": "n. 包裹, 一伙, 一副, 背包, 包装",
+    "phonetic": "/pæk/",
+    "example": "I haven't packed yet."
   },
   {
     "text": "page",
-    "meaning": "n. 页, 记录, 事件, 专栏, 男侍"
+    "meaning": "n. 页, 记录, 事件, 专栏, 男侍",
+    "phonetic": "/peɪdʒ/",
+    "example": "A young page.",
+    "exampleMeaning": "年轻的侍从。"
   },
   {
     "text": "paint",
-    "meaning": "n. 油漆, 颜料, 绘画作品, 涂漆"
+    "meaning": "n. 油漆, 颜料, 绘画作品, 涂漆",
+    "phonetic": "/peɪnt/",
+    "example": "She always loved to paint."
   },
   {
     "text": "pancake",
-    "meaning": "n. 薄烤饼, 薄煎饼, 烙饼"
+    "meaning": "n. 薄烤饼, 薄煎饼, 烙饼",
+    "phonetic": "/ˈpænkeɪk/",
+    "example": "The country around here is as flat as a pancake."
   },
   {
     "text": "panda",
-    "meaning": "n. 大熊猫, 小熊猫"
+    "meaning": "n. 大熊猫, 小熊猫",
+    "phonetic": "/ˈpændə/",
+    "example": "Pandas eat bamboo.",
+    "exampleMeaning": "熊猫吃竹子。"
   },
   {
     "text": "paper",
-    "meaning": "n. 纸, 文件, 文章, 报纸, 证券, 证件"
+    "meaning": "n. 纸, 文件, 文章, 报纸, 证券, 证件",
+    "phonetic": "/ˈpeɪpə(r)/",
+    "example": "I read it in the paper."
   },
   {
     "text": "parachute",
-    "meaning": "n. 降落伞"
+    "meaning": "n. 降落伞",
+    "phonetic": "/ˈpærəʃuːt/",
+    "example": "Planes dropped supplies by parachute."
   },
   {
     "text": "parcel",
-    "meaning": "n. 包裹, 部分, 片"
+    "meaning": "n. 包裹, 部分, 片",
+    "phonetic": "/ˈpɑːsl/",
+    "example": "A heavy parcel.",
+    "exampleMeaning": "重包裹。"
   },
   {
     "text": "parent",
-    "meaning": "n. 父母, 父母亲, 根源"
+    "meaning": "n. 父母, 父母亲, 根源",
+    "phonetic": "/ˈpeərənt/",
+    "example": "My parents love me.",
+    "exampleMeaning": "我的父母爱我。"
   },
   {
     "text": "park",
-    "meaning": "n. 公园, 停车处"
+    "meaning": "n. 公园, 停车处",
+    "phonetic": "/pɑːk/",
+    "example": "Let's play in the park.",
+    "exampleMeaning": "我们去公园玩吧。"
   },
   {
     "text": "parrot",
-    "meaning": "n. 鹦鹉, 应声虫"
+    "meaning": "n. 鹦鹉, 应声虫",
+    "phonetic": "/ˈpærət/",
+    "example": "She just parrots anything he says."
   },
   {
     "text": "part",
-    "meaning": "n. 部分, 局部, 零件, 要素, 等分, 职责, 角色, 部位"
+    "meaning": "n. 部分, 局部, 零件, 要素, 等分, 职责, 角色, 部位",
+    "phonetic": "/pɑːt/",
+    "example": "The novel is good in parts."
   },
   {
     "text": "party",
-    "meaning": "n. 宴会, 党, 政党, 团体, 当事人, 聚会"
+    "meaning": "n. 宴会, 党, 政党, 团体, 当事人, 聚会",
+    "phonetic": "/ˈpɑːti/",
+    "example": "A birthday party.",
+    "exampleMeaning": "生日派对。"
   },
   {
     "text": "pavement",
-    "meaning": "n. 路面, 人行道, 铺面路, 铺路材料"
+    "meaning": "n. 路面, 人行道, 铺面路, 铺路材料",
+    "phonetic": "/ˈpeɪvmənt/",
+    "example": "Two cars skidded on the icy pavement."
   },
   {
     "text": "peach",
-    "meaning": "n. 桃子, 桃树, 桃色, 美人儿, 极好的事物"
+    "meaning": "n. 桃子, 桃树, 桃色, 美人儿, 极好的事物",
+    "phonetic": "/piːtʃ/",
+    "example": "Pink peach.",
+    "exampleMeaning": "粉桃子。"
   },
   {
     "text": "pear",
-    "meaning": "n. 梨子, 梨树, 梨木"
+    "meaning": "n. 梨子, 梨树, 梨木",
+    "phonetic": "/peə(r)/",
+    "example": "I want a pear.",
+    "exampleMeaning": "我想要一个梨。"
   },
   {
     "text": "peel",
-    "meaning": "n. 皮, 外壳"
+    "meaning": "n. 皮, 外壳",
+    "phonetic": "/piːl/",
+    "example": "The walls have begun to peel."
   },
   {
     "text": "pelican",
-    "meaning": "n. 鹈鹕鸟, 伽蓝鸟"
+    "meaning": "n. 鹈鹕鸟, 伽蓝鸟",
+    "phonetic": "/ˈpelɪkən/"
   },
   {
     "text": "pen",
-    "meaning": "n. 钢笔, 笔, 笔调, 笔杆子, 作家, 围栏, 栅栏, 禽畜"
+    "meaning": "n. 钢笔, 笔, 笔调, 笔杆子, 作家, 围栏, 栅栏, 禽畜",
+    "phonetic": "/pen/",
+    "example": "Pass me the pen.",
+    "exampleMeaning": "把笔递给我。"
   },
   {
     "text": "pencil",
-    "meaning": "n. 铅笔, 色笔, 眉笔, 画笔, 光线束"
+    "meaning": "n. 铅笔, 色笔, 眉笔, 画笔, 光线束",
+    "phonetic": "/ˈpensl/",
+    "example": "I need a pencil.",
+    "exampleMeaning": "我需要铅笔。"
   },
   {
     "text": "per",
-    "meaning": "prep. 每一, 通过, 经, 按照"
+    "meaning": "prep. 每一, 通过, 经, 按照",
+    "phonetic": "/pə(r)/",
+    "example": "Tickets cost $50 per person."
   },
   {
     "text": "pet",
-    "meaning": "n. 宠物, 受宠爱的人, 宠坏的孩子, 不悦, 生气"
+    "meaning": "n. 宠物, 受宠爱的人, 宠坏的孩子, 不悦, 生气",
+    "phonetic": "/pet/",
+    "example": "She's the teacher's pet."
   },
   {
     "text": "phone",
-    "meaning": "n. 电话, 受话器, 耳机"
+    "meaning": "n. 电话, 受话器, 耳机",
+    "phonetic": "/fəʊn/",
+    "example": "Just then, his phone rang."
   },
   {
     "text": "photo",
-    "meaning": "n. 相片, 照片, 逼真的描绘"
+    "meaning": "n. 相片, 照片, 逼真的描绘",
+    "phonetic": "/ˈfəʊtəʊ/",
+    "example": "Take a photo.",
+    "exampleMeaning": "拍张照。"
   },
   {
     "text": "photograph",
-    "meaning": "n. 相片, 照片, 逼真的描绘"
+    "meaning": "n. 相片, 照片, 逼真的描绘",
+    "phonetic": "/ˈfəʊtəɡrɑːf/",
+    "example": "His photograph appeared in the local paper."
   },
   {
     "text": "physical education",
-    "meaning": "体育"
+    "meaning": "体育",
+    "phonetic": "/ˌfɪzɪkl edʒuˈkeɪʃn/"
   },
   {
     "text": "piano",
-    "meaning": "n. 钢琴"
+    "meaning": "n. 钢琴",
+    "phonetic": "/piˈænəʊ/",
+    "example": "She plays the piano.",
+    "exampleMeaning": "她弹钢琴。"
   },
   {
     "text": "pick",
-    "meaning": "n. 精选, 选择, 掘, 精华, 牙签, 鹤嘴锄"
+    "meaning": "n. 精选, 选择, 掘, 精华, 牙签, 鹤嘴锄",
+    "phonetic": "/pɪk/",
+    "example": "Pick one.",
+    "exampleMeaning": "挑一个。"
   },
   {
     "text": "pick up",
-    "meaning": "掘地, 捡起, 获得, 学会, 看到, 中途带, 搭乘, 重新找到, 振作, 加快, 好转, 整理"
+    "meaning": "掘地, 捡起, 获得, 学会, 看到, 中途带, 搭乘, 重新找到, 振作, 加快, 好转, 整理",
+    "phonetic": "/ˈpɪkʌp/",
+    "example": "He goes to clubs to pick up girls."
   },
   {
     "text": "picnic",
-    "meaning": "n. 野餐, 远足, 愉快的经历"
+    "meaning": "n. 野餐, 远足, 愉快的经历",
+    "phonetic": "/ˈpɪknɪk/",
+    "example": "We can picnic in the park."
   },
   {
     "text": "picture",
-    "meaning": "n. 图画, 照片, 景色, 美丽如画的人(或物), 化身, 生动的描述, 想像, 形象思维"
+    "meaning": "n. 图画, 照片, 景色, 美丽如画的人(或物), 化身, 生动的描述, 想像, 形象思维",
+    "phonetic": "/ˈpɪktʃə(r)/",
+    "example": "She's as pretty as a picture."
   },
   {
     "text": "piece",
-    "meaning": "n. 块, 片, 篇, 碎片, 部分, 部件, 标准量"
+    "meaning": "n. 块, 片, 篇, 碎片, 部分, 部件, 标准量",
+    "phonetic": "/piːs/",
+    "example": "He took the clock to pieces."
   },
   {
     "text": "pig",
-    "meaning": "n. 猪, 猪肉, 贪婪的人, 猪一样的人"
+    "meaning": "n. 猪, 猪肉, 贪婪的人, 猪一样的人",
+    "phonetic": "/pɪɡ/",
+    "example": "The pig is fat.",
+    "exampleMeaning": "猪很胖。"
   },
   {
     "text": "pilot",
-    "meaning": "n. 飞行员, 领航员, 航船者, 导向器, 驾驶仪, 向导, 领导人"
+    "meaning": "n. 飞行员, 领航员, 航船者, 导向器, 驾驶仪, 向导, 领导人",
+    "phonetic": "/ˈpaɪlət/",
+    "example": "The accident was caused by pilot error."
   },
   {
     "text": "pin",
-    "meaning": "n. 大头针, 针, 别针, 栓, 销子, 图钉, 插头, 管脚, 品(液量单位)"
+    "meaning": "n. 大头针, 针, 别针, 栓, 销子, 图钉, 插头, 管脚, 品(液量单位)",
+    "phonetic": "/pɪn/",
+    "example": "I'd kill him for two pins."
   },
   {
     "text": "pineapple",
-    "meaning": "n. 凤梨, 菠萝, 失业救济金"
+    "meaning": "n. 凤梨, 菠萝, 失业救济金",
+    "phonetic": "/ˈpaɪnæpl/"
   },
   {
     "text": "pink",
-    "meaning": "n. 粉红色, 石竹花, 化身, 典范, 头面人物, 极度"
+    "meaning": "n. 粉红色, 石竹花, 化身, 典范, 头面人物, 极度",
+    "phonetic": "/pɪŋk/",
+    "example": "The flower is pink.",
+    "exampleMeaning": "这朵花是粉色的。"
   },
   {
     "text": "pipe",
-    "meaning": "n. 管, 导管, 输送管, 管状器官, 声带, 尖细的声音, 烟斗, 笛, 管乐器"
+    "meaning": "n. 管, 导管, 输送管, 管状器官, 声带, 尖细的声音, 烟斗, 笛, 管乐器",
+    "phonetic": "/paɪp/",
+    "example": "He puffed on his pipe."
   },
   {
     "text": "pitch",
-    "meaning": "n. 程度, 坡度, 顶点, 前倾, 倾斜, 投掷, 音高, 螺距, 节距, 摊位, 树脂, 沥青"
+    "meaning": "n. 程度, 坡度, 顶点, 前倾, 倾斜, 投掷, 音高, 螺距, 节距, 摊位, 树脂, 沥青",
+    "phonetic": "/pɪtʃ/",
+    "example": "The ball pitched (= landed) short."
   },
   {
     "text": "pizza",
-    "meaning": "n. 比萨饼"
+    "meaning": "n. 比萨饼",
+    "phonetic": "/ˈpiːtsə/",
+    "example": "I love pizza.",
+    "exampleMeaning": "我爱披萨。"
   },
   {
     "text": "place",
-    "meaning": "n. 地方, 地点, 位置, 住所, 座位, 地位, 处境, 特权, 空间, 余地, 职务, 位"
+    "meaning": "n. 地方, 地点, 位置, 住所, 座位, 地位, 处境, 特权, 空间, 余地, 职务, 位",
+    "phonetic": "/pleɪs/",
+    "example": "She took third place."
   },
   {
     "text": "plane",
-    "meaning": "n. 平面, 扁平物, 机翼, 飞机, 水准, 地位"
+    "meaning": "n. 平面, 扁平物, 机翼, 飞机, 水准, 地位",
+    "phonetic": "/pleɪn/",
+    "example": "The plane flies high.",
+    "exampleMeaning": "飞机飞得很高。"
   },
   {
     "text": "plant",
-    "meaning": "n. 植物, 作物, 工厂, 树枝, 生长, 设施, 成套设备"
+    "meaning": "n. 植物, 作物, 工厂, 树枝, 生长, 设施, 成套设备",
+    "phonetic": "/plɑːnt/",
+    "example": "All plants need light and water."
   },
   {
     "text": "plastic",
-    "meaning": "n. 塑料, 可塑体, 可塑性物质"
+    "meaning": "n. 塑料, 可塑体, 可塑性物质",
+    "phonetic": "/ˈplæstɪk/",
+    "example": "Clay is a plastic material."
   },
   {
     "text": "plate",
-    "meaning": "n. 碟, 盘子, 盆中物, 金属板, 图版, 金银餐具, 印版, 金属牌(照)"
+    "meaning": "n. 碟, 盘子, 盆中物, 金属板, 图版, 金银餐具, 印版, 金属牌(照)",
+    "phonetic": "/pleɪt/",
+    "example": "Try the seafood plate."
   },
   {
     "text": "play",
-    "meaning": "n. 游戏, 游玩, 玩笑, 运动, 比赛, 赌博, 跳动, 表演, 剧本"
+    "meaning": "n. 游戏, 游玩, 玩笑, 运动, 比赛, 赌博, 跳动, 表演, 剧本",
+    "phonetic": "/pleɪ/",
+    "example": "Let's play football.",
+    "exampleMeaning": "我们踢足球吧。"
   },
   {
     "text": "playground",
-    "meaning": "n. 运动场, 操场, 度假胜地, 活动场所"
+    "meaning": "n. 运动场, 操场, 度假胜地, 活动场所",
+    "phonetic": "/ˈpleɪɡraʊnd/",
+    "example": "We play on the playground.",
+    "exampleMeaning": "我们在操场上玩。"
   },
   {
     "text": "playtime",
-    "meaning": "n. 游戏时间, 娱乐时间, 演出时间, 开幕时刻"
+    "meaning": "n. 游戏时间, 娱乐时间, 演出时间, 开幕时刻",
+    "phonetic": "/ˈpleɪtaɪm/",
+    "example": "The children always go outside at playtime."
   },
   {
     "text": "plenty of",
@@ -2489,635 +3876,986 @@
   },
   {
     "text": "plum",
-    "meaning": "n. 李子"
+    "meaning": "n. 李子",
+    "phonetic": "/plʌm/",
+    "example": "Senior staff members get all the plum assignments."
   },
   {
     "text": "point",
-    "meaning": "n. 点, 小数点, 标点, 地点, 要点, 特点, 尖端, 分数, 得分, 穴位"
+    "meaning": "n. 点, 小数点, 标点, 地点, 要点, 特点, 尖端, 分数, 得分, 穴位",
+    "phonetic": "/pɔɪnt/",
+    "example": "Let's stay on point."
   },
   {
     "text": "policeman",
-    "meaning": "n. 警察"
+    "meaning": "n. 警察",
+    "phonetic": "/pəˈliːsmən/",
+    "example": "An off-duty policeman chased after the man."
   },
   {
     "text": "policewoman",
-    "meaning": "n. 女警察"
+    "meaning": "n. 女警察",
+    "phonetic": "/pəˈliːswʊmən/",
+    "example": "She plays a policewoman who goes undercover to catch a murderer."
   },
   {
     "text": "pollute",
-    "meaning": "vt. 污染, 弄脏, 玷污"
+    "meaning": "vt. 污染, 弄脏, 玷污",
+    "phonetic": "/pəˈluːt/",
+    "example": "You don't need to pollute the planet to grow your economy."
   },
   {
     "text": "pollution",
-    "meaning": "n. 污染, 玷污"
+    "meaning": "n. 污染, 玷污",
+    "phonetic": "/pəˈluːʃn/",
+    "example": "Air pollution.",
+    "exampleMeaning": "空气污染。"
   },
   {
     "text": "pond",
-    "meaning": "n. 池塘"
+    "meaning": "n. 池塘",
+    "phonetic": "/pɒnd/",
+    "example": "A lily pond.",
+    "exampleMeaning": "荷花池。"
   },
   {
     "text": "poor",
-    "meaning": "a. 贫穷的, 贫乏的, 不幸的, 可怜的, 拙劣的, 卑鄙的"
+    "meaning": "a. 贫穷的, 贫乏的, 不幸的, 可怜的, 拙劣的, 卑鄙的",
+    "phonetic": "/pɔː(r)/",
+    "example": "He's in very poor health."
   },
   {
     "text": "post",
-    "meaning": "n. 柱, 杆, 准星, 邮件, 邮政, 标竿, 职位, 岗位, 哨所, 兵营"
+    "meaning": "n. 柱, 杆, 准星, 邮件, 邮政, 标竿, 职位, 岗位, 哨所, 兵营",
+    "phonetic": "/pәust/",
+    "example": "He took a post-lunch nap."
   },
   {
     "text": "post box",
-    "meaning": "邮箱"
+    "meaning": "邮箱",
+    "phonetic": "/'pәustbɒks/"
   },
   {
     "text": "poster",
-    "meaning": "n. 海报, 招贴, 驿马"
+    "meaning": "n. 海报, 招贴, 驿马",
+    "phonetic": "/ˈpəʊstə(r)/",
+    "example": "We noticed a poster advertising a circus."
   },
   {
     "text": "postman",
-    "meaning": "n. 邮递员"
+    "meaning": "n. 邮递员",
+    "phonetic": "/ˈpəʊstmən/"
   },
   {
     "text": "potato",
-    "meaning": "n. 马铃薯"
+    "meaning": "n. 马铃薯",
+    "phonetic": "/pəˈteɪtəʊ/",
+    "example": "I like potato.",
+    "exampleMeaning": "我喜欢土豆。"
   },
   {
     "text": "power station",
-    "meaning": "发电所, 电站"
+    "meaning": "发电所, 电站",
+    "phonetic": "/ˈpaʊə steɪʃn/"
   },
   {
     "text": "prawn",
-    "meaning": "n. 明虾, 对虾"
+    "meaning": "n. 明虾, 对虾",
+    "phonetic": "/prɔːn/",
+    "example": "For this recipe you need 250g of peeled king prawns."
   },
   {
     "text": "present",
-    "meaning": "n. 现在, 礼品, 瞄准"
+    "meaning": "n. 现在, 礼品, 瞄准",
+    "phonetic": "/ˈpreznt/",
+    "example": "A birthday present.",
+    "exampleMeaning": "生日礼物。"
   },
   {
     "text": "primary school",
-    "meaning": "n. 小学, 初等学校; 参见：elementary school"
+    "meaning": "n. 小学, 初等学校; 参见：elementary school",
+    "phonetic": "/ˈpraɪməri skuːl/"
   },
   {
     "text": "product",
-    "meaning": "n. 产品, 结果, 乘积"
+    "meaning": "n. 产品, 结果, 乘积",
+    "phonetic": "/ˈprɒdʌkt/",
+    "example": "This product contains nuts."
   },
   {
     "text": "programme",
-    "meaning": "n. 节目, 节目单, 程序, 纲要, 大纲, 计划"
+    "meaning": "n. 节目, 节目单, 程序, 纲要, 大纲, 计划",
+    "phonetic": "/ˈprəʊɡræm/",
+    "example": "I watched a programme about volcanoes."
   },
   {
     "text": "project",
-    "meaning": "n. 计划, 设计, 事业"
+    "meaning": "n. 计划, 设计, 事业",
+    "phonetic": "/ˈprɒdʒekt/",
+    "example": "The hotels are projecting big profits."
   },
   {
     "text": "promise",
-    "meaning": "n. 诺言, 约定的事情, 有指望"
+    "meaning": "n. 诺言, 约定的事情, 有指望",
+    "phonetic": "/ˈprɒmɪs/",
+    "example": "I promise to come.",
+    "exampleMeaning": "我承诺会来。"
   },
   {
     "text": "pump",
-    "meaning": "n. 抽水机, 打气筒, 泵, 抽吸"
+    "meaning": "n. 抽水机, 打气筒, 泵, 抽吸",
+    "phonetic": "/pʌmp/",
+    "example": "The lake had been pumped dry."
   },
   {
     "text": "puppet",
-    "meaning": "n. 傀儡, 木偶"
+    "meaning": "n. 傀儡, 木偶",
+    "phonetic": "/ˈpʌpɪt/",
+    "example": "The king was a mere puppet of the mayor."
   },
   {
     "text": "puppy",
-    "meaning": "n. 小狗, 小动物, 自负的年轻人"
+    "meaning": "n. 小狗, 小动物, 自负的年轻人",
+    "phonetic": "/ˈpʌpi/",
+    "example": "Our dog has just had four puppies."
   },
   {
     "text": "purple",
-    "meaning": "n. 紫色, 帝位"
+    "meaning": "n. 紫色, 帝位",
+    "phonetic": "/ˈpɜːpl/",
+    "example": "Grapes are purple.",
+    "exampleMeaning": "葡萄是紫色的。"
   },
   {
     "text": "put",
-    "meaning": "vt. 放, 摆, 安置, 移动, 发射, 投掷, 写上, 表达, 使从事, 使受到, 驱使, 赋予"
+    "meaning": "vt. 放, 摆, 安置, 移动, 发射, 投掷, 写上, 表达, 使从事, 使受到, 驱使, 赋予",
+    "phonetic": "/pʊt/",
+    "example": "Put it here.",
+    "exampleMeaning": "把它放这里。"
   },
   {
     "text": "put out",
-    "meaning": "放出, 伸出, 生产, 出版, 发布, 熄灭, 消除, 使困扰, 使脱臼, 把...杀出局, 出航"
+    "meaning": "放出, 伸出, 生产, 出版, 发布, 熄灭, 消除, 使困扰, 使脱臼, 把...杀出局, 出航",
+    "example": "He looked really put out."
   },
   {
     "text": "puzzle",
-    "meaning": "n. 难题, 迷惑"
+    "meaning": "n. 难题, 迷惑",
+    "phonetic": "/ˈpʌzl/",
+    "example": "This puzzle is hard.",
+    "exampleMeaning": "这个拼图很难。"
   },
   {
     "text": "quarter",
-    "meaning": "n. 四分之一, 一刻钟, 季度, 地区"
+    "meaning": "n. 四分之一, 一刻钟, 季度, 地区",
+    "phonetic": "/ˈkwɔːtə(r)/",
+    "example": "It's a quarter to three."
   },
   {
     "text": "queen",
-    "meaning": "n. 王后, 女王"
+    "meaning": "n. 王后, 女王",
+    "phonetic": "/kwiːn/",
+    "example": "A wise queen.",
+    "exampleMeaning": "智慧的女王。"
   },
   {
     "text": "question",
-    "meaning": "n. 问题, 询问"
+    "meaning": "n. 问题, 询问",
+    "phonetic": "/ˈkwestʃən/",
+    "example": "I couldn't do Question 6."
   },
   {
     "text": "quick",
-    "meaning": "a. 快的, 迅速的, 敏捷的, 灵敏的, 急速的"
+    "meaning": "a. 快的, 迅速的, 敏捷的, 灵敏的, 急速的",
+    "phonetic": "/kwɪk/",
+    "example": "He has a quick mind."
   },
   {
     "text": "quickly",
-    "meaning": "adv. 很快地"
+    "meaning": "adv. 很快地",
+    "phonetic": "/ˈkwɪkli/",
+    "example": "She walked quickly away."
   },
   {
     "text": "quiet",
-    "meaning": "n. 安静, 闲适, 平静"
+    "meaning": "n. 安静, 闲适, 平静",
+    "phonetic": "/ˈkwaɪət/",
+    "example": "She was quiet and shy."
   },
   {
     "text": "quietly",
-    "meaning": "adv. 安静地, 沉着地, 秘密地"
+    "meaning": "adv. 安静地, 沉着地, 秘密地",
+    "phonetic": "/ˈkwaɪətli/",
+    "example": "\"It's time,\" he said quietly."
   },
   {
     "text": "quilt",
-    "meaning": "n. 棉被"
+    "meaning": "n. 棉被",
+    "phonetic": "/kwɪlt/"
   },
   {
     "text": "quite",
-    "meaning": "adv. 相当, 完全, 十分"
+    "meaning": "adv. 相当, 完全, 十分",
+    "phonetic": "/kwaɪt/",
+    "example": "He plays quite well."
   },
   {
     "text": "rabbit",
-    "meaning": "n. 兔子"
+    "meaning": "n. 兔子",
+    "phonetic": "/ˈræbɪt/",
+    "example": "Rabbits jump.",
+    "exampleMeaning": "兔子会跳。"
   },
   {
     "text": "race",
-    "meaning": "n. 种族, 人种, 赛跑, 比赛, 急流, 人类, 同道, 姜根"
+    "meaning": "n. 种族, 人种, 赛跑, 比赛, 急流, 人类, 同道, 姜根",
+    "phonetic": "/reɪs/",
+    "example": "He raced down the street."
   },
   {
     "text": "radio",
-    "meaning": "n. 无线电, 收音机, 无线电报, 无线电广播, 无线电台"
+    "meaning": "n. 无线电, 收音机, 无线电报, 无线电广播, 无线电台",
+    "phonetic": "/ˈreɪdiəʊ/",
+    "example": "I switched on the radio."
   },
   {
     "text": "railway",
-    "meaning": "n. 铁路, 轨道"
+    "meaning": "n. 铁路, 轨道",
+    "phonetic": "/ˈreɪlweɪ/",
+    "example": "Her father worked on the railways."
   },
   {
     "text": "rain",
-    "meaning": "n. 雨, 下雨, 雨天"
+    "meaning": "n. 雨, 下雨, 雨天",
+    "phonetic": "/reɪn/",
+    "example": "It's raining.",
+    "exampleMeaning": "正在下雨。"
   },
   {
     "text": "rainbow",
-    "meaning": "n. 彩虹"
+    "meaning": "n. 彩虹",
+    "phonetic": "/ˈreɪnbəʊ/",
+    "example": "I caught a 2.5kg rainbow."
   },
   {
     "text": "raindrop",
-    "meaning": "n. 雨滴, 雨点"
+    "meaning": "n. 雨滴, 雨点",
+    "phonetic": "/ˈreɪndrɒp/",
+    "example": "She listened to the raindrops pattering on the tin roof."
   },
   {
     "text": "rainy",
-    "meaning": "a. 下雨的, 多雨的"
+    "meaning": "a. 下雨的, 多雨的",
+    "phonetic": "/ˈreɪni/",
+    "example": "It's rainy today.",
+    "exampleMeaning": "今天下雨。"
   },
   {
     "text": "rat",
-    "meaning": "n. 鼠, 卑鄙的人, 破坏者, 变节者"
+    "meaning": "n. 鼠, 卑鄙的人, 破坏者, 变节者",
+    "phonetic": "/ræt/",
+    "example": "A rat was sniffing around the trash."
   },
   {
     "text": "raw",
-    "meaning": "n. 擦伤处, 半成品"
+    "meaning": "n. 擦伤处, 半成品",
+    "phonetic": "/rɔː/",
+    "example": "The evening was cold and raw."
   },
   {
     "text": "read",
-    "meaning": "v. 读, 阅读, 理解"
+    "meaning": "v. 读, 阅读, 理解",
+    "phonetic": "/riːd/",
+    "example": "I read a book.",
+    "exampleMeaning": "我读一本书。"
   },
   {
     "text": "recorder",
-    "meaning": "n. 记录员, 录音机"
+    "meaning": "n. 记录员, 录音机",
+    "phonetic": "/rɪˈkɔːdə(r)/",
+    "example": "The cockpit voice recorder indicated that the crew did not call for any checklist."
   },
   {
     "text": "red",
-    "meaning": "a. 红的, 红色的, 红肿的, 流血的"
+    "meaning": "a. 红的, 红色的, 红肿的, 流血的",
+    "phonetic": "/red/",
+    "example": "My bag is red.",
+    "exampleMeaning": "我的包是红色的。"
   },
   {
     "text": "relative",
-    "meaning": "n. 亲戚, 关系词"
+    "meaning": "n. 亲戚, 关系词",
+    "phonetic": "/ˈrelətɪv/",
+    "example": "We won the game with relative ease."
   },
   {
     "text": "remember",
-    "meaning": "vt. 记得, 回忆起, 记住, 铭记, 纪念"
+    "meaning": "vt. 记得, 回忆起, 记住, 铭记, 纪念",
+    "phonetic": "/rɪˈmembə(r)/",
+    "example": "Remember to write.",
+    "exampleMeaning": "记得写字。"
   },
   {
     "text": "reservoir",
-    "meaning": "n. 贮水池, 贮藏处, 贮备, 水库"
+    "meaning": "n. 贮水池, 贮藏处, 贮备, 水库",
+    "phonetic": "/ˈrezəvwɑː(r)/",
+    "example": "There's a tremendous reservoir of goodwill out there."
   },
   {
     "text": "rest",
-    "meaning": "n. 休息, 睡眠, 安息, 稍息, 静止, 支架, 休息处, 其余者, 剩余部分"
+    "meaning": "n. 休息, 睡眠, 安息, 稍息, 静止, 支架, 休息处, 其余者, 剩余部分",
+    "phonetic": "/rest/",
+    "example": "I had a good night's rest."
   },
   {
     "text": "restaurant",
-    "meaning": "n. 餐馆, 饭店"
+    "meaning": "n. 餐馆, 饭店",
+    "phonetic": "/ˈrestrɒnt/",
+    "example": "This restaurant is famous.",
+    "exampleMeaning": "这家餐厅很有名。"
   },
   {
     "text": "rice",
-    "meaning": "n. 米, 米饭, 稻"
+    "meaning": "n. 米, 米饭, 稻",
+    "phonetic": "/raɪs/",
+    "example": "We eat rice every day.",
+    "exampleMeaning": "我们每天吃米饭。"
   },
   {
     "text": "rich",
-    "meaning": "a. 富裕的, 富饶的, 浓厚的, 贵重的"
+    "meaning": "a. 富裕的, 富饶的, 浓厚的, 贵重的",
+    "phonetic": "/rɪtʃ/",
+    "example": "The area is rich in wildlife."
   },
   {
     "text": "ride",
-    "meaning": "n. 骑马, 乘坐, 乘车, 搭便车"
+    "meaning": "n. 骑马, 乘坐, 乘车, 搭便车",
+    "phonetic": "/raɪd/",
+    "example": "Ride a bike.",
+    "exampleMeaning": "骑自行车。"
   },
   {
     "text": "rise",
-    "meaning": "n. 上升, 增加, 上涨, 高地, 升高, 出现"
+    "meaning": "n. 上升, 增加, 上涨, 高地, 升高, 出现",
+    "phonetic": "/raɪz/",
+    "example": "The sun rises in the east."
   },
   {
     "text": "river",
-    "meaning": "n. 河, 江"
+    "meaning": "n. 河, 江",
+    "phonetic": "/ˈrɪvə(r)/",
+    "example": "The river is long.",
+    "exampleMeaning": "这条河很长。"
   },
   {
     "text": "road",
-    "meaning": "n. 路, 道路, 公路, 途径, 方法"
+    "meaning": "n. 路, 道路, 公路, 途径, 方法",
+    "phonetic": "/rəʊd/",
+    "example": "I live in/on Mill Road."
   },
   {
     "text": "robot",
-    "meaning": "n. 机械人, 自动机械, 机械般工作的人"
+    "meaning": "n. 机械人, 自动机械, 机械般工作的人",
+    "phonetic": "/ˈrəʊbɒt/",
+    "example": "Turn left at the first robot."
   },
   {
     "text": "rock",
-    "meaning": "n. 岩石, 岩礁, 石头, 基石, 暗礁, 摇动, 摇滚乐"
+    "meaning": "n. 岩石, 岩礁, 石头, 基石, 暗礁, 摇动, 摇滚乐",
+    "phonetic": "/rɒk/",
+    "example": "I hate rap but I like rock."
   },
   {
     "text": "roll",
-    "meaning": "n. 卷, 滚动, 名单, 案卷, 压路机"
+    "meaning": "n. 卷, 滚动, 名单, 案卷, 压路机",
+    "phonetic": "/rəʊl/",
+    "example": "Roll a six to start."
   },
   {
     "text": "roof",
-    "meaning": "n. 屋顶, 室顶"
+    "meaning": "n. 屋顶, 室顶",
+    "phonetic": "/ruːf/",
+    "example": "The school has a flat roof."
   },
   {
     "text": "room",
-    "meaning": "n. 房间, 空位, 场所"
+    "meaning": "n. 房间, 空位, 场所",
+    "phonetic": "/ruːm/",
+    "example": "This is my room.",
+    "exampleMeaning": "这是我的房间。"
   },
   {
     "text": "root",
-    "meaning": "n. 根, 根本, 根源, 基础, 底部"
+    "meaning": "n. 根, 根本, 根源, 基础, 底部",
+    "phonetic": "/ruːt/",
+    "example": "I'm proud of my Italian roots."
   },
   {
     "text": "rope",
-    "meaning": "n. 绳, 索, 粗绳, 绞索, 决窍"
+    "meaning": "n. 绳, 索, 粗绳, 绞索, 决窍",
+    "phonetic": "/rəʊp/",
+    "example": "Coils of rope lay on the quayside."
   },
   {
     "text": "rough",
-    "meaning": "n. 粗糙的东西, 毛坯, 未加工品, 梗概, 草图, 暴徒, 艰难"
+    "meaning": "n. 粗糙的东西, 毛坯, 未加工品, 梗概, 草图, 暴徒, 艰难",
+    "phonetic": "/rʌf/",
+    "example": "This is only a rough guess."
   },
   {
     "text": "round",
-    "meaning": "n. 圆, 圆形物, 巡回, 循环, 一轮, 一回合, 一局, 范围, 轮唱"
+    "meaning": "n. 圆, 圆形物, 巡回, 循环, 一轮, 一回合, 一局, 范围, 轮唱",
+    "phonetic": "/raʊnd/",
+    "example": "We sat round the fire."
   },
   {
     "text": "rubber",
-    "meaning": "n. 橡皮, 橡胶, 做摩擦动作的人, 按摩师, 决胜盘"
+    "meaning": "n. 橡皮, 橡胶, 做摩擦动作的人, 按摩师, 决胜盘",
+    "phonetic": "/ˈrʌbə(r)/",
+    "example": "Tires are made of rubber."
   },
   {
     "text": "rubbish",
-    "meaning": "n. 废物, 垃圾, 胡说"
+    "meaning": "n. 废物, 垃圾, 胡说",
+    "phonetic": "/ˈrʌbɪʃ/",
+    "example": "The film was rubbish."
   },
   {
     "text": "rug",
-    "meaning": "n. 小块地毯, 揭露某人"
+    "meaning": "n. 小块地毯, 揭露某人",
+    "phonetic": "/rʌɡ/",
+    "example": "A Persian rug covered the polished floor."
   },
   {
     "text": "rule",
-    "meaning": "n. 规则, 统治, 控制, 支配, 规律, 标准, 章程, 破折号, 铅线"
+    "meaning": "n. 规则, 统治, 控制, 支配, 规律, 标准, 章程, 破折号, 铅线",
+    "phonetic": "/ruːl/",
+    "example": "rules and regulations."
   },
   {
     "text": "ruler",
-    "meaning": "n. 统治者, 管理者, 尺, 直尺"
+    "meaning": "n. 统治者, 管理者, 尺, 直尺",
+    "phonetic": "/ˈruːlə(r)/",
+    "example": "Use a ruler.",
+    "exampleMeaning": "用尺子。"
   },
   {
     "text": "run",
-    "meaning": "n. 跑, 赛跑, 奔跑, 奔跑的路程, 趋向, 流出, 运转时间, 连续"
+    "meaning": "n. 跑, 赛跑, 奔跑, 奔跑的路程, 趋向, 流出, 运转时间, 连续",
+    "phonetic": "/rʌn/",
+    "example": "I can run fast.",
+    "exampleMeaning": "我能跑得快。"
   },
   {
     "text": "run away",
-    "meaning": "潜逃"
+    "meaning": "潜逃",
+    "example": "Mark and my sister are planning to run away together to get married."
   },
   {
     "text": "safe",
-    "meaning": "n. 保险箱, 冷藏室"
+    "meaning": "n. 保险箱, 冷藏室",
+    "phonetic": "/seɪf/",
+    "example": "I like him, he's safe."
   },
   {
     "text": "sail",
-    "meaning": "n. 帆, 篷, 帆船, 航程, 帆状物"
+    "meaning": "n. 帆, 篷, 帆船, 航程, 帆状物",
+    "phonetic": "/seɪl/",
+    "example": "Sail across the sea.",
+    "exampleMeaning": "横渡大海。"
   },
   {
     "text": "salad",
-    "meaning": "n. 色拉"
+    "meaning": "n. 色拉",
+    "phonetic": "/ˈsæləd/",
+    "example": "Lunches include soup or salad."
   },
   {
     "text": "salt",
-    "meaning": "n. 盐, 风趣, 刺激"
+    "meaning": "n. 盐, 风趣, 刺激",
+    "phonetic": "/sɔːlt/",
+    "example": "Pass me the salt.",
+    "exampleMeaning": "把盐递给我。"
   },
   {
     "text": "same",
-    "meaning": "a. 相同的, 同样的"
+    "meaning": "a. 相同的, 同样的",
+    "phonetic": "/seɪm/",
+    "example": "Hilary's the same age as me."
   },
   {
     "text": "sand",
-    "meaning": "n. 沙, 沙子, 沙滩, 光阴, 生涯"
+    "meaning": "n. 沙, 沙子, 沙滩, 光阴, 生涯",
+    "phonetic": "/sænd/",
+    "example": "His hair was the colour of sand."
   },
   {
     "text": "sandal",
-    "meaning": "n. 凉鞋, 拖鞋, 檀香木"
+    "meaning": "n. 凉鞋, 拖鞋, 檀香木",
+    "phonetic": "/ˈsændl/"
   },
   {
     "text": "sandcastle",
-    "meaning": "n. 沙堡"
+    "meaning": "n. 沙堡",
+    "phonetic": "/ˈsændkɑːsl/"
   },
   {
     "text": "sandwich",
-    "meaning": "n. 三明治, 夹心面包, 夹层板"
+    "meaning": "n. 三明治, 夹心面包, 夹层板",
+    "phonetic": "/ˈsænwɪtʃ/",
+    "example": "A sandwich for lunch.",
+    "exampleMeaning": "午餐吃三明治。"
   },
   {
     "text": "Saturday",
-    "meaning": "n. 星期六"
+    "meaning": "n. 星期六",
+    "phonetic": "/ˈsætədeɪ/",
+    "example": "Saturday is fun day.",
+    "exampleMeaning": "星期六是有趣日。"
   },
   {
     "text": "sausage",
-    "meaning": "n. 香肠, 腊肠"
+    "meaning": "n. 香肠, 腊肠",
+    "phonetic": "/ˈsɒsɪdʒ/"
   },
   {
     "text": "save",
-    "meaning": "n. 救球"
+    "meaning": "n. 救球",
+    "phonetic": "/seɪv/",
+    "example": "Save data frequently."
   },
   {
     "text": "scarf",
-    "meaning": "n. 围巾, 头巾, 领带, 领巾, 嵌接"
+    "meaning": "n. 围巾, 头巾, 领带, 领巾, 嵌接",
+    "phonetic": "/skɑːf/",
+    "example": "A heavy woolen scarf hid most of his face."
   },
   {
     "text": "school",
-    "meaning": "n. 学校, 鱼群, 门派, 学派"
+    "meaning": "n. 学校, 鱼群, 门派, 学派",
+    "phonetic": "/skuːl/",
+    "example": "I go to school.",
+    "exampleMeaning": "我去上学。"
   },
   {
     "text": "science",
-    "meaning": "n. 科学, 学科, 学问, 自然科学"
+    "meaning": "n. 科学, 学科, 学问, 自然科学",
+    "phonetic": "/ˈsaɪəns/",
+    "example": "I like science.",
+    "exampleMeaning": "我喜欢科学。"
   },
   {
     "text": "score",
-    "meaning": "n. 得分, 抓痕, 二十个, 刻痕, 帐目, 乐谱, 起跑线, 终点线, 大量"
+    "meaning": "n. 得分, 抓痕, 二十个, 刻痕, 帐目, 乐谱, 起跑线, 终点线, 大量",
+    "phonetic": "/skɔː(r)/",
+    "example": "The final score was 3–0."
   },
   {
     "text": "screwdriver",
-    "meaning": "n. 螺丝起子"
+    "meaning": "n. 螺丝起子",
+    "phonetic": "/ˈskruːdraɪvə(r)/"
   },
   {
     "text": "sea",
-    "meaning": "n. 海, 海洋, 海浪, 大量"
+    "meaning": "n. 海, 海洋, 海浪, 大量",
+    "phonetic": "/siː/",
+    "example": "The sea is blue.",
+    "exampleMeaning": "海是蓝色的。"
   },
   {
     "text": "seal",
-    "meaning": "n. 印章, 封条, 海豹, 海豹皮, 火漆, 封蜡, 玺, 保证, 批准, 象征, 标志"
+    "meaning": "n. 印章, 封条, 海豹, 海豹皮, 火漆, 封蜡, 玺, 保证, 批准, 象征, 标志",
+    "phonetic": "/siːl/",
+    "example": "The doors are sealed."
   },
   {
     "text": "season",
-    "meaning": "n. 季节, 时节, 当令期, 时期"
+    "meaning": "n. 季节, 时节, 当令期, 时期",
+    "phonetic": "/ˈsiːzn/",
+    "example": "Strawberries are in season."
   },
   {
     "text": "seaweed",
-    "meaning": "n. 海草, 海藻"
+    "meaning": "n. 海草, 海藻",
+    "phonetic": "/ˈsiːwiːd/",
+    "example": "Green seaweed.",
+    "exampleMeaning": "绿色的海藻。"
   },
   {
     "text": "second",
-    "meaning": "n. 秒, 瞬间, 第二名, 支持者, 助手"
+    "meaning": "n. 秒, 瞬间, 第二名, 支持者, 助手",
+    "phonetic": "/ˈsekənd/",
+    "example": "Wait a second.",
+    "exampleMeaning": "等一下。"
   },
   {
     "text": "secondary school",
-    "meaning": "n. 中学"
+    "meaning": "n. 中学",
+    "phonetic": "/ˈsekəndri skuːl/",
+    "example": "Marcus has just started at secondary school."
   },
   {
     "text": "secretary",
-    "meaning": "n. 秘书, 书记, 大臣"
+    "meaning": "n. 秘书, 书记, 大臣",
+    "phonetic": "/ˈsekrətri/",
+    "example": "He is secretary to the board of governors."
   },
   {
     "text": "section",
-    "meaning": "n. 区段, 部分, 区域, 节, 截面, 处, 科, 区, 扇区"
+    "meaning": "n. 区段, 部分, 区域, 节, 截面, 处, 科, 区, 扇区",
+    "phonetic": "/ˈsekʃn/",
+    "example": "His section was due to be audited."
   },
   {
     "text": "see",
-    "meaning": "vt. 看见, 查看, 参观, 游览, 理解, 知道, 同意"
+    "meaning": "vt. 看见, 查看, 参观, 游览, 理解, 知道, 同意",
+    "phonetic": "/siː/",
+    "example": "I can see you.",
+    "exampleMeaning": "我能看见你。"
   },
   {
     "text": "sell",
-    "meaning": "vt. 卖, 背叛, 销售, 出卖"
+    "meaning": "vt. 卖, 背叛, 销售, 出卖",
+    "phonetic": "/sel/",
+    "example": "They sell fruit here.",
+    "exampleMeaning": "他们在这里卖水果。"
   },
   {
     "text": "send",
-    "meaning": "vt. 发送, 使进入, 寄, 派遣, 发射, 使陷于"
+    "meaning": "vt. 发送, 使进入, 寄, 派遣, 发射, 使陷于",
+    "phonetic": "/send/",
+    "example": "Send a letter.",
+    "exampleMeaning": "寄信。"
   },
   {
     "text": "September",
-    "meaning": "n. 九月"
+    "meaning": "n. 九月",
+    "phonetic": "/sepˈtembə(r)/",
+    "example": "She was born in September."
   },
   {
     "text": "seven",
-    "meaning": "num. 七, 七个"
+    "meaning": "num. 七, 七个",
+    "phonetic": "/ˈsevn/",
+    "example": "Seven days.",
+    "exampleMeaning": "七天。"
   },
   {
     "text": "sew",
-    "meaning": "vt. 缝纫, 缝合, 缝"
+    "meaning": "vt. 缝纫, 缝合, 缝",
+    "phonetic": "/səʊ/",
+    "example": "She sews all her own clothes."
   },
   {
     "text": "shadow",
-    "meaning": "n. 阴影, 荫, 影子, 影像, 阴暗, 幽灵, 少许, 隐蔽处, 庇护"
+    "meaning": "n. 阴影, 荫, 影子, 影像, 阴暗, 幽灵, 少许, 隐蔽处, 庇护",
+    "phonetic": "/ˈʃædəʊ/",
+    "example": "They saw the shadow of a man pass by."
   },
   {
     "text": "shake",
-    "meaning": "n. 摇动, 震动"
+    "meaning": "n. 摇动, 震动",
+    "phonetic": "/ʃeɪk/",
+    "example": "Give the bottle a shake."
   },
   {
     "text": "shaker",
-    "meaning": "n. 摇动者, 摇动器, 混和器"
+    "meaning": "n. 摇动者, 摇动器, 混和器",
+    "phonetic": "/ˈʃeɪkə(r)/"
   },
   {
     "text": "Shanghai",
-    "meaning": "n. 上海, 浦东鸡"
+    "meaning": "n. 上海, 浦东鸡",
+    "phonetic": "/'ʃæŋhai/"
   },
   {
     "text": "shape",
-    "meaning": "n. 形状, 形态, 外形, 形式, 身材"
+    "meaning": "n. 形状, 形态, 外形, 形式, 身材",
+    "phonetic": "/ʃeɪp/",
+    "example": "I try to stay in shape."
   },
   {
     "text": "share",
-    "meaning": "n. 部分, 参与, 一份, 参股, 份额"
+    "meaning": "n. 部分, 参与, 一份, 参股, 份额",
+    "phonetic": "/ʃeə(r)/",
+    "example": "Share with friends.",
+    "exampleMeaning": "和朋友分享。"
   },
   {
     "text": "shark",
-    "meaning": "n. 鲨鱼, 骗子"
+    "meaning": "n. 鲨鱼, 骗子",
+    "phonetic": "/ʃɑːk/",
+    "example": "The movie \"Jaws\" is about a man-eating shark."
   },
   {
     "text": "sharp",
-    "meaning": "n. 半升音调, 利刃, 骗子"
+    "meaning": "n. 半升音调, 利刃, 骗子",
+    "phonetic": "/ʃɑːp/",
+    "example": "Todd is a sharp dresser."
   },
   {
     "text": "she",
-    "meaning": "pron. 她"
+    "meaning": "pron. 她",
+    "phonetic": "/ʃiː/",
+    "example": "She is kind.",
+    "exampleMeaning": "她很善良。"
   },
   {
     "text": "sheep",
-    "meaning": "n. 羊, 胆小者"
+    "meaning": "n. 羊, 胆小者",
+    "phonetic": "/ʃiːp/",
+    "example": "Sheep eat grass.",
+    "exampleMeaning": "羊吃草。"
   },
   {
     "text": "shelf",
-    "meaning": "n. 架子, 搁板"
+    "meaning": "n. 架子, 搁板",
+    "phonetic": "/ʃelf/",
+    "example": "I bought this package off the shelf."
   },
   {
     "text": "shell",
-    "meaning": "n. 贝壳, 壳, 外形, 炮弹"
+    "meaning": "n. 贝壳, 壳, 外形, 炮弹",
+    "phonetic": "/ʃel/",
+    "example": "We collected shells on the beach."
   },
   {
     "text": "shine",
-    "meaning": "n. 光泽, 阳光"
+    "meaning": "n. 光泽, 阳光",
+    "phonetic": "/ʃaɪn/",
+    "example": "The area shines like Times Square."
   },
   {
     "text": "shirt",
-    "meaning": "n. 衬衫, 内衣, 汗衫"
+    "meaning": "n. 衬衫, 内衣, 汗衫",
+    "phonetic": "/ʃɜːt/",
+    "example": "He wears a white shirt.",
+    "exampleMeaning": "他穿着白衬衫。"
   },
   {
     "text": "shoe",
-    "meaning": "n. 鞋, 靴, 外胎"
+    "meaning": "n. 鞋, 靴, 外胎",
+    "phonetic": "/ʃuː/",
+    "example": "Where are my shoes?",
+    "exampleMeaning": "我的鞋在哪里？"
   },
   {
     "text": "shop",
-    "meaning": "n. 商店, 工厂, 车间"
+    "meaning": "n. 商店, 工厂, 车间",
+    "phonetic": "/ʃɒp/",
+    "example": "Let's go to the shop.",
+    "exampleMeaning": "我们去商店吧。"
   },
   {
     "text": "shop assistant",
-    "meaning": "n. 店员"
+    "meaning": "n. 店员",
+    "phonetic": "/ˈʃɒp əsɪstənt/",
+    "example": "All our shop assistants receive training in customer care."
   },
   {
     "text": "shopping",
-    "meaning": "n. 买东西, 购物"
+    "meaning": "n. 买东西, 购物",
+    "phonetic": "/ˈʃɒpɪŋ/",
+    "example": "We put the shopping away."
   },
   {
     "text": "short",
-    "meaning": "a. 短的, 近的, 矮的, 短期的, 简短的, 少量的"
+    "meaning": "a. 短的, 近的, 矮的, 短期的, 简短的, 少量的",
+    "phonetic": "/ʃɔːt/",
+    "example": "She is short.",
+    "exampleMeaning": "她个子矮。"
   },
   {
     "text": "shorts",
-    "meaning": "n. 短裤, (美)男人的短衬裤"
+    "meaning": "n. 短裤, (美)男人的短衬裤",
+    "phonetic": "/ʃɔːts/",
+    "example": "He was wearing a T-shirt and shorts."
   },
   {
     "text": "should",
-    "meaning": "aux. 应该, 将要"
+    "meaning": "aux. 应该, 将要",
+    "phonetic": "/ʃəd/",
+    "example": "We should arrive before dark."
   },
   {
     "text": "shoulder",
-    "meaning": "n. 肩, 肩膀, 衣肩"
+    "meaning": "n. 肩, 肩膀, 衣肩",
+    "phonetic": "/ˈʃəʊldə(r)/",
+    "example": "She tapped him on the shoulder."
   },
   {
     "text": "shout",
-    "meaning": "n. 呼喊, 喊声"
+    "meaning": "n. 呼喊, 喊声",
+    "phonetic": "/ʃaʊt/",
+    "example": "Shout at someone.",
+    "exampleMeaning": "朝某人大喊。"
   },
   {
     "text": "show",
-    "meaning": "n. 显示, 表现, 展览, 卖弄, 炫耀, 外观, 演出, 洋相"
+    "meaning": "n. 显示, 表现, 展览, 卖弄, 炫耀, 外观, 演出, 洋相",
+    "phonetic": "/ʃəʊ/",
+    "example": "Fear showed in his eyes."
   },
   {
     "text": "shower",
-    "meaning": "n. 阵雨, 淋浴, 一阵, 展出者, 显示者"
+    "meaning": "n. 阵雨, 淋浴, 一阵, 展出者, 显示者",
+    "phonetic": "/ˈʃaʊə(r)/",
+    "example": "I shower every morning."
   },
   {
     "text": "sick",
-    "meaning": "n. 病人"
+    "meaning": "n. 病人",
+    "phonetic": "/sɪk/",
+    "example": "We've got a sick cat."
   },
   {
     "text": "sign",
-    "meaning": "n. 符号, 招牌, 征兆, 正负号, 手势"
+    "meaning": "n. 符号, 招牌, 征兆, 正负号, 手势",
+    "phonetic": "/saɪn/",
+    "example": "The sign read \"No Fishing\"."
   },
   {
     "text": "sincerely",
-    "meaning": "adv. 真诚地"
+    "meaning": "adv. 真诚地",
+    "phonetic": "/sɪnˈsɪəli/",
+    "example": "I'm sincerely grateful."
   },
   {
     "text": "sing",
-    "meaning": "vi. 唱, 唱歌, 演唱, 鸣, 啼"
+    "meaning": "vi. 唱, 唱歌, 演唱, 鸣, 啼",
+    "phonetic": "/sɪŋ/",
+    "example": "I like to sing.",
+    "exampleMeaning": "我喜欢唱歌。"
   },
   {
     "text": "singer",
-    "meaning": "n. 歌手"
+    "meaning": "n. 歌手",
+    "phonetic": "/ˈsɪŋə(r)/",
+    "example": "She's a wonderful singer."
   },
   {
     "text": "sir",
-    "meaning": "n. 先生, 阁下"
+    "meaning": "n. 先生, 阁下",
+    "phonetic": "/sɜː(r)/",
+    "example": "Thank you, Sir Paul."
   },
   {
     "text": "sister",
-    "meaning": "n. 姐妹, 姐, 妹, 护士, 修女"
+    "meaning": "n. 姐妹, 姐, 妹, 护士, 修女",
+    "phonetic": "/ˈsɪstə(r)/",
+    "example": "I have a little sister.",
+    "exampleMeaning": "我有一个小妹妹。"
   },
   {
     "text": "sit",
-    "meaning": "vi. 坐, 就座, 坐落"
+    "meaning": "vi. 坐, 就座, 坐落",
+    "phonetic": "/sɪt/",
+    "example": "She was sitting at her desk."
   },
   {
     "text": "sitting-room",
-    "meaning": "n. 起居室"
+    "meaning": "n. 起居室",
+    "phonetic": "/ˈsɪtɪŋ ruːm/"
   },
   {
     "text": "six",
-    "meaning": "num. 六, 六个"
+    "meaning": "num. 六, 六个",
+    "phonetic": "/sɪks/",
+    "example": "Six pens.",
+    "exampleMeaning": "六支笔。"
   },
   {
     "text": "skate",
-    "meaning": "n. 溜冰, 冰鞋"
+    "meaning": "n. 溜冰, 冰鞋",
+    "phonetic": "/skeɪt/",
+    "example": "She skated over to me."
   },
   {
     "text": "skateboard",
-    "meaning": "n. 溜冰板"
+    "meaning": "n. 溜冰板",
+    "phonetic": "/ˈskeɪtbɔːd/",
+    "example": "He skateboards to school sometimes."
   },
   {
     "text": "sketch-book",
-    "meaning": "n. 写生簿, 素描簿"
+    "meaning": "n. 写生簿, 素描簿",
+    "phonetic": "/sketʃˌbʊk/"
   },
   {
     "text": "skin",
-    "meaning": "n. 皮肤, 皮"
+    "meaning": "n. 皮肤, 皮",
+    "phonetic": "/skɪn/",
+    "example": "Babies have soft skins."
   },
   {
     "text": "skip",
-    "meaning": "n. 跳跃, 跳读"
+    "meaning": "n. 跳跃, 跳读",
+    "phonetic": "/skɪp/",
+    "example": "I skipped lunch today."
   },
   {
     "text": "sky",
-    "meaning": "n. 天空, 天色, 天堂"
+    "meaning": "n. 天空, 天色, 天堂",
+    "phonetic": "/skaɪ/",
+    "example": "The sky is blue.",
+    "exampleMeaning": "天空是蓝色的。"
   },
   {
     "text": "sleep",
-    "meaning": "n. 睡眠, 静止, 昏迷, 麻木, 长眠, 冬眠"
+    "meaning": "n. 睡眠, 静止, 昏迷, 麻木, 长眠, 冬眠",
+    "phonetic": "/sliːp/",
+    "example": "I sleep at nine.",
+    "exampleMeaning": "我九点睡觉。"
   },
   {
     "text": "slice",
-    "meaning": "n. 薄的切片, 一部分, 菜刀"
+    "meaning": "n. 薄的切片, 一部分, 菜刀",
+    "phonetic": "/slaɪs/",
+    "example": "Cut the meat into thin slices."
   },
   {
     "text": "slide",
-    "meaning": "n. 滑, 滑道, 山崩, 雪崩, 幻灯片"
+    "meaning": "n. 滑, 滑道, 山崩, 雪崩, 幻灯片",
+    "phonetic": "/slaɪd/",
+    "example": "The final slide showed two graphs."
   },
   {
     "text": "slow",
-    "meaning": "a. 慢的, 缓慢的, 迟缓的, 迟钝的, 冷漠的, 落后的"
+    "meaning": "a. 慢的, 缓慢的, 迟缓的, 迟钝的, 冷漠的, 落后的",
+    "phonetic": "/sləʊ/",
+    "example": "Slow down.",
+    "exampleMeaning": "慢一点。"
   },
   {
     "text": "slowly",
-    "meaning": "adv. 慢慢地, 迟缓地"
+    "meaning": "adv. 慢慢地, 迟缓地",
+    "phonetic": "/ˈsləʊli/",
+    "example": "The boat chugged slowly along."
   },
   {
     "text": "small",
-    "meaning": "a. 小的, 少的, 小型的, 低微的, 小气的, 细微的"
+    "meaning": "a. 小的, 少的, 小型的, 低微的, 小气的, 细微的",
+    "phonetic": "/smɔːl/",
+    "example": "The cat is small.",
+    "exampleMeaning": "猫很小。"
   },
   {
     "text": "smell",
-    "meaning": "n. 味道, 气味, 嗅觉, 嗅, 臭味, 气息"
+    "meaning": "n. 味道, 气味, 嗅觉, 嗅, 臭味, 气息",
+    "phonetic": "/smel/",
+    "example": "I can smell trouble."
   },
   {
     "text": "smoke",
-    "meaning": "n. 烟, 雾气, 烟熏剂, 抽烟, 烟色"
+    "meaning": "n. 烟, 雾气, 烟熏剂, 抽烟, 烟色",
+    "phonetic": "/sməʊk/",
+    "example": "I can definitely smell smoke."
   },
   {
     "text": "smooth",
-    "meaning": "a. 平滑的, 平稳的, 流畅的, 和蔼的, 安祥的, 圆滑的, 调匀的, 无毛的"
+    "meaning": "a. 平滑的, 平稳的, 流畅的, 和蔼的, 安祥的, 圆滑的, 调匀的, 无毛的",
+    "phonetic": "/smuːð/",
+    "example": "The plane made a smooth landing."
   },
   {
     "text": "snacks",
@@ -3125,383 +4863,582 @@
   },
   {
     "text": "snake",
-    "meaning": "n. 蛇, 阴险的人"
+    "meaning": "n. 蛇, 阴险的人",
+    "phonetic": "/sneɪk/",
+    "example": "The snake is long.",
+    "exampleMeaning": "蛇很长。"
   },
   {
     "text": "snow",
-    "meaning": "n. 雪, 积雪, 下雪, 雪花形干扰"
+    "meaning": "n. 雪, 积雪, 下雪, 雪花形干扰",
+    "phonetic": "/snəʊ/",
+    "example": "Snow is white.",
+    "exampleMeaning": "雪是白色的。"
   },
   {
     "text": "soap",
-    "meaning": "n. 肥皂, 阿谀"
+    "meaning": "n. 肥皂, 阿谀",
+    "phonetic": "/səʊp/",
+    "example": "She's a US soap star."
   },
   {
     "text": "sock",
-    "meaning": "n. 短袜, 鞋垫, 一击"
+    "meaning": "n. 短袜, 鞋垫, 一击",
+    "phonetic": "/sɒk/",
+    "example": "I need new socks.",
+    "exampleMeaning": "我需要新袜子。"
   },
   {
     "text": "sofa",
-    "meaning": "n. 沙发"
+    "meaning": "n. 沙发",
+    "phonetic": "/ˈsəʊfə/"
   },
   {
     "text": "soft",
-    "meaning": "a. 软的, 温和的, 柔和的, 柔滑的, 温柔的, 软弱的, 坡度小的, 笨的, 纸币的"
+    "meaning": "a. 软的, 温和的, 柔和的, 柔滑的, 温柔的, 软弱的, 坡度小的, 笨的, 纸币的",
+    "phonetic": "/sɒft/",
+    "example": "The ground was soft and dry."
   },
   {
     "text": "soft drink",
-    "meaning": "n. 不含酒精的饮料"
+    "meaning": "n. 不含酒精的饮料",
+    "phonetic": "/ˌsɒft ˈdrɪŋk/"
   },
   {
     "text": "soldier",
-    "meaning": "n. 军人, 士兵, 兵蚁"
+    "meaning": "n. 军人, 士兵, 兵蚁",
+    "phonetic": "/ˈsəʊldʒə(r)/",
+    "example": "Soldiers were patrolling the streets."
   },
   {
     "text": "solve",
-    "meaning": "vt. 解决, 付给, 溶解"
+    "meaning": "vt. 解决, 付给, 溶解",
+    "phonetic": "/sɒlv/",
+    "example": "You can't solve anything by just running away."
   },
   {
     "text": "some",
-    "meaning": "pron. 一些, 一部分, 若干"
+    "meaning": "pron. 一些, 一部分, 若干",
+    "phonetic": "/sʌm/",
+    "example": "Let's get some work done."
   },
   {
     "text": "some more",
-    "meaning": "再来一点"
+    "meaning": "再来一点",
+    "phonetic": "/sʌm mɔ:/"
   },
   {
     "text": "someone",
-    "meaning": "pron. 有人, 某人"
+    "meaning": "pron. 有人, 某人",
+    "phonetic": "/ˈsʌmwʌn/",
+    "example": "There's someone at the door."
   },
   {
     "text": "somewhere",
-    "meaning": "adv. 到某处, 在某处"
+    "meaning": "adv. 到某处, 在某处",
+    "phonetic": "/ˈsʌmweə(r)/",
+    "example": "I want to live somewhere else."
   },
   {
     "text": "son",
-    "meaning": "n. 儿子, 女婿, 子孙"
+    "meaning": "n. 儿子, 女婿, 子孙",
+    "phonetic": "/sʌn/",
+    "example": "He is their son.",
+    "exampleMeaning": "他是他们的儿子。"
   },
   {
     "text": "soon",
-    "meaning": "adv. 不久, 早, 快, 宁可"
+    "meaning": "adv. 不久, 早, 快, 宁可",
+    "phonetic": "/suːn/",
+    "example": "We'll soon be there."
   },
   {
     "text": "soup",
-    "meaning": "n. 汤, 马力"
+    "meaning": "n. 汤, 马力",
+    "phonetic": "/suːp/",
+    "example": "We're all in the soup now."
   },
   {
     "text": "sour",
-    "meaning": "a. 酸的, 酸臭的, 发酵的, 愠怒的, 讨厌的, 拙劣的, 不健全的"
+    "meaning": "a. 酸的, 酸臭的, 发酵的, 愠怒的, 讨厌的, 拙劣的, 不健全的",
+    "phonetic": "/ˈsaʊə(r)/",
+    "example": "Hot weather sours milk."
   },
   {
     "text": "south",
-    "meaning": "n. 南方, 南"
+    "meaning": "n. 南方, 南",
+    "phonetic": "/saʊθ/",
+    "example": "Alice got a job down south."
   },
   {
     "text": "South China",
-    "meaning": "华南"
+    "meaning": "华南",
+    "phonetic": "/sauθ ˈtʃaɪnə/"
   },
   {
     "text": "soya milk",
-    "meaning": "豆乳"
+    "meaning": "豆乳",
+    "phonetic": "/ˈsɔɪə mɪlk/"
   },
   {
     "text": "space",
-    "meaning": "n. 位置, 空间, 距离, 太空, 空白, 间隔, (期刊等的)篇幅"
+    "meaning": "n. 位置, 空间, 距离, 太空, 空白, 间隔, (期刊等的)篇幅",
+    "phonetic": "/speɪs/",
+    "example": "Leave a space after the comma."
   },
   {
     "text": "spacecraft",
-    "meaning": "n. 航天飞船"
+    "meaning": "n. 航天飞船",
+    "phonetic": "/ˈspeɪskrɑːft/",
+    "example": "They plan to send a spacecraft to the moon."
   },
   {
     "text": "spaceship",
-    "meaning": "n. 宇宙飞船"
+    "meaning": "n. 宇宙飞船",
+    "phonetic": "/ˈspeɪsʃɪp/"
   },
   {
     "text": "special",
-    "meaning": "n. 专辑, 专车, 号外, 特别的东西, 负有特别任务的人员"
+    "meaning": "n. 专辑, 专车, 号外, 特别的东西, 负有特别任务的人员",
+    "phonetic": "/ˈspeʃl/",
+    "example": "She makes me feel special."
   },
   {
     "text": "spell",
-    "meaning": "n. 符咒, 魅力, 轮值, 轮班, 工作时间, 一次发作"
+    "meaning": "n. 符咒, 魅力, 轮值, 轮班, 工作时间, 一次发作",
+    "phonetic": "/spel/",
+    "example": "I lived in Cairo for a spell."
   },
   {
     "text": "spend",
-    "meaning": "vt. 花费, 浪费, 度过, 消耗, 消磨"
+    "meaning": "vt. 花费, 浪费, 度过, 消耗, 消磨",
+    "phonetic": "/spend/",
+    "example": "I just can't seem to stop spending."
   },
   {
     "text": "spin",
-    "meaning": "n. 旋转, 自旋, 疾驰, 情绪低落"
+    "meaning": "n. 旋转, 自旋, 疾驰, 情绪低落",
+    "phonetic": "/spɪn/",
+    "example": "The earth spins on its axis."
   },
   {
     "text": "spinner",
-    "meaning": "n. 纺纱工人, 旋床工人, 纺纱机, 机头罩, 旋转动作, (美)(非正式)卡车司机"
+    "meaning": "n. 纺纱工人, 旋床工人, 纺纱机, 机头罩, 旋转动作, (美)(非正式)卡车司机",
+    "phonetic": "/ˈspɪnə(r)/",
+    "example": "Put these books on the spinner near the counter."
   },
   {
     "text": "spoon",
-    "meaning": "n. 匙, 调羹, 匙形工具"
+    "meaning": "n. 匙, 调羹, 匙形工具",
+    "phonetic": "/spuːn/",
+    "example": "Thai food is eaten with a spoon."
   },
   {
     "text": "sport",
-    "meaning": "n. 运动, 游戏, 娱乐, 消遣, 玩笑"
+    "meaning": "n. 运动, 游戏, 娱乐, 消遣, 玩笑",
+    "phonetic": "/spɔːt/",
+    "example": "I'm not interested in sport."
   },
   {
     "text": "spring",
-    "meaning": "n. 春天, 弹簧, 跳跃, 弹性, 活力, 泉, 源泉"
+    "meaning": "n. 春天, 弹簧, 跳跃, 弹性, 活力, 泉, 源泉",
+    "phonetic": "/sprɪŋ/",
+    "example": "Spring came early that year."
   },
   {
     "text": "square",
-    "meaning": "n. 正方形, 街区, 广场, 平方, 直角尺"
+    "meaning": "n. 正方形, 街区, 广场, 平方, 直角尺",
+    "phonetic": "/skweə(r)/",
+    "example": "First draw a square."
   },
   {
     "text": "squid",
-    "meaning": "n. 枪乌贼, 鱿鱼, 反潜水雷发射装置"
+    "meaning": "n. 枪乌贼, 鱿鱼, 反潜水雷发射装置",
+    "phonetic": "/skwɪd/"
   },
   {
     "text": "staff",
-    "meaning": "n. 全体人员, 工作班子, 棍棒, 杆, 拐杖, 支柱, 权杖"
+    "meaning": "n. 全体人员, 工作班子, 棍棒, 杆, 拐杖, 支柱, 权杖",
+    "phonetic": "/stɑːf/",
+    "example": "We have a weekly staff meeting."
   },
   {
     "text": "stalk",
-    "meaning": "n. 茎, 追踪, 高视阔步"
+    "meaning": "n. 茎, 追踪, 高视阔步",
+    "phonetic": "/stɔːk/",
+    "example": "Crabs have eyes on stalks."
   },
   {
     "text": "stamp",
-    "meaning": "n. 印, 邮票, 打印器, 戳子, 图章, 印花税票, 标志, 特征, 类型, 跺脚"
+    "meaning": "n. 印, 邮票, 打印器, 戳子, 图章, 印花税票, 标志, 特征, 类型, 跺脚",
+    "phonetic": "/stæmp/",
+    "example": "The stamp of hoofs alerted Isabel."
   },
   {
     "text": "stand",
-    "meaning": "n. 站立, 站住, 停顿, 讲台, 看台, 立场, 法院证人席"
+    "meaning": "n. 站立, 站住, 停顿, 讲台, 看台, 立场, 法院证人席",
+    "phonetic": "/stænd/",
+    "example": "My offer still stands."
   },
   {
     "text": "star",
-    "meaning": "n. 星, 恒星, 星形物, 运气, 明星"
+    "meaning": "n. 星, 恒星, 星形物, 运气, 明星",
+    "phonetic": "/stɑː(r)/",
+    "example": "The stars are bright tonight.",
+    "exampleMeaning": "今晚星星很亮。"
   },
   {
     "text": "starry",
-    "meaning": "a. 星光照耀的, 多星的, 星形的, 明亮的"
+    "meaning": "a. 星光照耀的, 多星的, 星形的, 明亮的",
+    "phonetic": "/ˈstɑːri/",
+    "example": "He said he considered himself to be down to earth and not a starry celebrity."
   },
   {
     "text": "start",
-    "meaning": "n. 惊起, 出发, 开端, 起点, 吃惊, 有利条件"
+    "meaning": "n. 惊起, 出发, 开端, 起点, 吃惊, 有利条件",
+    "phonetic": "/stɑːt/",
+    "example": "Let's start.",
+    "exampleMeaning": "我们开始吧。"
   },
   {
     "text": "station",
-    "meaning": "n. 车站, 站, 局, 驻地, 位置, 身分, 地位"
+    "meaning": "n. 车站, 站, 局, 驻地, 位置, 身分, 地位",
+    "phonetic": "/ˈsteɪʃn/",
+    "example": "The bus station is near.",
+    "exampleMeaning": "公交车站很近。"
   },
   {
     "text": "stay",
-    "meaning": "n. 停留, 逗留, 制止, 延缓, 停止, 支柱, 支撑物, 支索"
+    "meaning": "n. 停留, 逗留, 制止, 延缓, 停止, 支柱, 支撑物, 支索",
+    "phonetic": "/steɪ/",
+    "example": "I like to stay in shape."
   },
   {
     "text": "stay up",
-    "meaning": "不睡觉"
+    "meaning": "不睡觉",
+    "example": "We stayed up half the night talking."
   },
   {
     "text": "steak",
-    "meaning": "n. 牛排, 鱼排, 肉排"
+    "meaning": "n. 牛排, 鱼排, 肉排",
+    "phonetic": "/steɪk/"
   },
   {
     "text": "step",
-    "meaning": "n. 步骤, 步, 步幅, 脚步声, 踏级, 步伐, 短距离, 步态, 手段, 等级"
+    "meaning": "n. 步骤, 步, 步幅, 脚步声, 踏级, 步伐, 短距离, 步态, 手段, 等级",
+    "phonetic": "/step/",
+    "example": "We heard steps outside."
   },
   {
     "text": "stick",
-    "meaning": "n. 棍, 棒, 刺, 枯枝, 茎, 条状物"
+    "meaning": "n. 棍, 棒, 刺, 枯枝, 茎, 条状物",
+    "phonetic": "/stɪk/",
+    "example": "This glue won't stick."
   },
   {
     "text": "still",
-    "meaning": "n. 蒸馏室, 寂静, 剧照"
+    "meaning": "n. 蒸馏室, 寂静, 剧照",
+    "phonetic": "/stɪl/",
+    "example": "The next day was warmer still."
   },
   {
     "text": "stone",
-    "meaning": "n. 石头, 宝石, 果核, 纪念碑, 结石"
+    "meaning": "n. 石头, 宝石, 果核, 纪念碑, 结石",
+    "phonetic": "/stəʊn/",
+    "example": "He weighs over 15 stone."
   },
   {
     "text": "Stone Age",
-    "meaning": "石器时代"
+    "meaning": "石器时代",
+    "example": "The organization is criticized for its surly service and stone-age software."
   },
   {
     "text": "stop",
-    "meaning": "n. 停止, 车站, 逗留, 填塞, 障碍, (风琴的)音栓"
+    "meaning": "n. 停止, 车站, 逗留, 填塞, 障碍, (风琴的)音栓",
+    "phonetic": "/stɒp/",
+    "example": "Stop running.",
+    "exampleMeaning": "别跑了。"
   },
   {
     "text": "story",
-    "meaning": "n. 故事, 小说, 传奇, 描述, 阅历, 经历, 层"
+    "meaning": "n. 故事, 小说, 传奇, 描述, 阅历, 经历, 层",
+    "phonetic": "/ˈstɔːri/",
+    "example": "It's a story of courage."
   },
   {
     "text": "strawberry",
-    "meaning": "n. 草莓"
+    "meaning": "n. 草莓",
+    "phonetic": "/ˈstrɔːbəri/",
+    "example": "Red strawberry.",
+    "exampleMeaning": "红草莓。"
   },
   {
     "text": "stream",
-    "meaning": "n. 水流, 小河, 流出, 趋势, 人潮"
+    "meaning": "n. 水流, 小河, 流出, 趋势, 人潮",
+    "phonetic": "/striːm/",
+    "example": "Tears streamed down her cheeks."
   },
   {
     "text": "street",
-    "meaning": "n. 街道, 马路, 街区"
+    "meaning": "n. 街道, 马路, 街区",
+    "phonetic": "/striːt/",
+    "example": "The street is busy.",
+    "exampleMeaning": "这条街很热闹。"
   },
   {
     "text": "string",
-    "meaning": "n. 线, 细绳, 一串, 字符串"
+    "meaning": "n. 线, 细绳, 一串, 字符串",
+    "phonetic": "/strɪŋ/",
+    "example": "Play it on the G string."
   },
   {
     "text": "strong",
-    "meaning": "a. 强壮的, 坚固的, 坚强的, 强烈的, 有力的, 优良的"
+    "meaning": "a. 强壮的, 坚固的, 坚强的, 强烈的, 有力的, 优良的",
+    "phonetic": "/strɒŋ/",
+    "example": "The crowd was 5 000 strong."
   },
   {
     "text": "student",
-    "meaning": "n. 学生, 研究者, 学者"
+    "meaning": "n. 学生, 研究者, 学者",
+    "phonetic": "/ˈstjuːdnt/",
+    "example": "He is a student.",
+    "exampleMeaning": "他是一名学生。"
   },
   {
     "text": "subject",
-    "meaning": "n. 科目, 主题, 臣民, 主语, 题目, (事物的)经受者, 学科, 受治疗者, 原因, 理由"
+    "meaning": "n. 科目, 主题, 臣民, 主语, 题目, (事物的)经受者, 学科, 受治疗者, 原因, 理由",
+    "phonetic": "/ˈsʌbdʒɪkt/",
+    "example": "Choose your subject.",
+    "exampleMeaning": "选择你的科目。"
   },
   {
     "text": "sugar",
-    "meaning": "n. 糖, 糖块, 甜言蜜语"
+    "meaning": "n. 糖, 糖块, 甜言蜜语",
+    "phonetic": "/ˈʃʊɡə(r)/",
+    "example": "Add some sugar to the tea.",
+    "exampleMeaning": "往茶里加点糖。"
   },
   {
     "text": "sum",
-    "meaning": "n. 总数, 总和, 金额, 概要, 顶点"
+    "meaning": "n. 总数, 总和, 金额, 概要, 顶点",
+    "phonetic": "/sʌm/",
+    "example": "The sum of 7 and 12 is 19."
   },
   {
     "text": "summer",
-    "meaning": "n. 夏季, 全盛时期"
+    "meaning": "n. 夏季, 全盛时期",
+    "phonetic": "/ˈsʌmə(r)/",
+    "example": "It's very hot here in summer."
   },
   {
     "text": "sun",
-    "meaning": "n. 太阳, 日, 日光, 阳光"
+    "meaning": "n. 太阳, 日, 日光, 阳光",
+    "phonetic": "/sʌn/",
+    "example": "The sun is bright.",
+    "exampleMeaning": "阳光明媚。"
   },
   {
     "text": "sundae",
-    "meaning": "n. 圣代冰淇淋"
+    "meaning": "n. 圣代冰淇淋",
+    "phonetic": "/ˈsʌndeɪ/"
   },
   {
     "text": "Sunday",
-    "meaning": "n. 星期日"
+    "meaning": "n. 星期日",
+    "phonetic": "/ˈsʌndeɪ/",
+    "example": "Rest on Sunday.",
+    "exampleMeaning": "周日休息。"
   },
   {
     "text": "sunglasses",
-    "meaning": "n. 太阳镜, 墨镜, 太阳眼镜"
+    "meaning": "n. 太阳镜, 墨镜, 太阳眼镜",
+    "phonetic": "/ˈsʌnɡlɑːsɪz/",
+    "example": "Her sunglasses were perched on her head."
   },
   {
     "text": "sunny",
-    "meaning": "a. 阳光充足的, 乐观的, 快乐的, 像太阳的"
+    "meaning": "a. 阳光充足的, 乐观的, 快乐的, 像太阳的",
+    "phonetic": "/ˈsʌni/",
+    "example": "Today is sunny.",
+    "exampleMeaning": "今天是晴天。"
   },
   {
     "text": "super",
-    "meaning": "n. 跑龙套角色, 冗员, 特级品, 特大号, 管理人"
+    "meaning": "n. 跑龙套角色, 冗员, 特级品, 特大号, 管理人",
+    "phonetic": "/ˈsuːpə(r)/",
+    "example": "Todd's a super nice guy."
   },
   {
     "text": "supermarket",
-    "meaning": "n. 超级市场"
+    "meaning": "n. 超级市场",
+    "phonetic": "/ˈsuːpəmɑːkɪt/",
+    "example": "I only shop at this supermarket."
   },
   {
     "text": "sushi",
-    "meaning": "n. 寿司（生鱼片冷饭团）"
+    "meaning": "n. 寿司（生鱼片冷饭团）",
+    "phonetic": "/ˈsuːʃi/"
   },
   {
     "text": "swan",
-    "meaning": "n. 天鹅, 天鹅星座, 有才华的诗人"
+    "meaning": "n. 天鹅, 天鹅星座, 有才华的诗人",
+    "phonetic": "/swɒn/",
+    "example": "We watched the swans glide by."
   },
   {
     "text": "sweet",
-    "meaning": "n. 甜蜜, 糖果, 情人"
+    "meaning": "n. 甜蜜, 糖果, 情人",
+    "phonetic": "/swiːt/",
+    "example": "I like sweet cherries."
   },
   {
     "text": "swim",
-    "meaning": "n. 游泳, 漂浮, 潮流, 眩晕"
+    "meaning": "n. 游泳, 漂浮, 潮流, 眩晕",
+    "phonetic": "/swɪm/",
+    "example": "Can you swim?",
+    "exampleMeaning": "你会游泳吗？"
   },
   {
     "text": "swimming pool",
-    "meaning": "n. 游泳池"
+    "meaning": "n. 游泳池",
+    "phonetic": "/ˈswɪmɪŋ puːl/",
+    "example": "She trained five times a week at her local swimming pool."
   },
   {
     "text": "swing",
-    "meaning": "n. 摇摆, 振幅, 音律, 节奏, 涨落, 秋千, 旋转, 行动自由"
+    "meaning": "n. 摇摆, 振幅, 音律, 节奏, 涨落, 秋千, 旋转, 行动自由",
+    "phonetic": "/swɪŋ/",
+    "example": "This guy took a swing at me."
   },
   {
     "text": "sword",
-    "meaning": "n. 刀, 剑, 战争, 武力, 剑状物"
+    "meaning": "n. 刀, 剑, 战争, 武力, 剑状物",
+    "phonetic": "/sɔːd/",
+    "example": "Fame is a double-edged sword."
   },
   {
     "text": "table",
-    "meaning": "n. 桌子, 餐桌, 工作台, 铭文, 表格, 表, 高原, 平地层"
+    "meaning": "n. 桌子, 餐桌, 工作台, 铭文, 表格, 表, 高原, 平地层",
+    "phonetic": "/ˈteɪbl/",
+    "example": "Eat at table.",
+    "exampleMeaning": "在桌子上吃饭。"
   },
   {
     "text": "table-tennis",
-    "meaning": "n. 乒乓球"
+    "meaning": "n. 乒乓球",
+    "phonetic": "/ˈteɪbl tenɪs/"
   },
   {
     "text": "tadpole",
-    "meaning": "n. 蝌蚪"
+    "meaning": "n. 蝌蚪",
+    "phonetic": "/ˈtædpəʊl/"
   },
   {
     "text": "tail",
-    "meaning": "n. 尾部, 后部, 辫子, 随员, 特务, 燕尾服, 踪迹, 限定继承(权)"
+    "meaning": "n. 尾部, 后部, 辫子, 随员, 特务, 燕尾服, 踪迹, 限定继承(权)",
+    "phonetic": "/teɪl/",
+    "example": "My dog loves to chase his tail."
   },
   {
     "text": "take",
-    "meaning": "vt. 拿, 取, 抓, 带领, 获得, 就座, 接受, 吃, 吸引, 采取, 乘, 需要, 花费"
+    "meaning": "vt. 拿, 取, 抓, 带领, 获得, 就座, 接受, 吃, 吸引, 采取, 乘, 需要, 花费",
+    "phonetic": "/teɪk/",
+    "example": "Take this pen.",
+    "exampleMeaning": "拿这支笔。"
   },
   {
     "text": "talk",
-    "meaning": "n. 谈话, 交谈, 会谈, 讲话, 演讲, 空谈, 谣言, 方言, 语言"
+    "meaning": "n. 谈话, 交谈, 会谈, 讲话, 演讲, 空谈, 谣言, 方言, 语言",
+    "phonetic": "/tɔːk/",
+    "example": "We talked about books."
   },
   {
     "text": "talk about",
-    "meaning": "讨论, 谈论; 考虑（做…）; 唠; 话"
+    "meaning": "讨论, 谈论; 考虑（做…）; 唠; 话",
+    "phonetic": "/tɔ:k əˈbaut/"
   },
   {
     "text": "tall",
-    "meaning": "a. 高的, 长的, 夸大的"
+    "meaning": "a. 高的, 长的, 夸大的",
+    "phonetic": "/tɔːl/",
+    "example": "He is tall.",
+    "exampleMeaning": "他很高。"
   },
   {
     "text": "tap",
-    "meaning": "n. 轻打, 水龙头"
+    "meaning": "n. 轻打, 水龙头",
+    "phonetic": "/tæp/",
+    "example": "Turn the tap on/off."
   },
   {
     "text": "tape",
-    "meaning": "n. 带子, 录音带, 磁带, 窄带, 卷尺"
+    "meaning": "n. 带子, 录音带, 磁带, 窄带, 卷尺",
+    "phonetic": "/teɪp/",
+    "example": "I taped a note on her door."
   },
   {
     "text": "taro",
-    "meaning": "n. 芋头"
+    "meaning": "n. 芋头",
+    "phonetic": "/'tɑ:rәu/"
   },
   {
     "text": "taste",
-    "meaning": "n. 味道, 品味, 味觉, 感受, 体验, 爱好, 审美, 少量"
+    "meaning": "n. 味道, 品味, 味觉, 感受, 体验, 爱好, 审美, 少量",
+    "phonetic": "/teɪst/",
+    "example": "This sauce tastes strange."
   },
   {
     "text": "taxi",
-    "meaning": "n. 出租车"
+    "meaning": "n. 出租车",
+    "phonetic": "/ˈtæksi/",
+    "example": "Call a taxi, please.",
+    "exampleMeaning": "请叫辆出租车。"
   },
   {
     "text": "tea",
-    "meaning": "n. 茶, 茶叶"
+    "meaning": "n. 茶, 茶叶",
+    "phonetic": "/tiː/",
+    "example": "Tea is hot.",
+    "exampleMeaning": "茶很烫。"
   },
   {
     "text": "teach",
-    "meaning": "vt. 教, 讲授, 教导, 教育"
+    "meaning": "vt. 教, 讲授, 教导, 教育",
+    "phonetic": "/tiːtʃ/",
+    "example": "She teaches us.",
+    "exampleMeaning": "她教我们。"
   },
   {
     "text": "teacher",
-    "meaning": "n. 教师, 老师, 导师"
+    "meaning": "n. 教师, 老师, 导师",
+    "phonetic": "/ˈtiːtʃə(r)/",
+    "example": "She is my teacher.",
+    "exampleMeaning": "她是我的老师。"
   },
   {
     "text": "teenager",
-    "meaning": "n. 十三岁到十九岁的少年"
+    "meaning": "n. 十三岁到十九岁的少年",
+    "phonetic": "/ˈtiːneɪdʒə(r)/",
+    "example": "She's just acting like a normal teenager."
   },
   {
     "text": "telephone",
-    "meaning": "n. 电话, 电话机"
+    "meaning": "n. 电话, 电话机",
+    "phonetic": "/ˈtelɪfəʊn/",
+    "example": "Your telephone is ringing."
   },
   {
     "text": "television",
-    "meaning": "n. 电视"
+    "meaning": "n. 电视",
+    "phonetic": "/ˈtelɪvɪʒn/",
+    "example": "Most homes have televisions."
   },
   {
     "text": "tell",
-    "meaning": "vt. 告诉, 说, 吩咐, 断定, 知道"
+    "meaning": "vt. 告诉, 说, 吩咐, 断定, 知道",
+    "phonetic": "/tel/",
+    "example": "Tell me a story.",
+    "exampleMeaning": "给我讲个故事。"
   },
   {
     "text": "tell a lie",
@@ -3509,19 +5446,28 @@
   },
   {
     "text": "temperature",
-    "meaning": "n. 温度, 发烧, 热度"
+    "meaning": "n. 温度, 发烧, 热度",
+    "phonetic": "/ˈtemprətʃə(r)/",
+    "example": "You have a temperature."
   },
   {
     "text": "temple",
-    "meaning": "n. 圣堂, 庙宇, 教堂, 礼拜堂, 太阳穴, 鬓角"
+    "meaning": "n. 圣堂, 庙宇, 教堂, 礼拜堂, 太阳穴, 鬓角",
+    "phonetic": "/ˈtempl/",
+    "example": "There was a throbbing in her temples."
   },
   {
     "text": "ten",
-    "meaning": "num. 十, 十个"
+    "meaning": "num. 十, 十个",
+    "phonetic": "/ten/",
+    "example": "Ten fingers.",
+    "exampleMeaning": "十根手指。"
   },
   {
     "text": "tennis",
-    "meaning": "n. 网球"
+    "meaning": "n. 网球",
+    "phonetic": "/ˈtenɪs/",
+    "example": "He retired from competitive tennis at the age of 34."
   },
   {
     "text": "tennis court",
@@ -3529,75 +5475,116 @@
   },
   {
     "text": "term",
-    "meaning": "n. 术语, 专有名词, 期限, 学期, 任期, 条件, 价钱, 关系, 地位, 项, 界石"
+    "meaning": "n. 术语, 专有名词, 期限, 学期, 任期, 条件, 价钱, 关系, 地位, 项, 界石",
+    "phonetic": "/tɜːm/",
+    "example": "Her baby was born at term."
   },
   {
     "text": "Thailand",
-    "meaning": "n. 泰国"
+    "meaning": "n. 泰国",
+    "phonetic": "/ˈtaɪlænd/"
   },
   {
     "text": "thank",
-    "meaning": "n. 谢意, 感谢"
+    "meaning": "n. 谢意, 感谢",
+    "phonetic": "/θæŋk/",
+    "example": "Thank heavens I've found my keys."
   },
   {
     "text": "thanks",
-    "meaning": "n. 感谢, 谢意, 谢忱"
+    "meaning": "n. 感谢, 谢意, 谢忱",
+    "phonetic": "/θæŋks/",
+    "example": "Let us give thanks to God."
   },
   {
     "text": "that",
-    "meaning": "a. 那, 那个"
+    "meaning": "a. 那, 那个",
+    "phonetic": "/ðæt/",
+    "example": "That is a bird.",
+    "exampleMeaning": "那是一只鸟。"
   },
   {
     "text": "the",
-    "meaning": "art. 那"
+    "meaning": "art. 那",
+    "phonetic": "/ðə/",
+    "example": "The book is on the desk.",
+    "exampleMeaning": "书在桌子上。"
   },
   {
     "text": "then",
-    "meaning": "adv. 然后, 当时"
+    "meaning": "adv. 然后, 当时",
+    "phonetic": "/ðen/",
+    "example": "I was working in the city then."
   },
   {
     "text": "these",
-    "meaning": "pron. 这些"
+    "meaning": "pron. 这些",
+    "phonetic": "/ðiːz/",
+    "example": "These are apples.",
+    "exampleMeaning": "这些是苹果。"
   },
   {
     "text": "they",
-    "meaning": "pron. 他们, 它们"
+    "meaning": "pron. 他们, 它们",
+    "phonetic": "/ðeɪ/",
+    "example": "They like apples.",
+    "exampleMeaning": "他们喜欢苹果。"
   },
   {
     "text": "thick",
-    "meaning": "a. 厚的, 粗壮的, 浓的, 迟钝的, 浑浊的, 多雾的, 过分的, 口齿不清的"
+    "meaning": "a. 厚的, 粗壮的, 浓的, 迟钝的, 浑浊的, 多雾的, 过分的, 口齿不清的",
+    "phonetic": "/θɪk/",
+    "example": "He wore thick glasses."
   },
   {
     "text": "thin",
-    "meaning": "a. 薄的, 细的, 瘦的, 稀疏的, 稀薄的, 淡的, 弱的, 空洞的"
+    "meaning": "a. 薄的, 细的, 瘦的, 稀疏的, 稀薄的, 淡的, 弱的, 空洞的",
+    "phonetic": "/θɪn/",
+    "example": "He gave a thin smile."
   },
   {
     "text": "think",
-    "meaning": "vt. 想, 考虑, 想起, 想像, 打算, 认为"
+    "meaning": "vt. 想, 考虑, 想起, 想像, 打算, 认为",
+    "phonetic": "/θɪŋk/",
+    "example": "Let me think.",
+    "exampleMeaning": "让我想想。"
   },
   {
     "text": "think of",
-    "meaning": "考虑, 关心, 想起, 记起, 想像, 有...的看法"
+    "meaning": "考虑, 关心, 想起, 记起, 想像, 有...的看法",
+    "example": "I often think of Jane."
   },
   {
     "text": "thirteen",
-    "meaning": "num. 十三, 十三个"
+    "meaning": "num. 十三, 十三个",
+    "phonetic": "/ˌθɜːˈtiːn/",
+    "example": "The bus has thirteen seats for passengers."
   },
   {
     "text": "thirty",
-    "meaning": "num. 三十, 三十个"
+    "meaning": "num. 三十, 三十个",
+    "phonetic": "/ˈθɜːti/",
+    "example": "There are thirty students taking this course."
   },
   {
     "text": "this",
-    "meaning": "pron. 这, 本"
+    "meaning": "pron. 这, 本",
+    "phonetic": "/ðɪs/",
+    "example": "This is my bag.",
+    "exampleMeaning": "这是我的包。"
   },
   {
     "text": "those",
-    "meaning": "pron. 那些"
+    "meaning": "pron. 那些",
+    "phonetic": "/ðəʊz/",
+    "example": "Those are birds.",
+    "exampleMeaning": "那些是鸟。"
   },
   {
     "text": "thousand",
-    "meaning": "num. 千"
+    "meaning": "num. 千",
+    "phonetic": "/ˈθaʊznd/",
+    "example": "The cost ran into the thousands."
   },
   {
     "text": "thousands of",
@@ -3605,187 +5592,296 @@
   },
   {
     "text": "three",
-    "meaning": "num. 三, 三个"
+    "meaning": "num. 三, 三个",
+    "phonetic": "/θriː/",
+    "example": "Three cats.",
+    "exampleMeaning": "三只猫。"
   },
   {
     "text": "through",
-    "meaning": "adv. 穿越, 从头至尾, 到底, 因为"
+    "meaning": "adv. 穿越, 从头至尾, 到底, 因为",
+    "phonetic": "/θruː/",
+    "example": "We drove through the tunnel."
   },
   {
     "text": "throw",
-    "meaning": "vt. 投, 掷, 抛, 发射, 摔下, 匆匆穿上(或脱下), 抛弃, 摆脱"
+    "meaning": "vt. 投, 掷, 抛, 发射, 摔下, 匆匆穿上(或脱下), 抛弃, 摆脱",
+    "phonetic": "/θrəʊ/",
+    "example": "Throw the ball.",
+    "exampleMeaning": "扔球。"
   },
   {
     "text": "thunder",
-    "meaning": "n. 雷, 雷声"
+    "meaning": "n. 雷, 雷声",
+    "phonetic": "/ˈθʌndə(r)/",
+    "example": "Thunder crashed in the sky."
   },
   {
     "text": "Thursday",
-    "meaning": "n. 星期四"
+    "meaning": "n. 星期四",
+    "phonetic": "/ˈθɜːzdeɪ/",
+    "example": "Thursday is cool.",
+    "exampleMeaning": "星期四很凉爽。"
   },
   {
     "text": "ticket",
-    "meaning": "n. 票, 券, 车票, 标签, 入场券, 证明书"
+    "meaning": "n. 票, 券, 车票, 标签, 入场券, 证明书",
+    "phonetic": "/ˈtɪkɪt/",
+    "example": "Buy two tickets, please.",
+    "exampleMeaning": "请买两张票。"
   },
   {
     "text": "tie",
-    "meaning": "n. 带子, 线, 鞋带, 领带, 领结, 关系, 束缚, 平局, 不分胜负"
+    "meaning": "n. 带子, 线, 鞋带, 领带, 领结, 关系, 束缚, 平局, 不分胜负",
+    "phonetic": "/taɪ/",
+    "example": "Tie the cords neatly."
   },
   {
     "text": "tiger",
-    "meaning": "n. 老虎, 虎, 凶暴的人"
+    "meaning": "n. 老虎, 虎, 凶暴的人",
+    "phonetic": "/ˈtaɪɡə(r)/",
+    "example": "Tigers are strong.",
+    "exampleMeaning": "老虎很强壮。"
   },
   {
     "text": "time",
-    "meaning": "n. 时间, 时侯, 时机, 时期, 期限, 次数, 节拍, 暂停, 规定时间"
+    "meaning": "n. 时间, 时侯, 时机, 时期, 期限, 次数, 节拍, 暂停, 规定时间",
+    "phonetic": "/taɪm/",
+    "example": "What time is it?",
+    "exampleMeaning": "几点了？"
   },
   {
     "text": "timetable",
-    "meaning": "n. 时间表"
+    "meaning": "n. 时间表",
+    "phonetic": "/ˈtaɪmteɪbl/",
+    "example": "We have a new timetable each term."
   },
   {
     "text": "tin",
-    "meaning": "n. 锡, 马口铁, 罐头"
+    "meaning": "n. 锡, 马口铁, 罐头",
+    "phonetic": "/tɪn/",
+    "example": "Next, add two tins of tomatoes."
   },
   {
     "text": "tired",
-    "meaning": "a. 疲累的, 疲乏的, 厌倦的"
+    "meaning": "a. 疲累的, 疲乏的, 厌倦的",
+    "phonetic": "/ˈtaɪəd/",
+    "example": "I am tired.",
+    "exampleMeaning": "我累了。"
   },
   {
     "text": "to",
-    "meaning": "prep. 到, 向, 趋于"
+    "meaning": "prep. 到, 向, 趋于",
+    "phonetic": "/tə/",
+    "example": "He's going to Paris."
   },
   {
     "text": "toast",
-    "meaning": "n. 吐司, 烤面包, 干杯"
+    "meaning": "n. 吐司, 烤面包, 干杯",
+    "phonetic": "/təʊst/",
+    "example": "We toasted the happy couple."
   },
   {
     "text": "today",
-    "meaning": "n. 今天, 当今, 现在"
+    "meaning": "n. 今天, 当今, 现在",
+    "phonetic": "/təˈdeɪ/",
+    "example": "Today is Monday.",
+    "exampleMeaning": "今天是星期一。"
   },
   {
     "text": "toe",
-    "meaning": "n. 足趾, 趾部, 脚趾"
+    "meaning": "n. 足趾, 趾部, 脚趾",
+    "phonetic": "/təʊ/",
+    "example": "Ten little toes.",
+    "exampleMeaning": "十个小脚趾。"
   },
   {
     "text": "together",
-    "meaning": "adv. 一起, 共同, 彼此"
+    "meaning": "adv. 一起, 共同, 彼此",
+    "phonetic": "/təˈɡeðə(r)/",
+    "example": "We grew up together."
   },
   {
     "text": "toilet",
-    "meaning": "n. 厕所, 梳妆"
+    "meaning": "n. 厕所, 梳妆",
+    "phonetic": "/ˈtɔɪlət/",
+    "example": "Someone's in the toilet."
   },
   {
     "text": "tomato",
-    "meaning": "n. 番茄, 西红柿"
+    "meaning": "n. 番茄, 西红柿",
+    "phonetic": "/təˈmɑːtəʊ/",
+    "example": "Tomato is red.",
+    "exampleMeaning": "番茄是红的。"
   },
   {
     "text": "tomorrow",
-    "meaning": "n. 明天, 未来"
+    "meaning": "n. 明天, 未来",
+    "phonetic": "/təˈmɒrəʊ/",
+    "example": "See you tomorrow.",
+    "exampleMeaning": "明天见。"
   },
   {
     "text": "tongue",
-    "meaning": "n. 舌, 语言能力, 讲话方式, 语言"
+    "meaning": "n. 舌, 语言能力, 讲话方式, 语言",
+    "phonetic": "/tʌŋ/",
+    "example": "He has a sharp tongue."
   },
   {
     "text": "tongue-twister",
-    "meaning": "n. 拗口的句子（或表达）; 绕口令"
+    "meaning": "n. 拗口的句子（或表达）; 绕口令",
+    "phonetic": "/ˈtʌŋ twɪstə(r)/",
+    "example": "\"She sells seashells on the seashore\" is a well-known tongue-twister."
   },
   {
     "text": "tonight",
-    "meaning": "n. 今晚, 今夜"
+    "meaning": "n. 今晚, 今夜",
+    "phonetic": "/təˈnaɪt/",
+    "example": "I will be out of town tonight and tomorrow."
   },
   {
     "text": "toothbrush",
-    "meaning": "n. 牙刷"
+    "meaning": "n. 牙刷",
+    "phonetic": "/ˈtuːθbrʌʃ/"
   },
   {
     "text": "toothpaste",
-    "meaning": "n. 牙膏"
+    "meaning": "n. 牙膏",
+    "phonetic": "/ˈtuːθpeɪst/"
   },
   {
     "text": "toothpick",
-    "meaning": "n. 牙签"
+    "meaning": "n. 牙签",
+    "phonetic": "/ˈtuːθpɪk/"
   },
   {
     "text": "top",
-    "meaning": "n. 顶部, 顶端, 极点, 上面, 上部, 顶篷, 最高地位, 首位, 陀螺"
+    "meaning": "n. 顶部, 顶端, 极点, 上面, 上部, 顶篷, 最高地位, 首位, 陀螺",
+    "phonetic": "/tɒp/",
+    "example": "He's going bald on top."
   },
   {
     "text": "toucan",
-    "meaning": "n. 巨嘴鸟"
+    "meaning": "n. 巨嘴鸟",
+    "phonetic": "/ˈtuːkæn/"
   },
   {
     "text": "touch",
-    "meaning": "n. 触觉, 碰, 触, 机灵, 轻触, 格调, 少许, 缺点, 弹力"
+    "meaning": "n. 触觉, 碰, 触, 机灵, 轻触, 格调, 少许, 缺点, 弹力",
+    "phonetic": "/tʌtʃ/",
+    "example": "I never touch candy."
   },
   {
     "text": "towel",
-    "meaning": "n. 手巾, 毛巾"
+    "meaning": "n. 手巾, 毛巾",
+    "phonetic": "/ˈtaʊəl/",
+    "example": "She toweled her hair dry."
   },
   {
     "text": "tower",
-    "meaning": "n. 塔, 高楼, 堡垒"
+    "meaning": "n. 塔, 高楼, 堡垒",
+    "phonetic": "/ˈtaʊə(r)/",
+    "example": "A tall tower.",
+    "exampleMeaning": "高高的塔。"
   },
   {
     "text": "town",
-    "meaning": "n. 城镇, 市, 镇"
+    "meaning": "n. 城镇, 市, 镇",
+    "phonetic": "/taʊn/",
+    "example": "I live in a small town.",
+    "exampleMeaning": "我住在一个小镇。"
   },
   {
     "text": "toy",
-    "meaning": "n. 玩具, 小玩艺儿, 小型的东西, 消遣"
+    "meaning": "n. 玩具, 小玩艺儿, 小型的东西, 消遣",
+    "phonetic": "/tɔɪ/",
+    "example": "The toy is cute.",
+    "exampleMeaning": "这个玩具很可爱。"
   },
   {
     "text": "traffic",
-    "meaning": "n. 交通, 通行, 运输, 交通量, 贸易, 交易, 交往, 通信量"
+    "meaning": "n. 交通, 通行, 运输, 交通量, 贸易, 交易, 交往, 通信量",
+    "phonetic": "/ˈtræfɪk/",
+    "example": "We got stuck in traffic for several hours."
   },
   {
     "text": "traffic jam",
-    "meaning": "塞车, 交通阻塞"
+    "meaning": "塞车, 交通阻塞",
+    "phonetic": "/ˈtræfɪk dʒæm/",
+    "example": "We were stuck in a traffic jam."
   },
   {
     "text": "traffic light",
-    "meaning": "红绿灯"
+    "meaning": "红绿灯",
+    "phonetic": "/ˈtræfɪk laɪt/",
+    "example": "Turn left at the traffic lights."
   },
   {
     "text": "train",
-    "meaning": "n. 火车, 列车, 行列, 长队, 一连串的后果, 顺序"
+    "meaning": "n. 火车, 列车, 行列, 长队, 一连串的后果, 顺序",
+    "phonetic": "/treɪn/",
+    "example": "The train is fast.",
+    "exampleMeaning": "火车很快。"
   },
   {
     "text": "tram",
-    "meaning": "n. 电车轨道, 煤车, 纬纱, 纬丝"
+    "meaning": "n. 电车轨道, 煤车, 纬纱, 纬丝",
+    "phonetic": "/træm/",
+    "example": "I hopped off the tram near the park."
   },
   {
     "text": "tree",
-    "meaning": "n. 树, 木料, 树状物"
+    "meaning": "n. 树, 木料, 树状物",
+    "phonetic": "/triː/",
+    "example": "The tree is tall.",
+    "exampleMeaning": "这棵树很高。"
   },
   {
     "text": "triangle",
-    "meaning": "n. 三角形, 三个一组, 三角关系"
+    "meaning": "n. 三角形, 三个一组, 三角关系",
+    "phonetic": "/ˈtraɪæŋɡl/",
+    "example": "Cut the sandwiches into triangles."
   },
   {
     "text": "trip",
-    "meaning": "n. 旅行, 绊倒, 摔倒, 失足, 差错, 旅程"
+    "meaning": "n. 旅行, 绊倒, 摔倒, 失足, 差错, 旅程",
+    "phonetic": "/trɪp/",
+    "example": "Have a good trip!",
+    "exampleMeaning": "旅途愉快！"
   },
   {
     "text": "trunk",
-    "meaning": "n. 树干, 干线, 躯干, 主干, 象鼻, 箱子"
+    "meaning": "n. 树干, 干线, 躯干, 主干, 象鼻, 箱子",
+    "phonetic": "/trʌŋk/",
+    "example": "He slammed the trunk shut."
   },
   {
     "text": "try",
-    "meaning": "n. 尝试, 试验, 审理, 审判"
+    "meaning": "n. 尝试, 试验, 审理, 审判",
+    "phonetic": "/traɪ/",
+    "example": "Try again.",
+    "exampleMeaning": "再试一次。"
   },
   {
     "text": "Tuesday",
-    "meaning": "n. 星期二"
+    "meaning": "n. 星期二",
+    "phonetic": "/ˈtjuːzdeɪ/",
+    "example": "We have PE on Tuesday.",
+    "exampleMeaning": "我们周二有体育。"
   },
   {
     "text": "turn",
-    "meaning": "n. 转弯, 转动, 旋转, 翻转, 一圈, 顺次, 改动, 变化, 性格, 特色, 形状, 转折"
+    "meaning": "n. 转弯, 转动, 旋转, 翻转, 一圈, 顺次, 改动, 变化, 性格, 特色, 形状, 转折",
+    "phonetic": "/tɜːn/",
+    "example": "Take turns.",
+    "exampleMeaning": "轮流。"
   },
   {
     "text": "twelve",
-    "meaning": "num. 十二, 十二个"
+    "meaning": "num. 十二, 十二个",
+    "phonetic": "/twelv/",
+    "example": "Twelve months.",
+    "exampleMeaning": "十二个月。"
   },
   {
     "text": "twenty-one",
@@ -3793,302 +5889,473 @@
   },
   {
     "text": "twinkle",
-    "meaning": "n. 闪烁, 闪耀, 瞬息"
+    "meaning": "n. 闪烁, 闪耀, 瞬息",
+    "phonetic": "/ˈtwɪŋkl/",
+    "example": "Stars twinkled in the sky."
   },
   {
     "text": "two",
-    "meaning": "num. 二, 二个"
+    "meaning": "num. 二, 二个",
+    "phonetic": "/tuː/",
+    "example": "Two birds.",
+    "exampleMeaning": "两只鸟。"
   },
   {
     "text": "ugly",
-    "meaning": "a. 丑陋的, 邪恶的, 险恶的, 不祥的"
+    "meaning": "a. 丑陋的, 邪恶的, 险恶的, 不祥的",
+    "phonetic": "/ˈʌɡli/",
+    "example": "The monster is ugly.",
+    "exampleMeaning": "这个怪物很丑。"
   },
   {
     "text": "umbrella",
-    "meaning": "n. 伞, 雨伞, 保护伞"
+    "meaning": "n. 伞, 雨伞, 保护伞",
+    "phonetic": "/ʌmˈbrelə/",
+    "example": "I put up my umbrella."
   },
   {
     "text": "uncle",
-    "meaning": "n. 叔父, 伯父, 姨丈"
+    "meaning": "n. 叔父, 伯父, 姨丈",
+    "phonetic": "/ˈʌŋkl/",
+    "example": "My uncle is a doctor.",
+    "exampleMeaning": "我叔叔是医生。"
   },
   {
     "text": "under",
-    "meaning": "prep. 在...之下, 低于"
+    "meaning": "prep. 在...之下, 低于",
+    "phonetic": "/ˈʌndə(r)/",
+    "example": "Under the bed.",
+    "exampleMeaning": "在床下。"
   },
   {
     "text": "unhealthy",
-    "meaning": "a. 不健康的"
+    "meaning": "a. 不健康的",
+    "phonetic": "/ʌnˈhelθi/",
+    "example": "They looked poor and unhealthy."
   },
   {
     "text": "uniform",
-    "meaning": "n. 制服"
+    "meaning": "n. 制服",
+    "phonetic": "/ˈjuːnɪfɔːm/",
+    "example": "He quickly put on his uniform."
   },
   {
     "text": "unit",
-    "meaning": "n. 单位, 分队, 部队, 单元, 部件, 装置"
+    "meaning": "n. 单位, 分队, 部队, 单元, 部件, 装置",
+    "phonetic": "/ˈjuːnɪt/",
+    "example": "An inch is a unit of length."
   },
   {
     "text": "up",
-    "meaning": "a. 向上的, 起床的, 涨的"
+    "meaning": "a. 向上的, 起床的, 涨的",
+    "phonetic": "/ʌp/",
+    "example": "Up we go!",
+    "exampleMeaning": "我们上去！"
   },
   {
     "text": "van",
-    "meaning": "n. 货车, 篷车, 先锋, 前驱, 前卫"
+    "meaning": "n. 货车, 篷车, 先锋, 前驱, 前卫",
+    "phonetic": "/væn/",
+    "example": "He usually sleeps in the back of his van."
   },
   {
     "text": "vegetable",
-    "meaning": "n. 蔬菜, 植物, 无精打采之人"
+    "meaning": "n. 蔬菜, 植物, 无精打采之人",
+    "phonetic": "/ˈvedʒtəbl/",
+    "example": "Vegetables are healthy.",
+    "exampleMeaning": "蔬菜很健康。"
   },
   {
     "text": "very",
-    "meaning": "a. 真正的, 恰好的, 十足的, 特有的"
+    "meaning": "a. 真正的, 恰好的, 十足的, 特有的",
+    "phonetic": "/ˈveri/",
+    "example": "Thank you very much."
   },
   {
     "text": "very much",
-    "meaning": "非常; 良; 无可不可"
+    "meaning": "非常; 良; 无可不可",
+    "phonetic": "/ˈveri mʌtʃ/"
   },
   {
     "text": "video",
-    "meaning": "n. 影像, 电视"
+    "meaning": "n. 影像, 电视",
+    "phonetic": "/ˈvɪdiəʊ/",
+    "example": "We videoed the school concert."
   },
   {
     "text": "village",
-    "meaning": "n. 村庄"
+    "meaning": "n. 村庄",
+    "phonetic": "/ˈvɪlɪdʒ/",
+    "example": "The village is quiet.",
+    "exampleMeaning": "这个村庄很安静。"
   },
   {
     "text": "violet",
-    "meaning": "n. 堇菜, 紫罗兰"
+    "meaning": "n. 堇菜, 紫罗兰",
+    "phonetic": "/ˈvaɪələt/",
+    "example": "Violet is too dark for the walls of this room."
   },
   {
     "text": "violin",
-    "meaning": "n. 小提琴"
+    "meaning": "n. 小提琴",
+    "phonetic": "/ˌvaɪəˈlɪn/",
+    "example": "The cello is a member of the violin family."
   },
   {
     "text": "visit",
-    "meaning": "n. 拜访, 访问, 游览, 视察"
+    "meaning": "n. 拜访, 访问, 游览, 视察",
+    "phonetic": "/ˈvɪzɪt/",
+    "example": "I first visited New York in 1991."
   },
   {
     "text": "volleyball",
-    "meaning": "n. 排球"
+    "meaning": "n. 排球",
+    "phonetic": "/ˈvɒlibɔːl/",
+    "example": "He took three steps, then hit the volleyball."
   },
   {
     "text": "waiter",
-    "meaning": "n. 侍者"
+    "meaning": "n. 侍者",
+    "phonetic": "/ˈweɪtə(r)/",
+    "example": "A polite waiter.",
+    "exampleMeaning": "礼貌的服务员。"
   },
   {
     "text": "warm",
-    "meaning": "a. 暖和的, 暖的, 温暖的, 热烈的, 兴奋的, 激烈的, 多情的, 色情的"
+    "meaning": "a. 暖和的, 暖的, 温暖的, 热烈的, 兴奋的, 激烈的, 多情的, 色情的",
+    "phonetic": "/wɔːm/",
+    "example": "Spring is warm.",
+    "exampleMeaning": "春天很温暖。"
   },
   {
     "text": "wash",
-    "meaning": "n. 洗, 洗涤, 冲洗, 洗的衣服, 冲积物, 洼地"
+    "meaning": "n. 洗, 洗涤, 冲洗, 洗的衣服, 冲积物, 洼地",
+    "phonetic": "/wɒʃ/",
+    "example": "Wash your hands.",
+    "exampleMeaning": "洗手。"
   },
   {
     "text": "watch",
-    "meaning": "n. 观察, 手表, 看守, 守护, 监视, 值班人"
+    "meaning": "n. 观察, 手表, 看守, 守护, 监视, 值班人",
+    "phonetic": "/wɒtʃ/",
+    "example": "Watch TV.",
+    "exampleMeaning": "看电视。"
   },
   {
     "text": "water",
-    "meaning": "n. 水, 雨水, 海水, 水位, 水面, 流水"
+    "meaning": "n. 水, 雨水, 海水, 水位, 水面, 流水",
+    "phonetic": "/ˈwɔːtə(r)/",
+    "example": "Water is good for you.",
+    "exampleMeaning": "水对你好。"
   },
   {
     "text": "waterfall",
-    "meaning": "n. 瀑布"
+    "meaning": "n. 瀑布",
+    "phonetic": "/ˈwɔːtəfɔːl/",
+    "example": "A beautiful waterfall.",
+    "exampleMeaning": "美丽的瀑布。"
   },
   {
     "text": "wave",
-    "meaning": "n. 波, 波浪, 波动, 起伏, 高潮, 潮涌, 挥手致意, (气压)突变"
+    "meaning": "n. 波, 波浪, 波动, 起伏, 高潮, 潮涌, 挥手致意, (气压)突变",
+    "phonetic": "/weɪv/",
+    "example": "Wave goodbye.",
+    "exampleMeaning": "挥手告别。"
   },
   {
     "text": "way",
-    "meaning": "n. 路, 路线, 路途, 方法, 道路, 情形, 规模, 习惯, 行业, 方面"
+    "meaning": "n. 路, 路线, 路途, 方法, 道路, 情形, 规模, 习惯, 行业, 方面",
+    "phonetic": "/weɪ/",
+    "example": "We went the long way round."
   },
   {
     "text": "we",
-    "meaning": "pron. 我们"
+    "meaning": "pron. 我们",
+    "phonetic": "/wiː/",
+    "example": "We are happy.",
+    "exampleMeaning": "我们很开心。"
   },
   {
     "text": "wear",
-    "meaning": "n. 穿着, 戴, 使用, 耗损, 服装, 耐久性"
+    "meaning": "n. 穿着, 戴, 使用, 耗损, 服装, 耐久性",
+    "phonetic": "/weə(r)/",
+    "example": "Wear a coat today.",
+    "exampleMeaning": "今天穿件外套。"
   },
   {
     "text": "Wednesday",
-    "meaning": "n. 星期三"
+    "meaning": "n. 星期三",
+    "phonetic": "/ˈwenzdeɪ/",
+    "example": "Wednesday is busy.",
+    "exampleMeaning": "周三很忙。"
   },
   {
     "text": "week",
-    "meaning": "n. 星期, 周"
+    "meaning": "n. 星期, 周",
+    "phonetic": "/wiːk/",
+    "example": "There are seven days in a week.",
+    "exampleMeaning": "一周有七天。"
   },
   {
     "text": "weekend",
-    "meaning": "n. 周末, 周末休假"
+    "meaning": "n. 周末, 周末休假",
+    "phonetic": "/ˌwiːkˈend/",
+    "example": "She's away for the weekend."
   },
   {
     "text": "weigh",
-    "meaning": "vt. 称...重量, 衡量, 把...压弯, 考虑, 权衡, 起锚"
+    "meaning": "vt. 称...重量, 衡量, 把...压弯, 考虑, 权衡, 起锚",
+    "phonetic": "/weɪ/",
+    "example": "She weighs 60 kilos."
   },
   {
     "text": "weight",
-    "meaning": "n. 重, 重量, 体重, 砝码, 重大, 影响, 力量"
+    "meaning": "n. 重, 重量, 体重, 砝码, 重大, 影响, 力量",
+    "phonetic": "/weɪt/",
+    "example": "Bananas are sold by weight."
   },
   {
     "text": "well",
-    "meaning": "n. 井, 泉水, 源泉, 好"
+    "meaning": "n. 井, 泉水, 源泉, 好",
+    "phonetic": "/wel/",
+    "example": "You may well be right."
   },
   {
     "text": "were",
-    "meaning": "be的过去式"
+    "meaning": "be的过去式",
+    "phonetic": "/wə(r)/",
+    "example": "We're ready now."
   },
   {
     "text": "west",
-    "meaning": "n. 西方, 西部"
+    "meaning": "n. 西方, 西部",
+    "phonetic": "/west/",
+    "example": "The balcony faces west."
   },
   {
     "text": "wet",
-    "meaning": "n. 湿气, 潮湿, 水分, 雨天"
+    "meaning": "n. 湿气, 潮湿, 水分, 雨天",
+    "phonetic": "/wet/",
+    "example": "Keep off! Wet paint."
   },
   {
     "text": "whale",
-    "meaning": "n. 鲸"
+    "meaning": "n. 鲸",
+    "phonetic": "/weɪl/",
+    "example": "The kids had a whale of a time at the theme park."
   },
   {
     "text": "what",
-    "meaning": "pron. 什么"
+    "meaning": "pron. 什么",
+    "phonetic": "/wɒt/",
+    "example": "What? I can't hear you."
   },
   {
     "text": "wheel",
-    "meaning": "n. 轮子, 车轮, 轮, 方向盘, 旋转, 机构, 重要人物"
+    "meaning": "n. 轮子, 车轮, 轮, 方向盘, 旋转, 机构, 重要人物",
+    "phonetic": "/wiːl/",
+    "example": "At last he had his own wheels."
   },
   {
     "text": "when",
-    "meaning": "conj. 当...的时候"
+    "meaning": "conj. 当...的时候",
+    "phonetic": "/wen/",
+    "example": "Tell me when to start."
   },
   {
     "text": "wide",
-    "meaning": "a. 宽的, 广阔的, 普遍的, 宽阔的, 广泛的, 一般的"
+    "meaning": "a. 宽的, 广阔的, 普遍的, 宽阔的, 广泛的, 一般的",
+    "phonetic": "/waɪd/",
+    "example": "It's about 2 metres wide."
   },
   {
     "text": "wild",
-    "meaning": "n. 荒野, 荒地"
+    "meaning": "n. 荒野, 荒地",
+    "phonetic": "/waɪld/",
+    "example": "The crowd went wild."
   },
   {
     "text": "will",
-    "meaning": "n. 意志, 决心, 意愿, 意向, 干劲, 遗嘱"
+    "meaning": "n. 意志, 决心, 意愿, 意向, 干劲, 遗嘱",
+    "phonetic": "/wɪl/",
+    "example": "Accidents will happen."
   },
   {
     "text": "wind",
-    "meaning": "n. 风, 气息, 气味, 呼吸, 风声, 趋势, 空谈, 卷绕, 弯曲"
+    "meaning": "n. 风, 气息, 气味, 呼吸, 风声, 趋势, 空谈, 卷绕, 弯曲",
+    "phonetic": "/wind/",
+    "example": "The sails flapped in the wind."
   },
   {
     "text": "windy",
-    "meaning": "a. 多风的, 风强的, 腹胀的, 吹牛的"
+    "meaning": "a. 多风的, 风强的, 腹胀的, 吹牛的",
+    "phonetic": "/ˈwɪndi/",
+    "example": "It's windy outside.",
+    "exampleMeaning": "外面有风。"
   },
   {
     "text": "wing",
-    "meaning": "n. 翅膀, 翼, 机翼, 派别"
+    "meaning": "n. 翅膀, 翼, 机翼, 派别",
+    "phonetic": "/wɪŋ/",
+    "example": "He plays on the wing."
   },
   {
     "text": "wink",
-    "meaning": "n. 眨眼, 使眼色, 瞬间"
+    "meaning": "n. 眨眼, 使眼色, 瞬间",
+    "phonetic": "/wɪŋk/",
+    "example": "He winked when he said it."
   },
   {
     "text": "winter",
-    "meaning": "n. 冬季, 萧条期, 衰退期"
+    "meaning": "n. 冬季, 萧条期, 衰退期",
+    "phonetic": "/ˈwɪntə(r)/",
+    "example": "Last winter we went skiing."
   },
   {
     "text": "with",
-    "meaning": "prep. 和...在一起, 以, 由于"
+    "meaning": "prep. 和...在一起, 以, 由于",
+    "phonetic": "/wɪð/",
+    "example": "Cut it with a knife."
   },
   {
     "text": "without",
-    "meaning": "prep. 没有, 不, 在...之外"
+    "meaning": "prep. 没有, 不, 在...之外",
+    "phonetic": "/wɪˈðaʊt/",
+    "example": "Don't go without me."
   },
   {
     "text": "wolf",
-    "meaning": "n. 狼, 残忍贪婪之人, 极度穷困"
+    "meaning": "n. 狼, 残忍贪婪之人, 极度穷困",
+    "phonetic": "/wʊlf/",
+    "example": "He wolfed down lunch in five minutes."
   },
   {
     "text": "wonder",
-    "meaning": "n. 奇迹, 惊奇, 惊愕"
+    "meaning": "n. 奇迹, 惊奇, 惊愕",
+    "phonetic": "/ˈwʌndə(r)/",
+    "example": "I wonder who she is."
   },
   {
     "text": "wonderful",
-    "meaning": "a. 令人惊奇的, 奇妙的, 极好的"
+    "meaning": "a. 令人惊奇的, 奇妙的, 极好的",
+    "phonetic": "/ˈwʌndəfl/",
+    "example": "A wonderful show.",
+    "exampleMeaning": "精彩的演出。"
   },
   {
     "text": "wood",
-    "meaning": "n. 木材, 木制品"
+    "meaning": "n. 木材, 木制品",
+    "phonetic": "/wʊd/",
+    "example": "Beyond them lay a dense wood."
   },
   {
     "text": "work",
-    "meaning": "n. 工作, 劳动, 职业, 行为, 功, 作品, 成果, 产品, 工程"
+    "meaning": "n. 工作, 劳动, 职业, 行为, 功, 作品, 成果, 产品, 工程",
+    "phonetic": "/wɜːk/",
+    "example": "Both my parents work."
   },
   {
     "text": "worker",
-    "meaning": "n. 工人, 劳动者"
+    "meaning": "n. 工人, 劳动者",
+    "phonetic": "/ˈwɜːkə(r)/",
+    "example": "He's a worker (= he works very hard)."
   },
   {
     "text": "world",
-    "meaning": "n. 世界, 地球, 宇宙, 万物, 世人, 人间, 领域, 世事, 世故, 社会生活, 大量"
+    "meaning": "n. 世界, 地球, 宇宙, 万物, 世人, 人间, 领域, 世事, 世故, 社会生活, 大量",
+    "phonetic": "/wɜːld/",
+    "example": "The meal was out of this world."
   },
   {
     "text": "would",
-    "meaning": "aux. 将, 愿意"
+    "meaning": "aux. 将, 愿意",
+    "phonetic": "/wʊd/",
+    "example": "She asked if I would help."
   },
   {
     "text": "write",
-    "meaning": "vt. 书写, 著述, 写, 写满, 写信给"
+    "meaning": "vt. 书写, 著述, 写, 写满, 写信给",
+    "phonetic": "/raɪt/",
+    "example": "I write a letter.",
+    "exampleMeaning": "我写一封信。"
   },
   {
     "text": "wrong",
-    "meaning": "a. 错误的, 不正当的, 失常的"
+    "meaning": "a. 错误的, 不正当的, 失常的",
+    "phonetic": "/rɒŋ/",
+    "example": "That is wrong.",
+    "exampleMeaning": "那是错的。"
   },
   {
     "text": "X-ray",
-    "meaning": "a. X射线的"
+    "meaning": "a. X射线的",
+    "phonetic": "/'eks'rei/"
   },
   {
     "text": "yellow",
-    "meaning": "n. 黄色"
+    "meaning": "n. 黄色",
+    "phonetic": "/ˈjeləʊ/",
+    "example": "The sun is yellow.",
+    "exampleMeaning": "太阳是黄色的。"
   },
   {
     "text": "yesterday",
-    "meaning": "n. 昨天"
+    "meaning": "n. 昨天",
+    "phonetic": "/ˈjestədeɪ/",
+    "example": "I played yesterday.",
+    "exampleMeaning": "我昨天玩了。"
   },
   {
     "text": "yet",
-    "meaning": "adv. 还, 尚, 仍然, 已经, 然而"
+    "meaning": "adv. 还, 尚, 仍然, 已经, 然而",
+    "phonetic": "/jet/",
+    "example": "He hasn't finished yet."
   },
   {
     "text": "yoghurt",
-    "meaning": "n. 酸乳, 酸奶"
+    "meaning": "n. 酸乳, 酸奶",
+    "phonetic": "/'jәugә:t/"
   },
   {
     "text": "you",
-    "meaning": "pron. 你, 你们"
+    "meaning": "pron. 你, 你们",
+    "phonetic": "/juː/",
+    "example": "You are my friend.",
+    "exampleMeaning": "你是我的朋友。"
   },
   {
     "text": "your",
-    "meaning": "pron. 你的, 你们的"
+    "meaning": "pron. 你的, 你们的",
+    "phonetic": "/jɔː(r)/",
+    "example": "What is your name?",
+    "exampleMeaning": "你叫什么名字？"
   },
   {
     "text": "yours",
-    "meaning": "pron. 你的(东西), 你们的(东西)"
+    "meaning": "pron. 你的(东西), 你们的(东西)",
+    "phonetic": "/jɔːz/",
+    "example": "Yours sincerely, K. Maxwell."
   },
   {
     "text": "zebra",
-    "meaning": "n. 斑马"
+    "meaning": "n. 斑马",
+    "phonetic": "/ˈzebrə/"
   },
   {
     "text": "zebra crossing",
-    "meaning": "斑马线"
+    "meaning": "斑马线",
+    "phonetic": "/ˌzebrə ˈkrɒsɪŋ/"
   },
   {
     "text": "zoo",
-    "meaning": "n. 动物园"
+    "meaning": "n. 动物园",
+    "phonetic": "/zuː/",
+    "example": "We visited the zoo.",
+    "exampleMeaning": "我们参观了动物园。"
   },
   {
     "text": "zoo-keeper",
-    "meaning": "n. 动物园管理员"
+    "meaning": "n. 动物园管理员",
+    "phonetic": "/'zu:ki:pə/"
   }
 ]

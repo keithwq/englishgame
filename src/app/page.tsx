@@ -23,7 +23,7 @@ export default async function Home() {
           语宠闯关
         </h1>
         <p className="mt-2 text-xs font-bold tracking-widest text-amber-100/85">
-          第一章 · 失窃的星语书页
+          四大分龄英语冒险世界 · 从启蒙童话到雅思实战
         </p>
       </div>
 

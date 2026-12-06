@@ -8,12 +8,17 @@ const PET_PNG_PRELOADS: [string, string][] = [
 ];
 
 const PET_SVG_PRELOADS: [string, string][] = [
+  ["pet_cat", "/game-art/v9/pet-cat.svg"],
   ["pet_celestial", "/game-art/v9/pet-celestial.svg"],
   ["spirit_firefly", "/game-art/v9/spirit-firefly.svg"],
   ["spirit_clock", "/game-art/v9/spirit-clock.svg"],
   ["spirit_cipher", "/game-art/v9/spirit-cipher.svg"],
   ["spirit_riddle", "/game-art/v9/spirit-riddle.svg"],
   ["spirit_tribunal", "/game-art/v9/spirit-tribunal.svg"],
+  ["boss_cat", "/game-art/v9/boss-cat.svg"],
+  ["boss_teacher", "/game-art/v9/boss-teacher.svg"],
+  ["boss_principal", "/game-art/v9/boss-principal.svg"],
+  ["boss_examiner", "/game-art/v9/boss-examiner.svg"],
 ];
 
 export function preloadPetAndSpiritTextures(scene: Phaser.Scene) {

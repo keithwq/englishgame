@@ -10,6 +10,7 @@ import {
   recommendCourseCode,
   type PlacementRecommendation,
 } from "@/game/placement";
+import { AGE_TIER_META, resolveAgeTier, type AgeModePref } from "@/game/campaign";
 import type { StoryStage } from "@/game/phaserData";
 import { pickCharacterLine, speakDialogue } from "@/lib/characterAudio";
 import type { GameSettings, VoiceLanguage } from "@/lib/gameSettings";
@@ -17,11 +18,12 @@ import { playSfx } from "@/lib/sfx";
 import type { SwitchableCourse } from "@/components/game/CourseSwitcherModal";
 import PetAvatar from "@/components/game/PetAvatar";
 
-const AGE_MODES: { key: "auto" | "fairytale" | "campus" | "youth"; label: string; desc: string }[] = [
-  { key: "auto", label: "智能匹配", desc: "按所选教材自动匹配难度与专属关" },
-  { key: "fairytale", label: "启蒙童话", desc: "温和节奏 + 萤火糖果桥专属关" },
-  { key: "campus", label: "少年吐槽", desc: "标准节奏 + 午夜钟楼/谜语专属关" },
-  { key: "youth", label: "青春进阶", desc: "高难节奏 + 暗码/礼堂裁决专属关" },
+const AGE_MODES: { key: AgeModePref; label: string; desc: string }[] = [
+  { key: "auto", label: "智能匹配", desc: "按所选课程自动匹配剧情线与难度" },
+  { key: "fairytale", label: "启蒙童话", desc: "温和节奏 + 萤火糖果桥与童话绘本" },
+  { key: "campus", label: "初中校园", desc: "标准节奏 + 早八钟楼与宵禁监考" },
+  { key: "youth", label: "高中推理", desc: "高阶节奏 + 现场勘查与控辩反驳" },
+  { key: "global", label: "环球实战", desc: "雅思实战 + 国际机场与跨国峰会" },
 ];
 
 export function SystemSettingsModal({
@@ -225,7 +227,7 @@ export function SystemSettingsModal({
 
         <div className="mt-3 space-y-2 border-t border-[#EFE3D0] pt-3">
           <Link
-            href="/codex"
+            href="/collection"
             className="kid-btn-secondary flex w-full items-center justify-between px-4 py-2.5 text-xs font-black"
           >
             <span>📖 典籍与怪物图鉴</span>
@@ -303,12 +305,14 @@ export default function TitleScreenOverlay({
 
   const courseMeta = adventureMetaFor(activeCourseCode);
   const activePetDef = petSpeciesDef(petSpecies);
+  const activeTier = resolveAgeTier(activeCourseCode, ageMode);
+  const tierMeta = AGE_TIER_META[activeTier];
   const stageCaption =
     storyStage === "act1_intro"
-      ? "第一章 第 1 幕 · 月夜花园寻书"
+      ? `${tierMeta.chapterCode} · ${tierMeta.chapterSubtitle}`
       : storyStage === "act2_ambush"
-        ? "第一章 第 2 幕 · 击退唠叨怪"
-        : "第一章 已通关 · 自由探索庭院";
+        ? `${tierMeta.name} · 冲刺终战对决`
+        : `${tierMeta.name} · 本线已通关`;
 
   function notify(msg: string) {
     setFeedback(msg);
@@ -424,7 +428,7 @@ export default function TitleScreenOverlay({
           语宠闯关
         </h1>
         <div className="mt-1.5 inline-block rounded-full border border-amber-300/30 bg-[#120e2e]/75 px-3.5 py-0.5 text-[11px] font-bold tracking-wider text-amber-100/90 backdrop-blur-sm">
-          第一章 · 失窃的星语书页
+          {tierMeta.chapterTitle}
         </div>
       </div>
 
@@ -575,7 +579,7 @@ export default function TitleScreenOverlay({
             )}
 
             {diffTab === "courses" ? (
-              <div className="mt-3 space-y-2">
+              <div className="mt-3 max-h-[55vh] space-y-2 overflow-y-auto pr-0.5">
                 {courses.map((c) => {
                   const m = adventureMetaFor(c.code);
                   const isCurrent = c.id === activeCourseId;

@@ -13,6 +13,7 @@ import {
   type CosmeticSlot,
   type EquippedCosmetics,
 } from "@/game/content/cosmetics";
+import { shortLevelLabel } from "@/game/placement";
 import {
   AGE_TIER_META,
   computeCampaignProgress,
@@ -29,7 +30,13 @@ import {
   type StoryStage,
   type WeakWordSeed,
 } from "@/game/phaserData";
-import { GameBridge, type ActiveSceneKey, type EncounterBeatPayload } from "@/game/phaser/eventBus";
+import {
+  GameBridge,
+  type ActiveSceneKey,
+  type EncounterBeatPayload,
+  type RebuttalRoundPayload,
+  type RebuttalVerdictPayload,
+} from "@/game/phaser/eventBus";
 import { withBasePath } from "@/lib/basePath";
 import { isValidEnglishPetName } from "@/lib/petName";
 import { createPhaserGame } from "@/game/phaser/createGame";
@@ -76,13 +83,6 @@ type CapturedSpiritSummary = {
   artImage?: string;
 };
 
-function shortLevelLabel(code: string): string {
-  if (code === "primary") return "小学";
-  if (code === "ket") return "KET";
-  if (code === "middle") return "中考";
-  if (code === "high") return "高考";
-  return code.toUpperCase().slice(0, 4);
-}
 
 function cleanNarrationPrefix(text: string): string {
   return text
@@ -135,7 +135,7 @@ export default function PhaserGameClient({
   enterMode?: "title" | "play" | "new_chapter";
   isGuest?: boolean;
   initialWeakWords?: WeakWordSeed[];
-  initialSceneMode?: "world" | "bee" | "nag";
+  initialSceneMode?: ActiveSceneKey;
   initialStageId?: string;
   initialClearedStars?: Record<string, number>;
 }) {
@@ -235,8 +235,13 @@ export default function PhaserGameClient({
     maxHearts: number;
   } | null>(null);
 
+  const [rebuttalState, setRebuttalState] = useState<RebuttalRoundPayload | null>(null);
+  const [rebuttalTimePct, setRebuttalTimePct] = useState(100);
+  const [rebuttalVerdict, setRebuttalVerdict] = useState<RebuttalVerdictPayload | null>(null);
+  const [showClaimZh, setShowClaimZh] = useState(false);
+
   const [resultModal, setResultModal] = useState<{
-    kind: "bee" | "nag";
+    kind: "bee" | "nag" | "rebuttal";
     stageId: string;
     cleared: boolean;
     stars: number;
@@ -291,7 +296,7 @@ export default function PhaserGameClient({
     !isValidEnglishPetName(petName);
 
   function openCutscene(id: CutsceneId) {
-    const lines = getChapter1Cutscene(id, petNameRef.current, currentAgeMode, petSpeciesRef.current);
+    const lines = getChapter1Cutscene(id, petNameRef.current, ageTierRef.current, petSpeciesRef.current);
     if (lines.length === 0) return;
     setActiveCutscene({ id, lines, index: 0 });
     bridgeRef.current?.toPhaser.emit("cutscene-active", { active: true });
@@ -434,6 +439,18 @@ export default function PhaserGameClient({
       return;
     }
 
+    if (sceneKey === "rebuttal" && rebuttalState) {
+      speakDialogue(
+        "nag",
+        {
+          zh: rebuttalState.round.opponentBubble,
+          en: rebuttalState.round.claimEn,
+        },
+        { langOverride: nextLang },
+      );
+      return;
+    }
+
     speakDialogue(
       "fox",
       {
@@ -569,6 +586,8 @@ export default function PhaserGameClient({
     setResultModal(null);
     setBeeState(null);
     setNagState(null);
+    setRebuttalState(null);
+    setRebuttalVerdict(null);
     setJustInscribed(null);
     setLiveBattleCoins(0);
     setPickedTileIds([]);
@@ -620,6 +639,8 @@ export default function PhaserGameClient({
         if (scene === "world") {
           setBeeState(null);
           setNagState(null);
+          setRebuttalState(null);
+          setRebuttalVerdict(null);
           setResultModal(null);
           setJustInscribed(null);
           setLiveBattleCoins(0);
@@ -725,6 +746,30 @@ export default function PhaserGameClient({
           });
         }
       }),
+      bridge.toReact.on("rebuttal-round", (payload) => {
+        setRebuttalVerdict(null);
+        setShowClaimZh(false);
+        setRebuttalState(payload);
+        setRebuttalTimePct(payload.timePct);
+        setLiveBattleCoins(payload.liveCoins);
+        prefetchVoice("en", payload.round.claimEn);
+        prefetchVoice("en", payload.round.counterEn);
+        const speakKey = `reb:${activeStageIdRef.current}:${payload.roundIndex}`;
+        if (lastSpokenBeatKeyRef.current !== speakKey) {
+          lastSpokenBeatKeyRef.current = speakKey;
+          speakDialogue("nag", {
+            zh: payload.round.opponentBubble,
+            en: payload.round.claimEn,
+          });
+        }
+      }),
+      bridge.toReact.on("rebuttal-timer", ({ timePct }) => {
+        setRebuttalTimePct(timePct);
+      }),
+      bridge.toReact.on("rebuttal-verdict", (payload) => {
+        setRebuttalVerdict(payload);
+        speak(payload.counterEn, "en-US");
+      }),
       bridge.toReact.on("play-sfx", ({ name }) => {
         playSfx(name);
       }),
@@ -789,11 +834,12 @@ export default function PhaserGameClient({
             ...prev,
             [nodeKey]: Math.max(prev[nodeKey] ?? 0, Math.max(1, res.stars)),
           }));
-          if (nodeKey === "ch1_bee_meadow" && storyStageRef.current === "act1_intro") {
+          const tierMetaNow = AGE_TIER_META[ageTierRef.current];
+          if (nodeKey === tierMetaNow.firstStageKey && storyStageRef.current === "act1_intro") {
             storyStageRef.current = "act2_ambush";
             setStoryStage("act2_ambush");
             pendingCutsceneRef.current = "nag_ambush";
-          } else if (nodeKey === "ch1_nag_bridge" && storyStageRef.current !== "chapter1_done") {
+          } else if (nodeKey === tierMetaNow.bossStageKey && storyStageRef.current !== "chapter1_done") {
             storyStageRef.current = "chapter1_done";
             setStoryStage("chapter1_done");
             pendingCutsceneRef.current = "epilogue";
@@ -957,12 +1003,14 @@ export default function PhaserGameClient({
   function returnToWorld() {
     const unlockedJustNow =
       resultModal?.cleared &&
-      resultModal.stageId === "ch1_bee_meadow" &&
+      resultModal.stageId === ageProfile.firstStageKey &&
       !mapUnlockToastShownRef.current;
     stopStoryPlayback();
     setResultModal(null);
     setBeeState(null);
     setNagState(null);
+    setRebuttalState(null);
+    setRebuttalVerdict(null);
     setJustInscribed(null);
     setLiveBattleCoins(0);
     setPickedTileIds([]);
@@ -985,6 +1033,8 @@ export default function PhaserGameClient({
     setResultModal(null);
     setBeeState(null);
     setNagState(null);
+    setRebuttalState(null);
+    setRebuttalVerdict(null);
     setJustInscribed(null);
     setBeeChargePct(0);
     setLiveBattleCoins(0);
@@ -992,14 +1042,19 @@ export default function PhaserGameClient({
     setBattlePaused(false);
     activeStageIdRef.current = stage.key;
     setActiveStageId(stage.key);
-    if (stage.kind === "story") {
+    if (stage.kind === "story" || stage.kind === "rebuttal") {
       getStageStoryLines(stage.key, currentCourseCode, petName).forEach((ln) => {
         prefetchVoice("en", ln.en);
       });
     }
     playSfx("gameStart");
     bridgeRef.current?.toPhaser.emit("start-scene", {
-      scene: stage.kind === "boss" ? "nag" : "bee",
+      scene:
+        stage.kind === "boss"
+          ? "nag"
+          : stage.kind === "rebuttal"
+            ? "rebuttal"
+            : "bee",
       stageId: stage.key,
       ageTier: activeAgeTier,
       courseCode: currentCourseCode,
@@ -1042,12 +1097,13 @@ export default function PhaserGameClient({
   function launchRevengeBattle() {
     setOverworldOpen(false);
     setChapterDrawerOpen(false);
-    activeStageIdRef.current = "ch1_nag_bridge";
-    setActiveStageId("ch1_nag_bridge");
+    const bossKey = ageProfile.bossStageKey;
+    activeStageIdRef.current = bossKey;
+    setActiveStageId(bossKey);
     playSfx("gameStart");
     bridgeRef.current?.toPhaser.emit("start-scene", {
       scene: "nag",
-      stageId: "ch1_nag_bridge",
+      stageId: bossKey,
       ageTier: activeAgeTier,
       courseCode: currentCourseCode,
       petName,
@@ -1170,10 +1226,10 @@ export default function PhaserGameClient({
   }, [slotFilter, ownedSet]);
   const actSubtitle =
     storyStage === "act1_intro"
-      ? "第 1 幕 · 月夜花园的护蜜守卫"
+      ? `${ageProfile.chapterCode} · ${ageProfile.chapterSubtitle}`
       : storyStage === "act2_ambush"
-        ? "第 2 幕 · 石桥前的唠叨伏击"
-        : "自由探索 · 星光城堡庭院";
+        ? `${ageProfile.name} · 冲刺终战对决`
+        : `${ageProfile.name} · 自由探索`;
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#14102d] select-none">
@@ -1228,22 +1284,22 @@ export default function PhaserGameClient({
         >
           <div className="mx-auto flex w-56 items-center gap-3 text-[11px] font-bold tracking-[0.35em] text-amber-300/75">
             <span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-300/60" />
-            <span>CHAPTER I</span>
+            <span>{ageProfile.chapterCode}</span>
             <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60" />
           </div>
           <h2 className="font-game-display mt-3 bg-gradient-to-b from-amber-100 to-amber-400 bg-clip-text text-3xl font-black tracking-[0.1em] text-transparent">
-            第一章 · 失窃的星语书页
+            {ageProfile.chapterTitle}
           </h2>
           <p className="mt-2.5 text-xs font-bold tracking-wider text-amber-200">
-            {userName} 与 {petName} 的星语编年史
+            {userName} 与 {petName} · {ageProfile.name}
           </p>
           <p className="mt-1 text-[11px] font-bold tracking-wider text-amber-100/65">{actSubtitle}</p>
           <p className="mt-4 max-w-xs rounded-2xl border border-amber-300/20 bg-white/6 px-4 py-2.5 text-xs leading-relaxed text-amber-50/85">
             {storyStage === "act1_intro"
-              ? "夜风吹散了月亮钟楼的《星语编年史》，护蜜小嗡误把第一页当成宝藏护了起来——去用星光英语化解误会吧！"
+              ? ageProfile.chapterIntro
               : storyStage === "act2_ambush"
-                ? "第一页已回归《星语编年史》，西边石桥却传来絮叨怪的催眠噪音——用对应词弹把第二页夺回来！"
-                : "失窃的星语书页已悉数归位，庭院灯火重明——继续收编伙伴、重温高阶试炼！"}
+                ? `${ageProfile.name}主线持续推进中，点开大地图或迎战终极对手！`
+                : `${ageProfile.name}主线已全数通关，继续收集伙伴、重温高阶交锋！`}
           </p>
           {resolvedEnterMode === "new_chapter" ? (
             <button
@@ -1254,7 +1310,7 @@ export default function PhaserGameClient({
               }}
               className="game-btn-gold mt-7 animate-pulse px-7 py-3 text-sm font-black tracking-wider text-white"
             >
-              ✦ 翻开第一章
+              ✦ 开启主线冒险
             </button>
           ) : (
             <span className="mt-8 text-[10px] tracking-widest text-white/40">轻触屏幕立即进入</span>
@@ -1399,7 +1455,7 @@ export default function PhaserGameClient({
                 ✦ {campaign.clearedCount}/{campaign.totalCount}
               </span>
               <span className="truncate text-[13px] font-extrabold text-[#2C221E]">
-                星语书页已全部归位
+                {ageProfile.name}主线已全数通关
               </span>
               <span className="shrink-0 text-xs font-black text-[#1E7A48]">
                 重温 ▸
@@ -1537,7 +1593,7 @@ export default function PhaserGameClient({
               <span className="whitespace-nowrap text-[10px] font-extrabold">章节</span>
             </button>
             <Link
-              href="/codex"
+              href="/collection"
               className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#5B493F] transition hover:bg-[#F3E9D8] active:scale-95"
             >
               <span className="text-base leading-none">📖</span>
@@ -1620,11 +1676,12 @@ export default function PhaserGameClient({
                   type="button"
                   onClick={() => {
                     setChapterDrawerOpen(false);
-                    activeStageIdRef.current = "ch1_nag_bridge";
-                    setActiveStageId("ch1_nag_bridge");
+                    const bossKey = ageProfile.bossStageKey;
+                    activeStageIdRef.current = bossKey;
+                    setActiveStageId(bossKey);
                     bridgeRef.current?.toPhaser.emit("start-scene", {
                       scene: "nag",
-                      stageId: "ch1_nag_bridge",
+                      stageId: bossKey,
                       ageTier: activeAgeTier,
                       courseCode: currentCourseCode,
                       petName: petNameRef.current,
@@ -2028,6 +2085,204 @@ export default function PhaserGameClient({
         </div>
       )}
 
+      {/* 5.5 玩法甲板③：高龄向逻辑反驳战 HUD */}
+      {screenMode === "playing" && sceneKey === "rebuttal" && rebuttalState && !resultModal && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3">
+            <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#C7D2FE] bg-[#FFFBF2]/95 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
+              <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
+                {Array.from({ length: rebuttalState.maxHearts }).map((_, i) => (
+                  <span key={i} className={i < rebuttalState.hearts ? "" : "opacity-25 grayscale"}>
+                    ❤️
+                  </span>
+                ))}
+                {rebuttalState.shield > 0 && (
+                  <span className="ml-1 text-xs font-black text-[#1E5B94]">
+                    🛡️{rebuttalState.shield}
+                  </span>
+                )}
+                {rebuttalState.combo >= 2 && (
+                  <span className="ml-1 text-xs font-black text-[#C46A10]">
+                    🔥{rebuttalState.combo}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-black">
+                <span
+                  className={`tabular-nums ${
+                    rebuttalTimePct <= 30 ? "animate-pulse text-[#C93B2B]" : "text-[#1E5B94]"
+                  }`}
+                >
+                  ⚖️ 限时 {rebuttalTimePct}%
+                </span>
+                <div className="h-2.5 w-24 overflow-hidden rounded-full bg-[#E2E8F0]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-100 ${
+                      rebuttalTimePct <= 30
+                        ? "bg-gradient-to-r from-[#FB7185] to-[#EF4444]"
+                        : "bg-gradient-to-r from-[#38BDF8] to-[#4F46E5]"
+                    }`}
+                    style={{ width: `${rebuttalTimePct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
+            <div className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {Array.from({ length: rebuttalState.total }).map((_, idx) => (
+                      <span
+                        key={idx}
+                        className={`h-2 rounded-full transition-all ${
+                          idx < rebuttalState.roundIndex ||
+                          (rebuttalVerdict && idx === rebuttalVerdict.roundIndex)
+                            ? "w-2 bg-[#2BB673]"
+                            : idx === rebuttalState.roundIndex
+                              ? "w-4 bg-[#38BDF8]"
+                              : "w-2 bg-[#E5D8C5]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs font-extrabold text-[#1E5B94]">
+                    {rebuttalState.round.tag} ·{" "}
+                    {(rebuttalVerdict ? rebuttalVerdict.roundIndex : rebuttalState.roundIndex) + 1}/
+                    {rebuttalState.total}
+                  </span>
+                </div>
+
+                {!rebuttalVerdict && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => speak(rebuttalState.round.claimEn, "en-US")}
+                      className="rounded-xl bg-[#EAF4FF] px-2.5 py-1 text-xs font-extrabold text-[#1E5B94]"
+                    >
+                      🔊 听论点
+                    </button>
+                    <button
+                      type="button"
+                      disabled={rebuttalState.hintsLeft <= 0}
+                      onClick={() => bridgeRef.current?.toPhaser.emit("use-hint")}
+                      className="rounded-xl bg-[#FFF2D6] px-2.5 py-1 text-xs font-extrabold text-[#B86814] disabled:opacity-40"
+                    >
+                      💡 洞察 ({rebuttalState.hintsLeft})
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {rebuttalVerdict ? (
+                <div className="mt-3 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-sm font-black ${
+                        rebuttalVerdict.wonRound ? "text-[#1E7A48]" : "text-[#C23B2B]"
+                      }`}
+                    >
+                      {rebuttalVerdict.wonRound ? "⚡ 异议成立 · 精准反驳" : "⏱ 限时已到 · 判词解析"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => speak(rebuttalVerdict.counterEn, "en-US")}
+                      className="rounded-xl bg-[#EAF4FF] px-2.5 py-1 text-xs font-extrabold text-[#1E5B94]"
+                    >
+                      🔊 朗读反驳句
+                    </button>
+                  </div>
+                  <div className="rounded-2xl border border-[#BCE5CB] bg-[#F2FBF6] p-3 text-left">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-base font-black text-[#166534]">
+                        {rebuttalVerdict.targetWord}
+                      </span>
+                      <span className="text-xs font-medium text-[#4D7C62]">
+                        {rebuttalVerdict.phonetic}
+                      </span>
+                      <span className="text-xs font-bold text-[#1E7A48]">
+                        {rebuttalVerdict.meaning}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-extrabold text-[#1E293B]">
+                      {rebuttalVerdict.counterEn}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium text-[#5B493F]">
+                      {rebuttalVerdict.counterZh}
+                    </p>
+                  </div>
+                  <p className="rounded-xl bg-[#FFF6E5] px-3 py-2 text-xs font-bold leading-relaxed text-[#7A4E16]">
+                    {rebuttalVerdict.verdictZh}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => bridgeRef.current?.toPhaser.emit("advance-rebuttal")}
+                    className="kid-btn-primary w-full py-3 text-sm font-black"
+                  >
+                    {rebuttalVerdict.roundIndex + 1 >= rebuttalVerdict.total
+                      ? "查看裁决结果 →"
+                      : "下一轮交锋 →"}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="mt-3 rounded-2xl border border-[#E2E8F0] bg-white p-3 text-left">
+                    <p className="text-[14px] font-extrabold leading-relaxed text-[#1E293B]">
+                      {rebuttalState.round.claimEn}
+                    </p>
+                    {showClaimZh ? (
+                      <p className="mt-1.5 border-t border-[#F1E8D8] pt-1.5 text-xs font-medium text-[#64748B]">
+                        {rebuttalState.round.claimZh}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowClaimZh(true)}
+                        className="mt-1 text-[11px] font-bold text-[#64748B] hover:text-[#1E5B94]"
+                      >
+                        查看中文辅助 ▾
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="mt-2 rounded-xl bg-[#FFF6E5] px-3 py-1.5 text-xs font-bold text-[#9A5B13]">
+                    {rebuttalState.flawRevealed
+                      ? `💡 破绽解析：${rebuttalState.round.flawHint}`
+                      : `🎯 战术提示：${rebuttalState.round.flawHint}`}
+                  </p>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
+                    {rebuttalState.round.options.map((word) => {
+                      const eliminated = rebuttalState.eliminatedWords.includes(word);
+                      return (
+                        <button
+                          key={word}
+                          type="button"
+                          disabled={eliminated}
+                          onClick={() =>
+                            bridgeRef.current?.toPhaser.emit("submit-rebuttal", { word })
+                          }
+                          className={
+                            eliminated
+                              ? "rounded-[18px] border-2 border-[#EDE2D0] bg-[#F6EFE4] py-3 text-[16px] font-bold text-[#B8AAA0] line-through"
+                              : "kid-option-btn-sky py-3 text-[16px] font-black tracking-wide"
+                          }
+                        >
+                          {word}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
       {/* 6. 画布内实时换装 & 金币盲盒抽屉（绘本暖卡） */}
       {wardrobeOpen && (
         <div
@@ -2231,7 +2486,11 @@ export default function PhaserGameClient({
                   ))}
                 </div>
                 <h2 className="font-game-display mt-2 text-[22px] font-black text-[#2C221E]">
-                  {resultModal.kind === "bee" ? "太棒了，书页归位！" : "成功击退唠叨怪！"}
+                  {resultModal.kind === "rebuttal"
+                    ? "⚡ 逻辑击破，辩论完胜！"
+                    : resultModal.kind === "nag"
+                      ? `${ageProfile.name} · 终战胜利！`
+                      : ageProfile.victoryHeadline}
                 </h2>
                 {resultModal.coinsEarned > 0 && (
                   <div className="mt-1 inline-flex items-center gap-1 text-sm font-extrabold text-[#C46A10]">
@@ -2243,7 +2502,13 @@ export default function PhaserGameClient({
             ) : (
               <div>
                 <div className="text-3xl leading-none">
-                  {resultModal.kind === "bee" ? "🐝" : "💬"}
+                  {resultModal.kind === "rebuttal"
+                    ? "⚖️"
+                    : resultModal.kind === "bee"
+                      ? activeAgeTier === "fairytale"
+                        ? "🐝"
+                        : "🧭"
+                      : "⚔️"}
                 </div>
                 <h2 className="font-game-display mt-1.5 text-[22px] font-black text-[#2C221E]">
                   {resultModal.hitsCount === 0
@@ -2330,7 +2595,9 @@ export default function PhaserGameClient({
                 );
               })()}
 
-            {resultModal.kind === "bee" && resultModal.cleared && resultStoryLines.length > 0 && (
+            {(resultModal.kind === "bee" || resultModal.kind === "rebuttal") &&
+              resultModal.cleared &&
+              resultStoryLines.length > 0 && (
               <div className="mt-4 border-t border-[#EFE3D0] pt-3">
                 <div className="flex items-center justify-between gap-2">
                   <button
@@ -2338,7 +2605,11 @@ export default function PhaserGameClient({
                     onClick={() => setShowStoryReview((v) => !v)}
                     className="text-xs font-extrabold text-[#1E5B94] hover:underline"
                   >
-                    {showStoryReview ? "收起故事原文 ▴" : "📖 查看本关故事原文 ▾"}
+                    {showStoryReview
+                      ? "收起本关原文 ▴"
+                      : resultModal.kind === "rebuttal"
+                        ? "⚖️ 查看本关反驳金句 ▾"
+                        : "📖 查看本关英文原文 ▾"}
                   </button>
                   <button
                     type="button"
@@ -2347,7 +2618,7 @@ export default function PhaserGameClient({
                     }
                     className="rounded-xl bg-[#EAF6EE] px-3 py-1.5 text-xs font-extrabold text-[#1E7A48]"
                   >
-                    {playingStory ? "⏸ 暂停朗读" : "🔊 听英文故事"}
+                    {playingStory ? "⏸ 暂停朗读" : "🔊 听英文朗读"}
                   </button>
                 </div>
 
@@ -2416,6 +2687,8 @@ export default function PhaserGameClient({
                       setResultModal(null);
                       setBeeState(null);
                       setNagState(null);
+                      setRebuttalState(null);
+                      setRebuttalVerdict(null);
                       setJustInscribed(null);
                       setBeeChargePct(0);
                       setLiveBattleCoins(0);
@@ -2483,6 +2756,8 @@ export default function PhaserGameClient({
                       setResultModal(null);
                       setBeeState(null);
                       setNagState(null);
+                      setRebuttalState(null);
+                      setRebuttalVerdict(null);
                       setJustInscribed(null);
                       setBeeChargePct(0);
                       setLiveBattleCoins(0);

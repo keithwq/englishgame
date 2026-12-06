@@ -1,26 +1,46 @@
-import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { createNewCard, cardToScalar, reviveCard, reviewCard } from "@/lib/fsrs";
+import { createNewCard, cardToScalar } from "@/lib/fsrs";
 import { fail, ok, readJson } from "@/lib/api";
 
-const schema = z.object({
-  data: z.any(),
-});
+type ImportProgressItem = {
+  wordId?: string;
+  reps?: number;
+  wrongCount?: number;
+  isFavorite?: boolean;
+  everWrong?: boolean;
+};
+
+type ImportCustomBookItem = {
+  name?: string;
+  words?: unknown;
+};
+
+type ImportBadgeItem = {
+  code?: string;
+};
+
+type ImportPayload = {
+  progress?: ImportProgressItem[];
+  customBooks?: ImportCustomBookItem[];
+  badges?: ImportBadgeItem[];
+};
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return fail("请先登录", 401);
-  const body = await readJson<z.infer<typeof schema>>(req);
+  const body = await readJson<{ data?: ImportPayload }>(req);
   if (!body) return fail("请求体无效");
 
-  const data = body.data as any;
+  const data = body.data;
   let importedProgress = 0;
   let importedBooks = 0;
 
   // 恢复单词进度（仅合并到当前库已存在的单词）
   if (Array.isArray(data?.progress)) {
-    const wordIds = data.progress.map((p: any) => p.wordId).filter(Boolean);
+    const wordIds = data.progress
+      .map((p) => p.wordId)
+      .filter((id): id is string => typeof id === "string" && id.length > 0);
     const existing = await prisma.word.findMany({ where: { id: { in: wordIds } }, select: { id: true } });
     const existSet = new Set(existing.map((w) => w.id));
     for (const p of data.progress) {
@@ -63,6 +83,7 @@ export async function POST(req: Request) {
   // 恢复徽章
   if (Array.isArray(data?.badges)) {
     for (const b of data.badges) {
+      if (!b.code) continue;
       await prisma.badge.upsert({
         where: { userId_code: { userId: user.id, code: b.code } },
         update: {},

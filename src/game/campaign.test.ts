@@ -7,56 +7,77 @@ import {
   computeCampaignProgress,
   getAgeDifficultyProfile,
   getCampaignStagesForTier,
+  getRebuttalStageRounds,
   getStageBriefing,
   getStageStoryLines,
   getStoryStageBeats,
   resolveAgeTier,
+  toBossWaveBand,
+  toLevelCode,
 } from "./campaign";
+import { ALL_COURSE_CODES } from "./placement";
 
 test("分龄自动映射与手动覆盖生效且难度参数梯度合理", () => {
   assert.equal(resolveAgeTier("primary", "auto"), "fairytale");
   assert.equal(resolveAgeTier("ket", "auto"), "campus");
   assert.equal(resolveAgeTier("middle", "auto"), "campus");
   assert.equal(resolveAgeTier("high", "auto"), "youth");
+  assert.equal(resolveAgeTier("ielts", "auto"), "global");
   assert.equal(resolveAgeTier("ket", "fairytale"), "fairytale");
   assert.equal(resolveAgeTier("ket", "youth"), "youth");
+  assert.equal(resolveAgeTier("ket", "global"), "global");
 
   const ft = getAgeDifficultyProfile("fairytale");
   const cp = getAgeDifficultyProfile("campus");
   const yt = getAgeDifficultyProfile("youth");
+  const gl = getAgeDifficultyProfile("global");
   assert.ok(ft.chargeSpeedMult < cp.chargeSpeedMult);
   assert.ok(cp.chargeSpeedMult < yt.chargeSpeedMult);
+  assert.ok(yt.chargeSpeedMult < gl.chargeSpeedMult);
   assert.ok(ft.castBeatCount > cp.castBeatCount);
   assert.ok(cp.castBeatCount > yt.castBeatCount);
   assert.ok(ft.nagSpeedMult < cp.nagSpeedMult);
   assert.ok(cp.nagSpeedMult < yt.nagSpeedMult);
+  assert.ok(yt.nagSpeedMult < gl.nagSpeedMult);
 });
 
-test("不同分龄既有共同主线也有各自专属关卡", () => {
+test("4 档分龄各自拥有完全独立的主线关卡，初高中及成人绝不混入找书页关卡", () => {
   const ftKeys = getCampaignStagesForTier("fairytale").map((s) => s.key);
   const cpKeys = getCampaignStagesForTier("campus").map((s) => s.key);
   const ytKeys = getCampaignStagesForTier("youth").map((s) => s.key);
+  const glKeys = getCampaignStagesForTier("global").map((s) => s.key);
 
   assert.deepEqual(ftKeys, ["ch1_bee_meadow", "ch1_ft_firefly", "ch1_nag_bridge"]);
-  assert.deepEqual(cpKeys, ["ch1_bee_meadow", "ch1_cp_clocktower", "ch1_nag_bridge", "ch2_cp_riddle"]);
-  assert.deepEqual(ytKeys, ["ch1_bee_meadow", "ch1_yt_cipher", "ch1_nag_bridge", "ch2_yt_tribunal"]);
+  assert.deepEqual(cpKeys, ["ch1_cp_clocktower", "ch1_cp_hallway", "ch2_cp_riddle", "ch2_cp_proctor"]);
+  assert.deepEqual(ytKeys, ["ch1_yt_crime_scene", "ch1_yt_cipher", "ch2_yt_rebuttal", "ch2_yt_tribunal"]);
+  assert.deepEqual(glKeys, ["ch1_gl_airport", "ch1_gl_seminar", "ch2_gl_negotiation", "ch2_gl_summit"]);
 
-  assert.ok(!cpKeys.includes("ch1_ft_firefly"));
-  assert.ok(!ftKeys.includes("ch2_yt_tribunal"));
+  const allSets = [ftKeys, cpKeys, ytKeys, glKeys];
+  const combined = allSets.flat();
+  assert.equal(new Set(combined).size, combined.length, "4 条主线关卡应完全互不重叠");
+
+  for (const tier of ["campus", "youth", "global"] as const) {
+    for (const st of getCampaignStagesForTier(tier)) {
+      const joined = `${st.title} ${st.subtitle} ${st.enemyName} ${st.learningGoal}`;
+      assert.ok(!joined.includes("书页"), `${tier}/${st.key} 不应出现书页设定`);
+      assert.ok(!joined.includes("护蜜小嗡"), `${tier}/${st.key} 不应出现护蜜小嗡`);
+      assert.ok(!joined.includes("絮叨怪"), `${tier}/${st.key} 不应出现絮叨怪`);
+    }
+  }
 });
 
 test("单一主线顺序解锁且进度严格一致", () => {
   const s0 = computeCampaignProgress("campus", {});
   assert.equal(s0.clearedCount, 0);
   assert.equal(s0.totalCount, 4);
-  assert.equal(s0.currentStage?.key, "ch1_bee_meadow");
+  assert.equal(s0.currentStage?.key, "ch1_cp_clocktower");
   assert.equal(s0.stages[0].unlocked, true);
   assert.equal(s0.stages[1].unlocked, false);
   assert.equal(s0.stages[2].unlocked, false);
 
-  const s1 = computeCampaignProgress("campus", { ch1_bee_meadow: 3 });
+  const s1 = computeCampaignProgress("campus", { ch1_cp_clocktower: 3 });
   assert.equal(s1.clearedCount, 1);
-  assert.equal(s1.currentStage?.key, "ch1_cp_clocktower");
+  assert.equal(s1.currentStage?.key, "ch1_cp_hallway");
   assert.equal(s1.stages[1].unlocked, true);
   assert.equal(s1.stages[2].unlocked, false);
 
@@ -99,11 +120,13 @@ test("BOSS 战波次支持 FSRS 薄弱词优先注入、分龄变速与 BOSS 图
   const tribunal = buildBossStageWaves("ch2_yt_tribunal", "high", "youth");
   assert.equal(tribunal.length, 6);
   assert.ok(CAMPAIGN_BOSSES.boss_nag);
+  assert.ok(CAMPAIGN_BOSSES.boss_proctor);
   assert.ok(CAMPAIGN_BOSSES.boss_tribunal);
+  assert.ok(CAMPAIGN_BOSSES.boss_summit);
 });
 
-test("所有 7 个战役关卡均有完备的大地图情报（学习目标、难点、单词与语法数量）", () => {
-  assert.equal(CAMPAIGN_STAGES.length, 7);
+test("所有 15 个战役关卡均有完备的大地图情报（学习目标、难点、单词与语法数量）", () => {
+  assert.equal(CAMPAIGN_STAGES.length, 15);
   for (const st of CAMPAIGN_STAGES) {
     const tier = st.ageTiers[0];
     const brief = getStageBriefing(st.key, "ket", tier);
@@ -117,7 +140,7 @@ test("所有 7 个战役关卡均有完备的大地图情报（学习目标、�
   }
 });
 
-test("所有剧情关题干与 BOSS 波次均包含中英双语对白及无剧透英文旁白", () => {
+test("所有剧情关、反驳战与 BOSS 波次均包含双语对白且无剧透", () => {
   const levels = ["primary", "ket", "middle", "high"] as const;
   for (const st of CAMPAIGN_STAGES) {
     assert.ok(st.enemySpeaker === "bee" || st.enemySpeaker === "nag");
@@ -152,6 +175,22 @@ test("所有剧情关题干与 BOSS 波次均包含中英双语对白及无剧�
           );
         }
       }
+    } else if (st.kind === "rebuttal") {
+      const rounds = getRebuttalStageRounds(st.key, "high", st.ageTiers[0], "小语");
+      assert.equal(rounds.length, 5, `${st.key} 应有 5 轮逻辑反驳`);
+      for (const r of rounds) {
+        assert.equal(r.options.length, 4);
+        assert.equal(new Set(r.options).size, 4);
+        assert.ok(r.options.includes(r.targetWord));
+        assert.ok(r.claimEn.length > 0 && r.claimZh.length > 0);
+        assert.ok(r.counterEn.toLowerCase().includes(r.targetWord.toLowerCase()));
+        assert.ok(r.verdictZh.length > 0 && r.flawHint.length > 0);
+        const escaped = r.targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`\\b${escaped}\\b`, "i");
+        assert.equal(re.test(r.claimEn), false, `${st.key}/${r.id} claimEn 不应剧透 ${r.targetWord}`);
+        assert.equal(re.test(r.opponentBubbleEn), false, `${st.key}/${r.id} opponentBubbleEn 不应剧透 ${r.targetWord}`);
+        assert.equal(re.test(r.flawHint), false, `${st.key}/${r.id} flawHint 不应剧透 ${r.targetWord}`);
+      }
     } else {
       for (const lvl of levels) {
         const waves = buildBossStageWaves(st.key, lvl, "campus");
@@ -168,4 +207,47 @@ test("所有剧情关题干与 BOSS 波次均包含中英双语对白及无剧�
       }
     }
   }
+});
+
+test("全部 11 门课程均正确映射词阶、分龄档位与 BOSS 波次难度", () => {
+  const expected: Record<
+    string,
+    { level: "primary" | "ket" | "middle" | "high"; ageTier: "fairytale" | "campus" | "youth" | "global"; bossBand: "basic" | "advanced" }
+  > = {
+    toddler: { level: "primary", ageTier: "fairytale", bossBand: "basic" },
+    primary: { level: "primary", ageTier: "fairytale", bossBand: "basic" },
+    oxford: { level: "primary", ageTier: "fairytale", bossBand: "basic" },
+    transition: { level: "ket", ageTier: "campus", bossBand: "basic" },
+    ket: { level: "ket", ageTier: "campus", bossBand: "basic" },
+    nce: { level: "ket", ageTier: "campus", bossBand: "basic" },
+    middle: { level: "middle", ageTier: "campus", bossBand: "advanced" },
+    pet: { level: "middle", ageTier: "campus", bossBand: "advanced" },
+    high: { level: "high", ageTier: "youth", bossBand: "advanced" },
+    fce: { level: "high", ageTier: "youth", bossBand: "advanced" },
+    ielts: { level: "high", ageTier: "global", bossBand: "advanced" },
+  };
+
+  for (const code of ALL_COURSE_CODES) {
+    const exp = expected[code];
+    assert.equal(toLevelCode(code), exp.level, `${code} level`);
+    assert.equal(resolveAgeTier(code, "auto"), exp.ageTier, `${code} ageTier`);
+    assert.equal(toBossWaveBand(code), exp.bossBand, `${code} bossBand`);
+
+    const beats = getStoryStageBeats("ch1_bee_meadow", code, exp.ageTier, "阿狸");
+    assert.equal(beats.length, 5, `${code} story beats`);
+    const waves = buildBossStageWaves("ch1_nag_bridge", code, exp.ageTier);
+    assert.equal(waves.length, 6, `${code} boss waves`);
+    const brief = getStageBriefing("ch1_nag_bridge", code, exp.ageTier);
+    assert.equal(brief.wordCount, 6);
+  }
+
+  const middleWords = buildBossStageWaves("ch1_nag_bridge", "middle", "campus").map((w) => w.correctWord);
+  const petWords = buildBossStageWaves("ch1_nag_bridge", "pet", "campus").map((w) => w.correctWord);
+  assert.deepEqual(petWords, middleWords);
+
+  const highWords = buildBossStageWaves("ch1_nag_bridge", "high", "youth").map((w) => w.correctWord);
+  const fceWords = buildBossStageWaves("ch1_nag_bridge", "fce", "youth").map((w) => w.correctWord);
+  const ieltsWords = buildBossStageWaves("ch1_nag_bridge", "ielts", "youth").map((w) => w.correctWord);
+  assert.deepEqual(fceWords, highWords);
+  assert.deepEqual(ieltsWords, highWords);
 });

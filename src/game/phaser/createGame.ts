@@ -1,12 +1,13 @@
 import type { AnimLevel, VoiceLanguage } from "@/lib/gameSettings";
 import * as Phaser from "phaser";
-import type { AgeTier } from "../campaign";
+import { AGE_TIER_META, type AgeTier } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
 import type { StoryStage, WeakWordSeed } from "../phaserData";
 import type { ActiveSceneKey, GameBridge } from "./eventBus";
 import { WorldMapScene } from "./WorldMapScene";
 import { BeeEncounterScene } from "./BeeEncounterScene";
 import { NagBubbleScene } from "./NagBubbleScene";
+import { RebuttalDuelScene } from "./RebuttalDuelScene";
 
 export function createPhaserGame(params: {
   parent: HTMLElement;
@@ -31,10 +32,14 @@ export function createPhaserGame(params: {
 }): Phaser.Game {
   const scenes =
     params.initialScene === "nag"
-      ? [NagBubbleScene, WorldMapScene, BeeEncounterScene]
-      : params.initialScene === "bee"
-        ? [BeeEncounterScene, WorldMapScene, NagBubbleScene]
-        : [WorldMapScene, BeeEncounterScene, NagBubbleScene];
+      ? [NagBubbleScene, WorldMapScene, BeeEncounterScene, RebuttalDuelScene]
+      : params.initialScene === "rebuttal"
+        ? [RebuttalDuelScene, WorldMapScene, BeeEncounterScene, NagBubbleScene]
+        : params.initialScene === "bee"
+          ? [BeeEncounterScene, WorldMapScene, NagBubbleScene, RebuttalDuelScene]
+          : [WorldMapScene, BeeEncounterScene, NagBubbleScene, RebuttalDuelScene];
+
+  const tierMeta = AGE_TIER_META[params.ageTier];
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -74,10 +79,11 @@ export function createPhaserGame(params: {
   game.registry.set("weakWords", params.weakWords ?? []);
   game.registry.set(
     "stageId",
-    params.initialStageId ?? (params.initialScene === "nag" ? "ch1_nag_bridge" : "ch1_bee_meadow"),
+    params.initialStageId ??
+      (params.initialScene === "nag" ? tierMeta.bossStageKey : tierMeta.firstStageKey),
   );
-  game.registry.set("currentStageKey", params.currentStageKey ?? "ch1_bee_meadow");
-  game.registry.set("currentStageTitle", params.currentStageTitle ?? "林间初遇护蜜小嗡");
+  game.registry.set("currentStageKey", params.currentStageKey ?? tierMeta.firstStageKey);
+  game.registry.set("currentStageTitle", params.currentStageTitle ?? tierMeta.chapterTitle);
   game.registry.set("currentAnchor", params.currentAnchor ?? "bee");
   game.registry.set("clearedCount", params.clearedCount ?? 0);
   game.registry.set("totalCount", params.totalCount ?? 4);

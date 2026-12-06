@@ -5,6 +5,7 @@ import { BADGE_DEFS, ensureActiveCourse, ensurePet } from "@/lib/gamification";
 import { parseEquippedCosmetics, petSpeciesDef } from "@/game/content/cosmetics";
 import { adventureMetaFor } from "@/game/placement";
 import {
+  AGE_TIER_META,
   computeCampaignProgress,
   resolveAgeTier,
   type AgeModePref,
@@ -112,9 +113,9 @@ export default async function ProfilePage() {
 
         <div className="mt-3">
           <div className="flex justify-between text-xs font-bold text-[#7A685E]">
-            <span className="font-black text-[#2C221E]">第一章 · 失窃的星语书页</span>
+            <span className="font-black text-[#2C221E]">{AGE_TIER_META[ageTier].chapterTitle}</span>
             <span>
-              {campaign.currentStage ? campaign.currentStage.title : "第一章已完结"}
+              {campaign.currentStage ? campaign.currentStage.title : "本线主线已通关"}
             </span>
           </div>
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#EFE4D2]">

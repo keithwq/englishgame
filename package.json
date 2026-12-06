@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "tsx --test src/game/scheduler.test.ts src/game/content/cosmetics.test.ts src/game/placement.test.ts src/game/campaign.test.ts src/game/phaserData.test.ts src/lib/memory-sync.test.ts src/lib/speechMatch.test.ts src/lib/petName.test.ts",
     "db:seed": "tsx prisma/seed.ts",
+    "db:sync": "tsx prisma/sync-courses.ts",
     "db:push": "prisma db push --accept-data-loss",
     "db:generate": "prisma generate"
   },

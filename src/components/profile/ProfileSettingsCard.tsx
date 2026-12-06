@@ -8,10 +8,11 @@ import CourseSwitcherModal, { type SwitchableCourse } from "@/components/game/Co
 import { CrownIcon, SparkleIcon } from "@/components/game/GameIcons";
 
 const AGE_MODES: { key: AgeModePref; label: string; desc: string }[] = [
-  { key: "auto", label: "自动匹配", desc: "小学→启蒙童话 · KET/初中→少年吐槽 · 高中→青春进阶" },
-  { key: "fairytale", label: "启蒙童话", desc: "温和节奏 + 萤火糖果桥专属关，专注双语听读" },
-  { key: "campus", label: "少年吐槽", desc: "标准节奏 + 午夜钟楼与谜语回廊专属关" },
-  { key: "youth", label: "青春进阶", desc: "高难拼词节奏 + 暗码推演与礼堂裁决专属关" },
+  { key: "auto", label: "自动匹配", desc: "按课程自动匹配：童话 / 校园 / 推理 / 环球实战" },
+  { key: "fairytale", label: "启蒙童话", desc: "温和节奏 + 萤火糖果桥与失窃书页，专注双语听读" },
+  { key: "campus", label: "初中校园", desc: "标准节奏 + 早八钟楼、宵禁潜行与毒舌监考官" },
+  { key: "youth", label: "高中推理", desc: "高阶节奏 + 现场勘查、暗码推演与控辩反驳战" },
+  { key: "global", label: "环球实战", desc: "雅思实战 + 国际机场、开题答辩与跨国谈判桌" },
 ];
 
 export default function ProfileSettingsCard({
