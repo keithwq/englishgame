@@ -1,6 +1,6 @@
 import { PRIMARY_WORDS, PRIMARY_GRAMMAR } from "./seed-primary";
 import { MIDDLE_WORDS, MIDDLE_GRAMMAR } from "./seed-middle";
-import { HIGH_WORDS, HIGH_GRAMMAR } from "./seed-high";
+import { HIGH_GRAMMAR } from "./seed-high";
 import { TODDLER_WORDS, TODDLER_GRAMMAR } from "./seed-toddler";
 import { TRANSITION_WORDS, TRANSITION_GRAMMAR } from "./seed-transition";
 import { OXFORD_WORDS, OXFORD_GRAMMAR } from "./seed-oxford";
@@ -13,10 +13,10 @@ import { IELTS_WORDS, IELTS_GRAMMAR } from "./seed-ielts";
 export type SeedWord = {
   text: string;
   meaning: string;
-  phonetic: string;
-  example: string;
-  exampleMeaning: string;
-  frequency: number;
+  phonetic?: string;
+  example?: string;
+  exampleMeaning?: string;
+  frequency?: number;
 };
 
 export type SeedGrammar = {
@@ -33,7 +33,9 @@ export type SeedCourse = {
   description: string;
   icon: string;
   sortOrder: number;
-  words: SeedWord[];
+  /** 词数据源：优先读 wordFile（JSON），否则走 words 硬编码数组 */
+  wordFile?: string;
+  words?: SeedWord[];
   grammar: SeedGrammar[];
 };
 
@@ -82,10 +84,10 @@ export const SEED_COURSES: SeedCourse[] = [
     language: "en",
     code: "high",
     title: "高中英语（高考）",
-    description: "高考高频核心词 800 词（动词 400 + 名词/形容词 400），覆盖虚拟语气、定语从句、倒装句、强调句与非谓语动词等重难点语法。",
+    description: "高考考纲核心词 ~3500 词（高频动词/名词/形容词全覆盖），覆盖虚拟语气、定语从句、倒装句、强调句与非谓语动词等重难点语法。",
     icon: "📕",
     sortOrder: 4,
-    words: HIGH_WORDS,
+    wordFile: "data/words/high.json",
     grammar: HIGH_GRAMMAR
   },
   {

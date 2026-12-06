@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
+import type { SeedWord } from "./seed-data";
 import { SEED_COURSES } from "./seed-data";
 
 const KET_TOPICS: { name: string; count: number }[] = [
@@ -50,17 +52,44 @@ async function main() {
       },
     });
 
+    // 解析词数据源：优先 wordFile（JSON），否则走 words 硬编码数组
+    let sourceWords: (Required<Pick<SeedWord, "text" | "meaning">> & SeedWord & { phonetic: string | null; example: string | null; exampleMeaning: string | null; frequency: number })[];
+    if (c.wordFile) {
+      const absPath = resolve(process.cwd(), c.wordFile);
+      const raw = readFileSync(absPath, "utf-8");
+      const parsed = JSON.parse(raw) as SeedWord[];
+      sourceWords = parsed.map((w, i) => ({
+        text: w.text,
+        meaning: w.meaning,
+        phonetic: w.phonetic ?? null,
+        example: w.example ?? null,
+        exampleMeaning: w.exampleMeaning ?? null,
+        frequency: w.frequency ?? i + 1,
+      }));
+      console.log(`  📂 从 ${c.wordFile} 加载 ${sourceWords.length} 词`);
+    } else {
+      const arr = c.words ?? [];
+      sourceWords = arr.map((w, i) => ({
+        text: w.text,
+        meaning: w.meaning,
+        phonetic: w.phonetic ?? null,
+        example: w.example ?? null,
+        exampleMeaning: w.exampleMeaning ?? null,
+        frequency: w.frequency ?? i + 1,
+      }));
+    }
+
     if (c.code === "ket") {
       const topicTotal = KET_TOPICS.reduce((n, t) => n + t.count, 0);
-      if (c.words.length !== topicTotal) {
-        throw new Error(`KET 词库与话题词数不一致: ${c.words.length} != ${topicTotal}`);
+      if (sourceWords.length !== topicTotal) {
+        throw new Error(`KET 词库与话题词数不一致: ${sourceWords.length} != ${topicTotal}`);
       }
     }
 
     const words = [];
     let topicCursor = 0;
     let topicLeft = KET_TOPICS[0]?.count ?? 0;
-    for (const w of c.words) {
+    for (const w of sourceWords) {
       let topic: string | null = null;
       if (c.code === "ket" && KET_TOPICS.length > 0) {
         while (topicLeft === 0 && topicCursor < KET_TOPICS.length - 1) {
