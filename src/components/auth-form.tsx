@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { withBasePath } from "@/lib/basePath";
 
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         setError(json.error || "操作失败，请重试");
         return;
       }
-      router.push(isRegister ? "/onboarding" : "/camp");
+      router.push(isRegister ? "/onboarding" : "/play");
       router.refresh();
     } catch {
       setError("网络错误，请检查连接");
@@ -40,21 +41,27 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="animate-pop rounded-3xl bg-white p-6 shadow-xl shadow-black/5 ring-1 ring-black/5">
+    <div className="kid-card animate-pop rounded-[28px] p-6">
       <div className="text-center">
-        <div className="text-5xl">{isRegister ? "🎉" : "👋"}</div>
-        <h1 className="mt-2 text-2xl font-extrabold text-ink">
-          {isRegister ? "创建账号" : "欢迎回来"}
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#F0DFC4] bg-[#FFF5DF] p-1.5">
+          <img
+            src={withBasePath("/game-art/v9/pet-fox.png")}
+            alt="语灵"
+            className="h-full w-full object-contain"
+          />
+        </div>
+        <h1 className="font-game-display mt-3 text-2xl font-black text-[#2C221E]">
+          {isRegister ? "保存你的冒险存档" : "回到星光庭院"}
         </h1>
-        <p className="text-sm text-ink-soft">
-          {isRegister ? "开启你的语言闯关之旅" : "登录继续学习"}
+        <p className="mt-1 text-xs font-bold text-[#7A685E]">
+          {isRegister ? "保存语灵伙伴、装扮和故事书页" : "读取你的语灵冒险进度"}
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-3">
+      <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-3">
         {isRegister && (
           <Field
-            label="昵称"
+            label="冒险者昵称"
             value={name}
             onChange={setName}
             placeholder="给自己起个名字"
@@ -79,7 +86,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         />
 
         {error && (
-          <div className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">
+          <div className="rounded-xl bg-[#FEECE9] px-3 py-2 text-xs font-bold text-[#C23B2B]">
             {error}
           </div>
         )}
@@ -87,21 +94,26 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 rounded-2xl bg-brand-500 py-3.5 text-lg font-bold text-white shadow-lg shadow-brand-500/30 transition active:scale-95 disabled:opacity-60"
+          className="kid-btn-primary mt-2 py-3.5 text-base font-black disabled:opacity-60"
         >
-          {loading ? "请稍候…" : isRegister ? "注册并开始" : "登录"}
+          {loading ? "请稍候…" : isRegister ? "保存并进入 →" : "进入庭院 →"}
         </button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-ink-soft">
-        {isRegister ? "已有账号？" : "还没有账号？"}
-        <Link
-          href={isRegister ? "/login" : "/register"}
-          className="ml-1 font-bold text-brand-600"
-        >
-          {isRegister ? "去登录" : "去注册"}
+      <div className="mt-4 flex items-center justify-between text-xs font-bold text-[#7A685E]">
+        <Link href="/" className="hover:text-[#2C221E]">
+          ← 返回封面
         </Link>
-      </p>
+        <div>
+          {isRegister ? "已有账号？" : "还没有账号？"}
+          <Link
+            href={isRegister ? "/login" : "/register"}
+            className="ml-1 font-black text-[#B86814] hover:underline"
+          >
+            {isRegister ? "去登录" : "去注册"}
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
@@ -123,14 +135,14 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-semibold text-ink">{label}</span>
+      <span className="mb-1 block text-xs font-extrabold text-[#5B493F]">{label}</span>
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         autoComplete={autoComplete}
-        className="w-full rounded-xl border border-black/10 bg-cream/50 px-4 py-3 text-ink outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-200"
+        className="w-full rounded-xl border-2 border-[#E2D2B8] bg-white px-4 py-3 text-sm font-bold text-[#2C221E] placeholder:text-[#B5A598] outline-none transition focus:border-[#F3B352]"
       />
     </label>
   );

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="rdBody" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0%" stop-color="#f5d0fe" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="100" cy="64" rx="46" ry="12" fill="#581c87" stroke="#e9d5ff" stroke-width="3" />
+  <path d="M74 62 L100 22 L126 62 Z" fill="#6b21a8" stroke="#e9d5ff" stroke-width="3" stroke-linejoin="round" />
+  <path d="M78 58 Q100 63 122 58" fill="none" stroke="#fbbf24" stroke-width="3" />
+  <ellipse cx="100" cy="122" rx="44" ry="44" fill="url(#rdBody)" stroke="#581c87" stroke-width="4" />
+  <circle cx="85" cy="114" r="6" fill="#1e1b4b" />
+  <circle cx="115" cy="114" r="6" fill="#1e1b4b" />
+  <circle cx="83" cy="112" r="2.2" fill="#ffffff" />
+  <circle cx="113" cy="112" r="2.2" fill="#ffffff" />
+  <ellipse cx="75" cy="124" rx="6" ry="3.5" fill="#fb7185" opacity="0.6" />
+  <ellipse cx="125" cy="124" rx="6" ry="3.5" fill="#fb7185" opacity="0.6" />
+  <path d="M93 128 Q100 135 107 128" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round" />
+  <g transform="translate(150 118) rotate(-25)">
+    <circle cx="0" cy="-14" r="10" fill="none" stroke="#fbbf24" stroke-width="4.5" />
+    <line x1="0" y1="-4" x2="0" y2="24" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" />
+    <line x1="0" y1="14" x2="8" y2="14" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+    <line x1="0" y1="22" x2="7" y2="22" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+  </g>
+</svg>

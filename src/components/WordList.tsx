@@ -20,18 +20,26 @@ export default function WordList({
   courseId?: string;
 }) {
   const [words, setWords] = useState<W[]>([]);
-  const [loading, setLoading] = useState(true);
+  const requestKey = `${filter}:${courseId ?? ""}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
     fetch(`/api/words?filter=${filter}${courseId ? `&courseId=${courseId}` : ""}`)
       .then((r) => r.json())
       .then((j) => {
+        if (!active) return;
         setWords(j.data?.words ?? []);
-        setLoading(false);
+        setLoadedKey(requestKey);
       })
-      .catch(() => setLoading(false));
-  }, [filter, courseId]);
+      .catch(() => {
+        if (active) setLoadedKey(requestKey);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filter, courseId, requestKey]);
 
   async function toggleFav(id: string, current?: boolean) {
     await fetch(`/api/words/${id}/favorite`, { method: "POST" });
@@ -53,30 +61,34 @@ export default function WordList({
     );
   }
 
-  if (loading) return <div className="py-10 text-center text-ink-soft">加载中…</div>;
+  if (loading) return <div className="py-10 text-center text-xs font-bold text-[#7A685E]">加载中…</div>;
   if (words.length === 0)
     return (
-      <div className="py-12 text-center text-ink-soft">
+      <div className="py-10 text-center text-[#7A685E]">
         <div className="text-4xl">📭</div>
-        <p className="mt-2">
-          {filter === "favorite" ? "还没有收藏的单词" : filter === "wrong" ? "还没有错题，继续保持！" : "暂无单词"}
+        <p className="mt-2 text-xs font-bold">
+          {filter === "favorite" ? "还没有收藏的单词" : filter === "wrong" ? "太棒了，没有待收服的词！" : "暂无单词"}
         </p>
       </div>
     );
 
   return (
-    <ul className="divide-y divide-black/5 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+    <ul className="divide-y divide-[#EFE3D0] overflow-hidden rounded-2xl border border-[#EADAC0] bg-white">
       {words.map((w) => (
         <li key={w.id} className="flex items-start gap-3 p-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-ink">{w.text}</span>
-              {w.phonetic && <span className="text-xs text-ink-soft">/{w.phonetic}/</span>}
+              <span className="font-black text-[#2C221E]">{w.text}</span>
+              {w.phonetic && <span className="text-xs font-medium text-[#8B766A]">{w.phonetic}</span>}
               <button onClick={() => speak(w.text)} className="text-base" aria-label="朗读">🔊</button>
-              {w.progress?.everWrong && <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-600">错题</span>}
+              {w.progress?.everWrong && (
+                <span className="rounded-lg bg-[#FEECE9] px-1.5 py-0.5 text-[10px] font-extrabold text-[#C23B2B]">
+                  待收服
+                </span>
+              )}
             </div>
-            <div className="text-sm text-ink-soft">{w.meaning}</div>
-            {w.example && <div className="mt-0.5 text-xs text-ink-soft/70">例：{w.example}</div>}
+            <div className="text-xs font-bold text-[#5B493F]">{w.meaning}</div>
+            {w.example && <div className="mt-0.5 text-xs text-[#8B766A]">例：{w.example}</div>}
           </div>
           <button
             onClick={() => toggleFav(w.id, w.progress?.isFavorite)}

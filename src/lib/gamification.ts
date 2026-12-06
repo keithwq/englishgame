@@ -7,6 +7,7 @@ import {
   parseEquippedCosmetics,
   parseUnlockedSpecies,
 } from "@/game/content/cosmetics";
+import { defaultEnglishPetName } from "./petName";
 
 export { petExpForLevel };
 
@@ -85,14 +86,14 @@ type BadgeStats = {
 };
 
 export const BADGE_DEFS = [
-  { code: "first_steps", name: "初出茅庐", desc: "完成第一次学习", icon: "🌱", check: (s: BadgeStats) => s.totalReviews >= 1 },
-  { code: "streak_3", name: "坚持三日", desc: "连续学习 3 天", icon: "🔥", check: (s: BadgeStats) => s.streak >= 3 },
-  { code: "streak_7", name: "一周达人", desc: "连续学习 7 天", icon: "📅", check: (s: BadgeStats) => s.streak >= 7 },
-  { code: "words_50", name: "词汇新星", desc: "累计学习 50 个单词", icon: "⭐", check: (s: BadgeStats) => s.learnedWords >= 50 },
-  { code: "words_100", name: "词汇能手", desc: "累计学习 100 个单词", icon: "🌟", check: (s: BadgeStats) => s.learnedWords >= 100 },
-  { code: "perfect_10", name: "满分小将", desc: "单轮 10 题全部答对", icon: "💯", check: (s: BadgeStats) => s.perfectRounds >= 1 },
-  { code: "level_5", name: "进阶学者", desc: "达到 5 级", icon: "🎖️", check: (s: BadgeStats) => s.level >= 5 },
-  { code: "level_10", name: "语言大师", desc: "达到 10 级", icon: "🏆", check: (s: BadgeStats) => s.level >= 10 },
+  { code: "first_steps", name: "初出茅庐", desc: "首次将星语词印刻入篇章", icon: "🌱", check: (s: BadgeStats) => s.totalReviews >= 1 },
+  { code: "streak_3", name: "坚持三日", desc: "连续 3 天翻开星语编年史", icon: "🔥", check: (s: BadgeStats) => s.streak >= 3 },
+  { code: "streak_7", name: "一周达人", desc: "连续 7 天守护星语花园", icon: "📅", check: (s: BadgeStats) => s.streak >= 7 },
+  { code: "words_50", name: "词汇新星", desc: "在旅程中铭刻 50 个星语词印", icon: "⭐", check: (s: BadgeStats) => s.learnedWords >= 50 },
+  { code: "words_100", name: "词汇能手", desc: "在旅程中铭刻 100 个星语词印", icon: "🌟", check: (s: BadgeStats) => s.learnedWords >= 100 },
+  { code: "perfect_10", name: "满分小将", desc: "单次对峙达成全命中连击", icon: "💯", check: (s: BadgeStats) => s.perfectRounds >= 1 },
+  { code: "level_5", name: "进阶学者", desc: "星语旅人晋升至 Lv.5", icon: "🎖️", check: (s: BadgeStats) => s.level >= 5 },
+  { code: "level_10", name: "语言大师", desc: "星语旅人晋升至 Lv.10", icon: "🏆", check: (s: BadgeStats) => s.level >= 10 },
 ] as const;
 
 export async function evaluateBadges(userId: string) {
@@ -148,7 +149,7 @@ export async function ensurePet(userId: string, species = "fox") {
       data: {
         userId,
         species,
-        name: "小语",
+        name: defaultEnglishPetName(species),
         mood: 80,
         level: 1,
         exp: 0,

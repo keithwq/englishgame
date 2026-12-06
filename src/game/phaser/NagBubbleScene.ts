@@ -1,9 +1,23 @@
+import type { VoiceLanguage } from "@/lib/gameSettings";
 import * as Phaser from "phaser";
+import {
+  buildBossStageWaves,
+  CAMPAIGN_STAGES,
+  findCampaignStage,
+  type AgeTier,
+  type EnemyReactionLine,
+} from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import { getNagWaves, type NagWave } from "../phaserData";
+import type { NagWave, WeakWordSeed } from "../phaserData";
 import type { GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
-import { ensureGameTextures, getDpr, spawnComicBubble } from "./textures";
+import {
+  ensureGameTextures,
+  getDpr,
+  getGameFontFamily,
+  preloadPetAndSpiritTextures,
+  spawnComicBubble,
+} from "./textures";
 
 type ActiveBubble = {
   container: Phaser.GameObjects.Container;
@@ -20,21 +34,42 @@ export class NagBubbleScene extends Phaser.Scene {
   private petZone?: Phaser.GameObjects.Zone;
 
   private waves: NagWave[] = [];
+  private stageId = "ch1_nag_bridge";
   private waveIdx = 0;
   private hearts = 3;
   private readonly maxHearts = 3;
   private hits = 0;
   private wrongWords: { word: string; meaning: string }[] = [];
+  private wordResults: {
+    word: string;
+    meaning: string;
+    phonetic?: string;
+    correct: boolean;
+    elapsedMs?: number;
+  }[] = [];
+  private waveStartedAt = 0;
+  private waveHadMistake = false;
   private activeBubble: ActiveBubble | null = null;
   private finished = false;
+  private paused = false;
   private unsubList: (() => void)[] = [];
   private swayTime = 0;
   private baseCenterX = 0;
   private baseCenterY = 0;
   private animLevel: "full" | "reduced" = "full";
+  private voiceLang: VoiceLanguage = "zh";
+  private enemyHitLines: EnemyReactionLine[] = [];
+  private enemyVictoryLine: EnemyReactionLine = {
+    zh: "呜呜，书页还你，我先撤啦！",
+    en: "Fine, take the page back, I'm out!",
+  };
 
   constructor() {
     super("NagBubbleScene");
+  }
+
+  preload() {
+    preloadPetAndSpiritTextures(this);
   }
 
   create() {
@@ -42,16 +77,30 @@ export class NagBubbleScene extends Phaser.Scene {
     const bridge = this.registry.get("bridge") as GameBridge;
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
     const courseCode = (this.registry.get("courseCode") as string) ?? "ket";
+    const ageTier = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
+    const stageId = (this.registry.get("stageId") as string | undefined) ?? "ch1_nag_bridge";
+    const petSpecies = (this.registry.get("petSpecies") as string) ?? "fox";
+    const weakWords = (this.registry.get("weakWords") as WeakWordSeed[] | undefined) ?? [];
 
-    this.waves = getNagWaves(courseCode);
+    const resolvedStage = findCampaignStage(stageId) ?? CAMPAIGN_STAGES[4];
+    this.stageId = stageId;
+    this.enemyHitLines = resolvedStage.enemyHitLines;
+    this.enemyVictoryLine = resolvedStage.enemyVictoryLine;
+    this.waves = buildBossStageWaves(stageId, courseCode, ageTier, weakWords);
     this.waveIdx = 0;
     this.hearts = this.maxHearts;
     this.hits = 0;
     this.wrongWords = [];
+    this.wordResults = [];
+    this.waveStartedAt = 0;
+    this.waveHadMistake = false;
     this.activeBubble = null;
     this.finished = false;
+    this.paused = false;
+    this.physics.world.isPaused = false;
     this.swayTime = 0;
     this.animLevel = (this.registry.get("animLevel") as "full" | "reduced" | undefined) ?? "full";
+    this.voiceLang = (this.registry.get("voiceLang") as VoiceLanguage | undefined) ?? "zh";
 
     const w = this.scale.width;
     const h = this.scale.height;
@@ -91,10 +140,10 @@ export class NagBubbleScene extends Phaser.Scene {
     bottomGrad.fillGradientStyle(0x0f172a, 0x0f172a, 0x0b0f26, 0x0b0f26, 0, 0, 0.88, 0.88);
     bottomGrad.fillRect(0, h * 0.54, w, h * 0.46);
 
-    // 左侧小狐狸稳稳站在地面上 + 物理受击区域
+    // 左侧语灵稳稳站在地面上 + 物理受击区域
     const petX = w * 0.2;
     const petY = h * 0.47;
-    const pet = createPhaserPet(this, petX, petY, cosmetics, 138);
+    const pet = createPhaserPet(this, petX, petY, cosmetics, 138, petSpecies);
     this.pet = pet;
 
     const petZone = this.add.zone(petX + 18, petY, 54, 120);
@@ -124,7 +173,25 @@ export class NagBubbleScene extends Phaser.Scene {
 
     this.unsubList.push(
       bridge.toPhaser.on("fire-counter", ({ word }) => {
+        if (this.paused) return;
         this.fireCounterBolt(bridge, word);
+      }),
+      bridge.toPhaser.on("set-paused", ({ paused }) => {
+        this.paused = paused;
+        this.physics.world.isPaused = paused;
+      }),
+      bridge.toPhaser.on("start-scene", ({ scene, stageId: nextStageId, ageTier: nextAgeTier, courseCode: nextCourse, petName: nextName, weakWords: nextWeak }) => {
+        if (nextStageId) this.registry.set("stageId", nextStageId);
+        if (nextAgeTier) this.registry.set("ageTier", nextAgeTier);
+        if (nextCourse) this.registry.set("courseCode", nextCourse);
+        if (nextName) this.registry.set("petName", nextName);
+        if (nextWeak) this.registry.set("weakWords", nextWeak);
+        if (scene === "nag") this.scene.restart();
+        if (scene === "bee") this.scene.start("BeeEncounterScene");
+        if (scene === "world") this.scene.start("WorldMapScene");
+      }),
+      bridge.toPhaser.on("update-weak-words", ({ weakWords: nextWeak }) => {
+        this.registry.set("weakWords", nextWeak);
       }),
       bridge.toPhaser.on("return-to-map", () => {
         this.scene.start("WorldMapScene");
@@ -133,9 +200,18 @@ export class NagBubbleScene extends Phaser.Scene {
         this.registry.set("cosmetics", next);
         this.pet?.updateCosmetics(next);
       }),
-      bridge.toPhaser.on("update-settings", ({ animLevel }) => {
-        this.animLevel = animLevel;
-        this.registry.set("animLevel", animLevel);
+      bridge.toPhaser.on("update-pet-name", ({ petName }) => {
+        this.registry.set("petName", petName);
+      }),
+      bridge.toPhaser.on("update-settings", ({ animLevel, voiceLang }) => {
+        if (animLevel) {
+          this.animLevel = animLevel;
+          this.registry.set("animLevel", animLevel);
+        }
+        if (voiceLang) {
+          this.voiceLang = voiceLang;
+          this.registry.set("voiceLang", voiceLang);
+        }
       }),
     );
 
@@ -160,6 +236,7 @@ export class NagBubbleScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    if (this.paused) return;
     if (this.animLevel === "full" && this.bg) {
       this.swayTime += delta * 0.0014;
       this.bg.x = this.baseCenterX + Math.sin(this.swayTime) * 10;
@@ -184,6 +261,8 @@ export class NagBubbleScene extends Phaser.Scene {
     }
 
     const wave = this.waves[this.waveIdx];
+    this.waveStartedAt = this.time.now;
+    this.waveHadMistake = false;
     const startX = (this.bossImg?.x ?? this.scale.width * 0.78) - 42;
     const baseY = this.scale.height * 0.4;
 
@@ -196,14 +275,11 @@ export class NagBubbleScene extends Phaser.Scene {
         yoyo: true,
       });
     }
-    if (this.waveIdx === 0 || this.waveIdx === 3) {
-      bridge.toReact.emit("character-voice", { speaker: "nag", mood: "cast" });
-    }
-
     const c = this.add.container(startX, baseY);
+    const bubbleText = this.voiceLang === "en" ? wave.nagBubbleEn : wave.nagBubble;
     const txt = this.add
-      .text(0, 0, wave.nagBubble, {
-        fontFamily: "system-ui, -apple-system, sans-serif",
+      .text(0, 0, bubbleText, {
+        fontFamily: getGameFontFamily(),
         fontSize: "13px",
         fontStyle: "bold",
         color: "#881337",
@@ -274,7 +350,6 @@ export class NagBubbleScene extends Phaser.Scene {
         borderColor: 0xfde047,
         duration: 850,
       });
-      bridge.toReact.emit("character-voice", { speaker: "fox", text: "看招！" });
     }
 
     const bolt = this.add.circle(start.x, start.y, isCorrect ? 10 : 7, boltColor);
@@ -303,6 +378,7 @@ export class NagBubbleScene extends Phaser.Scene {
       this.time.delayedCall(300, () => trail.destroy());
 
       if (!isCorrect) {
+        this.waveHadMistake = true;
         const bBody = bubble.container.body as Phaser.Physics.Arcade.Body | null;
         if (bBody) bBody.setVelocityX(-bubble.wave.speed * 1.25);
         this.tweens.add({
@@ -322,12 +398,22 @@ export class NagBubbleScene extends Phaser.Scene {
       bubble.container.destroy();
 
       this.hits += 1;
+      this.wordResults.push({
+        word: bubble.wave.correctWord,
+        meaning: bubble.wave.meaningHint,
+        correct: !this.waveHadMistake,
+        elapsedMs: Math.max(0, Math.round(this.time.now - this.waveStartedAt)),
+      });
+      const hitLine =
+        this.enemyHitLines[this.waveIdx % Math.max(1, this.enemyHitLines.length)] ??
+        { zh: "哎哟！弹回来了！", en: "Ouch! It bounced back!" };
       this.waveIdx += 1;
       bridge.toReact.emit("play-sfx", { name: "nagHit" });
       bridge.toReact.emit("play-sfx", { name: "coin" });
       bridge.toReact.emit("character-voice", {
         speaker: "nag",
-        mood: "hit",
+        text: hitLine.zh,
+        enText: hitLine.en,
         enPrefix: bubble.wave.correctWord,
       });
       this.cameras.main.shake(150, 0.01);
@@ -358,11 +444,17 @@ export class NagBubbleScene extends Phaser.Scene {
 
       if (this.bossImg) {
         this.bossImg.setTint(0xfda4af);
-        spawnComicBubble(this, this.bossImg.x - 16, this.bossImg.y - 74, "哎哟！弹回来啦！", {
-          borderColor: 0xf43f5e,
-          textColor: "#881337",
-          duration: 1100,
-        });
+        spawnComicBubble(
+          this,
+          this.bossImg.x - 16,
+          this.bossImg.y - 74,
+          this.voiceLang === "en" ? hitLine.en : hitLine.zh,
+          {
+            borderColor: 0xf43f5e,
+            textColor: "#881337",
+            duration: 1300,
+          },
+        );
         this.tweens.add({
           targets: this.bossImg,
           x: "+=14",
@@ -376,7 +468,7 @@ export class NagBubbleScene extends Phaser.Scene {
         });
       }
 
-      this.time.delayedCall(520, () => this.spawnNextWave(bridge));
+      this.time.delayedCall(1550, () => this.spawnNextWave(bridge));
     });
 
     this.time.delayedCall(1500, () => {
@@ -391,6 +483,12 @@ export class NagBubbleScene extends Phaser.Scene {
   private handleBubbleHitPet(bridge: GameBridge, wave: NagWave) {
     this.hearts = Math.max(0, this.hearts - 1);
     this.wrongWords.push({ word: wave.correctWord, meaning: wave.meaningHint });
+    this.wordResults.push({
+      word: wave.correctWord,
+      meaning: wave.meaningHint,
+      correct: false,
+      elapsedMs: Math.max(0, Math.round(this.time.now - this.waveStartedAt)),
+    });
     this.waveIdx += 1;
 
     this.pet?.playHurtAnim();
@@ -421,11 +519,21 @@ export class NagBubbleScene extends Phaser.Scene {
     if (cleared && this.bossImg) {
       bridge.toReact.emit("play-sfx", { name: "nagDefeat" });
       bridge.toReact.emit("play-sfx", { name: "victory" });
-      bridge.toReact.emit("character-voice", { speaker: "nag", mood: "defeat" });
-      spawnComicBubble(this, this.bossImg.x - 16, this.bossImg.y - 74, "呜呜先撤啦！", {
-        borderColor: 0xf43f5e,
-        textColor: "#881337",
+      bridge.toReact.emit("character-voice", {
+        speaker: "nag",
+        text: this.enemyVictoryLine.zh,
+        enText: this.enemyVictoryLine.en,
       });
+      spawnComicBubble(
+        this,
+        this.bossImg.x - 16,
+        this.bossImg.y - 74,
+        this.voiceLang === "en" ? this.enemyVictoryLine.en : this.enemyVictoryLine.zh,
+        {
+          borderColor: 0xf43f5e,
+          textColor: "#881337",
+        },
+      );
       this.pet?.playHappyJump();
       this.tweens.add({
         targets: this.bossImg,
@@ -446,11 +554,15 @@ export class NagBubbleScene extends Phaser.Scene {
     this.time.delayedCall(780, () => {
       bridge.toReact.emit("battle-result", {
         kind: "nag",
+        stageId: this.stageId,
         cleared,
         stars,
         score,
         mistakes: this.maxHearts - this.hearts,
+        hitsCount: this.hits,
+        totalBeats: this.waves.length,
         wrongWords: this.wrongWords,
+        wordResults: this.wordResults,
       });
     });
   }

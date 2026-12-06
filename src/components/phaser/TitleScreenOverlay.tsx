@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { withBasePath } from "@/lib/basePath";
-import { PET_CATALOG, petSpeciesDef, type PetSpeciesKey } from "@/game/content/cosmetics";
+import { DEFAULT_EQUIPPED_COSMETICS, PET_CATALOG, petSpeciesDef, type PetSpeciesKey } from "@/game/content/cosmetics";
 import {
   adventureMetaFor,
   PLACEMENT_QUESTIONS,
@@ -11,16 +11,17 @@ import {
   type PlacementRecommendation,
 } from "@/game/placement";
 import type { StoryStage } from "@/game/phaserData";
-import { pickCharacterLine, speakCharacterLine } from "@/lib/characterAudio";
-import type { GameSettings } from "@/lib/gameSettings";
+import { pickCharacterLine, speakDialogue } from "@/lib/characterAudio";
+import type { GameSettings, VoiceLanguage } from "@/lib/gameSettings";
 import { playSfx } from "@/lib/sfx";
-import type { SwitchableCourse } from "@/components/camp/CourseSwitcherModal";
+import type { SwitchableCourse } from "@/components/game/CourseSwitcherModal";
+import PetAvatar from "@/components/game/PetAvatar";
 
 const AGE_MODES: { key: "auto" | "fairytale" | "campus" | "youth"; label: string; desc: string }[] = [
-  { key: "auto", label: "智能匹配", desc: "按所选难度自动匹配" },
-  { key: "fairytale", label: "启蒙童话", desc: "温暖纯真绘本风" },
-  { key: "campus", label: "少年吐槽", desc: "幽默校园生活梗" },
-  { key: "youth", label: "青春进阶", desc: "悬疑思辨成长风" },
+  { key: "auto", label: "智能匹配", desc: "按所选教材自动匹配难度与专属关" },
+  { key: "fairytale", label: "启蒙童话", desc: "温和节奏 + 萤火糖果桥专属关" },
+  { key: "campus", label: "少年吐槽", desc: "标准节奏 + 午夜钟楼/谜语专属关" },
+  { key: "youth", label: "青春进阶", desc: "高难节奏 + 暗码/礼堂裁决专属关" },
 ];
 
 export function SystemSettingsModal({
@@ -46,33 +47,31 @@ export function SystemSettingsModal({
 
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-black/72 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="animate-pop max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-amber-300/35 bg-[#120e2c]/95 p-5 text-white shadow-2xl"
+        className="kid-card animate-pop max-h-[85dvh] w-full max-w-sm overflow-y-auto rounded-[28px] p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-amber-300/20 pb-3">
-          <div>
-            <div className="text-[10px] font-bold tracking-widest text-amber-300/75">SYSTEM</div>
-            <h2 className="text-lg font-black text-amber-100">⚙ 系统与体验设置</h2>
-          </div>
+        <div className="flex items-center justify-between border-b border-[#EFE3D0] pb-3">
+          <h2 className="font-game-display text-xl font-black text-[#2C221E]">⚙ 设置</h2>
           <button
             type="button"
+            aria-label="关闭"
             onClick={onClose}
-            className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/80"
+            className="grid h-8 w-8 place-items-center rounded-full bg-[#EFE4D2] text-sm font-black text-[#7A685E] hover:bg-[#E5D5BC]"
           >
-            关闭
+            ✕
           </button>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 divide-y divide-[#F0E5D4]">
           {/* 游戏音效 */}
-          <div className="flex items-center justify-between rounded-2xl bg-white/6 px-3.5 py-2.5 ring-1 ring-white/10">
+          <div className="flex items-center justify-between py-3">
             <div>
-              <div className="text-sm font-black">游戏音效</div>
-              <div className="text-[11px] text-white/60">施法、受击、金币与开篇钟鸣</div>
+              <div className="text-sm font-black text-[#2C221E]">游戏音效</div>
+              <div className="text-xs font-medium text-[#7A685E]">施法、金币与提示音</div>
             </div>
             <button
               type="button"
@@ -81,62 +80,99 @@ export function SystemSettingsModal({
                 onChangeSettings({ sfxEnabled: next });
                 if (next) playSfx("pop");
               }}
-              className={`rounded-full px-3.5 py-1 text-xs font-black transition ${
+              className={`rounded-xl px-3.5 py-1.5 text-xs font-black transition ${
                 settings.sfxEnabled
-                  ? "bg-amber-400 text-[#2a1506]"
-                  : "bg-white/12 text-white/55"
+                  ? "bg-[#FFB84D] text-white"
+                  : "bg-[#EFE4D2] text-[#7A685E]"
               }`}
             >
-              {settings.sfxEnabled ? "开启" : "关闭"}
+              {settings.sfxEnabled ? "已开启" : "已关闭"}
             </button>
           </div>
 
-          {/* 角色个性语音 */}
-          <div className="flex items-center justify-between rounded-2xl bg-white/6 px-3.5 py-2.5 ring-1 ring-white/10">
-            <div>
-              <div className="text-sm font-black">角色个性语音</div>
-              <div className="text-[11px] text-white/60">发招台词、受击反应与剧情配音</div>
+          {/* 角色配音与语言切换 */}
+          <div className="space-y-2.5 py-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm font-black text-[#2C221E]">角色语音</div>
+                <div className="text-xs font-medium text-[#7A685E]">对话与英文朗读</div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const zhLine = pickCharacterLine("fox", "cast", "zh") || "看我的星光魔法！";
+                    const enLine = pickCharacterLine("fox", "cast", "en") || "Watch my starlight magic!";
+                    if (!settings.voiceEnabled) onChangeSettings({ voiceEnabled: true });
+                    speakDialogue("fox", { zh: zhLine, en: enLine }, { langOverride: settings.voiceLang });
+                  }}
+                  className="rounded-xl bg-[#EAF4FF] px-3 py-1.5 text-xs font-extrabold text-[#1E5B94]"
+                >
+                  试听
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeSettings({ voiceEnabled: !settings.voiceEnabled })}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-black transition ${
+                    settings.voiceEnabled
+                      ? "bg-[#FFB84D] text-white"
+                      : "bg-[#EFE4D2] text-[#7A685E]"
+                  }`}
+                >
+                  {settings.voiceEnabled ? "已开启" : "已关闭"}
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const line = pickCharacterLine("fox", "cast") || "看我的星光魔法！";
-                  if (!settings.voiceEnabled) onChangeSettings({ voiceEnabled: true });
-                  speakCharacterLine("fox", line);
-                }}
-                className="rounded-full bg-sky-400/20 px-2.5 py-1 text-[11px] font-bold text-sky-200"
-              >
-                试听
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeSettings({ voiceEnabled: !settings.voiceEnabled })}
-                className={`rounded-full px-3 py-1 text-xs font-black transition ${
-                  settings.voiceEnabled
-                    ? "bg-amber-400 text-[#2a1506]"
-                    : "bg-white/12 text-white/55"
-                }`}
-              >
-                {settings.voiceEnabled ? "开启" : "关闭"}
-              </button>
+
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#7A685E]">配音语言</span>
+              <div className="flex gap-1 rounded-xl bg-[#F3E9D8] p-1">
+                {(
+                  [
+                    { key: "zh", label: "中文" },
+                    { key: "en", label: "英文" },
+                    { key: "bilingual", label: "双语" },
+                  ] as { key: VoiceLanguage; label: string }[]
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      playSfx("pop");
+                      onChangeSettings({ voiceLang: item.key, voiceEnabled: true });
+                      speakDialogue(
+                        "fox",
+                        { zh: "看我的星光魔法！", en: "Watch my starlight magic!" },
+                        { langOverride: item.key },
+                      );
+                    }}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-black transition ${
+                      settings.voiceLang === item.key
+                        ? "bg-[#FFB84D] text-white"
+                        : "text-[#7A685E]"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           {/* 动画与粒子特效 */}
-          <div className="flex items-center justify-between rounded-2xl bg-white/6 px-3.5 py-2.5 ring-1 ring-white/10">
+          <div className="flex items-center justify-between py-3">
             <div>
-              <div className="text-sm font-black">画面动画与粒子</div>
-              <div className="text-[11px] text-white/60">镜头运镜、萤火虫与烟花特效</div>
+              <div className="text-sm font-black text-[#2C221E]">画面动效</div>
+              <div className="text-xs font-medium text-[#7A685E]">粒子与运镜特效</div>
             </div>
-            <div className="flex gap-1 rounded-full bg-black/35 p-0.5">
+            <div className="flex gap-1 rounded-xl bg-[#F3E9D8] p-1">
               <button
                 type="button"
                 onClick={() => onChangeSettings({ animLevel: "full" })}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
+                className={`rounded-lg px-3 py-1 text-xs font-black ${
                   settings.animLevel === "full"
-                    ? "bg-amber-400 text-[#2a1506]"
-                    : "text-white/60"
+                    ? "bg-[#FFB84D] text-white"
+                    : "text-[#7A685E]"
                 }`}
               >
                 华丽
@@ -144,24 +180,24 @@ export function SystemSettingsModal({
               <button
                 type="button"
                 onClick={() => onChangeSettings({ animLevel: "reduced" })}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
+                className={`rounded-lg px-3 py-1 text-xs font-black ${
                   settings.animLevel === "reduced"
-                    ? "bg-amber-400 text-[#2a1506]"
-                    : "text-white/60"
+                    ? "bg-[#FFB84D] text-white"
+                    : "text-[#7A685E]"
                 }`}
               >
-                精简
+                柔和
               </button>
             </div>
           </div>
 
           {/* 剧情语气风格（分龄） */}
-          <div className="rounded-2xl bg-white/6 p-3 ring-1 ring-white/10">
+          <div className="py-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-black text-amber-200">剧情语气风格</span>
-              {savingAge && <span className="text-[10px] text-amber-300">保存中…</span>}
+              <span className="text-xs font-black text-[#7A685E]">冒险风格</span>
+              {savingAge && <span className="text-xs font-bold text-[#C46A10]">保存中…</span>}
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {AGE_MODES.map((m) => (
                 <button
                   key={m.key}
@@ -173,25 +209,27 @@ export function SystemSettingsModal({
                     await onChangeAgeMode(m.key);
                     setSavingAge(false);
                   }}
-                  className={`rounded-xl px-2.5 py-2 text-left transition ${
+                  className={`rounded-2xl border px-3 py-2 text-left transition ${
                     ageMode === m.key
-                      ? "bg-amber-400/20 text-amber-100 ring-1 ring-amber-300"
-                      : "bg-white/5 text-white/75"
+                      ? "border-[#F3B352] bg-[#FFF2D6] text-[#2C221E]"
+                      : "border-[#E9DAC2] bg-white text-[#5B493F] hover:bg-[#FAF3E8]"
                   }`}
                 >
                   <div className="text-xs font-black">{m.label}</div>
-                  <div className="truncate text-[10px] text-white/55">{m.desc}</div>
+                  <div className="truncate text-[11px] font-medium text-[#8B766A]">{m.desc}</div>
                 </button>
               ))}
             </div>
           </div>
+        </div>
 
+        <div className="mt-3 space-y-2 border-t border-[#EFE3D0] pt-3">
           <Link
             href="/codex"
-            className="flex items-center justify-between rounded-2xl bg-white/6 px-3.5 py-2.5 text-xs font-black text-amber-200 ring-1 ring-white/10 hover:bg-white/10"
+            className="kid-btn-secondary flex w-full items-center justify-between px-4 py-2.5 text-xs font-black"
           >
             <span>📖 典籍与怪物图鉴</span>
-            <span className="text-white/60">查看收集 →</span>
+            <span>查看 →</span>
           </Link>
 
           {onReturnToTitle && (
@@ -201,9 +239,9 @@ export function SystemSettingsModal({
                 onClose();
                 onReturnToTitle();
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-amber-300/40 bg-amber-400/18 py-2.5 text-xs font-black text-amber-200 hover:bg-amber-400/28 active:scale-[0.98]"
+              className="kid-btn-primary w-full py-2.5 text-xs font-black"
             >
-              <span>🏠 返回标题首页</span>
+              🏠 返回标题首页
             </button>
           )}
         </div>
@@ -382,7 +420,7 @@ export default function TitleScreenOverlay({
           <span>LEXIPET CHRONICLES</span>
           <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60" />
         </div>
-        <h1 className="mt-1.5 bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 bg-clip-text font-serif text-4xl font-black tracking-[0.22em] text-transparent drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)]">
+        <h1 className="font-game-display mt-1.5 bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 bg-clip-text text-4xl font-black tracking-[0.16em] text-transparent drop-shadow-[0_4px_18px_rgba(251,191,36,0.35)]">
           语宠闯关
         </h1>
         <div className="mt-1.5 inline-block rounded-full border border-amber-300/30 bg-[#120e2e]/75 px-3.5 py-0.5 text-[11px] font-bold tracking-wider text-amber-100/90 backdrop-blur-sm">
@@ -394,17 +432,10 @@ export default function TitleScreenOverlay({
       <div className="my-auto flex flex-col items-center py-2">
         <div className="relative flex h-28 w-28 items-center justify-center">
           <div className="absolute inset-2 rounded-full bg-amber-400/20 blur-xl" />
-          {petSpecies === "fox" ? (
-            <img
-              src={withBasePath("/game-art/pet-fox.png")}
-              alt={petName}
-              className="relative h-28 w-28 animate-float object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.65)]"
-            />
-          ) : (
-            <div className="relative grid h-24 w-24 animate-float place-items-center rounded-full border border-amber-300/45 bg-gradient-to-b from-indigo-900/90 to-slate-950/90 text-5xl shadow-2xl">
-              {activePetDef.emoji}
-            </div>
-          )}
+          <PetAvatar
+            species={petSpecies}
+            className="relative h-28 w-28 animate-float drop-shadow-[0_10px_20px_rgba(0,0,0,0.65)]"
+          />
         </div>
         <div className="mt-1 rounded-full bg-slate-950/65 px-3 py-0.5 text-xs font-bold text-amber-100 ring-1 ring-white/15">
           {petName} · {activePetDef.name} Lv.{petLevel}
@@ -439,7 +470,7 @@ export default function TitleScreenOverlay({
             <span className="text-sky-300">✦</span>
             <span>开始游戏</span>
           </span>
-          <span className="text-[11px] text-white/55">序章重开</span>
+          <span className="text-[11px] text-white/55">前情提要 · 选语灵</span>
         </button>
 
         <button
@@ -453,7 +484,7 @@ export default function TitleScreenOverlay({
         >
           <span className="flex items-center gap-2 text-sm font-black tracking-wider text-white/95">
             <span className="text-emerald-300">🎯</span>
-            <span>难度与水平测试</span>
+            <span>冒险难度</span>
           </span>
           <span className="text-[11px] font-bold text-amber-200/85">{courseMeta.badge} ▸</span>
         </button>
@@ -491,23 +522,23 @@ export default function TitleScreenOverlay({
         </button>
       </div>
 
-      {/* 页内弹窗 1：难度选择 & 6 题水平定级测试 */}
+      {/* 页内弹窗 1：冒险难度选择 */}
       {modal === "difficulty" && (
         <div
-          className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="absolute inset-0 z-50 flex items-center justify-center bg-black/72 p-4 backdrop-blur-sm"
           onClick={() => setModal(null)}
         >
           <div
-            className="animate-pop max-h-[84dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-amber-300/40 bg-[#120e2c]/96 p-5 text-white shadow-2xl"
+            className="kid-card animate-pop max-h-[84dvh] w-full max-w-sm overflow-y-auto rounded-[28px] p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <div className="flex gap-1.5 rounded-xl bg-white/10 p-1">
+              <div className="flex gap-1.5 rounded-xl bg-[#F3E9D8] p-1">
                 <button
                   type="button"
                   onClick={() => setDiffTab("courses")}
-                  className={`rounded-lg px-3 py-1 text-xs font-black ${
-                    diffTab === "courses" ? "bg-amber-400 text-[#2a1506]" : "text-white/75"
+                  className={`rounded-lg px-3 py-1 text-xs font-black transition ${
+                    diffTab === "courses" ? "bg-[#FFB84D] text-white" : "text-[#7A685E]"
                   }`}
                 >
                   🎯 选难度
@@ -520,24 +551,25 @@ export default function TitleScreenOverlay({
                     setAnswers([]);
                     setPlacementRes(null);
                   }}
-                  className={`rounded-lg px-3 py-1 text-xs font-black ${
-                    diffTab === "test" ? "bg-amber-400 text-[#2a1506]" : "text-white/75"
+                  className={`rounded-lg px-3 py-1 text-xs font-black transition ${
+                    diffTab === "test" ? "bg-[#FFB84D] text-white" : "text-[#7A685E]"
                   }`}
                 >
-                  🧪 趣味定级
+                  ✨ 帮我挑难度
                 </button>
               </div>
               <button
                 type="button"
+                aria-label="关闭"
                 onClick={() => setModal(null)}
-                className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/80"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#EFE4D2] text-sm font-black text-[#7A685E]"
               >
-                关闭
+                ✕
               </button>
             </div>
 
             {feedback && (
-              <div className="mt-2 rounded-xl bg-amber-400/20 px-3 py-1.5 text-center text-xs font-bold text-amber-200">
+              <div className="mt-2 rounded-xl bg-[#FFF2D6] px-3 py-1.5 text-center text-xs font-bold text-[#B85D0E]">
                 {feedback}
               </div>
             )}
@@ -553,28 +585,28 @@ export default function TitleScreenOverlay({
                       type="button"
                       disabled={busy}
                       onClick={() => selectCourse(c)}
-                      className={`flex w-full items-center justify-between rounded-2xl p-3 text-left ring-1 transition ${
+                      className={`flex w-full items-center justify-between rounded-2xl border-2 p-3 text-left transition ${
                         isCurrent
-                          ? "bg-amber-400/18 ring-amber-300"
-                          : "bg-white/6 ring-white/12 hover:bg-white/10"
+                          ? "border-[#F3B352] bg-[#FFF6E5]"
+                          : "border-[#EADAC0] bg-white hover:bg-[#FAF3E8]"
                       }`}
                     >
                       <div className="min-w-0 pr-2">
-                        <div className="flex items-center gap-2 text-sm font-black">
+                        <div className="flex items-center gap-2 text-sm font-black text-[#2C221E]">
                           <span>{m.badge}</span>
-                          <span className="text-[10px] font-bold text-amber-200/80">
+                          <span className="text-[11px] font-bold text-[#B86814]">
                             {m.recommendedFor}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-white/65">{m.tagline}</div>
+                        <div className="mt-0.5 text-[11px] font-medium text-[#7A685E]">{m.tagline}</div>
                       </div>
                       <span
                         className={`shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-black ${
                           isCurrent
-                            ? "bg-amber-400 text-[#2a1506]"
+                            ? "bg-[#FFB84D] text-white"
                             : c.unlocked || isVip
-                              ? "bg-emerald-500/25 text-emerald-200"
-                              : "bg-amber-400/20 text-amber-200"
+                              ? "bg-[#EAF6EE] text-[#1E7A48]"
+                              : "bg-[#FFF2D6] text-[#B86814]"
                         }`}
                       >
                         {isCurrent ? "当前" : c.unlocked || isVip ? "切换" : "🪙 300"}
@@ -585,12 +617,16 @@ export default function TitleScreenOverlay({
               </div>
             ) : placementRes ? (
               <div className="mt-4 space-y-3 text-center">
-                <div className="text-xs font-bold text-amber-300">
-                  定级完成 · 得分 {placementRes.score}/{placementRes.total}
+                <div className="text-xs font-extrabold text-[#B86814]">
+                  为你挑好啦！
                 </div>
-                <div className="text-2xl font-black text-white">{placementRes.levelLabel}</div>
-                <p className="text-xs leading-relaxed text-white/75">{placementRes.summary}</p>
-                <div className="flex gap-2 pt-2">
+                <div className="font-game-display text-2xl font-black text-[#2C221E]">
+                  {placementRes.levelLabel}
+                </div>
+                <p className="text-xs font-medium leading-relaxed text-[#7A685E]">
+                  {placementRes.summary}
+                </p>
+                <div className="flex gap-2.5 pt-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -598,36 +634,36 @@ export default function TitleScreenOverlay({
                       setAnswers([]);
                       setPlacementRes(null);
                     }}
-                    className="rounded-2xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white/80"
+                    className="kid-btn-secondary px-4 py-2.5 text-xs font-bold"
                   >
-                    重测一次
+                    再挑一次
                   </button>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={applyPlacementRecommendation}
-                    className="game-btn-gold flex-1 py-2.5 text-xs font-black text-white"
+                    className="kid-btn-primary flex-1 py-2.5 text-xs font-black"
                   >
-                    应用推荐难度
+                    就选这个难度
                   </button>
                 </div>
               </div>
             ) : currentQ ? (
               <div className="mt-3 space-y-3">
-                <div className="flex items-center justify-between text-[11px] text-amber-200/80">
-                  <span>第 {qIdx + 1}/{PLACEMENT_QUESTIONS.length} 题</span>
+                <div className="flex items-center justify-between text-xs font-bold text-[#8B766A]">
+                  <span>第 {qIdx + 1}/{PLACEMENT_QUESTIONS.length} 问</span>
                   <span>{currentQ.hint}</span>
                 </div>
-                <p className="rounded-2xl bg-white/8 p-3 text-sm font-bold leading-relaxed text-white">
+                <p className="rounded-2xl bg-[#F7EFE2] p-3.5 text-sm font-black leading-relaxed text-[#2C221E]">
                   {currentQ.prompt}
                 </p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {currentQ.options.map((opt, idx) => (
                     <button
                       key={opt}
                       type="button"
                       onClick={() => handleAnswerPlacement(idx)}
-                      className="rounded-2xl bg-white/10 px-3 py-2.5 text-xs font-black text-white ring-1 ring-white/15 transition hover:bg-amber-400/20 active:scale-95"
+                      className="kid-option-btn px-3 py-2.5 text-xs font-black"
                     >
                       {opt}
                     </button>
@@ -639,20 +675,20 @@ export default function TitleScreenOverlay({
         </div>
       )}
 
-      {/* 页内弹窗 2：选出战语灵 & 跳转实时衣橱 */}
+      {/* 页内弹窗 2：选出战语灵 & 跳转实时衣橱（统一走 PetAvatar，杜绝 Emoji 混搭） */}
       {modal === "pet" && (
         <div
-          className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="absolute inset-0 z-50 flex items-center justify-center bg-black/72 p-4 backdrop-blur-sm"
           onClick={() => setModal(null)}
         >
           <div
-            className="animate-pop max-h-[84dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-amber-300/40 bg-[#120e2c]/96 p-5 text-white shadow-2xl"
+            className="kid-card animate-pop max-h-[84dvh] w-full max-w-sm overflow-y-auto rounded-[28px] p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center justify-between border-b border-[#EFE3D0] pb-3">
               <div>
-                <h2 className="text-base font-black text-amber-100">🦊 选择出战语灵</h2>
-                <p className="text-[11px] text-white/60">当前出战：{activePetDef.name}</p>
+                <h2 className="font-game-display text-lg font-black text-[#2C221E]">选择出战语灵</h2>
+                <p className="text-xs font-bold text-[#7A685E]">当前：{activePetDef.name}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 <button
@@ -661,22 +697,23 @@ export default function TitleScreenOverlay({
                     setModal(null);
                     onOpenWardrobe();
                   }}
-                  className="rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-[#2a1506]"
+                  className="kid-btn-primary px-3 py-1.5 text-xs font-black"
                 >
-                  👕 换装/盲盒
+                  🎁 换装/盲盒
                 </button>
                 <button
                   type="button"
+                  aria-label="关闭"
                   onClick={() => setModal(null)}
-                  className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-white/80"
+                  className="grid h-8 w-8 place-items-center rounded-full bg-[#EFE4D2] text-sm font-black text-[#7A685E]"
                 >
-                  关闭
+                  ✕
                 </button>
               </div>
             </div>
 
             {feedback && (
-              <div className="mt-2 rounded-xl bg-amber-400/20 px-3 py-1.5 text-center text-xs font-bold text-amber-200">
+              <div className="mt-2 rounded-xl bg-[#FFF2D6] px-3 py-1.5 text-center text-xs font-bold text-[#B85D0E]">
                 {feedback}
               </div>
             )}
@@ -685,35 +722,47 @@ export default function TitleScreenOverlay({
               {PET_CATALOG.map((p) => {
                 const ownedPet = unlockedSet.has(p.key);
                 const isActive = p.key === petSpecies;
-                const canClick = ownedPet || (p.tier === "starter" ? coins >= p.unlockCoins : isVip);
+                const canClick =
+                  ownedPet ||
+                  (p.tier === "starter" ? coins >= p.unlockCoins : p.tier === "vip" ? isVip : false);
                 return (
                   <button
                     key={p.key}
                     type="button"
                     disabled={busy || !canClick}
                     onClick={() => selectPet(p.key)}
-                    className={`flex flex-col items-start rounded-2xl bg-gradient-to-br p-3 text-left ring-1 transition ${p.accent} ${
-                      isActive ? "ring-2 ring-amber-300" : ""
+                    className={`flex flex-col items-start rounded-2xl border-2 p-3 text-left transition ${
+                      isActive
+                        ? "border-[#F3B352] bg-[#FFF6E5]"
+                        : "border-[#EADAC0] bg-white hover:bg-[#FAF3E8]"
                     } disabled:opacity-55`}
                   >
-                    <div className="flex w-full items-center justify-between">
-                      {p.key === "fox" ? (
-                        <img src={withBasePath("/game-art/pet-fox.png")} alt={p.name} className="h-11 w-11 object-contain" />
-                      ) : (
-                        <span className="text-3xl">{p.emoji}</span>
-                      )}
-                      <span className="rounded-full bg-black/35 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                    <div className="flex w-full items-center justify-between gap-1">
+                      <div className="h-12 w-12 shrink-0">
+                        <PetAvatar species={p.key} cosmetics={DEFAULT_EQUIPPED_COSMETICS} />
+                      </div>
+                      <span
+                        className={`rounded-xl px-2 py-0.5 text-[10px] font-black ${
+                          isActive
+                            ? "bg-[#FFB84D] text-white"
+                            : ownedPet
+                              ? "bg-[#EAF6EE] text-[#1E7A48]"
+                              : "bg-[#F3E9D8] text-[#7A685E]"
+                        }`}
+                      >
                         {isActive
                           ? "出战中"
                           : ownedPet
                             ? "切换"
-                            : p.tier === "vip"
-                              ? "VIP"
-                              : `🪙 ${p.unlockCoins}`}
+                            : p.tier === "captured"
+                              ? "🔒 收编"
+                              : p.tier === "vip"
+                                ? "VIP"
+                                : `🪙 ${p.unlockCoins}`}
                       </span>
                     </div>
-                    <div className="mt-1.5 text-xs font-black text-white">{p.name}</div>
-                    <div className="text-[10px] text-white/70">{p.trait}</div>
+                    <div className="mt-1.5 text-xs font-black text-[#2C221E]">{p.name}</div>
+                    <div className="text-[11px] font-bold text-[#7A685E]">{p.trait}</div>
                   </button>
                 );
               })}

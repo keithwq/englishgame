@@ -1,8 +1,9 @@
-import type { AnimLevel } from "@/lib/gameSettings";
+import type { AnimLevel, VoiceLanguage } from "@/lib/gameSettings";
 import * as Phaser from "phaser";
+import type { AgeTier } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import type { StoryStage } from "../phaserData";
-import type { GameBridge } from "./eventBus";
+import type { StoryStage, WeakWordSeed } from "../phaserData";
+import type { ActiveSceneKey, GameBridge } from "./eventBus";
 import { WorldMapScene } from "./WorldMapScene";
 import { BeeEncounterScene } from "./BeeEncounterScene";
 import { NagBubbleScene } from "./NagBubbleScene";
@@ -12,11 +13,29 @@ export function createPhaserGame(params: {
   bridge: GameBridge;
   cosmetics: EquippedCosmetics;
   courseCode: string;
+  ageTier: AgeTier;
   petName: string;
+  petSpecies?: string;
   storyStage: StoryStage;
   startInTitle?: boolean;
   animLevel?: AnimLevel;
+  voiceLang?: VoiceLanguage;
+  weakWords?: WeakWordSeed[];
+  initialScene?: ActiveSceneKey;
+  initialStageId?: string;
+  currentStageKey?: string | null;
+  currentStageTitle?: string;
+  currentAnchor?: "bee" | "nag" | null;
+  clearedCount?: number;
+  totalCount?: number;
 }): Phaser.Game {
+  const scenes =
+    params.initialScene === "nag"
+      ? [NagBubbleScene, WorldMapScene, BeeEncounterScene]
+      : params.initialScene === "bee"
+        ? [BeeEncounterScene, WorldMapScene, NagBubbleScene]
+        : [WorldMapScene, BeeEncounterScene, NagBubbleScene];
+
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: params.parent,
@@ -39,16 +58,29 @@ export function createPhaserGame(params: {
         debug: false,
       },
     },
-    scene: [WorldMapScene, BeeEncounterScene, NagBubbleScene],
+    scene: scenes,
   });
 
   game.registry.set("bridge", params.bridge);
   game.registry.set("cosmetics", params.cosmetics);
   game.registry.set("courseCode", params.courseCode);
+  game.registry.set("ageTier", params.ageTier);
   game.registry.set("petName", params.petName);
+  game.registry.set("petSpecies", params.petSpecies ?? "fox");
   game.registry.set("storyStage", params.storyStage);
   game.registry.set("titleMode", params.startInTitle ?? true);
   game.registry.set("animLevel", params.animLevel ?? "full");
+  game.registry.set("voiceLang", params.voiceLang ?? "zh");
+  game.registry.set("weakWords", params.weakWords ?? []);
+  game.registry.set(
+    "stageId",
+    params.initialStageId ?? (params.initialScene === "nag" ? "ch1_nag_bridge" : "ch1_bee_meadow"),
+  );
+  game.registry.set("currentStageKey", params.currentStageKey ?? "ch1_bee_meadow");
+  game.registry.set("currentStageTitle", params.currentStageTitle ?? "林间初遇护蜜小嗡");
+  game.registry.set("currentAnchor", params.currentAnchor ?? "bee");
+  game.registry.set("clearedCount", params.clearedCount ?? 0);
+  game.registry.set("totalCount", params.totalCount ?? 4);
 
   return game;
 }

@@ -1,19 +1,24 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureActiveCourse, ensurePet } from "@/lib/gamification";
-import { parseEquippedCosmetics } from "@/game/content/cosmetics";
+import { parseEquippedCosmetics, parseUnlockedSpecies } from "@/game/content/cosmetics";
 import { adventureMetaFor } from "@/game/placement";
 import {
-  ADVENTURE_WORLDS,
-  BOSS_CATALOG,
-  getStoryLinesForCourse,
+  CAMPAIGN_BOSSES,
+  CAMPAIGN_STAGES,
+  getStageStoryLines,
   resolveAgeTier,
-} from "@/game/content/adventure";
+} from "@/game/campaign";
 import CodexClient, { type CodexBossItem, type CodexWorkItem } from "@/components/codex/CodexClient";
 
-export default async function CodexPage() {
+export default async function CodexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ open?: string; tab?: string }>;
+}) {
   const user = (await getCurrentUser())!;
-  const [pet, { activeCourse, courses }, nodeRows, bossRows] = await Promise.all([
+  const [{ open, tab }, pet, { activeCourse, courses }, nodeRows, bossRows] = await Promise.all([
+    searchParams,
     ensurePet(user.id),
     ensureActiveCourse(user.id),
     prisma.userNodeProgress.findMany({
@@ -32,32 +37,33 @@ export default async function CodexPage() {
   const unlockedNodeSet = new Set(nodeRows.map((r) => r.nodeKey));
   const bossByKey = new Map(bossRows.map((b) => [b.bossKey, b.defeats]));
 
-  const works: CodexWorkItem[] = [];
-  for (const w of Object.values(ADVENTURE_WORLDS)) {
-    for (const n of w.nodes) {
-      if (n.kind !== "story") continue;
-      works.push({
-        nodeKey: n.key,
-        worldKey: w.key,
-        title: n.title,
-        zoneTitle: n.zoneTitle,
-        unlocked: unlockedNodeSet.has(n.key),
-        lines: getStoryLinesForCourse(n.key, courseCode, pet.name),
-      });
-    }
-  }
+  const works: CodexWorkItem[] = CAMPAIGN_STAGES.filter((s) => s.kind === "story").map((st) => ({
+    nodeKey: st.key,
+    ageTiers: st.ageTiers,
+    exclusivityTag: st.exclusivityTag,
+    title: st.title,
+    chapterTag: st.chapterTag,
+    unlocked: unlockedNodeSet.has(st.key),
+    lines: getStageStoryLines(st.key, courseCode, pet.name),
+  }));
 
-  const allNodes = Object.values(ADVENTURE_WORLDS).flatMap((w) => w.nodes);
-  const bossCards: CodexBossItem[] = Object.values(BOSS_CATALOG).map((boss) => {
-    const matchingNode = allNodes.find((n) => n.bossKey === boss.key);
+  const bossCards: CodexBossItem[] = Object.values(CAMPAIGN_BOSSES).map((boss) => {
     const defeats = bossByKey.get(boss.key) ?? 0;
     return {
       boss,
       defeated: defeats > 0,
       defeats,
-      replayNodeKey: matchingNode?.key ?? "cp_boss_cat",
     };
   });
+
+  const unlockedSpecies = parseUnlockedSpecies(pet.unlockedSpecies, pet.species);
+  const resolvedTab = open
+    ? "works"
+    : tab === "bosses"
+      ? "bosses"
+      : tab === "works"
+        ? "works"
+        : "spirits";
 
   return (
     <CodexClient
@@ -66,7 +72,10 @@ export default async function CodexPage() {
       activeTier={activeTier}
       courseBadge={adventureMetaFor(courseCode).badge}
       petSpecies={pet.species}
+      unlockedSpecies={unlockedSpecies}
       petCosmetics={parseEquippedCosmetics(pet.equippedCosmetics)}
+      initialOpenNodeKey={open}
+      initialTab={resolvedTab}
     />
   );
 }

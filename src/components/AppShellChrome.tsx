@@ -13,9 +13,7 @@ export default function AppShellChrome({
 }) {
   const pathname = usePathname();
   const isFullScreen =
-    pathname === "/camp" ||
-    pathname.startsWith("/battle/") ||
-    pathname.startsWith("/play/") ||
+    pathname === "/play" ||
     pathname === "/onboarding";
 
   if (isFullScreen) {
@@ -27,8 +25,8 @@ export default function AppShellChrome({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-[#e8f6ff] via-[#fffdf7] to-[#fff3dc] text-slate-800">
-      <TopBar user={user} theme="light" />
+    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-[#14102d] via-[#19143c] to-[#0e0b22] text-white">
+      <TopBar user={user} />
       <main className="mx-auto w-full max-w-md flex-1 px-4 pb-28 pt-3">{children}</main>
       <BottomNav />
     </div>

@@ -23,6 +23,7 @@ export default async function OnboardingPage({
       courses={courses}
       initialSpecies={pet.species}
       initialPetName={pet.name}
+      initialPlayerName={user.name}
       initialMode={mode === "placement" ? "placement" : "full"}
     />
   );

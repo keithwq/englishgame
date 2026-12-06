@@ -3,11 +3,18 @@ import { withBasePath } from "@/lib/basePath";
 
 const SPECIES_ART: Record<string, string> = {
   fox: "/game-art/v9/pet-fox.png",
-  dragon: "/game-art/v9/pet-dragon.svg",
+  dragon: "/game-art/v9/pet-dragon.png",
   cat: "/game-art/v9/pet-cat.svg",
-  owl: "/game-art/v9/pet-owl.svg",
-  unicorn: "/game-art/v9/pet-unicorn.svg",
+  owl: "/game-art/v9/pet-owl.png",
+  unicorn: "/game-art/v9/pet-unicorn.png",
   celestial: "/game-art/v9/pet-celestial.svg",
+  bee_spirit: "/game-art/monster-hastewasp.png",
+  nag_spirit: "/game-art/monster-confusling.png",
+  firefly_spirit: "/game-art/v9/spirit-firefly.svg",
+  clock_spirit: "/game-art/v9/spirit-clock.svg",
+  cipher_spirit: "/game-art/v9/spirit-cipher.svg",
+  riddle_spirit: "/game-art/v9/spirit-riddle.svg",
+  tribunal_spirit: "/game-art/v9/spirit-tribunal.svg",
 };
 
 export default function PetAvatar({

@@ -22,6 +22,11 @@
   --color-cream: #fff8f0;
 }
 
+@theme inline {
+  --font-sans: var(--font-kid-latin), var(--font-kid-zh), "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+}
+
 html,
 body {
   height: 100%;
@@ -33,9 +38,116 @@ body {
     radial-gradient(1000px 500px at -10% 110%, #d1fae5 0%, transparent 55%),
     #fffaf3;
   color: var(--color-ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-kid-latin), var(--font-kid-zh), "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+.font-game-display {
+  font-family: var(--font-kid-latin), var(--font-kid-display), var(--font-kid-zh), "PingFang SC",
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+
+/* ===== 绘本护眼暖奶油卡面 & 触控按钮（Route A） ===== */
+.kid-card {
+  background: #fffbf2;
+  color: #2c221e;
+  border: 2px solid #f0dfc4;
+  box-shadow:
+    0 18px 42px rgba(17, 12, 40, 0.42),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+.kid-option-btn {
+  border-radius: 18px;
+  background: #ffffff;
+  color: #2c221e;
+  border: 2px solid #ead8bc;
+  box-shadow: 0 4px 0 #e0c59c;
+  transition: transform 0.1s, box-shadow 0.1s, background-color 0.12s, border-color 0.12s;
+}
+.kid-option-btn:hover:not(:disabled) {
+  background: #fff7e6;
+  border-color: #f3b352;
+}
+.kid-option-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #e0c59c;
+}
+
+.kid-option-btn-sky {
+  border-radius: 18px;
+  background: #f4faff;
+  color: #1b3b5c;
+  border: 2px solid #c3dff7;
+  box-shadow: 0 4px 0 #9ac7ef;
+  transition: transform 0.1s, box-shadow 0.1s, background-color 0.12s, border-color 0.12s;
+}
+.kid-option-btn-sky:hover:not(:disabled) {
+  background: #e8f4ff;
+  border-color: #6bb4f2;
+}
+.kid-option-btn-sky:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #9ac7ef;
+}
+
+.kid-btn-primary {
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffba52 0%, #f38f25 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #c66712, 0 8px 18px rgba(243, 143, 37, 0.25);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.kid-btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #c66712;
+}
+
+.kid-btn-secondary {
+  border-radius: 18px;
+  background: #f3eadb;
+  color: #5b493f;
+  border: 1.5px solid #e5d5bc;
+  transition: transform 0.1s, background-color 0.12s;
+}
+.kid-btn-secondary:hover:not(:disabled) {
+  background: #ebe0cc;
+}
+.kid-btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.kid-blank-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.2rem;
+  padding: 0.05rem 0.65rem;
+  margin: 0 0.2rem;
+  border-radius: 0.75rem;
+  border: 2px dashed #ee9e38;
+  background: #fff1d2;
+  color: #c4640c;
+  font-weight: 900;
+  vertical-align: baseline;
+}
+
+.kid-blank-filled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.05rem 0.65rem;
+  margin: 0 0.2rem;
+  border-radius: 0.75rem;
+  border: 2px solid #34d399;
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 900;
+  vertical-align: baseline;
 }
 
 /* 手机端 App 外壳：居中最大宽度，模拟手机视图 */

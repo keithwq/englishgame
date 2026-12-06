@@ -1,9 +1,24 @@
+import type { VoiceLanguage } from "@/lib/gameSettings";
 import * as Phaser from "phaser";
+import {
+  CAMPAIGN_STAGES,
+  findCampaignStage,
+  getAgeDifficultyProfile,
+  getStoryStageBeats,
+  type AgeTier,
+  type EnemyReactionLine,
+} from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import { getBeeStoryBeats, type BeeStoryBeat } from "../phaserData";
+import { getPetPassive, type BeeStoryBeat } from "../phaserData";
 import type { GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
-import { ensureGameTextures, getDpr, spawnComicBubble } from "./textures";
+import {
+  ensureGameTextures,
+  getDpr,
+  getGameFontFamily,
+  preloadPetAndSpiritTextures,
+  spawnComicBubble,
+} from "./textures";
 
 export class BeeEncounterScene extends Phaser.Scene {
   private pet?: PhaserPetHandle;
@@ -11,22 +26,59 @@ export class BeeEncounterScene extends Phaser.Scene {
   private beeShadow?: Phaser.GameObjects.Ellipse;
   private beeBubbleBg?: Phaser.GameObjects.Graphics;
   private beeBubbleText?: Phaser.GameObjects.Text;
+  private chargeRing?: Phaser.GameObjects.Graphics;
   private moodBarFill?: Phaser.GameObjects.Graphics;
   private bg?: Phaser.GameObjects.Image;
 
   private beats: BeeStoryBeat[] = [];
+  private stageId = "ch1_bee_meadow";
   private beatIdx = 0;
   private mistakes = 0;
+  private hearts = 3;
+  private readonly maxHearts = 3;
+  private shield = 0;
+  private combo = 0;
+  private hintsLeft = 1;
+  private liveCoins = 0;
+  private chargeSpeedMult = 1;
+  private chargeElapsedMs = 0;
+  private chargeEmitAcc = 0;
+  private eliminatedWords: string[] = [];
+  private clue: string | null = null;
+  private autoFilledIndices: number[] = [];
+
   private wrongWords: { word: string; meaning: string }[] = [];
+  private wordResults: {
+    word: string;
+    meaning: string;
+    phonetic?: string;
+    correct: boolean;
+    elapsedMs?: number;
+  }[] = [];
+  private beatStartedAt = 0;
+  private beatHadMistake = false;
+  private graceRemainingMs = 0;
+  private paused = false;
+  private inscribeTimer: Phaser.Time.TimerEvent | null = null;
   private locked = false;
+  private finished = false;
   private unsubList: (() => void)[] = [];
   private swayTime = 0;
   private baseCenterX = 0;
   private baseCenterY = 0;
   private animLevel: "full" | "reduced" = "full";
+  private voiceLang: VoiceLanguage = "zh";
+  private enemySpeaker: "bee" | "nag" = "bee";
+  private enemyHitLines: EnemyReactionLine[] = CAMPAIGN_STAGES[0].enemyHitLines;
+  private enemyMissLine: EnemyReactionLine = CAMPAIGN_STAGES[0].enemyMissLine;
+  private enemyVictoryLine: EnemyReactionLine = CAMPAIGN_STAGES[0].enemyVictoryLine;
 
   constructor() {
     super("BeeEncounterScene");
+  }
+
+  preload() {
+    preloadPetAndSpiritTextures(this);
   }
 
   create() {
@@ -34,27 +86,57 @@ export class BeeEncounterScene extends Phaser.Scene {
     const bridge = this.registry.get("bridge") as GameBridge;
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
     const courseCode = (this.registry.get("courseCode") as string) ?? "ket";
-    const petName = (this.registry.get("petName") as string) ?? "小语";
+    const ageTier = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
+    const petName = (this.registry.get("petName") as string) ?? "Lumi";
+    const petSpecies = (this.registry.get("petSpecies") as string) ?? "fox";
+    const stageId = (this.registry.get("stageId") as string | undefined) ?? "ch1_bee_meadow";
+    const stage = findCampaignStage(stageId);
+    const passive = getPetPassive(petSpecies);
+    const ageDiff = getAgeDifficultyProfile(ageTier);
 
-    this.beats = getBeeStoryBeats(courseCode, petName);
+    const resolvedStage = stage ?? CAMPAIGN_STAGES[0];
+    this.stageId = resolvedStage.key;
+    this.enemySpeaker = resolvedStage.enemySpeaker;
+    this.enemyHitLines = resolvedStage.enemyHitLines;
+    this.enemyMissLine = resolvedStage.enemyMissLine;
+    this.enemyVictoryLine = resolvedStage.enemyVictoryLine;
+    this.beats = getStoryStageBeats(this.stageId, courseCode, ageTier, petName);
     this.beatIdx = 0;
     this.mistakes = 0;
+    this.hearts = this.maxHearts;
+    this.shield = passive.startShield;
+    this.combo = 0;
+    this.hintsLeft = 1 + passive.extraHints;
+    this.liveCoins = 0;
+    this.chargeSpeedMult = passive.chargeSpeedMult * ageDiff.chargeSpeedMult;
+    this.chargeElapsedMs = 0;
+    this.chargeEmitAcc = 0;
+    this.eliminatedWords = [];
+    this.clue = null;
+    this.autoFilledIndices = [];
     this.wrongWords = [];
+    this.wordResults = [];
+    this.beatStartedAt = this.time.now;
+    this.beatHadMistake = false;
+    this.graceRemainingMs = 3200;
+    this.paused = false;
+    this.inscribeTimer = null;
     this.locked = false;
+    this.finished = false;
     this.swayTime = 0;
     this.animLevel = (this.registry.get("animLevel") as "full" | "reduced" | undefined) ?? "full";
+    this.voiceLang = (this.registry.get("voiceLang") as VoiceLanguage | undefined) ?? "zh";
 
     const w = this.scale.width;
     const h = this.scale.height;
     this.baseCenterX = w / 2;
     this.baseCenterY = h / 2;
 
-    // 1. 略微放大林地舞台以支撑呼吸动态运镜与前景视差
+    // 1. 林地舞台
     const bg = this.add.image(w / 2, h / 2, "bg_battle");
     bg.setScale(Math.max(w / Math.max(1, bg.width), h / Math.max(1, bg.height)) * 1.12);
     this.bg = bg;
 
-    // 飘动雾气带
     const mist = this.add.image(w * 0.45, h * 0.48, "fx_mist");
     mist.setScale(1.6, 1.1);
     mist.setAlpha(0.45);
@@ -68,12 +150,10 @@ export class BeeEncounterScene extends Phaser.Scene {
       ease: "Sine.easeInOut",
     });
 
-    // 底部操作甲板自然压暗过渡
     const bottomGrad = this.add.graphics();
     bottomGrad.fillGradientStyle(0x0f172a, 0x0f172a, 0x0b0f26, 0x0b0f26, 0, 0, 0.85, 0.85);
     bottomGrad.fillRect(0, h * 0.54, w, h * 0.46);
 
-    // 萤火氛围
     this.add.particles(0, 0, "fx_glow", {
       x: { min: 0, max: w },
       y: { min: h * 0.08, max: h * 0.62 },
@@ -86,20 +166,23 @@ export class BeeEncounterScene extends Phaser.Scene {
       blendMode: Phaser.BlendModes.ADD,
     });
 
-    // 2. 左侧小狐狸稳稳站在林地地面
+    // 2. 左侧语灵
     const floorY = h * 0.49;
-    const pet = createPhaserPet(this, w * 0.24, floorY, cosmetics, 146);
+    const pet = createPhaserPet(this, w * 0.24, floorY, cosmetics, 146, petSpecies);
     this.pet = pet;
 
-    // 3. 右侧护蜜小嗡悬空飞舞，但地面投影严丝合缝留在草地地板 y = floorY + 26
+    // 3. 右侧护蜜小嗡 + 蓄力预警环 + 安抚进度条
     const beeX = w * 0.74;
     const beeY = h * 0.34;
     const beeShadow = this.add.ellipse(beeX, floorY + 24, 82, 16, 0x090d1f, 0.44);
     this.beeShadow = beeShadow;
 
-    const beeImg = this.add.image(beeX, beeY, "monster_bee");
+    this.chargeRing = this.add.graphics();
+
+    const enemyTex = stage?.enemyTexture ?? "monster_bee";
+    const beeImg = this.add.image(beeX, beeY, enemyTex);
     beeImg.setScale(128 / Math.max(1, beeImg.height));
-    beeImg.setFlipX(true);
+    if (enemyTex === "monster_bee") beeImg.setFlipX(true);
     this.beeImg = beeImg;
 
     this.tweens.add({
@@ -120,34 +203,61 @@ export class BeeEncounterScene extends Phaser.Scene {
       ease: "Sine.easeInOut",
     });
 
-    // 开心安抚进度条
     const barBg = this.add.graphics();
     barBg.fillStyle(0x0f172a, 0.75);
     barBg.fillRoundedRect(beeX - 54, beeY - 82, 108, 12, 6);
     this.moodBarFill = this.add.graphics();
     this.redrawMoodBar(0);
 
-    // 小蜜蜂高分屏漫画气泡
     this.beeBubbleBg = this.add.graphics();
     this.beeBubbleText = this.add
       .text(beeX - 18, beeY - 114, "", {
-        fontFamily: "system-ui, -apple-system, sans-serif",
-        fontSize: "12px",
+        fontFamily: getGameFontFamily(),
+        fontSize: "13px",
         fontStyle: "bold",
-        color: "#1e293b",
+        color: "#2c221e",
         align: "center",
-        wordWrap: { width: 156 },
+        lineSpacing: 4,
+        wordWrap: { width: 205 },
         resolution: getDpr(),
       })
       .setOrigin(0.5);
 
-    this.emitCurrentBeat(bridge, null);
-    bridge.toReact.emit("play-sfx", { name: "beeBuzz" });
+    this.emitCurrentBeat(bridge);
+    bridge.toReact.emit("play-sfx", {
+      name: this.enemySpeaker === "nag" ? "nagLaunch" : "beeBuzz",
+    });
 
-    // 4. 监听 React 发来的魔法法球发射与返回指令
+    // 4. 监听 React 指令
     this.unsubList.push(
       bridge.toPhaser.on("launch-orb", ({ word }) => {
+        if (this.paused) return;
         this.handleOrbLaunch(bridge, word);
+      }),
+      bridge.toPhaser.on("use-hint", () => {
+        if (this.paused) return;
+        this.handleUseHint(bridge);
+      }),
+      bridge.toPhaser.on("advance-beat", () => {
+        if (this.inscribeTimer) {
+          this.proceedAfterInscribe(bridge);
+        }
+      }),
+      bridge.toPhaser.on("set-paused", ({ paused }) => {
+        this.paused = paused;
+      }),
+      bridge.toPhaser.on("start-scene", ({ scene, stageId: nextStageId, ageTier: nextAgeTier, courseCode: nextCourse, petName: nextName, weakWords }) => {
+        if (nextStageId) this.registry.set("stageId", nextStageId);
+        if (nextAgeTier) this.registry.set("ageTier", nextAgeTier);
+        if (nextCourse) this.registry.set("courseCode", nextCourse);
+        if (nextName) this.registry.set("petName", nextName);
+        if (weakWords) this.registry.set("weakWords", weakWords);
+        if (scene === "bee") this.scene.restart();
+        if (scene === "nag") this.scene.start("NagBubbleScene");
+        if (scene === "world") this.scene.start("WorldMapScene");
+      }),
+      bridge.toPhaser.on("update-weak-words", ({ weakWords }) => {
+        this.registry.set("weakWords", weakWords);
       }),
       bridge.toPhaser.on("return-to-map", () => {
         this.scene.start("WorldMapScene");
@@ -156,9 +266,24 @@ export class BeeEncounterScene extends Phaser.Scene {
         this.registry.set("cosmetics", next);
         this.pet?.updateCosmetics(next);
       }),
-      bridge.toPhaser.on("update-settings", ({ animLevel }) => {
-        this.animLevel = animLevel;
-        this.registry.set("animLevel", animLevel);
+      bridge.toPhaser.on("update-pet-name", ({ petName: nextName }) => {
+        this.registry.set("petName", nextName);
+      }),
+      bridge.toPhaser.on("update-settings", ({ animLevel, voiceLang }) => {
+        if (animLevel) {
+          this.animLevel = animLevel;
+          this.registry.set("animLevel", animLevel);
+        }
+        if (voiceLang) {
+          this.voiceLang = voiceLang;
+          this.registry.set("voiceLang", voiceLang);
+          const curBeat = this.beats[this.beatIdx];
+          if (curBeat) {
+            this.setBeeBubble(
+              this.voiceLang === "en" ? curBeat.beeBubbleEn : curBeat.beeBubble,
+            );
+          }
+        }
       }),
     );
 
@@ -167,13 +292,19 @@ export class BeeEncounterScene extends Phaser.Scene {
       this.baseCenterY = gs.height / 2;
       if (this.bg) {
         this.bg.setPosition(gs.width / 2, gs.height / 2);
-        this.bg.setScale(Math.max(gs.width / Math.max(1, this.bg.width), gs.height / Math.max(1, this.bg.height)) * 1.12);
+        this.bg.setScale(
+          Math.max(gs.width / Math.max(1, this.bg.width), gs.height / Math.max(1, this.bg.height)) * 1.12,
+        );
       }
     };
     this.scale.on("resize", onResize);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", onResize);
+      if (this.inscribeTimer) {
+        this.inscribeTimer.remove(false);
+        this.inscribeTimer = null;
+      }
       this.unsubList.forEach((fn) => fn());
       this.unsubList = [];
     });
@@ -183,13 +314,65 @@ export class BeeEncounterScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
-    if (this.animLevel === "reduced") return;
-    // 轻微林地呼吸运镜，让背景活起来
-    this.swayTime += delta * 0.0012;
-    if (this.bg) {
+    if (this.animLevel !== "reduced" && this.bg) {
+      this.swayTime += delta * 0.0012;
       this.bg.x = this.baseCenterX + Math.sin(this.swayTime) * 10;
       this.bg.y = this.baseCenterY + Math.cos(this.swayTime * 0.8) * 5;
     }
+
+    if (this.paused || this.locked || this.finished) return;
+    if (this.graceRemainingMs > 0) {
+      this.graceRemainingMs = Math.max(0, this.graceRemainingMs - Math.min(delta, 100));
+      return;
+    }
+    const beat = this.beats[this.beatIdx];
+    if (!beat) return;
+
+    // 切后台时限制单帧 delta，防止回到页面瞬间被秒杀
+    const dt = Math.min(delta, 100) * this.chargeSpeedMult;
+    this.chargeElapsedMs += dt;
+    this.chargeEmitAcc += dt;
+
+    const pct = Math.min(100, Math.round((this.chargeElapsedMs / Math.max(1, beat.chargeMs)) * 100));
+    this.redrawChargeRing(pct);
+
+    const bridge = this.registry.get("bridge") as GameBridge;
+    if (this.chargeElapsedMs >= beat.chargeMs) {
+      this.chargeEmitAcc = 0;
+      bridge.toReact.emit("encounter-charge", { chargePct: 100 });
+      this.handleBeeDiveAttack(bridge);
+      return;
+    }
+
+    if (this.chargeEmitAcc >= 100) {
+      this.chargeEmitAcc = 0;
+      bridge.toReact.emit("encounter-charge", { chargePct: pct });
+    }
+  }
+
+  private currentChargePct(): number {
+    const beat = this.beats[this.beatIdx];
+    if (!beat) return 0;
+    return Math.min(100, Math.round((this.chargeElapsedMs / Math.max(1, beat.chargeMs)) * 100));
+  }
+
+  private redrawChargeRing(pct: number) {
+    if (!this.chargeRing || !this.beeImg) return;
+    this.chargeRing.clear();
+    if (pct < 25) return;
+    const danger = pct >= 65;
+    const color = danger ? 0xf43f5e : 0xfbbf24;
+    const alpha = danger ? 0.55 + Math.sin(this.time.now * 0.012) * 0.25 : 0.32;
+    this.chargeRing.lineStyle(danger ? 4 : 2.5, color, Math.max(0.15, alpha));
+    this.chargeRing.beginPath();
+    this.chargeRing.arc(
+      this.beeImg.x,
+      this.beeImg.y,
+      62,
+      -Math.PI / 2,
+      -Math.PI / 2 + (Math.PI * 2 * pct) / 100,
+    );
+    this.chargeRing.strokePath();
   }
 
   private redrawMoodBar(pct: number) {
@@ -197,46 +380,224 @@ export class BeeEncounterScene extends Phaser.Scene {
     const x = this.beeImg.x - 52;
     const y = this.beeImg.y - 80;
     this.moodBarFill.clear();
+    if (pct <= 0) return;
     this.moodBarFill.fillStyle(0x34d399, 1);
-    this.moodBarFill.fillRoundedRect(x, y, Math.max(8, 104 * pct), 8, 4);
+    this.moodBarFill.fillRoundedRect(x, y, Math.max(10, 104 * pct), 8, 4);
   }
 
   private setBeeBubble(text: string) {
     if (!this.beeBubbleBg || !this.beeBubbleText || !this.beeImg) return;
     this.beeBubbleText.setText(text);
     const bounds = this.beeBubbleText.getBounds();
-    const padX = 12;
-    const padY = 8;
-    const bw = Math.max(96, Math.ceil(bounds.width) + padX * 2);
-    const bh = Math.max(30, Math.ceil(bounds.height) + padY * 2);
-    const bx = this.beeBubbleText.x - bw / 2;
-    const by = this.beeBubbleText.y - bh / 2;
+    const padX = 14;
+    const padY = 9;
+    const bw = Math.max(108, Math.ceil(bounds.width) + padX * 2);
+    const bh = Math.max(34, Math.ceil(bounds.height) + padY * 2);
+
+    const viewW = this.scale.width || 420;
+    const targetCx = this.beeImg.x - 16;
+    const cx = Math.min(Math.max(bw / 2 + 12, targetCx), viewW - bw / 2 - 12);
+    const minCy = 104 + bh / 2;
+    const cy = Math.max(minCy, this.beeImg.y - 78 - bh / 2);
+    this.beeBubbleText.setPosition(cx, cy);
+
+    const bx = cx - bw / 2;
+    const by = cy - bh / 2;
+    const tailX = Math.min(Math.max(bx + 18, this.beeImg.x - 12), bx + bw - 18);
 
     this.beeBubbleBg.clear();
-    this.beeBubbleBg.fillStyle(0xffffff, 0.96);
-    this.beeBubbleBg.lineStyle(2, 0xfbbf24, 1);
-    this.beeBubbleBg.fillRoundedRect(bx, by, bw, bh, 12);
-    this.beeBubbleBg.strokeRoundedRect(bx, by, bw, bh, 12);
+    this.beeBubbleBg.fillStyle(0xfffbf2, 0.98);
+    this.beeBubbleBg.lineStyle(2, 0xf0b44c, 1);
+    this.beeBubbleBg.fillRoundedRect(bx, by, bw, bh, 14);
+    this.beeBubbleBg.strokeRoundedRect(bx, by, bw, bh, 14);
+    this.beeBubbleBg.fillTriangle(
+      tailX - 6,
+      by + bh - 1,
+      tailX + 6,
+      by + bh - 1,
+      this.beeImg.x - 6,
+      by + bh + 9,
+    );
+    this.beeBubbleBg.lineStyle(2, 0xf0b44c, 1);
+    this.beeBubbleBg.lineBetween(tailX - 6, by + bh, this.beeImg.x - 6, by + bh + 9);
+    this.beeBubbleBg.lineBetween(tailX + 6, by + bh, this.beeImg.x - 6, by + bh + 9);
   }
 
-  private emitCurrentBeat(
-    bridge: GameBridge,
-    hint: { word: string; phonetic: string; meaning: string } | null,
-  ) {
+  private emitCurrentBeat(bridge: GameBridge) {
     const beat = this.beats[this.beatIdx];
     if (!beat) return;
-    this.setBeeBubble(beat.beeBubble);
+    if (!this.beatStartedAt) this.beatStartedAt = this.time.now;
+    this.setBeeBubble(this.voiceLang === "en" ? beat.beeBubbleEn : beat.beeBubble);
     this.redrawMoodBar(this.beatIdx / Math.max(1, this.beats.length));
+    const chargePct = this.currentChargePct();
+    this.redrawChargeRing(chargePct);
     bridge.toReact.emit("encounter-beat", {
       beatIndex: this.beatIdx,
       total: this.beats.length,
       beat,
-      hint,
+      hearts: this.hearts,
+      maxHearts: this.maxHearts,
+      shield: this.shield,
+      combo: this.combo,
+      hintsLeft: this.hintsLeft,
+      liveCoins: this.liveCoins,
+      chargePct,
+      eliminatedWords: [...this.eliminatedWords],
+      clue: this.clue,
+      autoFilledIndices: [...this.autoFilledIndices],
     });
   }
 
+  private recordWrongWord(beat: BeeStoryBeat) {
+    this.beatHadMistake = true;
+    if (!this.wrongWords.some((w) => w.word === beat.targetWord)) {
+      this.wrongWords.push({ word: beat.targetWord, meaning: beat.meaning });
+    }
+  }
+
+  private recordBeatResult(beat: BeeStoryBeat, correct: boolean) {
+    const elapsedMs = Math.max(0, Math.round(this.time.now - this.beatStartedAt));
+    this.wordResults.push({
+      word: beat.targetWord,
+      meaning: beat.meaning,
+      phonetic: beat.phonetic,
+      correct,
+      elapsedMs,
+    });
+  }
+
+  private formatHintClue(beat: BeeStoryBeat): string {
+    if (beat.mode === "cast") {
+      return "💡 听整句发音，看看哪个词最贴合画面";
+    }
+    const shortMeaning = beat.meaning.split(/[；;]/)[0]?.trim() || beat.meaning;
+    return `💡 听一听发音，想想「${shortMeaning}」`;
+  }
+
+  private applyDamageToPet(bridge: GameBridge, beeTaunt: string): boolean {
+    this.combo = 0;
+    if (this.shield > 0) {
+      this.shield -= 1;
+      bridge.toReact.emit("play-sfx", { name: "shield" });
+      if (this.pet) {
+        const ht = this.pet.getHeadTopWorld();
+        spawnComicBubble(this, ht.x, ht.y, "星光护盾挡住了！", {
+          borderColor: 0x38bdf8,
+          duration: 1100,
+        });
+      }
+      if (this.beeImg) {
+        spawnComicBubble(this, this.beeImg.x - 24, this.beeImg.y - 62, beeTaunt, {
+          borderColor: 0xf43f5e,
+          textColor: "#881337",
+          duration: 1100,
+        });
+      }
+      return false;
+    }
+
+    this.hearts = Math.max(0, this.hearts - 1);
+    this.pet?.playHurtAnim();
+    this.cameras.main.shake(170, 0.011);
+    this.cameras.main.flash(200, 244, 63, 94);
+    bridge.toReact.emit("play-sfx", { name: "foxHurt" });
+    if (this.pet) {
+      const ht = this.pet.getHeadTopWorld();
+      spawnComicBubble(this, ht.x, ht.y, "呜哇！被蛰到了！", {
+        borderColor: 0xf43f5e,
+        textColor: "#881337",
+        duration: 1100,
+      });
+    }
+    if (this.beeImg) {
+      spawnComicBubble(this, this.beeImg.x - 24, this.beeImg.y - 62, beeTaunt, {
+        borderColor: 0xf43f5e,
+        textColor: "#881337",
+        duration: 1100,
+      });
+    }
+    return this.hearts <= 0;
+  }
+
+  private handleBeeDiveAttack(bridge: GameBridge) {
+    if (this.locked || this.finished || !this.beeImg || !this.pet) return;
+    const beat = this.beats[this.beatIdx];
+    if (!beat) return;
+
+    this.locked = true;
+    this.mistakes += 1;
+    this.recordWrongWord(beat);
+    this.chargeElapsedMs = 0;
+    this.redrawChargeRing(0);
+
+    const originX = this.beeImg.x;
+    const targetX = this.pet.container.x + 48;
+    bridge.toReact.emit("play-sfx", {
+      name: this.enemySpeaker === "nag" ? "nagLaunch" : "beeAnnoyed",
+    });
+
+    this.tweens.add({
+      targets: this.beeImg,
+      x: targetX,
+      duration: 210,
+      ease: "Quad.easeIn",
+      yoyo: true,
+      onYoyo: () => {
+        const diveTaunt =
+          this.voiceLang === "en"
+            ? this.enemyMissLine.en
+            : this.enemySpeaker === "nag"
+              ? "蓄力完成！迎面冲来！"
+              : "蓄力完成！嗡嗡俯冲！";
+        const defeated = this.applyDamageToPet(bridge, diveTaunt);
+        if (defeated) {
+          this.concludeDefeat(bridge);
+        }
+      },
+      onComplete: () => {
+        if (this.beeImg) this.beeImg.x = originX;
+        if (this.finished) return;
+        this.clue = this.formatHintClue(beat);
+        bridge.toReact.emit("speak-text", { text: beat.en, lang: "en-US" });
+        this.locked = false;
+        this.emitCurrentBeat(bridge);
+      },
+    });
+  }
+
+  private handleUseHint(bridge: GameBridge) {
+    if (this.locked || this.finished || this.hintsLeft <= 0) return;
+    const beat = this.beats[this.beatIdx];
+    if (!beat) return;
+
+    if (beat.mode === "cast") {
+      const distractor = beat.orbs.find(
+        (w) =>
+          w.toLowerCase() !== beat.targetWord.toLowerCase() &&
+          !this.eliminatedWords.includes(w),
+      );
+      if (!distractor) return;
+      this.hintsLeft -= 1;
+      this.eliminatedWords.push(distractor);
+      this.clue = `💡 ${beat.phonetic} · 已排除 1 个干扰词`;
+      bridge.toReact.emit("play-sfx", { name: "hint" });
+      bridge.toReact.emit("speak-text", { text: beat.en, lang: "en-US" });
+      this.emitCurrentBeat(bridge);
+      return;
+    }
+
+    const nextHole = beat.spellHoles.find((idx) => !this.autoFilledIndices.includes(idx));
+    if (nextHole === undefined) return;
+    this.hintsLeft -= 1;
+    this.autoFilledIndices.push(nextHole);
+    this.clue = `💡 已点亮 1 枚音符符文 · ${beat.phonetic}`;
+    bridge.toReact.emit("play-sfx", { name: "hint" });
+    bridge.toReact.emit("speak-text", { text: beat.targetWord, lang: "en-US" });
+    this.emitCurrentBeat(bridge);
+  }
+
   private handleOrbLaunch(bridge: GameBridge, pickedWord: string) {
-    if (this.locked || !this.pet || !this.beeImg) return;
+    if (this.locked || this.finished || !this.pet || !this.beeImg) return;
     const beat = this.beats[this.beatIdx];
     if (!beat) return;
 
@@ -246,21 +607,17 @@ export class BeeEncounterScene extends Phaser.Scene {
     const targetX = this.beeImg.x;
     const targetY = this.beeImg.y;
     const boltColor = this.pet.getBoltColor();
-    const isCorrect = pickedWord.toLowerCase() === beat.targetWord.toLowerCase();
+    const isCorrect = pickedWord.trim().toLowerCase() === beat.targetWord.toLowerCase();
 
-    // 狐狸发招：独有音色 + 战斗口号气泡
     this.pet.playCastAnim();
     bridge.toReact.emit("play-sfx", { name: "foxCast" });
-    const castLine = this.beatIdx % 2 === 0 ? "看我的星光魔法！" : "咻——接招吧！";
+    const castLine =
+      beat.mode === "spell" ? "星光咒语·发射！" : this.beatIdx % 2 === 0 ? "看我的星光魔法！" : "咻——接招吧！";
     spawnComicBubble(this, headTop.x + 8, headTop.y - 4, castLine, {
       borderColor: 0xfde047,
-      duration: 950,
+      duration: 850,
     });
-    if (isCorrect) {
-      bridge.toReact.emit("character-voice", { speaker: "fox", text: castLine });
-    }
 
-    // 抛物线发光法球 + 粒子尾迹
     const orb = this.add.circle(start.x, start.y, 11, boltColor);
     const trail = this.add.particles(0, 0, "fx_glow", {
       follow: orb,
@@ -272,8 +629,8 @@ export class BeeEncounterScene extends Phaser.Scene {
       blendMode: Phaser.BlendModes.ADD,
     });
 
-    const endX = isCorrect ? targetX : targetX - 30;
-    const endY = isCorrect ? targetY : targetY - 85;
+    const endX = isCorrect ? targetX : targetX - 36;
+    const endY = isCorrect ? targetY : targetY - 88;
     const ctrlX = (start.x + endX) / 2;
     const ctrlY = Math.min(start.y, endY) - 80;
     const curve = new Phaser.Curves.QuadraticBezier(
@@ -286,7 +643,7 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.tweens.add({
       targets: progress,
       t: 1,
-      duration: 420,
+      duration: 360,
       ease: "Quad.easeOut",
       onUpdate: () => {
         const pt = curve.getPoint(progress.t);
@@ -299,19 +656,13 @@ export class BeeEncounterScene extends Phaser.Scene {
 
         if (!isCorrect) {
           this.mistakes += 1;
-          if (!this.wrongWords.some((w) => w.word === beat.targetWord)) {
-            this.wrongWords.push({ word: beat.targetWord, meaning: beat.meaning });
+          this.recordWrongWord(beat);
+          if (beat.mode === "cast" && !this.eliminatedWords.includes(pickedWord)) {
+            this.eliminatedWords.push(pickedWord);
           }
-          bridge.toReact.emit("play-sfx", { name: "beeAnnoyed" });
-          bridge.toReact.emit("character-voice", {
-            speaker: "bee",
-            mood: "miss",
-            enPrefix: beat.targetWord,
-          });
-          spawnComicBubble(this, targetX - 24, targetY - 62, "嗡哼！不是这个词！", {
-            borderColor: 0xf43f5e,
-            textColor: "#881337",
-            duration: 1150,
+
+          bridge.toReact.emit("play-sfx", {
+            name: this.enemySpeaker === "nag" ? "nagLaunch" : "beeAnnoyed",
           });
           if (this.beeImg) {
             this.tweens.add({
@@ -322,38 +673,95 @@ export class BeeEncounterScene extends Phaser.Scene {
               repeat: 2,
             });
           }
+
+          const missBubble =
+            this.voiceLang === "en" ? this.enemyMissLine.en : this.enemyMissLine.zh;
+          const defeated = this.applyDamageToPet(bridge, missBubble);
+          if (defeated) {
+            this.concludeDefeat(bridge);
+            return;
+          }
+
+          this.chargeElapsedMs = Math.max(0, this.chargeElapsedMs - 2500);
+          this.clue = this.formatHintClue(beat);
+          bridge.toReact.emit("speak-text", { text: beat.en, lang: "en-US" });
           this.locked = false;
-          this.emitCurrentBeat(bridge, {
-            word: beat.targetWord,
-            phonetic: beat.phonetic,
-            meaning: beat.meaning,
-          });
+          this.emitCurrentBeat(bridge);
           return;
         }
 
-        // 命中正中：小嗡专属受击音 + 蜜蜂可爱反应气泡 + 英文整句后接蜜蜂回应语音
-        bridge.toReact.emit("play-sfx", { name: "beeHit" });
+        // 命中正中！
+        this.recordBeatResult(beat, !this.beatHadMistake);
+        this.combo += 1;
+        const hitCoins = 8 + (this.combo >= 3 ? 4 : 0);
+        this.liveCoins += hitCoins;
+        const isBigHit = this.combo >= 3 || this.beatIdx === this.beats.length - 1;
+
+        const hitLine =
+          this.enemyHitLines[this.beatIdx % this.enemyHitLines.length] ??
+          this.enemyHitLines[0];
+        if (isBigHit) {
+          bridge.toReact.emit("play-sfx", { name: "crit" });
+          bridge.toReact.emit("play-sfx", { name: "combo" });
+        } else {
+          bridge.toReact.emit("play-sfx", {
+            name: this.enemySpeaker === "nag" ? "nagHit" : "beeHit",
+          });
+        }
         bridge.toReact.emit("play-sfx", { name: "coin" });
         bridge.toReact.emit("character-voice", {
-          speaker: "bee",
-          mood: "hit",
+          speaker: this.enemySpeaker,
+          text: hitLine.zh,
+          enText: hitLine.en,
           enPrefix: beat.en,
         });
-        spawnComicBubble(this, targetX - 18, targetY - 60, "嗡呀！好香的星光！", {
-          borderColor: 0x34d399,
-          textColor: "#065f46",
-          duration: 1200,
+
+        spawnComicBubble(
+          this,
+          targetX - 18,
+          targetY - 60,
+          this.combo >= 3
+            ? `星光共鸣！COMBO x${this.combo}`
+            : this.voiceLang === "en"
+              ? hitLine.en
+              : hitLine.zh,
+          {
+            borderColor: 0x34d399,
+            textColor: "#065f46",
+            duration: 1100,
+          },
+        );
+        this.cameras.main.shake(isBigHit ? 140 : 100, isBigHit ? 0.008 : 0.005);
+
+        // 飘起即时金币数字
+        const coinPop = this.add
+          .text(targetX, targetY - 26, `+${hitCoins} 🪙`, {
+            fontFamily: getGameFontFamily(),
+            fontSize: "15px",
+            fontStyle: "bold",
+            color: "#fde047",
+            stroke: "#451a03",
+            strokeThickness: 4,
+            resolution: getDpr(),
+          })
+          .setOrigin(0.5);
+        this.tweens.add({
+          targets: coinPop,
+          y: targetY - 74,
+          alpha: 0,
+          duration: 750,
+          ease: "Quad.easeOut",
+          onComplete: () => coinPop.destroy(),
         });
-        this.cameras.main.shake(110, 0.006);
 
         const burst = this.add.particles(targetX, targetY, "fx_heart", {
           speed: { min: 45, max: 130 },
-          scale: { start: 0.7, end: 0 },
+          scale: { start: isBigHit ? 0.9 : 0.7, end: 0 },
           alpha: { start: 1, end: 0 },
           lifespan: 700,
           emitting: false,
         });
-        burst.explode(10);
+        burst.explode(isBigHit ? 14 : 10);
         this.time.delayedCall(800, () => burst.destroy());
 
         const coins = this.add.particles(targetX, targetY, "fx_coin", {
@@ -365,7 +773,7 @@ export class BeeEncounterScene extends Phaser.Scene {
           lifespan: 800,
           emitting: false,
         });
-        coins.explode(6);
+        coins.explode(isBigHit ? 9 : 6);
         this.time.delayedCall(900, () => coins.destroy());
 
         if (this.beeImg) {
@@ -388,37 +796,125 @@ export class BeeEncounterScene extends Phaser.Scene {
           });
         }
 
+        // 命中正中！先把英文刻入本章书页
+        const hitBeatIndex = this.beatIdx;
+        bridge.toReact.emit("beat-inscribed", {
+          beatIndex: hitBeatIndex,
+          total: this.beats.length,
+          en: beat.en,
+          zh: beat.zh,
+          targetWord: beat.targetWord,
+          meaning: beat.meaning,
+          phonetic: beat.phonetic,
+        });
+
         this.beatIdx += 1;
+        this.eliminatedWords = [];
+        this.clue = null;
+        this.autoFilledIndices = [];
+        this.chargeElapsedMs = 0;
+        this.beatStartedAt = this.time.now;
+        this.beatHadMistake = false;
+        this.redrawChargeRing(0);
         this.redrawMoodBar(this.beatIdx / Math.max(1, this.beats.length));
 
-        this.time.delayedCall(850, () => {
-          if (this.beatIdx >= this.beats.length) {
-            bridge.toReact.emit("play-sfx", { name: "beeHappy" });
-            bridge.toReact.emit("play-sfx", { name: "victory" });
-            this.cameras.main.zoomTo(1.06, 420);
-            this.pet?.playHappyJump();
-            if (this.pet) {
-              const ht = this.pet.getHeadTopWorld();
-              spawnComicBubble(this, ht.x, ht.y, "太好啦，我们和好啦！", {
-                borderColor: 0xfde047,
-              });
-            }
-            const stars = this.mistakes === 0 ? 3 : this.mistakes <= 2 ? 2 : 1;
-            const score = Math.max(70, 100 - this.mistakes * 8);
-            bridge.toReact.emit("battle-result", {
-              kind: "bee",
-              cleared: true,
-              stars,
-              score,
-              mistakes: this.mistakes,
-              wrongWords: this.wrongWords,
-            });
-          } else {
-            this.locked = false;
-            this.emitCurrentBeat(bridge, null);
-          }
+        if (this.inscribeTimer) {
+          this.inscribeTimer.remove(false);
+        }
+        this.inscribeTimer = this.time.delayedCall(1300, () => {
+          this.proceedAfterInscribe(bridge);
         });
       },
+    });
+  }
+
+  private proceedAfterInscribe(bridge: GameBridge) {
+    if (this.inscribeTimer) {
+      this.inscribeTimer.remove(false);
+      this.inscribeTimer = null;
+    }
+    if (this.finished) return;
+    if (this.beatIdx >= this.beats.length) {
+      this.concludeVictory(bridge);
+    } else {
+      this.graceRemainingMs = 1500;
+      this.beatStartedAt = this.time.now;
+      this.locked = false;
+      this.emitCurrentBeat(bridge);
+    }
+  }
+
+  private concludeVictory(bridge: GameBridge) {
+    if (this.finished) return;
+    this.finished = true;
+    this.locked = true;
+    bridge.toReact.emit("play-sfx", { name: "beeHappy" });
+    bridge.toReact.emit("play-sfx", { name: "victory" });
+    this.cameras.main.zoomTo(1.06, 420);
+    this.pet?.playHappyJump();
+    if (this.pet) {
+      const ht = this.pet.getHeadTopWorld();
+      spawnComicBubble(
+        this,
+        ht.x,
+        ht.y,
+        this.voiceLang === "en" ? "Yay! The page is shining!" : "太好啦，书页完全点亮啦！",
+        {
+          borderColor: 0xfde047,
+        },
+      );
+    }
+    if (this.beeImg) {
+      spawnComicBubble(
+        this,
+        this.beeImg.x - 16,
+        this.beeImg.y - 68,
+        this.voiceLang === "en" ? this.enemyVictoryLine.en : this.enemyVictoryLine.zh,
+        {
+          borderColor: 0x34d399,
+          textColor: "#065f46",
+        },
+      );
+    }
+    const stars = this.hearts === this.maxHearts && this.mistakes === 0 ? 3 : this.hearts >= 2 ? 2 : 1;
+    const score = Math.max(70, 100 - this.mistakes * 8);
+    bridge.toReact.emit("battle-result", {
+      kind: "bee",
+      stageId: this.stageId,
+      cleared: true,
+      stars,
+      score,
+      mistakes: this.mistakes,
+      hitsCount: this.beatIdx,
+      totalBeats: this.beats.length,
+      wrongWords: this.wrongWords,
+      wordResults: this.wordResults,
+    });
+  }
+
+  private concludeDefeat(bridge: GameBridge) {
+    if (this.finished) return;
+    this.finished = true;
+    this.locked = true;
+    const currentBeat = this.beats[this.beatIdx];
+    if (currentBeat) {
+      this.recordBeatResult(currentBeat, false);
+    }
+    bridge.toReact.emit("play-sfx", { name: "defeat" });
+    const score = Math.round((this.beatIdx / Math.max(1, this.beats.length)) * 60);
+    this.time.delayedCall(650, () => {
+      bridge.toReact.emit("battle-result", {
+        kind: "bee",
+        stageId: this.stageId,
+        cleared: false,
+        stars: 0,
+        score,
+        mistakes: this.mistakes,
+        hitsCount: this.beatIdx,
+        totalBeats: this.beats.length,
+        wrongWords: this.wrongWords,
+        wordResults: this.wordResults,
+      });
     });
   }
 }

@@ -1,11 +1,61 @@
 import { withBasePath } from "./basePath";
 import { VOICE_MANIFEST } from "./voiceManifest";
 
-export type VoiceSpeakerKey = "fox" | "bee" | "nag" | "narrator" | "en";
+export type VoiceSpeakerKey =
+  | "fox"
+  | "bee"
+  | "nag"
+  | "narrator"
+  | "fox_en"
+  | "bee_en"
+  | "nag_en"
+  | "narrator_en"
+  | "en";
 
 let activeAudio: HTMLAudioElement | null = null;
 let playbackSeq = 0;
 const prefetchedUrls = new Set<string>();
+
+type PendingAutoplay = {
+  url: string;
+  seq: number;
+  onEnd?: () => void;
+};
+
+let pendingAutoplay: PendingAutoplay | null = null;
+let pendingCleanup: (() => void) | null = null;
+
+function clearPendingAutoplay() {
+  pendingAutoplay = null;
+  if (pendingCleanup) {
+    pendingCleanup();
+    pendingCleanup = null;
+  }
+}
+
+function queueAutoplayReplay(entry: PendingAutoplay) {
+  if (typeof window === "undefined") return;
+  clearPendingAutoplay();
+  pendingAutoplay = entry;
+
+  const trigger = () => {
+    const cur = pendingAutoplay;
+    clearPendingAutoplay();
+    if (!cur || cur.seq !== playbackSeq) return;
+    playNeuralAudio(cur.url, {
+      interrupt: false,
+      onEnd: cur.onEnd,
+    });
+  };
+
+  window.addEventListener("pointerdown", trigger, { capture: true, once: true });
+  window.addEventListener("keydown", trigger, { capture: true, once: true });
+
+  pendingCleanup = () => {
+    window.removeEventListener("pointerdown", trigger, true);
+    window.removeEventListener("keydown", trigger, true);
+  };
+}
 
 export function getVoiceAudioUrl(speaker: VoiceSpeakerKey, text: string): string {
   const clean = text.trim();
@@ -30,6 +80,7 @@ export function prefetchVoice(speaker: VoiceSpeakerKey, text: string) {
 
 export function stopSpeaking() {
   playbackSeq += 1;
+  clearPendingAutoplay();
   if (activeAudio) {
     try {
       activeAudio.onended = null;
@@ -50,6 +101,7 @@ export function stopSpeaking() {
   }
 }
 
+/** 仅当系统明确存在 Natural/Online/Neural 高自然度声线时才启用浏览器兜底，绝不退回机械老旧 SAPI 音色 */
 export function speakWithBrowserFallback(
   text: string,
   lang = "en-US",
@@ -61,6 +113,18 @@ export function speakWithBrowserFallback(
   }
   const clean = text.trim();
   if (!clean) {
+    opts.onDone?.();
+    return;
+  }
+
+  const voices = window.speechSynthesis.getVoices();
+  const prefix = lang.toLowerCase().slice(0, 2);
+  const neuralVoice = voices.find(
+    (v) =>
+      v.lang.toLowerCase().startsWith(prefix) &&
+      /(natural|online|neural)/i.test(v.name),
+  );
+  if (!neuralVoice) {
     opts.onDone?.();
     return;
   }
@@ -79,16 +143,7 @@ export function speakWithBrowserFallback(
 
   try {
     const u = new SpeechSynthesisUtterance(clean);
-    const voices = window.speechSynthesis.getVoices();
-    const prefix = lang.toLowerCase().slice(0, 2);
-    // 优先选择系统内自带的自然神经网络声线（Natural / Online / Neural）
-    const preferred =
-      voices.find(
-        (v) =>
-          v.lang.toLowerCase().startsWith(prefix) &&
-          /(natural|online|neural)/i.test(v.name),
-      ) ?? voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
-    if (preferred) u.voice = preferred;
+    u.voice = neuralVoice;
     u.lang = lang;
     u.pitch = opts.pitch ?? 1.0;
     u.rate = opts.rate ?? (lang.startsWith("zh") ? 1.02 : 0.9);
@@ -117,58 +172,90 @@ export function playNeuralAudio(
   const { interrupt = true, onEnd, onError } = opts;
   if (interrupt) {
     stopSpeaking();
+  } else {
+    clearPendingAutoplay();
   }
   const mySeq = playbackSeq;
-  let settled = false;
+  let cancelled = false;
+  let currentEl: HTMLAudioElement | null = null;
 
-  const audio = new Audio(url);
-  audio.preload = "auto";
-  activeAudio = audio;
+  const attemptPlay = (attempt: number) => {
+    if (cancelled || mySeq !== playbackSeq) return;
+    let settled = false;
+    const audio = new Audio(url);
+    audio.preload = "auto";
+    currentEl = audio;
+    activeAudio = audio;
 
-  const cleanup = () => {
-    audio.onended = null;
-    audio.onerror = null;
-    if (activeAudio === audio) {
-      activeAudio = null;
-    }
-  };
+    const cleanup = () => {
+      audio.onended = null;
+      audio.onerror = null;
+      if (activeAudio === audio) {
+        activeAudio = null;
+      }
+    };
 
-  audio.onended = () => {
-    if (settled) return;
-    settled = true;
-    cleanup();
-    if (mySeq === playbackSeq) {
-      onEnd?.();
-    }
-  };
+    audio.onended = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (!cancelled && mySeq === playbackSeq) {
+        onEnd?.();
+      }
+    };
 
-  audio.onerror = () => {
-    if (settled) return;
-    settled = true;
-    cleanup();
-    if (mySeq === playbackSeq) {
+    audio.onerror = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (cancelled || mySeq !== playbackSeq) return;
+      if (attempt === 0 && url.includes("/api/tts")) {
+        window.setTimeout(() => attemptPlay(1), 160);
+        return;
+      }
       onError?.();
-    }
+    };
+
+    void audio.play().catch((err: unknown) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (cancelled || mySeq !== playbackSeq) return;
+      const errName =
+        err && typeof err === "object" && "name" in err
+          ? String((err as { name?: unknown }).name)
+          : "";
+      if (errName === "AbortError") {
+        return;
+      }
+      if (errName === "NotAllowedError") {
+        queueAutoplayReplay({ url, seq: mySeq, onEnd });
+        return;
+      }
+      if (attempt === 0 && url.includes("/api/tts")) {
+        window.setTimeout(() => attemptPlay(1), 160);
+        return;
+      }
+      onError?.();
+    });
   };
 
-  void audio.play().catch(() => {
-    if (settled) return;
-    settled = true;
-    cleanup();
-    if (mySeq === playbackSeq) {
-      onError?.();
-    }
-  });
+  attemptPlay(0);
 
   return () => {
-    if (settled) return;
-    settled = true;
-    try {
-      audio.pause();
-    } catch {
-      /* ignore */
+    cancelled = true;
+    if (currentEl) {
+      try {
+        currentEl.onended = null;
+        currentEl.onerror = null;
+        currentEl.pause();
+      } catch {
+        /* ignore */
+      }
+      if (activeAudio === currentEl) {
+        activeAudio = null;
+      }
     }
-    cleanup();
   };
 }
 
@@ -181,8 +268,79 @@ export function speak(text: string, lang = "en-US") {
 
   playNeuralAudio(url, {
     interrupt: true,
-    onError: () => speakWithBrowserFallback(clean, lang),
   });
+}
+
+export type VoiceSequenceSegment = {
+  speaker: VoiceSpeakerKey;
+  text: string;
+};
+
+/**
+ * 连续顺序播报多段角色/旁白音频（自动预取下一段），返回取消函数
+ */
+export function playVoiceSequence(
+  segments: VoiceSequenceSegment[],
+  opts: {
+    interrupt?: boolean;
+    gapMs?: number;
+    onEnd?: () => void;
+  } = {},
+): () => void {
+  const valid = segments
+    .map((s) => ({ speaker: s.speaker, text: s.text.trim() }))
+    .filter((s) => s.text.length > 0);
+  if (typeof window === "undefined" || valid.length === 0) {
+    opts.onEnd?.();
+    return () => {};
+  }
+
+  const { interrupt = true, gapMs = 180, onEnd } = opts;
+  if (interrupt) {
+    stopSpeaking();
+  }
+  const mySeq = playbackSeq;
+  let cancelled = false;
+  let timer: number | null = null;
+  let stopCurrent: (() => void) | null = null;
+
+  const playAt = (idx: number) => {
+    if (cancelled || mySeq !== playbackSeq) return;
+    if (idx >= valid.length) {
+      onEnd?.();
+      return;
+    }
+    const seg = valid[idx];
+    const nextSeg = valid[idx + 1];
+    if (nextSeg) {
+      prefetchVoice(nextSeg.speaker, nextSeg.text);
+    }
+    const advance = () => {
+      if (cancelled || mySeq !== playbackSeq) return;
+      if (idx + 1 >= valid.length) {
+        onEnd?.();
+        return;
+      }
+      timer = window.setTimeout(() => playAt(idx + 1), gapMs);
+    };
+    const url = getVoiceAudioUrl(seg.speaker, seg.text);
+    stopCurrent = playNeuralAudio(url, {
+      interrupt: false,
+      onEnd: advance,
+      onError: advance,
+    });
+  };
+
+  playAt(0);
+
+  return () => {
+    cancelled = true;
+    if (timer !== null) {
+      window.clearTimeout(timer);
+      timer = null;
+    }
+    stopCurrent?.();
+  };
 }
 
 export type StorySpeechLine = {
@@ -213,7 +371,7 @@ export function speakStoryQueue(
 
   stopSpeaking();
 
-  function speakSegment(speaker: VoiceSpeakerKey, text: string, lang: string, onDone: () => void) {
+  function speakSegment(speaker: VoiceSpeakerKey, text: string, onDone: () => void) {
     if (cancelled) return;
     const url = getVoiceAudioUrl(speaker, text);
     playNeuralAudio(url, {
@@ -222,9 +380,7 @@ export function speakStoryQueue(
         if (!cancelled) onDone();
       },
       onError: () => {
-        if (!cancelled) {
-          speakWithBrowserFallback(text, lang, { onDone });
-        }
+        if (!cancelled) onDone();
       },
     });
   }
@@ -246,7 +402,7 @@ export function speakStoryQueue(
       if (mode === "bilingual") prefetchVoice("narrator", nextItem.zh);
     }
 
-    speakSegment("en", item.en, "en-US", () => {
+    speakSegment("en", item.en, () => {
       if (cancelled) return;
       if (mode === "en") {
         timer = window.setTimeout(() => playLine(idx + 1), 260);
@@ -254,7 +410,7 @@ export function speakStoryQueue(
       }
       timer = window.setTimeout(() => {
         if (cancelled) return;
-        speakSegment("narrator", item.zh, "zh-CN", () => {
+        speakSegment("narrator", item.zh, () => {
           if (cancelled) return;
           timer = window.setTimeout(() => playLine(idx + 1), 320);
         });

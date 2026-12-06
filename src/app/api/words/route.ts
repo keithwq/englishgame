@@ -10,6 +10,35 @@ export async function GET(req: Request) {
   const filter = sp.get("filter") ?? "all";
   const courseId = sp.get("courseId") ?? undefined;
 
+  if (filter === "wrong" || filter === "favorite") {
+    const rows = await prisma.userWordProgress.findMany({
+      where: {
+        userId: user.id,
+        ...(filter === "wrong" ? { everWrong: true } : { isFavorite: true }),
+        ...(courseId ? { word: { courseId } } : {}),
+      },
+      orderBy: filter === "wrong" ? [{ wrongCount: "desc" }, { due: "asc" }] : { createdAt: "desc" },
+      take: 200,
+      include: {
+        word: {
+          select: { id: true, text: true, meaning: true, phonetic: true, example: true, courseId: true },
+        },
+      },
+    });
+    const list = rows.map((p) => ({
+      ...p.word,
+      progress: {
+        reps: p.reps,
+        due: p.due,
+        isFavorite: p.isFavorite,
+        wrongCount: p.wrongCount,
+        everWrong: p.everWrong,
+        state: p.state,
+      },
+    }));
+    return ok({ words: list });
+  }
+
   const words = await prisma.word.findMany({
     where: courseId ? { courseId } : {},
     orderBy: { frequency: "asc" },
@@ -23,7 +52,7 @@ export async function GET(req: Request) {
   });
   const map = new Map(prog.map((p) => [p.wordId, p]));
 
-  let list = words.map((w) => {
+  const list = words.map((w) => {
     const p = map.get(w.id);
     return {
       ...w,
@@ -32,9 +61,6 @@ export async function GET(req: Request) {
         : null,
     };
   });
-
-  if (filter === "wrong") list = list.filter((r) => r.progress?.everWrong);
-  if (filter === "favorite") list = list.filter((r) => r.progress?.isFavorite);
 
   return ok({ words: list });
 }

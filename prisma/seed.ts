@@ -1,7 +1,22 @@
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { SEED_COURSES } from "./seed-data";
-import { KET_WORLD, templateWorld, type WorldDef } from "../src/game/content/worlds";
+
+const KET_TOPICS: { name: string; count: number }[] = [
+  { name: "家庭与朋友", count: 14 },
+  { name: "学校", count: 14 },
+  { name: "食物与饮料", count: 30 },
+  { name: "日常活动", count: 28 },
+  { name: "地点与旅行", count: 39 },
+  { name: "动物", count: 18 },
+  { name: "天气与自然", count: 17 },
+  { name: "身体与健康", count: 19 },
+  { name: "衣着", count: 14 },
+  { name: "爱好与娱乐", count: 18 },
+  { name: "颜色与描述", count: 34 },
+  { name: "时间与数字", count: 16 },
+  { name: "常见动词", count: 36 },
+];
 
 try {
   const envText = readFileSync(".env", "utf-8");
@@ -35,11 +50,8 @@ async function main() {
       },
     });
 
-    const world: WorldDef = c.code === "ket" ? KET_WORLD : templateWorld(c.code, c.words.length);
-    const topics = world.chapters.flatMap((ch) => ch.topics);
-
     if (c.code === "ket") {
-      const topicTotal = world.chapters.reduce((n, ch) => n + ch.topics.reduce((m, t) => m + t.count, 0), 0);
+      const topicTotal = KET_TOPICS.reduce((n, t) => n + t.count, 0);
       if (c.words.length !== topicTotal) {
         throw new Error(`KET 词库与话题词数不一致: ${c.words.length} != ${topicTotal}`);
       }
@@ -47,15 +59,15 @@ async function main() {
 
     const words = [];
     let topicCursor = 0;
-    let topicLeft = topics[0]?.count ?? 0;
+    let topicLeft = KET_TOPICS[0]?.count ?? 0;
     for (const w of c.words) {
       let topic: string | null = null;
-      if (c.code === "ket" && topics.length > 0) {
-        while (topicLeft === 0 && topicCursor < topics.length - 1) {
+      if (c.code === "ket" && KET_TOPICS.length > 0) {
+        while (topicLeft === 0 && topicCursor < KET_TOPICS.length - 1) {
           topicCursor += 1;
-          topicLeft = topics[topicCursor].count;
+          topicLeft = KET_TOPICS[topicCursor].count;
         }
-        topic = topics[topicCursor]?.name ?? null;
+        topic = KET_TOPICS[topicCursor]?.name ?? null;
         topicLeft -= 1;
       }
       words.push(
@@ -75,51 +87,6 @@ async function main() {
       );
     }
 
-    let sortOrder = 0;
-    let wordCursor = 0;
-    for (let ci = 0; ci < world.chapters.length; ci++) {
-      const ch = world.chapters[ci];
-      const chapterTotal = ch.topics.reduce((n, t) => n + t.count, 0);
-      const chapterWords = words.slice(wordCursor, wordCursor + chapterTotal);
-      wordCursor += chapterTotal;
-
-      let chapterCursor = 0;
-      for (let si = 0; si < ch.stages.length; si++) {
-        const st = ch.stages[si];
-        const slice = chapterWords.slice(chapterCursor, chapterCursor + st.wordCount);
-        chapterCursor += st.wordCount;
-        await prisma.stage.create({
-          data: {
-            courseId: course.id,
-            title: `${ch.title}·${si + 1}`,
-            sortOrder: sortOrder++,
-            kind: "battle",
-            mode: "battle",
-            minigame: st.minigame,
-            enemyKey: st.enemyKey,
-            chapterIndex: ci,
-            chapterTitle: ch.title,
-            wordIds: slice.map((w) => w.id),
-          },
-        });
-      }
-
-      await prisma.stage.create({
-        data: {
-          courseId: course.id,
-          title: `${ch.title}·BOSS`,
-          sortOrder: sortOrder++,
-          kind: "boss",
-          mode: "boss",
-          minigame: "spell",
-          enemyKey: ch.boss.enemyKey,
-          chapterIndex: ci,
-          chapterTitle: ch.title,
-          wordIds: chapterWords.map((w) => w.id),
-        },
-      });
-    }
-
     for (const g of c.grammar) {
       await prisma.grammarQuestion.create({
         data: {
@@ -133,7 +100,7 @@ async function main() {
       });
     }
 
-    console.log(`✓ ${c.title}: ${words.length} 词 / ${world.chapters.length} 章 / ${sortOrder} 关`);
+    console.log(`✓ ${c.title}: ${words.length} 词`);
   }
 }
 

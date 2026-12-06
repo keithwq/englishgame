@@ -1,16 +1,32 @@
 // 纯领域层：语灵目录、4 槽位通用纸娃娃装扮、金币直购与盲盒（含保底与重复折返）
 
-export type PetSpeciesKey = "fox" | "dragon" | "cat" | "owl" | "unicorn" | "celestial";
+export type PetSpeciesKey =
+  | "fox"
+  | "dragon"
+  | "cat"
+  | "owl"
+  | "unicorn"
+  | "celestial"
+  | "bee_spirit"
+  | "nag_spirit"
+  | "firefly_spirit"
+  | "clock_spirit"
+  | "cipher_spirit"
+  | "riddle_spirit"
+  | "tribunal_spirit";
 
 export type PetSpeciesDef = {
   key: PetSpeciesKey;
   name: string;
   emoji: string;
-  tier: "starter" | "vip";
+  tier: "starter" | "vip" | "captured";
   trait: string;
   desc: string;
-  unlockCoins: number; // starter 未选中另外两只时可用金币解锁；vip 为 0 表示需 VIP
+  unlockCoins: number; // starter 未选中另外两只时可用金币解锁；vip/captured 为 0
   accent: string;
+  captureStageKey?: string;
+  captureHint?: string;
+  artImage?: string;
 };
 
 export const PET_CATALOG: PetSpeciesDef[] = [
@@ -23,6 +39,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     desc: "好奇心爆棚的森林小狐，最擅长在迷雾里发现线索。",
     unlockCoins: 180,
     accent: "from-amber-400/25 to-orange-500/20 ring-amber-300/40",
+    artImage: "/game-art/v9/pet-fox.png",
   },
   {
     key: "dragon",
@@ -33,6 +50,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     desc: "浑身闪着星屑的小翼龙，遇到强敌从不退缩。",
     unlockCoins: 180,
     accent: "from-emerald-400/25 to-teal-500/20 ring-emerald-300/40",
+    artImage: "/game-art/v9/pet-dragon.png",
   },
   {
     key: "cat",
@@ -43,6 +61,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     desc: "耳朵能听见最轻微回声的星夜小猫，最爱抢答。",
     unlockCoins: 180,
     accent: "from-violet-400/25 to-indigo-500/20 ring-violet-300/40",
+    artImage: "/game-art/v9/pet-cat.svg",
   },
   {
     key: "owl",
@@ -53,6 +72,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     desc: "来自钟楼工坊的发条智者，戴着黄铜单片镜。",
     unlockCoins: 0,
     accent: "from-sky-400/25 to-cyan-500/20 ring-sky-300/40",
+    artImage: "/game-art/v9/pet-owl.png",
   },
   {
     key: "unicorn",
@@ -63,6 +83,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     desc: "踏着彩虹云气而来，每一步都洒下星星。",
     unlockCoins: 0,
     accent: "from-pink-400/25 to-fuchsia-500/20 ring-pink-300/40",
+    artImage: "/game-art/v9/pet-unicorn.png",
   },
   {
     key: "celestial",
@@ -73,6 +94,99 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     desc: "传说中守护语灵水晶的苍穹幼龙。",
     unlockCoins: 0,
     accent: "from-amber-300/30 to-rose-500/20 ring-amber-200/50",
+    artImage: "/game-art/v9/pet-celestial.svg",
+  },
+  // 7 只可通过击败战役敌人收编的羁绊语灵
+  {
+    key: "bee_spirit",
+    name: "护蜜蜂灵",
+    emoji: "🐝",
+    tier: "captured",
+    trait: "蜜罐洞察",
+    desc: "被星光词句安抚后成为伙伴的森林护蜜队长，擅长识破伪装干扰词。",
+    unlockCoins: 0,
+    accent: "from-yellow-400/25 to-amber-500/20 ring-yellow-300/45",
+    captureStageKey: "ch1_bee_meadow",
+    captureHint: "击败「林间初遇护蜜小嗡」即可收编",
+    artImage: "/game-art/monster-hastewasp.png",
+  },
+  {
+    key: "nag_spirit",
+    name: "絮叨咕噜灵",
+    emoji: "👾",
+    tier: "captured",
+    trait: "碎念护盾",
+    desc: "改过自新的石桥唠叨守卫，能用厚实话术为你挡下一次失误重击。",
+    unlockCoins: 0,
+    accent: "from-rose-400/25 to-purple-500/20 ring-rose-300/45",
+    captureStageKey: "ch1_nag_bridge",
+    captureHint: "击败「石桥反击絮叨怪」即可收编",
+    artImage: "/game-art/monster-confusling.png",
+  },
+  {
+    key: "firefly_spirit",
+    name: "萤火灯灵",
+    emoji: "✨",
+    tier: "captured",
+    trait: "暖光缓速",
+    desc: "守望萤火糖果桥的温暖光灵，微光能让对手放慢冲锋脚步。",
+    unlockCoins: 0,
+    accent: "from-emerald-400/25 to-lime-500/20 ring-emerald-300/45",
+    captureStageKey: "ch1_ft_firefly",
+    captureHint: "通关启蒙专属「萤火糖果桥」即可收编",
+    artImage: "/game-art/v9/spirit-firefly.svg",
+  },
+  {
+    key: "clock_spirit",
+    name: "钟楼时灵",
+    emoji: "⏰",
+    tier: "captured",
+    trait: "时停掌控",
+    desc: "执掌午夜钟楼齿轮的滴答时灵，能大幅延缓敌方蓄力条。",
+    unlockCoins: 0,
+    accent: "from-sky-400/25 to-indigo-500/20 ring-sky-300/45",
+    captureStageKey: "ch1_cp_clocktower",
+    captureHint: "通关少年专属「午夜作业钟楼」即可收编",
+    artImage: "/game-art/v9/spirit-clock.svg",
+  },
+  {
+    key: "cipher_spirit",
+    name: "暗码探灵",
+    emoji: "🔎",
+    tier: "captured",
+    trait: "破译之瞳",
+    desc: "熟读钟楼暗号与逻辑推演的智囊语灵，提供充裕的洞察机会。",
+    unlockCoins: 0,
+    accent: "from-cyan-400/25 to-blue-500/20 ring-cyan-300/45",
+    captureStageKey: "ch1_yt_cipher",
+    captureHint: "通关青春专属「钟楼暗码推演」即可收编",
+    artImage: "/game-art/v9/spirit-cipher.svg",
+  },
+  {
+    key: "riddle_spirit",
+    name: "谜语守灵",
+    emoji: "🗝️",
+    tier: "captured",
+    trait: "谜题反制",
+    desc: "守候钟楼回廊的谜语学者，自带守护星盾并擅长破除困惑。",
+    unlockCoins: 0,
+    accent: "from-violet-400/25 to-fuchsia-500/20 ring-violet-300/45",
+    captureStageKey: "ch2_cp_riddle",
+    captureHint: "通关高阶专属「钟楼谜语回廊」即可收编",
+    artImage: "/game-art/v9/spirit-riddle.svg",
+  },
+  {
+    key: "tribunal_spirit",
+    name: "星海裁决灵",
+    emoji: "⚖️",
+    tier: "captured",
+    trait: "星海威压",
+    desc: "认可你论辩实力的星海礼堂考官，兼顾开局护盾与威压缓速。",
+    unlockCoins: 0,
+    accent: "from-amber-400/30 to-rose-500/25 ring-amber-300/50",
+    captureStageKey: "ch2_yt_tribunal",
+    captureHint: "击败青春终战「星海礼堂裁决战」即可收编",
+    artImage: "/game-art/v9/spirit-tribunal.svg",
   },
 ];
 
@@ -80,6 +194,10 @@ export const STARTER_SPECIES_KEYS: PetSpeciesKey[] = ["fox", "dragon", "cat"];
 
 export function petSpeciesDef(species: string): PetSpeciesDef {
   return PET_CATALOG.find((p) => p.key === species) ?? PET_CATALOG[0];
+}
+
+export function capturedSpiritForStage(stageKey: string): PetSpeciesDef | undefined {
+  return PET_CATALOG.find((p) => p.tier === "captured" && p.captureStageKey === stageKey);
 }
 
 export type CosmeticSlot = "head" | "neck" | "hand" | "aura";
@@ -113,8 +231,8 @@ export const STARTER_COSMETIC_KEYS = [
 ] as const;
 
 export const DEFAULT_EQUIPPED_COSMETICS: EquippedCosmetics = {
-  head: "head_straw_hat",
-  neck: "neck_red_scarf",
+  head: null,
+  neck: null,
   hand: "hand_wood_wand",
   aura: "aura_campfire",
 };

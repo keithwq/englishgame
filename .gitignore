@@ -58,3 +58,6 @@ next-env.d.ts
 /.cache
 /.qoder-credits
 /.superpowers
+.cursor/
+__pycache__/
+*.pyc

@@ -1,12 +1,12 @@
-// 手绘风游戏 SVG 图标库：统一替代营地、地图、试炼、导航与结算页的 emoji 图标。
+// 手绘风游戏 SVG 图标库：统一替代冒险、图鉴、语灵、个人与结算页的 emoji 图标。
 
 export function StarIcon({ filled = true, className = "h-4 w-4" }: { filled?: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden>
       <path
         d="M12 2.4 14.95 8.38 21.55 9.34 16.77 14 17.9 20.56 12 17.46 6.1 20.56 7.23 14 2.45 9.34 9.05 8.38 Z"
-        fill={filled ? "#fbbf24" : "rgba(255,255,255,0.12)"}
-        stroke={filled ? "#b45309" : "rgba(255,255,255,0.25)"}
+        fill={filled ? "#fbbf24" : "#efe4d2"}
+        stroke={filled ? "#b45309" : "#c7b398"}
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
@@ -330,16 +330,15 @@ export function NavIcon({
   active,
   className = "h-5 w-5",
 }: {
-  tab: "camp" | "codex" | "pet" | "trials" | "profile";
+  tab: "play" | "codex" | "pet" | "profile";
   active: boolean;
   className?: string;
 }) {
-  const fill = active ? "rgba(249,115,22,0.18)" : "none";
-  if (tab === "camp") {
+  const fill = active ? "rgba(251,191,36,0.22)" : "none";
+  if (tab === "play") {
     return (
       <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z" fill={fill} />
-        <path d="M9 4v13.5M15 6.5V20" />
+        <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill={fill} />
       </svg>
     );
   }
@@ -360,14 +359,6 @@ export function NavIcon({
         <circle cx="10" cy="6.5" r="1.7" fill="currentColor" stroke="none" />
         <circle cx="14" cy="6.5" r="1.7" fill="currentColor" stroke="none" />
         <circle cx="17.5" cy="9.5" r="1.7" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  if (tab === "trials") {
-    return (
-      <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M19 5 5 19M15 5h4v4" />
-        <path d="M5 5l14 14M9 5H5v4" />
       </svg>
     );
   }

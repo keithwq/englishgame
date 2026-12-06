@@ -2,8 +2,19 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { fail, ok, readJson } from "@/lib/api";
-import { awardCoins, awardXp, evaluateBadges, gainPetExp, updateStreak } from "@/lib/gamification";
-import { ADVENTURE_WORLDS, BOSS_CATALOG, findAdventureNode } from "@/game/content/adventure";
+import { awardCoins, awardXp, ensurePet, evaluateBadges, gainPetExp, updateStreak } from "@/lib/gamification";
+import { capturedSpiritForStage, parseUnlockedSpecies } from "@/game/content/cosmetics";
+import { CAMPAIGN_BOSSES, findCampaignStage } from "@/game/campaign";
+import { recordAdventureWordResults } from "@/lib/memory-sync";
+import { getUserWeakWords } from "@/lib/weak-words";
+
+const wordResultSchema = z.object({
+  word: z.string().min(1),
+  meaning: z.string().optional(),
+  phonetic: z.string().optional(),
+  correct: z.boolean(),
+  elapsedMs: z.number().nonnegative().optional(),
+});
 
 const schema = z.object({
   nodeKey: z.string().min(1),
@@ -11,6 +22,7 @@ const schema = z.object({
   score: z.number().int().min(0).max(100),
   stars: z.number().int().min(0).max(3),
   cleared: z.boolean(),
+  wordResults: z.array(wordResultSchema).max(50).optional(),
 });
 
 export async function POST(req: Request) {
@@ -22,16 +34,26 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "参数错误");
 
-  const { nodeKey, courseCode, score, stars, cleared } = parsed.data;
-  const node = findAdventureNode(nodeKey);
-  if (!node) return fail("冒险节点不存在", 404);
+  const { nodeKey, courseCode, score, stars, cleared, wordResults } = parsed.data;
+  const stage = findCampaignStage(nodeKey);
+  if (!stage) return fail("战役关卡不存在", 404);
+
+  const recordedWords = await recordAdventureWordResults(user.id, courseCode, wordResults ?? []);
+
+  const courseRow = await prisma.course.findFirst({
+    where: { code: courseCode },
+    select: { id: true },
+  });
+  const weakCourseId = courseRow?.id ?? user.activeCourseId ?? "";
 
   if (!cleared) {
     const xpGain = 8;
-    const [xpRes, pet] = await Promise.all([
+    const [xpRes, pet, weakWords] = await Promise.all([
       awardXp(user.id, xpGain),
       gainPetExp(user.id, 6, 0),
+      getUserWeakWords(user.id, weakCourseId, 6),
     ]);
+    await evaluateBadges(user.id);
     return ok({
       cleared: false,
       coinsEarned: 0,
@@ -40,7 +62,8 @@ export async function POST(req: Request) {
       leveledUp: xpRes.leveledUp,
       newLevel: xpRes.newLevel,
       firstBossCollect: false,
-      newlyUnlockedWorks: 0,
+      recordedWords,
+      weakWords,
       pet,
     });
   }
@@ -68,45 +91,18 @@ export async function POST(req: Request) {
     },
   });
 
-  // 区域 BOSS 通关（含踢馆）：解锁本区所有未通关故事节点入图鉴
-  let newlyUnlockedWorks = 0;
-  if (node.zoneBoss) {
-    const world = ADVENTURE_WORLDS[node.worldKey];
-    const zoneStories = world.nodes.filter(
-      (n) => n.zoneIndex === node.zoneIndex && n.kind === "story",
-    );
-    for (const st of zoneStories) {
-      const prev = await prisma.userNodeProgress.findUnique({
-        where: { userId_nodeKey_courseCode: { userId: user.id, nodeKey: st.key, courseCode } },
-      });
-      if (!prev) {
-        await prisma.userNodeProgress.create({
-          data: {
-            userId: user.id,
-            nodeKey: st.key,
-            courseCode,
-            stars: 2,
-            bestScore: 80,
-            clearedAt: new Date(),
-          },
-        });
-        newlyUnlockedWorks += 1;
-      }
-    }
-  }
-
   // BOSS 图鉴名片收录
   let firstBossCollect = false;
-  if (node.kind === "boss" && node.bossKey && BOSS_CATALOG[node.bossKey]) {
+  if (stage.kind === "boss" && stage.bossKey && CAMPAIGN_BOSSES[stage.bossKey]) {
     const existingBoss = await prisma.userBossCard.findUnique({
-      where: { userId_bossKey: { userId: user.id, bossKey: node.bossKey } },
+      where: { userId_bossKey: { userId: user.id, bossKey: stage.bossKey } },
     });
     if (!existingBoss) {
       firstBossCollect = true;
       await prisma.userBossCard.create({
         data: {
           userId: user.id,
-          bossKey: node.bossKey,
+          bossKey: stage.bossKey,
           defeats: 1,
           bestScore: score,
         },
@@ -123,21 +119,50 @@ export async function POST(req: Request) {
   }
 
   const coinsEarned = isFirstClear
-    ? node.coinReward + (effectiveStars === 3 ? 10 : 0)
-    : Math.max(12, Math.round(node.coinReward * 0.6));
-  const xpEarned = node.kind === "boss" ? 45 + effectiveStars * 10 : 25 + effectiveStars * 8;
-  const petXpEarned = node.kind === "boss" ? 35 : 20;
+    ? stage.coinReward + (effectiveStars === 3 ? 10 : 0)
+    : Math.max(12, Math.round(stage.coinReward * 0.6));
+  const xpEarned = stage.kind === "boss" ? 45 + effectiveStars * 10 : 25 + effectiveStars * 8;
+  const petXpEarned = stage.kind === "boss" ? 35 : 20;
 
   const [xpRes] = await Promise.all([
     awardXp(user.id, xpEarned),
     awardCoins(user.id, coinsEarned),
   ]);
-  const [newStreak, newBadges, pet, latestUser] = await Promise.all([
+  const [newStreak, newBadges, existingPet, latestUser, weakWords] = await Promise.all([
     updateStreak(user.id),
     evaluateBadges(user.id),
-    gainPetExp(user.id, petXpEarned, 5),
+    ensurePet(user.id),
     prisma.user.findUnique({ where: { id: user.id }, select: { coins: true } }),
+    getUserWeakWords(user.id, weakCourseId, 6),
   ]);
+  const pet = await gainPetExp(user.id, petXpEarned, 5);
+
+  // 击败敌人后收编为语灵，永久写入图鉴与可出战名册
+  let currentUnlocked = parseUnlockedSpecies(existingPet.unlockedSpecies, existingPet.species);
+  const capturedDef = capturedSpiritForStage(stage.key) ?? null;
+  let newlyCapturedSpirit: {
+    key: string;
+    name: string;
+    emoji: string;
+    trait: string;
+    desc: string;
+    artImage?: string;
+  } | null = null;
+  if (capturedDef && !currentUnlocked.includes(capturedDef.key)) {
+    currentUnlocked = [...currentUnlocked, capturedDef.key];
+    await prisma.pet.update({
+      where: { id: existingPet.id },
+      data: { unlockedSpecies: currentUnlocked },
+    });
+    newlyCapturedSpirit = {
+      key: capturedDef.key,
+      name: capturedDef.name,
+      emoji: capturedDef.emoji,
+      trait: capturedDef.trait,
+      desc: capturedDef.desc,
+      artImage: capturedDef.artImage,
+    };
+  }
 
   return ok({
     cleared: true,
@@ -151,7 +176,20 @@ export async function POST(req: Request) {
     newStreak,
     newBadges,
     firstBossCollect,
-    newlyUnlockedWorks,
+    newlyCapturedSpirit,
+    capturedSpirit: capturedDef
+      ? {
+          key: capturedDef.key,
+          name: capturedDef.name,
+          emoji: capturedDef.emoji,
+          trait: capturedDef.trait,
+          desc: capturedDef.desc,
+          artImage: capturedDef.artImage,
+        }
+      : null,
+    unlockedSpecies: currentUnlocked,
+    recordedWords,
+    weakWords,
     pet,
   });
 }

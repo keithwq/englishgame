@@ -1,8 +1,59 @@
+import { withBasePath } from "@/lib/basePath";
 import * as Phaser from "phaser";
+
+const PET_PNG_PRELOADS: [string, string][] = [
+  ["pet_dragon", "/game-art/v9/pet-dragon.png"],
+  ["pet_owl", "/game-art/v9/pet-owl.png"],
+  ["pet_unicorn", "/game-art/v9/pet-unicorn.png"],
+];
+
+const PET_SVG_PRELOADS: [string, string][] = [
+  ["pet_celestial", "/game-art/v9/pet-celestial.svg"],
+  ["spirit_firefly", "/game-art/v9/spirit-firefly.svg"],
+  ["spirit_clock", "/game-art/v9/spirit-clock.svg"],
+  ["spirit_cipher", "/game-art/v9/spirit-cipher.svg"],
+  ["spirit_riddle", "/game-art/v9/spirit-riddle.svg"],
+  ["spirit_tribunal", "/game-art/v9/spirit-tribunal.svg"],
+];
+
+export function preloadPetAndSpiritTextures(scene: Phaser.Scene) {
+  if (!scene.textures.exists("bg_battle")) {
+    scene.load.image("bg_battle", withBasePath("/game-art/bg-battle-midnight.png"));
+  }
+  if (!scene.textures.exists("pet_fox")) {
+    scene.load.image("pet_fox", withBasePath("/game-art/v9/pet-fox.png"));
+  }
+  if (!scene.textures.exists("monster_bee")) {
+    scene.load.image("monster_bee", withBasePath("/game-art/monster-hastewasp.png"));
+  }
+  if (!scene.textures.exists("monster_nag")) {
+    scene.load.image("monster_nag", withBasePath("/game-art/monster-confusling.png"));
+  }
+  for (const [key, url] of PET_PNG_PRELOADS) {
+    if (!scene.textures.exists(key)) {
+      scene.load.image(key, withBasePath(url));
+    }
+  }
+  for (const [key, url] of PET_SVG_PRELOADS) {
+    if (!scene.textures.exists(key)) {
+      scene.load.svg(key, withBasePath(url), { width: 256, height: 256 });
+    }
+  }
+}
 
 export function getDpr(): number {
   if (typeof window === "undefined") return 2;
   return Math.min(window.devicePixelRatio || 2, 3);
+}
+
+export function getGameFontFamily(): string {
+  if (typeof window !== "undefined" && typeof document !== "undefined" && document.body) {
+    const computed = window.getComputedStyle(document.body).fontFamily;
+    if (computed && computed.trim().length > 0) {
+      return computed;
+    }
+  }
+  return 'Nunito, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
 }
 
 /** 为 Phaser 粒子、云雾、脚步尘土与高精头饰创建纹理 */
@@ -130,7 +181,275 @@ export function ensureGameTextures(scene: Phaser.Scene) {
     }
   }
 
+  if (!scene.textures.exists("fx_shard")) {
+    const tex = scene.textures.createCanvas("fx_shard", 40, 40);
+    if (tex) {
+      const ctx = tex.getContext();
+      const glow = ctx.createRadialGradient(20, 20, 2, 20, 20, 19);
+      glow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+      glow.addColorStop(0.5, "rgba(251, 191, 36, 0.45)");
+      glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 40, 40);
+
+      ctx.save();
+      ctx.translate(20, 20);
+      ctx.fillStyle = "#fef08a";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(8, 0);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(-8, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-2, -4, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      tex.refresh();
+    }
+  }
+
+  ensurePetSpeciesTextures(scene);
   ensureHeadpieceTextures(scene);
+}
+
+/** 为星鳞萌龙与雾影星猫生成绘本水彩风格角色贴图（匹配 pet-fox.png 尺寸与画风） */
+export function ensurePetSpeciesTextures(scene: Phaser.Scene) {
+  if (!scene.textures.exists("pet_dragon")) {
+    const tex = scene.textures.createCanvas("pet_dragon", 256, 256);
+    if (tex) {
+      const ctx = tex.getContext();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      const outline = "#115e59";
+
+      // 小翅膀
+      ctx.fillStyle = "#fde047";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(92, 134);
+      ctx.quadraticCurveTo(44, 102, 54, 150);
+      ctx.quadraticCurveTo(68, 162, 92, 152);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 尾巴
+      const tailGrad = ctx.createLinearGradient(52, 166, 108, 200);
+      tailGrad.addColorStop(0, "#10b981");
+      tailGrad.addColorStop(1, "#047857");
+      ctx.fillStyle = tailGrad;
+      ctx.beginPath();
+      ctx.moveTo(100, 186);
+      ctx.quadraticCurveTo(48, 206, 56, 164);
+      ctx.quadraticCurveTo(72, 178, 104, 174);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 身体
+      const bodyGrad = ctx.createRadialGradient(124, 154, 12, 128, 168, 62);
+      bodyGrad.addColorStop(0, "#6ee7b7");
+      bodyGrad.addColorStop(0.6, "#10b981");
+      bodyGrad.addColorStop(1, "#047857");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(128, 172, 46, 48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 奶油色肚皮
+      ctx.fillStyle = "#fef3c7";
+      ctx.beginPath();
+      ctx.ellipse(134, 178, 26, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 头部
+      const headGrad = ctx.createRadialGradient(120, 96, 10, 128, 108, 56);
+      headGrad.addColorStop(0, "#a7f3d0");
+      headGrad.addColorStop(0.55, "#10b981");
+      headGrad.addColorStop(1, "#065f46");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.ellipse(128, 108, 48, 42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 双角
+      ctx.fillStyle = "#fbbf24";
+      for (const hx of [102, 152]) {
+        ctx.beginPath();
+        ctx.moveTo(hx - 8, 76);
+        ctx.lineTo(hx + (hx < 128 ? -6 : 6), 44);
+        ctx.lineTo(hx + 8, 76);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 眼睛
+      for (const ex of [112, 146]) {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.ellipse(ex, 106, 7.5, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ex - 2, 102, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 腮红与微笑
+      ctx.fillStyle = "rgba(251, 113, 133, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(98, 118, 7, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(160, 118, 7, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(130, 118, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // 手持星杖
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(166, 178);
+      ctx.lineTo(192, 116);
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(194, 112, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      tex.refresh();
+    }
+  }
+
+  if (!scene.textures.exists("pet_cat")) {
+    const tex = scene.textures.createCanvas("pet_cat", 256, 256);
+    if (tex) {
+      const ctx = tex.getContext();
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      const outline = "#312e81";
+
+      // 星夜长尾
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(92, 190);
+      ctx.bezierCurveTo(46, 198, 42, 138, 72, 132);
+      ctx.stroke();
+      ctx.strokeStyle = "#818cf8";
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      // 身体
+      const bodyGrad = ctx.createRadialGradient(124, 156, 10, 128, 172, 56);
+      bodyGrad.addColorStop(0, "#c7d2fe");
+      bodyGrad.addColorStop(0.6, "#6366f1");
+      bodyGrad.addColorStop(1, "#3730a3");
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(128, 174, 42, 46, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 胸口白毛
+      ctx.fillStyle = "#eef2ff";
+      ctx.beginPath();
+      ctx.ellipse(132, 170, 22, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 尖猫耳
+      for (const [bx, tx] of [
+        [92, 82],
+        [164, 174],
+      ]) {
+        ctx.fillStyle = "#6366f1";
+        ctx.beginPath();
+        ctx.moveTo(bx - 14, 92);
+        ctx.lineTo(tx, 46);
+        ctx.lineTo(bx + 16, 82);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#f9a8d4";
+        ctx.beginPath();
+        ctx.moveTo(bx - 7, 84);
+        ctx.lineTo(tx + (bx < 128 ? 3 : -3), 56);
+        ctx.lineTo(bx + 9, 80);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 头部
+      const headGrad = ctx.createRadialGradient(120, 98, 10, 128, 110, 52);
+      headGrad.addColorStop(0, "#e0e7ff");
+      headGrad.addColorStop(0.55, "#818cf8");
+      headGrad.addColorStop(1, "#4338ca");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.ellipse(128, 110, 46, 40, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 额头新月印记
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(128, 86, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 猫眼
+      for (const ex of [110, 146]) {
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.ellipse(ex, 110, 8, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1e1b4b";
+        ctx.beginPath();
+        ctx.ellipse(ex, 110, 4, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ex - 2, 106, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 小猫嘴与胡须
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(124, 122, 5, 0, Math.PI);
+      ctx.arc(134, 122, 5, 0, Math.PI);
+      ctx.stroke();
+
+      // 手持星杖
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(164, 178);
+      ctx.lineTo(192, 116);
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(194, 112, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      tex.refresh();
+    }
+  }
 }
 
 /** 绘本水彩风格 128x128 立体渐变头饰贴图，匹配 pet-fox.png 画风 */
@@ -411,7 +730,7 @@ export function spawnComicBubble(
 
   const label = scene.add
     .text(0, 0, text, {
-      fontFamily: "system-ui, -apple-system, sans-serif",
+      fontFamily: getGameFontFamily(),
       fontSize: "13px",
       fontStyle: "bold",
       color: textColor,

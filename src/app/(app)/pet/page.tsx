@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { ensurePet, petExpForLevel } from "@/lib/gamification";
-import { petBattleKit } from "@/lib/battle";
 import { parseEquippedCosmetics, parseUnlockedSpecies } from "@/game/content/cosmetics";
+import { getPetPassive } from "@/game/phaserData";
 import PetWardrobeClient from "@/components/pet/PetWardrobeClient";
 
 export default async function PetPage() {
@@ -15,11 +15,33 @@ export default async function PetPage() {
     }),
   ]);
 
-  const kit = petBattleKit(pet);
+  const passive = getPetPassive(pet.species);
   const expNeed = petExpForLevel(pet.level);
   const unlockedSpecies = parseUnlockedSpecies(pet.unlockedSpecies, pet.species);
   const equipped = parseEquippedCosmetics(pet.equippedCosmetics);
   const ownedCosmetics = ownedRows.map((r) => r.cosmeticKey);
+
+  const skills: { key: string; name: string; desc: string; icon: string }[] = [
+    { key: "passive", name: "种族天赋", desc: passive.label, icon: "✨" },
+    {
+      key: "hints",
+      name: "洞察提示",
+      desc: `每次遭遇可用 ${1 + passive.extraHints} 次提示`,
+      icon: "💡",
+    },
+    {
+      key: "shield",
+      name: "开局护盾",
+      desc: passive.startShield > 0 ? `开局自带 ${passive.startShield} 层星光护盾` : "炽焰小龙专属开局护盾",
+      icon: "🛡️",
+    },
+    {
+      key: "speed",
+      name: "节奏掌控",
+      desc: passive.chargeSpeedMult < 1 ? `敌方蓄力减速 ${Math.round((1 - passive.chargeSpeedMult) * 100)}%` : `心情 ${pet.mood}/100 · 出战陪伴`,
+      icon: "⚡",
+    },
+  ];
 
   return (
     <PetWardrobeClient
@@ -35,7 +57,7 @@ export default async function PetPage() {
       initialCoins={user.coins}
       initialPity={user.blindBoxPity}
       isVip={user.membershipTier === "vip"}
-      skills={kit.skills}
+      skills={skills}
     />
   );
 }

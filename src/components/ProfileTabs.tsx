@@ -6,13 +6,13 @@ import WordList from "@/components/WordList";
 
 type Tab = "words" | "wrong" | "favorite" | "import" | "backup";
 
-export default function ProfileTabs() {
+export default function ProfileTabs({ hideLogout = false }: { hideLogout?: boolean } = {}) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("words");
 
   const tabs: { key: Tab; label: string; icon: string }[] = [
     { key: "words", label: "全部", icon: "📖" },
-    { key: "wrong", label: "错词", icon: "🟠" },
+    { key: "wrong", label: "待收服", icon: "🟠" },
     { key: "favorite", label: "收藏", icon: "⭐" },
     { key: "import", label: "导入", icon: "📥" },
     { key: "backup", label: "备份", icon: "☁️" },
@@ -20,13 +20,15 @@ export default function ProfileTabs() {
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-1 overflow-x-auto no-scrollbar">
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`flex-shrink-0 rounded-xl px-3 py-2 text-sm font-semibold transition ${
-              tab === t.key ? "bg-brand-500 text-white shadow" : "bg-white text-ink-soft ring-1 ring-black/5"
+            className={`flex-shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition ${
+              tab === t.key
+                ? "bg-[#FFB84D] text-white font-black shadow-xs"
+                : "bg-[#F3E9D8] text-[#5B493F]"
             }`}
           >
             {t.icon} {t.label}
@@ -41,16 +43,18 @@ export default function ProfileTabs() {
       {tab === "import" && <ImportPanel />}
       {tab === "backup" && <BackupPanel />}
 
-      <button
-        onClick={async () => {
-          await fetch("/api/auth/logout", { method: "POST" });
-          router.push("/login");
-          router.refresh();
-        }}
-        className="w-full rounded-2xl bg-white py-3 font-bold text-red-500 ring-1 ring-red-100 active:scale-95"
-      >
-        退出登录
-      </button>
+      {!hideLogout && (
+        <button
+          onClick={async () => {
+            await fetch("/api/auth/logout", { method: "POST" });
+            router.push("/login");
+            router.refresh();
+          }}
+          className="w-full rounded-2xl bg-[#FEECE9] py-3 font-bold text-[#C23B2B] active:scale-95"
+        >
+          退出登录
+        </button>
+      )}
     </div>
   );
 }
@@ -76,32 +80,32 @@ function ImportPanel() {
   }
 
   return (
-    <div className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+    <div className="space-y-3 rounded-2xl border border-[#EADAC0] bg-white p-4">
       <div>
-        <label className="mb-1 block text-sm font-semibold text-ink">词书名称</label>
+        <label className="mb-1 block text-xs font-extrabold text-[#5B493F]">词书名称</label>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="我的单词本"
-          className="w-full rounded-xl border border-black/10 bg-cream/40 px-3 py-2.5 outline-none focus:border-brand-400"
+          className="w-full rounded-xl border-2 border-[#E2D2B8] bg-[#FFFBF2] px-3 py-2 text-sm font-bold text-[#2C221E] outline-none focus:border-[#F3B352]"
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm font-semibold text-ink">单词内容（每行：单词,释义）</label>
+        <label className="mb-1 block text-xs font-extrabold text-[#5B493F]">单词内容（每行：单词,释义）</label>
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          rows={8}
-          className="w-full rounded-xl border border-black/10 bg-cream/40 px-3 py-2.5 font-mono text-sm outline-none focus:border-brand-400"
+          rows={6}
+          className="w-full rounded-xl border-2 border-[#E2D2B8] bg-[#FFFBF2] px-3 py-2 font-mono text-sm text-[#2C221E] outline-none focus:border-[#F3B352]"
         />
-        <p className="mt-1 text-xs text-ink-soft">
+        <p className="mt-1 text-xs text-[#8B766A]">
           {`支持 CSV（单词,释义）、TXT（单词 - 释义）、JSON（[{"text":"","meaning":""}]）`}
         </p>
       </div>
-      <button onClick={submit} disabled={loading} className="w-full rounded-2xl bg-brand-500 py-3 font-bold text-white active:scale-95 disabled:opacity-60">
+      <button onClick={submit} disabled={loading} className="kid-btn-primary w-full py-2.5 text-sm font-black disabled:opacity-60">
         {loading ? "导入中…" : "导入词书"}
       </button>
-      {msg && <div className="rounded-xl bg-cream px-3 py-2 text-sm font-semibold text-ink">{msg}</div>}
+      {msg && <div className="rounded-xl bg-[#F3E9D8] px-3 py-2 text-xs font-bold text-[#2C221E]">{msg}</div>}
     </div>
   );
 }
@@ -146,12 +150,12 @@ function BackupPanel() {
   }
 
   return (
-    <div className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-      <p className="text-sm text-ink-soft">导出所有学习进度、错题、收藏、词书为 JSON 文件，可在新设备导入恢复。</p>
-      <button onClick={exportData} className="w-full rounded-2xl bg-brand-500 py-3 font-bold text-white active:scale-95">⬇️ 导出备份</button>
-      <button onClick={() => fileRef.current?.click()} className="w-full rounded-2xl bg-white py-3 font-bold text-ink ring-1 ring-black/10 active:scale-95">⬆️ 导入备份</button>
+    <div className="space-y-3 rounded-2xl border border-[#EADAC0] bg-white p-4">
+      <p className="text-xs font-medium text-[#7A685E]">导出所有冒险进度、收藏与自建词书为 JSON 文件。</p>
+      <button onClick={exportData} className="kid-btn-primary w-full py-2.5 text-sm font-black">⬇️ 导出备份</button>
+      <button onClick={() => fileRef.current?.click()} className="kid-btn-secondary w-full py-2.5 text-sm font-black">⬆️ 导入备份</button>
       <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importData(f); e.target.value = ""; }} />
-      {msg && <div className="rounded-xl bg-cream px-3 py-2 text-sm font-semibold text-ink">{msg}</div>}
+      {msg && <div className="rounded-xl bg-[#F3E9D8] px-3 py-2 text-xs font-bold text-[#2C221E]">{msg}</div>}
     </div>
   );
 }

@@ -29,12 +29,12 @@ export default function FeedButton({ mood = 80 }: { mood?: number }) {
         type="button"
         onClick={interact}
         disabled={loading}
-        className="w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-black text-white shadow-md shadow-emerald-500/20 transition active:scale-95 disabled:opacity-60"
+        className="w-full rounded-2xl bg-[#2BB673] py-3 text-sm font-black text-white shadow-[0_4px_0_#1E8E58] transition active:translate-y-0.5 disabled:opacity-60"
       >
         {loading ? "互动中…" : `✨ 摸摸语灵回心情（免费 · 当前 ${mood}/100）`}
       </button>
       {msg && (
-        <div className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-800 ring-1 ring-amber-200">
+        <div className="mt-2 rounded-xl bg-[#EAF6EE] px-3 py-2 text-center text-xs font-bold text-[#1E7A48]">
           {msg}
         </div>
       )}

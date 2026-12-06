@@ -7,6 +7,7 @@ export type PhaserPetHandle = {
   container: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Image;
   updateCosmetics: (cosmetics: EquippedCosmetics) => void;
+  setSpecies: (species: string) => void;
   setFacing: (dir: "left" | "right") => void;
   playCastAnim: () => void;
   playHappyJump: () => void;
@@ -18,10 +19,31 @@ export type PhaserPetHandle = {
     onArrive?: () => void,
     onStep?: () => void,
   ) => void;
+  stopWalk: () => void;
   getWandTipWorld: () => { x: number; y: number };
   getHeadTopWorld: () => { x: number; y: number };
   getBoltColor: () => number;
 };
+
+function speciesTextureKey(scene: Phaser.Scene, species: string): string {
+  const mapped: Record<string, string> = {
+    owl: "pet_owl",
+    unicorn: "pet_unicorn",
+    celestial: "pet_celestial",
+    bee_spirit: "monster_bee",
+    nag_spirit: "monster_nag",
+    firefly_spirit: "spirit_firefly",
+    clock_spirit: "spirit_clock",
+    cipher_spirit: "spirit_cipher",
+    riddle_spirit: "spirit_riddle",
+    tribunal_spirit: "spirit_tribunal",
+    dragon: "pet_dragon",
+    cat: "pet_cat",
+  };
+  const key = mapped[species];
+  if (key && scene.textures.exists(key)) return key;
+  return "pet_fox";
+}
 
 export function createPhaserPet(
   scene: Phaser.Scene,
@@ -29,6 +51,7 @@ export function createPhaserPet(
   y: number,
   initialCosmetics: EquippedCosmetics,
   targetHeight = 148,
+  species = "fox",
 ): PhaserPetHandle {
   ensureGameTextures(scene);
 
@@ -45,13 +68,17 @@ export function createPhaserPet(
   const starRing = scene.add.graphics();
   container.add(starRing);
 
-  // 手绘灵狐主体
-  const sprite = scene.add.image(0, 0, "pet_fox");
+  // 语灵主体（按 species 匹配贴图）
+  const sprite = scene.add.image(0, 0, speciesTextureKey(scene, species));
   const baseScale = targetHeight / Math.max(1, sprite.height);
   sprite.setScale(baseScale);
   container.add(sprite);
 
-  // 高清水彩画风头饰贴图（稳稳落在狐狸头顶，不横压双耳）
+  // 颈饰/披风丝带图形层（落在颈部下方，随装扮实时变色）
+  const neckRibbon = scene.add.graphics();
+  container.add(neckRibbon);
+
+  // 高清水彩画风头饰贴图（稳稳落在头顶，不横压双耳）
   const hatBaseOffsetX = -targetHeight * 0.02;
   const hatBaseOffsetY = -targetHeight * 0.43;
   const hatBaseScale = targetHeight / 235;
@@ -76,15 +103,24 @@ export function createPhaserPet(
   container.add(wandEmitter);
 
   // 轻柔呼吸待机动画（头饰与身体同步轻浮，保持等比不扁塌）
-  scene.tweens.add({
-    targets: sprite,
-    scaleY: { from: baseScale, to: baseScale * 1.028 },
-    y: "-=3",
-    duration: 1450,
-    yoyo: true,
-    repeat: -1,
-    ease: "Sine.easeInOut",
-  });
+  let breathTween: Phaser.Tweens.Tween | null = null;
+  function startBreathTween(scale: number) {
+    if (breathTween) {
+      breathTween.stop();
+      breathTween = null;
+    }
+    sprite.y = 0;
+    breathTween = scene.tweens.add({
+      targets: sprite,
+      scaleY: { from: scale, to: scale * 1.028 },
+      y: "-=3",
+      duration: 1450,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+  }
+  startBreathTween(baseScale);
   scene.tweens.add({
     targets: hatImg,
     y: hatBaseOffsetY - 3,
@@ -94,6 +130,35 @@ export function createPhaserPet(
     ease: "Sine.easeInOut",
   });
 
+  function drawNeckCosmetic(neckKey?: string | null) {
+    neckRibbon.clear();
+    if (!neckKey) return;
+    const visual = PHASER_COSMETIC_VISUALS[neckKey];
+    if (!visual) return;
+    const yOff = -targetHeight * 0.03;
+    const tailDir = facing === "left" ? 1 : -1;
+    // 贴合颈线的柔和弧形丝带，避免胸前生硬横条
+    neckRibbon.lineStyle(5, visual.color, 0.92);
+    neckRibbon.beginPath();
+    neckRibbon.moveTo(-targetHeight * 0.11, yOff - 2);
+    neckRibbon.lineTo(0, yOff + 4);
+    neckRibbon.lineTo(targetHeight * 0.11, yOff - 2);
+    neckRibbon.strokePath();
+    // 飘动领巾尾摆
+    neckRibbon.fillStyle(visual.color, 0.9);
+    neckRibbon.fillTriangle(
+      tailDir * targetHeight * 0.06,
+      yOff + 3,
+      tailDir * targetHeight * 0.21,
+      yOff + 14,
+      tailDir * targetHeight * 0.02,
+      yOff + 13,
+    );
+    // 小巧星芒徽扣点缀在绳结处
+    neckRibbon.fillStyle(visual.accent, 0.95);
+    neckRibbon.fillCircle(tailDir * targetHeight * 0.04, yOff + 4, 3.5);
+  }
+
   function setFacing(dir: "left" | "right") {
     facing = dir;
     const isLeft = dir === "left";
@@ -102,6 +167,15 @@ export function createPhaserPet(
     hatImg.x = isLeft ? -hatBaseOffsetX : hatBaseOffsetX;
     hatImg.setAngle(isLeft ? 6 : -6);
     wandEmitter.setPosition(isLeft ? -wandLocalX : wandLocalX, wandLocalY);
+    drawNeckCosmetic(currentCosmetics.neck);
+  }
+
+  function setSpecies(nextSpecies: string) {
+    const texKey = speciesTextureKey(scene, nextSpecies);
+    sprite.setTexture(texKey);
+    const nextScale = targetHeight / Math.max(1, sprite.height);
+    sprite.setScale(nextScale);
+    startBreathTween(nextScale);
   }
 
   function applyAura(auraKey?: string | null) {
@@ -169,6 +243,7 @@ export function createPhaserPet(
       hatImg.setVisible(false);
     }
     applyAura(currentCosmetics.aura);
+    drawNeckCosmetic(currentCosmetics.neck);
     const handVisual = currentCosmetics.hand ? PHASER_COSMETIC_VISUALS[currentCosmetics.hand] : null;
     wandEmitter.setParticleTint(handVisual?.color ?? 0xfde047);
   }
@@ -265,7 +340,7 @@ export function createPhaserPet(
       return;
     }
 
-    const duration = Math.max(320, Math.min(1350, dist * 3.1));
+    const duration = Math.max(320, Math.min(3200, dist * 3.2));
     activeWalkTween = scene.tweens.add({
       targets: container,
       x: tx,
@@ -334,12 +409,14 @@ export function createPhaserPet(
     container,
     sprite,
     updateCosmetics,
+    setSpecies,
     setFacing,
     playCastAnim,
     playHappyJump,
     playEmoteBounce,
     playHurtAnim,
     walkTo,
+    stopWalk: stopCurrentWalk,
     getWandTipWorld,
     getHeadTopWorld,
     getBoltColor,

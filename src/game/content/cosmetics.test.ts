@@ -7,6 +7,7 @@ import {
   PET_CATALOG,
   STARTER_COSMETIC_KEYS,
   STARTER_SPECIES_KEYS,
+  capturedSpiritForStage,
   parseEquippedCosmetics,
   parseUnlockedSpecies,
   rollBlindBox,
@@ -63,4 +64,25 @@ test("parseUnlockedSpecies 与 parseEquippedCosmetics 兜底非法值", () => {
     head: "head_crown",
     neck: null,
   });
+});
+
+test("7 个战役关卡均有对应可收编语灵且可用 capturedSpiritForStage 查出", () => {
+  const expectedStageKeys = [
+    "ch1_bee_meadow",
+    "ch1_nag_bridge",
+    "ch1_ft_firefly",
+    "ch1_cp_clocktower",
+    "ch1_yt_cipher",
+    "ch2_cp_riddle",
+    "ch2_yt_tribunal",
+  ];
+  const captured = PET_CATALOG.filter((p) => p.tier === "captured");
+  assert.equal(captured.length, 7);
+  for (const stageKey of expectedStageKeys) {
+    const sp = capturedSpiritForStage(stageKey);
+    assert.ok(sp, `关卡 ${stageKey} 应对应一只可收编语灵`);
+    assert.equal(sp.tier, "captured");
+    assert.ok(sp.artImage && sp.captureHint);
+  }
+  assert.equal(capturedSpiritForStage("unknown_stage"), undefined);
 });

@@ -1,145 +1,180 @@
 // 纯领域层：Phaser 3 垂直切片关卡波次、故事分镜与装扮视觉映射（无 React / Phaser / Prisma 依赖）
 
-export type LevelCode = "primary" | "ket" | "middle" | "high";
+import {
+  buildBossStageWaves,
+  getStoryStageBeats,
+  type AgeTier,
+  type BeeBeatMode,
+  type BeeStoryBeat,
+  type LevelCode,
+  type NagWave,
+  type SpellTile,
+  type WeakWordSeed,
+  toLevelCode,
+} from "./campaign";
 
-export function toLevelCode(code: string): LevelCode {
-  if (code === "primary" || code === "ket" || code === "middle" || code === "high") {
-    return code;
+export {
+  toLevelCode,
+  type BeeBeatMode,
+  type BeeStoryBeat,
+  type LevelCode,
+  type NagWave,
+  type SpellTile,
+  type WeakWordSeed,
+};
+
+export type PetPassive = {
+  label: string;
+  extraHints: number;
+  startShield: number;
+  chargeSpeedMult: number;
+};
+
+export function getPetPassive(species: string): PetPassive {
+  switch (species) {
+    case "dragon":
+      return { label: "炽焰守护 · 开局护盾", extraHints: 0, startShield: 1, chargeSpeedMult: 1 };
+    case "cat":
+      return { label: "夜行敏捷 · 敌速-20%", extraHints: 0, startShield: 0, chargeSpeedMult: 0.8 };
+    case "bee_spirit":
+      return { label: "蜜罐洞察 · 提示+1 · 缓速10%", extraHints: 1, startShield: 0, chargeSpeedMult: 0.9 };
+    case "nag_spirit":
+      return { label: "碎念护盾 · 开局1盾", extraHints: 0, startShield: 1, chargeSpeedMult: 1 };
+    case "firefly_spirit":
+      return { label: "暖光缓速 · 敌速-15%", extraHints: 0, startShield: 0, chargeSpeedMult: 0.85 };
+    case "clock_spirit":
+      return { label: "时停掌控 · 敌速-20%", extraHints: 0, startShield: 0, chargeSpeedMult: 0.8 };
+    case "cipher_spirit":
+      return { label: "破译之瞳 · 提示+2", extraHints: 2, startShield: 0, chargeSpeedMult: 1 };
+    case "riddle_spirit":
+      return { label: "谜题反制 · 1盾 + 提示+1", extraHints: 1, startShield: 1, chargeSpeedMult: 1 };
+    case "tribunal_spirit":
+      return { label: "星海威压 · 1盾 · 敌速-15%", extraHints: 0, startShield: 1, chargeSpeedMult: 0.85 };
+    default:
+      return { label: "灵巧洞察 · 提示+1", extraHints: 1, startShield: 0, chargeSpeedMult: 1 };
   }
-  return "ket";
 }
 
-export type BeeStoryBeat = {
-  beatIndex: number;
-  beeBubble: string;
-  en: string;
-  zh: string;
-  targetWord: string;
-  phonetic: string;
+export function getBeeStoryBeats(
+  courseCode: string,
+  petName: string,
+  ageTier: AgeTier = "campus",
+): BeeStoryBeat[] {
+  return getStoryStageBeats("ch1_bee_meadow", courseCode, ageTier, petName);
+}
+
+export function getNagWaves(courseCode: string, ageTier: AgeTier = "campus"): NagWave[] {
+  return buildBossStageWaves("ch1_nag_bridge", courseCode, ageTier);
+}
+
+export function buildNagWavesWithWeakWords(
+  courseCode: string,
+  weakWords?: WeakWordSeed[],
+  ageTier: AgeTier = "campus",
+): NagWave[] {
+  return buildBossStageWaves("ch1_nag_bridge", courseCode, ageTier, weakWords);
+}
+
+export type CourtyardShardWord = {
+  word: string;
   meaning: string;
-  orbs: string[]; // 4 个供点选发射的法球词（含 correctWord）
+  emoji: string;
 };
 
-type BeatRaw = {
-  beeBubble: string;
-  levels: Record<LevelCode, { en: string; zh: string; targetWord: string; phonetic: string; meaning: string; distractors: [string, string, string] }>;
-};
-
-const BEE_STORY_RAW: BeatRaw[] = [
-  {
-    beeBubble: "嗡？谁踩响了树叶！",
-    levels: {
-      primary: { en: "{pet} walks into a quiet forest.", zh: "{pet}走进了一片安静的森林。", targetWord: "forest", phonetic: "/ˈfɒrɪst/", meaning: "森林", distractors: ["flower", "river", "school"] },
-      ket: { en: "{pet} steps into a sunny forest in the morning.", zh: "清晨，{pet}踏进了阳光洒满的森林。", targetWord: "forest", phonetic: "/ˈfɒrɪst/", meaning: "森林", distractors: ["kitchen", "island", "market"] },
-      middle: { en: "At dawn, {pet} wandered into a peaceful forest.", zh: "黎明时分，{pet}漫步走进了一片宁静的森林。", targetWord: "peaceful", phonetic: "/ˈpiːsfl/", meaning: "宁静的", distractors: ["nervous", "crowded", "broken"] },
-      high: { en: "At dawn, {pet} ventured into an ancient tranquil forest.", zh: "黎明时分，{pet}踏入了一片古老而幽静的森林。", targetWord: "tranquil", phonetic: "/ˈtræŋkwɪl/", meaning: "幽静的", distractors: ["hostile", "chaotic", "fragile"] },
-    },
-  },
-  {
-    beeBubble: "哼，那只金罐归我管！",
-    levels: {
-      primary: { en: "It sees a golden hive on a tree.", zh: "它看见大树上挂着一个金色的蜂巢。", targetWord: "tree", phonetic: "/triː/", meaning: "树", distractors: ["desk", "door", "shoe"] },
-      ket: { en: "It notices a shining golden hive high above.", zh: "它发现头顶高处挂着一座闪亮的金色蜂巢。", targetWord: "golden", phonetic: "/ˈɡəʊldən/", meaning: "金色的", distractors: ["wooden", "broken", "frozen"] },
-      middle: { en: "A gleaming hive high above caught its attention.", zh: "高处一座泛着微光的蜂巢吸引了它的注意。", targetWord: "attention", phonetic: "/əˈtenʃn/", meaning: "注意", distractors: ["decision", "promise", "mistake"] },
-      high: { en: "A radiant hive suspended above captured its curiosity.", zh: "悬于枝头的耀眼蜂巢瞬间勾起了它的好奇心。", targetWord: "curiosity", phonetic: "/ˌkjʊəriˈɒsəti/", meaning: "好奇心", distractors: ["anxiety", "jealousy", "apology"] },
-    },
-  },
-  {
-    beeBubble: "别靠太近！我要嗡嗡冲锋啦！",
-    levels: {
-      primary: { en: "A little bee flies out and feels angry.", zh: "一只小蜜蜂飞了出来，看起来有点生气。", targetWord: "angry", phonetic: "/ˈæŋɡri/", meaning: "生气的", distractors: ["sleepy", "hungry", "thirsty"] },
-      ket: { en: "A plump bee buzzes out and looks worried.", zh: "一只圆滚滚的小蜜蜂嗡嗡飞出，显得十分警惕。", targetWord: "worried", phonetic: "/ˈwʌrid/", meaning: "担心的", distractors: ["excited", "bored", "polite"] },
-      middle: { en: "A protective bee darted out to guard its home.", zh: "一只尽职的小蜜蜂冲出来守护它的家园。", targetWord: "guard", phonetic: "/ɡɑːd/", meaning: "守卫", distractors: ["forget", "borrow", "cancel"] },
-      high: { en: "A vigilant bee emerged swiftly to defend its treasure.", zh: "一只警觉的小蜜蜂迅速现身捍卫它的宝藏。", targetWord: "defend", phonetic: "/dɪˈfend/", meaning: "捍卫", distractors: ["abandon", "ignore", "conceal"] },
-    },
-  },
-  {
-    beeBubble: "咦……这是什么香香的魔法？",
-    levels: {
-      primary: { en: "{pet} shares a sweet leaf with the bee.", zh: "{pet}把一片甜甜的叶子分享给小蜜蜂。", targetWord: "share", phonetic: "/ʃeə(r)/", meaning: "分享", distractors: ["break", "throw", "chase"] },
-      ket: { en: "{pet} gently offers a drop of sweet dew.", zh: "{pet}温柔地向小蜜蜂递上一滴甜甜的露水。", targetWord: "gentle", phonetic: "/ˈdʒentl/", meaning: "温柔的", distractors: ["sudden", "noisy", "greedy"] },
-      middle: { en: "Instead of fighting, {pet} offered a blossom with kindness.", zh: "{pet}没有争执，而是善意地递上了一朵鲜花。", targetWord: "kindness", phonetic: "/ˈkaɪndnəs/", meaning: "善意", distractors: ["darkness", "laziness", "sadness"] },
-      high: { en: "{pet} extended a glowing petal as a gesture of goodwill.", zh: "{pet}伸出一片微光花瓣，传递出善意与诚意。", targetWord: "goodwill", phonetic: "/ˌɡʊdˈwɪl/", meaning: "善意", distractors: ["conflict", "regret", "suspicion"] },
-    },
-  },
-  {
-    beeBubble: "嗡~ 原来你是好伙伴呀！",
-    levels: {
-      primary: { en: "Now they are good friends under the stars.", zh: "现在它们成了星空下的好朋友。", targetWord: "friend", phonetic: "/frend/", meaning: "朋友", distractors: ["spider", "mirror", "pencil"] },
-      ket: { en: "Soon they become happy friends in the moonlight.", zh: "很快，它们成了月光下快乐的好朋友。", targetWord: "happy", phonetic: "/ˈhæpi/", meaning: "快乐的", distractors: ["lonely", "silly", "heavy"] },
-      middle: { en: "From that night on, their friendship shone brightly.", zh: "从那一夜起，它们的友谊闪闪发光。", targetWord: "friendship", phonetic: "/ˈfrendʃɪp/", meaning: "友谊", distractors: ["hardship", "championship", "ownership"] },
-      high: { en: "Beneath the starlit canopy, an enduring bond was forged.", zh: "在星光林冠下，一段长久的羁绊就此缔结。", targetWord: "enduring", phonetic: "/ɪnˈdjʊərɪŋ/", meaning: "持久的", distractors: ["fleeting", "trivial", "reluctant"] },
-    },
-  },
-];
-
-function deterministicOrder(words: string[], salt: number): string[] {
-  const arr = [...words];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = (i * 5 + salt + arr[i].charCodeAt(0)) % (i + 1);
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-export function getBeeStoryBeats(courseCode: string, petName: string): BeeStoryBeat[] {
-  const lvl = toLevelCode(courseCode);
-  return BEE_STORY_RAW.map((raw, idx) => {
-    const picked = raw.levels[lvl];
-    return {
-      beatIndex: idx,
-      beeBubble: raw.beeBubble,
-      en: picked.en.replaceAll("{pet}", petName),
-      zh: picked.zh.replaceAll("{pet}", petName),
-      targetWord: picked.targetWord,
-      phonetic: picked.phonetic,
-      meaning: picked.meaning,
-      orbs: deterministicOrder([picked.targetWord, ...picked.distractors], idx + lvl.length),
-    };
-  });
-}
-
-export type NagWave = {
+export type QuietMeaningChoice = {
   id: string;
-  nagBubble: string;
-  meaningHint: string;
-  correctWord: string;
-  options: string[];
-  speed: number; // px/sec
+  meaning: string;
+  emoji: string;
+  isCorrect: boolean;
 };
 
-const NAG_WAVE_BANK: Record<"basic" | "advanced", Omit<NagWave, "options" | "speed"> & { distractors: [string, string, string] }>[] = [];
-void NAG_WAVE_BANK;
+const COURTYARD_SHARD_BANK: Record<LevelCode, CourtyardShardWord[]> = {
+  primary: [
+    { word: "star", meaning: "星星", emoji: "⭐" },
+    { word: "moon", meaning: "月亮", emoji: "🌙" },
+    { word: "honey", meaning: "蜂蜜", emoji: "🍯" },
+  ],
+  ket: [
+    { word: "lantern", meaning: "灯笼", emoji: "🏮" },
+    { word: "meadow", meaning: "草甸", emoji: "🌿" },
+    { word: "breeze", meaning: "微风", emoji: "🍃" },
+  ],
+  middle: [
+    { word: "sparkle", meaning: "闪烁", emoji: "✨" },
+    { word: "whisper", meaning: "低语", emoji: "🌬️" },
+    { word: "courage", meaning: "勇气", emoji: "🛡️" },
+  ],
+  high: [
+    { word: "starlight", meaning: "星光", emoji: "🌟" },
+    { word: "serenity", meaning: "静谧", emoji: "🌌" },
+    { word: "harmony", meaning: "和谐", emoji: "🎶" },
+  ],
+};
 
-const BASIC_NAG_WAVES: (Omit<NagWave, "options"> & { distractors: [string, string, string] })[] = [
-  { id: "n1", nagBubble: "怎么还不写「作业」?!", meaningHint: "作业", correctWord: "homework", distractors: ["housework", "network", "firework"], speed: 46 },
-  { id: "n2", nagBubble: "「早餐」凉了快吃!", meaningHint: "早餐", correctWord: "breakfast", distractors: ["blanket", "bracket", "backpack"], speed: 50 },
-  { id: "n3", nagBubble: "每天要多「练习」懂吗!", meaningHint: "练习", correctWord: "practice", distractors: ["promise", "problem", "present"], speed: 54 },
-  { id: "n4", nagBubble: "上课铃响了回「座位」!", meaningHint: "座位", correctWord: "seat", distractors: ["heat", "meat", "neat"], speed: 58 },
-  { id: "n5", nagBubble: "「虽然」累但别偷懒!", meaningHint: "虽然", correctWord: "although", distractors: ["because", "before", "without"], speed: 62 },
-  { id: "n6", nagBubble: "记住！对人要「友好」!", meaningHint: "友好的", correctWord: "friendly", distractors: ["strictly", "lonely", "angrily"], speed: 65 },
+export const EXTRA_AMBIENT_SHARDS: CourtyardShardWord[] = [
+  { word: "comet", meaning: "彗星", emoji: "☄️" },
+  { word: "brook", meaning: "小溪", emoji: "🏞️" },
+  { word: "willow", meaning: "柳树", emoji: "🌳" },
 ];
 
-const ADV_NAG_WAVES: (Omit<NagWave, "options"> & { distractors: [string, string, string] })[] = [
-  { id: "a1", nagBubble: "「尽管」很困也别熬夜!", meaningHint: "尽管", correctWord: "despite", distractors: ["besides", "beyond", "except"], speed: 50 },
-  { id: "a2", nagBubble: "做题要有「自信」明白吗!", meaningHint: "自信", correctWord: "confidence", distractors: ["convenience", "condition", "conclusion"], speed: 54 },
-  { id: "a3", nagBubble: "效率太慢了快「加速」!", meaningHint: "加速", correctWord: "accelerate", distractors: ["celebrate", "concentrate", "appreciate"], speed: 58 },
-  { id: "a4", nagBubble: "听好！别在考场「走神」!", meaningHint: "分散注意力", correctWord: "distraction", distractors: ["direction", "instruction", "attraction"], speed: 62 },
-  { id: "a5", nagBubble: "遇到突发状况要「立刻」反应!", meaningHint: "立刻", correctWord: "instantly", distractors: ["patiently", "gradually", "apparently"], speed: 66 },
-  { id: "a6", nagBubble: "最后一句！保持「韧性」!", meaningHint: "有韧性的", correctWord: "resilient", distractors: ["reluctant", "relevant", "confident"], speed: 70 },
+export const ALL_COURTYARD_SHARD_WORDS: CourtyardShardWord[] = [
+  ...COURTYARD_SHARD_BANK.primary,
+  ...COURTYARD_SHARD_BANK.ket,
+  ...COURTYARD_SHARD_BANK.middle,
+  ...COURTYARD_SHARD_BANK.high,
+  ...EXTRA_AMBIENT_SHARDS,
 ];
 
-export function getNagWaves(courseCode: string): NagWave[] {
-  const lvl = toLevelCode(courseCode);
-  const src = lvl === "primary" || lvl === "ket" ? BASIC_NAG_WAVES : ADV_NAG_WAVES;
-  return src.map((w, idx) => ({
-    id: w.id,
-    nagBubble: w.nagBubble,
-    meaningHint: w.meaningHint,
-    correctWord: w.correctWord,
-    options: deterministicOrder([w.correctWord, ...w.distractors], idx * 3 + 1),
-    speed: w.speed,
-  }));
+export function getCourtyardShardWords(courseCode: string): CourtyardShardWord[] {
+  return COURTYARD_SHARD_BANK[toLevelCode(courseCode)];
+}
+
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export function buildQuietMeaningChoices(word: string, meaning: string): QuietMeaningChoice[] {
+  const normWord = word.trim().toLowerCase();
+  const matchedEntry = ALL_COURTYARD_SHARD_WORDS.find(
+    (item) => item.word.toLowerCase() === normWord,
+  );
+  const correctItem: QuietMeaningChoice = {
+    id: `choice_correct_${normWord || "word"}`,
+    meaning,
+    emoji: matchedEntry?.emoji ?? "✨",
+    isCorrect: true,
+  };
+
+  const pool = ALL_COURTYARD_SHARD_WORDS.filter(
+    (item) => item.word.toLowerCase() !== normWord && item.meaning !== meaning,
+  );
+  const seed = hashSeed(`${normWord}:${meaning}`);
+  const orderedPool = [...pool].sort(
+    (a, b) => ((hashSeed(a.word) ^ seed) >>> 0) - ((hashSeed(b.word) ^ seed) >>> 0),
+  );
+
+  const distractors: QuietMeaningChoice[] = [];
+  const seenMeanings = new Set<string>([meaning]);
+  for (const item of orderedPool) {
+    if (seenMeanings.has(item.meaning)) continue;
+    seenMeanings.add(item.meaning);
+    distractors.push({
+      id: `choice_wrong_${item.word.toLowerCase()}`,
+      meaning: item.meaning,
+      emoji: item.emoji,
+      isCorrect: false,
+    });
+    if (distractors.length >= 3) break;
+  }
+
+  return [correctItem, ...distractors].sort(
+    (a, b) => ((hashSeed(a.id) ^ seed) >>> 0) - ((hashSeed(b.id) ^ seed) >>> 0),
+  );
 }
 
 export type CosmeticVisualConfig = {
@@ -185,6 +220,7 @@ export type StoryDialogueLine = {
   name: string;
   portrait?: string;
   text: string;
+  enText: string;
   cameraFocus?: CameraFocusTarget;
   sfx?: string;
 };
@@ -198,10 +234,10 @@ export type QuestObjective = {
 
 export function resolveStoryStage(clearedNodeKeys: string[]): StoryStage {
   const set = new Set(clearedNodeKeys);
-  if (set.has("ft_bee_story") && set.has("cp_boss_teacher")) {
+  if (set.has("ch1_bee_meadow") && set.has("ch1_nag_bridge")) {
     return "chapter1_done";
   }
-  if (set.has("ft_bee_story")) {
+  if (set.has("ch1_bee_meadow")) {
     return "act2_ambush";
   }
   return "act1_intro";
@@ -236,8 +272,10 @@ export function getChapter1Cutscene(
   id: CutsceneId,
   petName: string,
   ageMode = "campus",
+  petSpecies = "fox",
 ): StoryDialogueLine[] {
   const isFairytale = ageMode === "fairytale";
+  const petPortrait = petSpecies === "fox" ? "/game-art/v9/pet-fox.png" : undefined;
 
   if (id === "intro") {
     return [
@@ -245,18 +283,24 @@ export function getChapter1Cutscene(
         speaker: "narrator",
         name: "星语编年史",
         text: isFairytale
-          ? "一阵调皮的夜风吹过月亮钟楼，把魔法故事书里最闪亮的两页吹进了庭院深处……"
-          : "深夜十一点，钟楼吹来一阵邪风，把你明天交差的《星语手帐》吹散了整整两页！",
+          ? "夜风散去，两页发光的《星语编年史》飘落在了月亮庭院的东西两侧……"
+          : "一阵邪风散去，原本属于月亮钟楼的两页《星语编年史》，正一东一西散落在庭院里！",
+        enText: isFairytale
+          ? "As the night breeze fades, two glowing pages of the Starlight Chronicle rest across the eastern and western courtyard."
+          : "As the gust fades, two lost pages of the Starlight Chronicle are scattered across the eastern and western courtyard!",
         cameraFocus: "castle",
         sfx: "hint",
       },
       {
         speaker: "fox",
         name: petName,
-        portrait: "/game-art/pet-fox.png",
+        portrait: petPortrait,
         text: isFairytale
-          ? "呜哇！快看东边花坛，发光的书页掉在那里了！没有书页故事就念不下去啦！"
-          : "大事不妙！刚才东边花园里闪过金光，第一页肯定掉在那里了，我们快跟过去看看！",
+          ? "快看东边花坛！第一页书掉在草丛边发着金光呢，我们快过去寻回它吧！"
+          : "快看东边花坛！那道金光一定就是第一页《星语编年史》，我们赶紧过去找回来！",
+        enText: isFairytale
+          ? "Look at the eastern flowerbed! The first glowing page landed by the grass—let's go bring it back!"
+          : "Look over at the eastern flowerbed! That golden glow must be page one of the Starlight Chronicle—let's go find it!",
         cameraFocus: "fox",
         sfx: "foxHappy",
       },
@@ -264,17 +308,21 @@ export function getChapter1Cutscene(
         speaker: "bee",
         name: "护蜜小嗡",
         portrait: "/game-art/monster-hastewasp.png",
-        text: "嗡嗡！这片金闪闪的发光叶子落在我蜂蜜罐旁，现在归护蜜大队长保管啦！",
+        text: "嗡！谁在靠近我的蜂蜜罐？刚刚飘进花坛里的闪亮金页，我可正替大伙看着呢！",
+        enText: "Bzz! Who's creeping near my honey jar? I'm guarding this shiny golden leaf that just drifted into my flowerbed!",
         cameraFocus: "bee",
         sfx: "beeBuzz",
       },
       {
         speaker: "fox",
         name: petName,
-        portrait: "/game-art/pet-fox.png",
+        portrait: petPortrait,
         text: isFairytale
-          ? "小蜜蜂只是吓坏了！点一点右边的花园石路，我们过去用温柔的星光词句安抚它吧！"
-          : "硬抢肯定会被蛰成包子……沿着石板路往右走，用星光魔法和英文好话哄哄这位守卫吧！",
+          ? "哈哈，小蜜蜂好像把它当成树叶护起来啦！向右走到花坛边，跟它好好解释清楚吧！"
+          : "小嗡好像误以为我们要抢它的蜂蜜罐了！顺着石板路往东走，当面和它把书页的事说清楚！",
+        enText: isFairytale
+          ? "Haha, the little bee thinks it's a treasure leaf! Walk east to the flowerbed and let's explain gently!"
+          : "The little bee thinks we're after its honey! Walk east along the stone path and clear up the misunderstanding face to face!",
         cameraFocus: "fox",
       },
     ];
@@ -286,17 +334,42 @@ export function getChapter1Cutscene(
         speaker: "bee",
         name: "护蜜小嗡",
         portrait: "/game-art/monster-hastewasp.png",
-        text: "嗡哼！你这只小狐狸走近干嘛？别以为戴着发光小法杖我就会把金色书页让给你！",
+        text: "嗡！站住！你这只小语灵别想靠近我的蜂蜜罐，还有我刚捡到的发光金页！",
+        enText: "Bzz! Halt! Don't come any closer to my honey jar—or this shiny golden leaf I just found!",
         cameraFocus: "bee",
         sfx: "beeAnnoyed",
       },
       {
         speaker: "fox",
         name: petName,
-        portrait: "/game-art/pet-fox.png",
+        portrait: petPortrait,
         text: isFairytale
-          ? "别害怕呀小嗡，我用甜甜的英语星光帮你把故事拼完整，我们交个朋友好不好？"
-          : "冷静点护蜜队长！看我用精准的星光词句把你安抚成自己人——准备发射！",
+          ? "别误会呀小嗡！我们不是来抢蜂蜜的，那是从钟楼《星语编年史》里被风吹落的书页。"
+          : "别误会呀护蜜队长！我们绝不动你的蜂蜜罐，只是来寻回从月亮钟楼吹落的《星语编年史》。",
+        enText: isFairytale
+          ? "Don't get us wrong, little bee! We aren't here for honey—that is a lost page from the Clocktower's Starlight Chronicle."
+          : "Easy there, Captain! We have zero interest in your honey—we only came to reclaim that page of the Starlight Chronicle.",
+        cameraFocus: "fox",
+      },
+      {
+        speaker: "bee",
+        name: "护蜜小嗡",
+        portrait: "/game-art/monster-hastewasp.png",
+        text: "哼，凭什么信你？上面的英文都被夜风吹糊了——真要是你的书，就当面把残缺的星语点亮给我看！",
+        enText: "Hmph, why should I believe you? The English lines are smudged by the wind—if it's really your book, light the missing words back up right here!",
+        cameraFocus: "bee",
+        sfx: "beeBuzz",
+      },
+      {
+        speaker: "fox",
+        name: petName,
+        portrait: petPortrait,
+        text: isFairytale
+          ? "一言为定！看我们一句句把星语补全，证明给你看，顺便交个朋友！"
+          : "一言为定！等我把每一行英文星语重新点亮，你就知道我没骗你啦！",
+        enText: isFairytale
+          ? "Deal! Watch us mend every starlight line to prove it—and become friends along the way!"
+          : "Deal! Once we light up every missing English word, you'll see we mean business!",
         cameraFocus: "fox",
         sfx: "foxCast",
       },
@@ -309,7 +382,8 @@ export function getChapter1Cutscene(
         speaker: "bee",
         name: "护蜜小嗡",
         portrait: "/game-art/monster-hastewasp.png",
-        text: "嗡~ 第一页书还给你！不过小心西边石桥，有个紫色大胖子把另一页叼走啦！",
+        text: "嗡~ 书页真的重新发光了！刚才错怪你们啦，第一页还给你，我们以后就是好朋友！",
+        enText: "Bzz~ The page really lit up again! Sorry I doubted you—here is page one back, my new friend!",
         cameraFocus: "bee",
         sfx: "beeHappy",
       },
@@ -318,8 +392,11 @@ export function getChapter1Cutscene(
         name: "絮叨怪·阿糊",
         portrait: "/game-art/monster-confusling.png",
         text: isFairytale
-          ? "略略略！最后一页在我手里！想拿回去，先听完我的一百句催眠唠叨！"
-          : "哼哼！最后这一页归我啦！「怎么还不写作业？」「早餐凉了快吃！」——接招吧！",
+          ? "嘿嘿，别高兴太早！西边石桥上还有一页被我阿糊捡到了——想拿回去，先顶住我的碎碎念魔音吧！"
+          : "哼哼，别庆祝太早！西边石桥上最后一页正捏在我阿糊手里——想拿回去，先接住我的连环催眠唠叨！",
+        enText: isFairytale
+          ? "Hehe, don't celebrate yet! I picked up the last page by the western stone bridge—survive my sleepy chatter if you want it!"
+          : "Heh heh, not so fast! The last page is right here in my hands at the western bridge—catch my nonstop chatter barrage!",
         cameraFocus: "nag",
         sfx: "nagLaunch",
       },
@@ -327,14 +404,16 @@ export function getChapter1Cutscene(
         speaker: "bee",
         name: "护蜜小嗡",
         portrait: "/game-art/monster-hastewasp.png",
-        text: "嗡！它怕同义英文魔法弹！只要看准它唠叨弹幕的意思，用对应的英文词反击就能弹回去！",
+        text: "嗡！小心阿糊的唠叨弹幕！听清它念叨的意思，用对应的英文词打回去，就能把它的魔音弹飞！",
+        enText: "Bzz! Watch out for Nagster's chatter bubbles! Spot what it's nagging about and fire the matching English word back!",
         cameraFocus: "bee",
       },
       {
         speaker: "fox",
         name: petName,
-        portrait: "/game-art/pet-fox.png",
-        text: "收到！向左穿过广场石桥，把它的碎碎念全数反弹回去，拿回我们的最后一页！",
+        portrait: petPortrait,
+        text: "谢谢提醒，小嗡！我们这就去西边石桥，把最后一页夺回来！",
+        enText: "Thanks for the tip, Bee! Let's head over to the western stone bridge and take back the final page!",
         cameraFocus: "fox",
         sfx: "foxHappy",
       },
@@ -347,15 +426,17 @@ export function getChapter1Cutscene(
         speaker: "nag",
         name: "絮叨怪·阿糊",
         portrait: "/game-art/monster-confusling.png",
-        text: "哎哟哟，真敢找上门来呀？准备好迎接连环唠叨暴击了吗！",
+        text: "哎哟，真敢走上石桥呀？我的连环碎碎念可不会手下留情，看你顶不顶得住！",
+        enText: "Oh my, brave enough to step onto my stone bridge? My chatter storm shows no mercy—let's see you block it!",
         cameraFocus: "nag",
         sfx: "nagLaunch",
       },
       {
         speaker: "fox",
         name: petName,
-        portrait: "/game-art/pet-fox.png",
-        text: "别废话了阿糊！我的星光魔杖早就饥渴难耐啦，上吧！",
+        portrait: petPortrait,
+        text: "少得意啦阿糊！不管你念叨什么，我们都能用精准的英文星光全数弹回去——把书页交出来！",
+        enText: "Don't get cocky, Nagster! Whatever you mutter, we'll bounce it right back with starlight words—hand over the page!",
         cameraFocus: "fox",
         sfx: "foxCast",
       },
@@ -367,7 +448,8 @@ export function getChapter1Cutscene(
     {
       speaker: "narrator",
       name: "星语编年史",
-      text: "两页发光书页化作星尘飞回月亮钟楼，失窃的《星语手帐·第一章》终于完整重现！",
+      text: "两页《星语编年史》化作流光飞回月亮钟楼，庭院的星辉再次亮彻夜空！",
+      enText: "Both pages of the Starlight Chronicle soared back to the Moon Clocktower, lighting up the courtyard sky once more!",
       cameraFocus: "castle",
       sfx: "victory",
     },
@@ -375,15 +457,17 @@ export function getChapter1Cutscene(
       speaker: "bee",
       name: "护蜜小嗡",
       portrait: "/game-art/monster-hastewasp.png",
-      text: "嗡嗡~ 谢谢你陪我玩，以后花园东门随时为你敞开，图鉴里也刻上我们的纪念卡啦！",
+      text: "嗡嗡~ 你们的星语魔法太厉害啦！我也加入你的语灵图鉴，以后随时陪你一起冒险！",
+      enText: "Bzz~ Your starlight magic was amazing! I've joined your Lexipet Codex—count me in for future adventures!",
       cameraFocus: "bee",
       sfx: "beeHappy",
     },
     {
       speaker: "fox",
       name: petName,
-      portrait: "/game-art/pet-fox.png",
-      text: "第一章通关大吉！现在可以在庭院自由漫步、去衣橱试试新装扮，或者再找他们切磋哦！",
+      portrait: petPortrait,
+      text: "第一章圆满落幕！星语世界的大地图已经开启，接下来一起探索更多奇境吧！",
+      enText: "Chapter One is complete! The Starlight World Overworld is now open—let's explore new realms together!",
       cameraFocus: "fox",
       sfx: "foxHappy",
     },

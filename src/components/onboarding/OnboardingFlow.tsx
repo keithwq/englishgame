@@ -1,20 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  COSMETICS,
+  DEFAULT_EQUIPPED_COSMETICS,
   PET_CATALOG,
-  STARTER_COSMETIC_KEYS,
   STARTER_SPECIES_KEYS,
-  type EquippedCosmetics,
   type PetSpeciesKey,
 } from "@/game/content/cosmetics";
 import { PLACEMENT_QUESTIONS, adventureMetaFor, recommendCourseCode } from "@/game/placement";
+import { speakDialogue } from "@/lib/characterAudio";
+import { getGameSettings, saveGameSettings, type VoiceLanguage } from "@/lib/gameSettings";
 import { playSfx } from "@/lib/sfx";
+import { stopSpeaking } from "@/lib/tts";
 import { withBasePath } from "@/lib/basePath";
+import {
+  DEFAULT_ENGLISH_NAME_BY_SPECIES,
+  ENGLISH_PET_NAME_ERROR,
+  PET_ENGLISH_NAME_PRESETS,
+  defaultEnglishPetName,
+  isValidEnglishPetName,
+  normalizeEnglishPetName,
+} from "@/lib/petName";
 import PetAvatar from "@/components/game/PetAvatar";
-import { CheckIcon, SparkleIcon, SwordIcon } from "@/components/game/GameIcons";
+import { SwordIcon } from "@/components/game/GameIcons";
+
+const PROLOGUE_SLIDES = [
+  {
+    era: "序幕 I · 星海钟楼",
+    title: "沉睡在书页间的星光",
+    enTitle: "Starlight Sleeping in the Pages",
+    text: "星海钟楼藏着《星语编年史》，每一句英文都是点亮夜空的星光。",
+    enText: "High atop the Starlight Clocktower rests the Starlight Chronicle. Every English sentence lights the night sky.",
+    accent: "from-[#FFF3DA] to-[#FDE7BE]",
+    art: "/game-art/bg-camp-night.png",
+    emblem: "🦊",
+  },
+  {
+    era: "序幕 II · 深夜变故",
+    title: "失窃的两页星语",
+    enTitle: "Two Stolen Starlight Pages",
+    text: "今夜一阵邪风卷过钟楼，两页书页落入了护蜜小嗡与絮叨怪手中。",
+    enText: "Tonight a fierce wind swept past the Clocktower, carrying two pages to Honeyguard Bee and Nagster Ahu.",
+    accent: "from-[#FFE8E2] to-[#FFF1D6]",
+    art: "/game-art/monster-hastewasp.png",
+    emblem: "⚡",
+  },
+  {
+    era: "序幕 III · 契约时刻",
+    title: "唤醒你的第一只语灵",
+    enTitle: "Awaken Your First Lexipet",
+    text: "选一只懂你的语灵伙伴，把遗失的英文写回书页，冒险由此启程！",
+    enText: "Choose a Lexipet partner, write the lost English back into the pages, and begin Chapter One!",
+    accent: "from-[#EAF4FF] to-[#FFF2D6]",
+    art: "/game-art/v9/pet-fox.png",
+    emblem: "🦊",
+  },
+] as const;
 
 type CourseOption = {
   id: string;
@@ -23,15 +65,30 @@ type CourseOption = {
   description: string;
 };
 
+const PASSIVE_LABEL: Record<string, string> = {
+  fox: "每战 +1 次洞察",
+  dragon: "开局 1 层护盾",
+  cat: "敌方蓄力减速",
+};
+
+const CHRONICLE_TRACK_META: Record<string, { title: string; band: string; hint: string }> = {
+  primary: { title: "🌙 启蒙绘本", band: "小学启蒙", hint: "温和节奏 · 萤火糖果桥" },
+  ket: { title: "⚔️ 星夜少年", band: "剑桥 KET", hint: "标准冒险 · 午夜钟楼" },
+  middle: { title: "🗝️ 钟楼进阶", band: "初中核心", hint: "迷雾谜题 · 钟楼回廊" },
+  high: { title: "🔮 星海推理", band: "高中进阶", hint: "高能辩论 · 礼堂裁决" },
+};
+
 export default function OnboardingFlow({
   courses,
   initialSpecies = "fox",
-  initialPetName = "小语",
+  initialPetName,
+  initialPlayerName = "星语旅人",
   initialMode = "full",
 }: {
   courses: CourseOption[];
   initialSpecies?: string;
   initialPetName?: string;
+  initialPlayerName?: string;
   initialMode?: "full" | "placement";
 }) {
   const router = useRouter();
@@ -40,21 +97,58 @@ export default function OnboardingFlow({
     ? (initialSpecies as PetSpeciesKey)
     : "fox";
 
-  const [step, setStep] = useState<1 | 2 | 3>(initialMode === "placement" ? 3 : 1);
+  const [step, setStep] = useState<"prologue" | "setup">(
+    initialMode === "full" ? "prologue" : "setup",
+  );
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [voiceLang, setVoiceLang] = useState<VoiceLanguage>(() => getGameSettings().voiceLang);
   const [species, setSpecies] = useState<PetSpeciesKey>(defaultSpecies);
-  const [petName, setPetName] = useState(initialPetName || "小语");
+  const [petName, setPetName] = useState(() =>
+    initialPetName && isValidEnglishPetName(initialPetName)
+      ? normalizeEnglishPetName(initialPetName)
+      : defaultEnglishPetName(defaultSpecies),
+  );
+  const [playerName, setPlayerName] = useState(initialPlayerName || "星语旅人");
 
-  // Step 2: 亲手拆新手盲盒 + 试穿装扮
-  const [boxShaking, setBoxShaking] = useState(false);
-  const [boxOpened, setBoxOpened] = useState(false);
-  const [equipped, setEquipped] = useState<EquippedCosmetics>({
-    head: null,
-    aura: null,
-    hand: "hand_wood_wand",
-    neck: "neck_red_scarf",
-  });
+  useEffect(() => {
+    if (step !== "prologue") return;
+    const slide = PROLOGUE_SLIDES[slideIdx];
+    if (slide) {
+      speakDialogue("narrator", { zh: slide.text, en: slide.enText }, { langOverride: voiceLang });
+    }
+    return () => {
+      stopSpeaking();
+    };
+  }, [step, slideIdx, voiceLang]);
 
-  // Step 3: 选等级或趣味定级
+  function changePrologueVoiceLang(nextLang: VoiceLanguage) {
+    playSfx("pop");
+    saveGameSettings({ voiceLang: nextLang, voiceEnabled: true });
+    setVoiceLang(nextLang);
+    const slide = PROLOGUE_SLIDES[slideIdx];
+    if (slide) {
+      speakDialogue("narrator", { zh: slide.text, en: slide.enText }, { langOverride: nextLang });
+    }
+  }
+
+  function enterSetupStep() {
+    stopSpeaking();
+    playSfx("pop");
+    setStep("setup");
+  }
+
+  function advancePrologue() {
+    playSfx("pop");
+    if (slideIdx + 1 < PROLOGUE_SLIDES.length) {
+      const nextIdx = slideIdx + 1;
+      setSlideIdx(nextIdx);
+      const nextSlide = PROLOGUE_SLIDES[nextIdx];
+      speakDialogue("narrator", { zh: nextSlide.text, en: nextSlide.enText }, { langOverride: voiceLang });
+    } else {
+      enterSetupStep();
+    }
+  }
+
   const [quizActive, setQuizActive] = useState(initialMode === "placement");
   const [quizIdx, setQuizIdx] = useState(0);
   const [answers, setAnswers] = useState<number[]>(Array(PLACEMENT_QUESTIONS.length).fill(-1));
@@ -70,28 +164,145 @@ export default function OnboardingFlow({
   const activePet = starterPets.find((p) => p.key === species) ?? starterPets[0];
   const matchedCourse = courses.find((c) => c.code === selectedCode) ?? courses[0];
   const matchedMeta = adventureMetaFor(matchedCourse?.code ?? selectedCode);
-  const starterItems = COSMETICS.filter((c) =>
-    (STARTER_COSMETIC_KEYS as readonly string[]).includes(c.key),
-  );
+  const matchedTrack = CHRONICLE_TRACK_META[matchedCourse?.code ?? selectedCode];
 
-  function openStarterBox() {
-    if (boxShaking || boxOpened) return;
-    playSfx("pop");
-    setBoxShaking(true);
-    window.setTimeout(() => {
-      setBoxShaking(false);
-      setBoxOpened(true);
-      playSfx("victory");
-      setEquipped({
-        head: "head_straw_hat",
-        aura: "aura_campfire",
-        hand: "hand_wood_wand",
-        neck: "neck_red_scarf",
-      });
-    }, 650);
+  if (step === "prologue") {
+    const slide = PROLOGUE_SLIDES[slideIdx];
+    const isLast = slideIdx + 1 >= PROLOGUE_SLIDES.length;
+    return (
+      <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#070618] px-5 py-6 pt-safe pb-safe text-white select-none">
+        <img
+          src={withBasePath("/game-art/bg-camp-night.png")}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070618]/90 via-[#100c28]/65 to-[#070618]/96" />
+
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <span className="shrink-0 whitespace-nowrap rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3 py-1 text-[11px] font-extrabold text-[#B86814] shadow-xs tabular-nums">
+            前情提要 {slideIdx + 1}/{PROLOGUE_SLIDES.length}
+          </span>
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+            <button
+              type="button"
+              onClick={() => {
+                const order: VoiceLanguage[] = ["zh", "en", "bilingual"];
+                const next = order[(order.indexOf(voiceLang) + 1) % order.length];
+                changePrologueVoiceLang(next);
+              }}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/92 text-[11px] font-black text-[#5B493F] shadow-xs active:scale-95"
+              title="切换旁白语言（中文 / 英文 / 中英双语）"
+            >
+              {voiceLang === "en" ? "EN" : voiceLang === "bilingual" ? "双" : "中"}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                speakDialogue(
+                  "narrator",
+                  { zh: slide.text, en: slide.enText },
+                  { langOverride: voiceLang },
+                )
+              }
+              className="h-8 shrink-0 whitespace-nowrap rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3 text-[11px] font-extrabold text-[#1E5B94] shadow-xs active:scale-95"
+            >
+              🔊 朗读
+            </button>
+            <button
+              type="button"
+              onClick={enterSetupStep}
+              className="h-8 shrink-0 whitespace-nowrap rounded-full bg-white/15 px-3 text-[11px] font-bold text-white/85 backdrop-blur-xs hover:bg-white/25"
+            >
+              跳过
+            </button>
+          </div>
+        </div>
+
+        <div
+          onClick={advancePrologue}
+          className="relative z-10 my-auto flex cursor-pointer flex-col items-center text-center"
+        >
+          <div
+            className={`relative mb-5 flex h-44 w-44 items-center justify-center rounded-full border-2 border-[#F0DFC4] bg-gradient-to-br ${slide.accent} p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)]`}
+          >
+            {slide.art === "/game-art/bg-camp-night.png" ? (
+              <div className="relative flex flex-col items-center">
+                <div className="h-24 w-24 animate-float">
+                  <PetAvatar species="fox" cosmetics={DEFAULT_EQUIPPED_COSMETICS} />
+                </div>
+                <span className="mt-1 text-xs font-black tracking-wider text-[#B86814]">
+                  星语编年史
+                </span>
+              </div>
+            ) : (
+              <img
+                src={withBasePath(slide.art)}
+                alt={slide.title}
+                className="relative h-32 w-32 animate-float object-contain drop-shadow-[0_10px_18px_rgba(44,34,30,0.22)]"
+              />
+            )}
+          </div>
+
+          <div className="text-xs font-extrabold tracking-widest text-amber-200/90">
+            {slide.era}
+          </div>
+          <h1 className="font-game-display mt-2 text-2xl leading-snug font-black tracking-wide text-[#FFF3D6] drop-shadow-sm">
+            {voiceLang === "en" ? slide.enTitle : slide.title}
+          </h1>
+
+          <div className="kid-card mt-4 w-full max-w-sm rounded-[28px] p-5">
+            {voiceLang === "en" ? (
+              <>
+                <p className="text-[15px] font-bold leading-relaxed text-[#2C221E]">
+                  {slide.enText}
+                </p>
+                <p className="mt-2 text-xs font-medium text-[#7A685E]">
+                  {slide.text}
+                </p>
+              </>
+            ) : voiceLang === "bilingual" ? (
+              <>
+                <p className="text-[15px] font-bold leading-relaxed text-[#2C221E]">
+                  {slide.enText}
+                </p>
+                <p className="mt-2 text-xs font-bold leading-relaxed text-[#6E5D54]">
+                  {slide.text}
+                </p>
+              </>
+            ) : (
+              <p className="text-[15px] font-bold leading-relaxed text-[#2C221E]">
+                {slide.text}
+              </p>
+            )}
+            <div className="mt-4 flex items-center justify-center gap-2">
+              {PROLOGUE_SLIDES.map((s, idx) => (
+                <span
+                  key={s.era}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === slideIdx ? "w-6 bg-[#F59E0B]" : "w-1.5 bg-[#E5D8C5]"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-sm">
+          <button
+            type="button"
+            onClick={advancePrologue}
+            className="kid-btn-primary w-full py-3.5 text-base font-black tracking-wide"
+          >
+            {isLast ? "✦ 唤醒语灵 · 立档启程 →" : "继续 ▸"}
+          </button>
+        </div>
+      </div>
+    );
   }
 
   function answerQuestion(optIdx: number) {
+    playSfx("pop");
     const next = [...answers];
     next[quizIdx] = optIdx;
     setAnswers(next);
@@ -108,19 +319,25 @@ export default function OnboardingFlow({
   }
 
   async function completeOnboarding() {
-    if (!matchedCourse) return;
+    if (!matchedCourse || submitting) return;
+    if (initialMode !== "placement" && !isValidEnglishPetName(petName)) {
+      setError(ENGLISH_PET_NAME_ERROR);
+      return;
+    }
     setSubmitting(true);
     setError("");
+    playSfx("gameStart");
     try {
+      const normalizedPetName =
+        initialMode === "placement" ? undefined : normalizeEnglishPetName(petName);
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           species: initialMode === "placement" ? undefined : species,
-          petName: initialMode === "placement" ? undefined : petName.trim() || activePet.name,
+          petName: normalizedPetName,
+          playerName: initialMode === "placement" ? undefined : playerName.trim() || "星语旅人",
           courseCode: matchedCourse.code,
-          equippedHead: equipped.head ?? null,
-          equippedAura: equipped.aura ?? null,
         }),
       });
       const json = await res.json();
@@ -129,7 +346,7 @@ export default function OnboardingFlow({
         setSubmitting(false);
         return;
       }
-      router.push("/camp");
+      router.push(initialMode === "placement" ? "/play?enter=play" : "/play?enter=new_chapter");
       router.refresh();
     } catch {
       setError("网络错误，请重试");
@@ -138,323 +355,265 @@ export default function OnboardingFlow({
   }
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#14102d] px-4 py-6 pt-safe pb-safe text-white">
-      {/* 手绘营地全屏底图 */}
+    <div className="relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-[#0a081c] px-4 py-4 pt-safe pb-safe text-white">
       <img
         src={withBasePath("/game-art/bg-camp-night.png")}
         alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover opacity-70"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover opacity-55"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#130f2f]/80 via-[#1a1444]/65 to-[#120d2b]/95" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070618]/88 via-[#120e2b]/72 to-[#070618]/96" />
 
-      {/* 顶部进度 */}
-      <div className="relative z-10">
-        <div className="flex items-center justify-between text-xs font-extrabold text-amber-200">
-          <span>{initialMode === "placement" ? "✨ 重新匹配冒险难度" : "🌟 语灵契约仪式"}</span>
-          <span className="rounded-full bg-white/10 px-2.5 py-0.5 tabular-nums">
-            {step}/3
-          </span>
-        </div>
-        <div className="mt-2 flex gap-1.5">
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className={`h-1.5 flex-1 rounded-full transition ${
-                n <= step ? "bg-gradient-to-r from-amber-300 to-orange-400" : "bg-white/15"
-              }`}
-            />
-          ))}
-        </div>
+      <div className="relative z-10 text-center">
+        {initialMode === "full" && (
+          <button
+            type="button"
+            onClick={() => {
+              playSfx("pop");
+              setSlideIdx(0);
+              setStep("prologue");
+            }}
+            className="inline-block rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold text-amber-100 hover:bg-white/25"
+          >
+            ← 重看前情提要
+          </button>
+        )}
+        <h1 className="font-game-display mt-1.5 text-2xl font-black tracking-wide text-[#FFF3D6]">
+          {quizActive
+            ? "挑个最合拍的难度"
+            : initialMode === "placement"
+              ? "重选冒险难度"
+              : "选择你的语灵伙伴"}
+        </h1>
+        <p className="mt-0.5 text-xs font-bold text-amber-100/80">
+          {quizActive
+            ? "几个轻松小问题，帮你的语灵挑对节奏"
+            : initialMode === "placement"
+              ? "切换新的冒险节奏，回到星光庭院"
+              : "起一个喜欢的英文名，一起踏上星光之旅"}
+        </p>
       </div>
 
-      {/* Step 1: 选语灵伙伴（突出手绘炽尾灵狐，其余诚实预告） */}
-      {step === 1 && (
-        <div className="relative z-10 my-auto space-y-4 py-3">
-          <div className="text-center">
-            <h1 className="text-2xl font-black text-white">唤醒你的冒险伙伴</h1>
-            <p className="mt-1 text-xs text-white/70">免费 3 选 1 初始语灵 · 推荐手绘精绘「炽尾灵狐」</p>
-          </div>
-
-          <div className="rounded-3xl border border-amber-300/30 bg-[#1c1646]/80 p-5 text-center backdrop-blur-md">
-            <div className="mx-auto h-36 w-36 actor-bob-slow">
-              <PetAvatar species={species} cosmetics={equipped} />
+      <div className="relative z-10 my-auto space-y-2.5 py-2.5">
+        {quizActive ? (
+          <div className="kid-card space-y-3 rounded-[28px] p-5">
+            <div className="flex items-center justify-between text-xs font-extrabold text-[#B86814]">
+              <span>热身小问 · {PLACEMENT_QUESTIONS[quizIdx].hint}</span>
+              <span>{quizIdx + 1}/{PLACEMENT_QUESTIONS.length}</span>
             </div>
-            <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-0.5 text-xs font-black text-amber-200">
-              <span>{activePet.name}</span>
-              <span className="text-white/40">·</span>
-              <span className="text-emerald-300">{activePet.trait}</span>
+            <h2 className="text-base font-black text-[#2C221E]">
+              {PLACEMENT_QUESTIONS[quizIdx].prompt}
+            </h2>
+            <div className="space-y-2.5">
+              {PLACEMENT_QUESTIONS[quizIdx].options.map((opt, idx) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => answerQuestion(idx)}
+                  className="kid-option-btn w-full px-4 py-3 text-left text-sm font-extrabold"
+                >
+                  {opt}
+                </button>
+              ))}
             </div>
-            <p className="mt-2 text-xs text-white/75">{activePet.desc}</p>
+            <button
+              type="button"
+              onClick={() => setQuizActive(false)}
+              className="w-full text-center text-xs font-bold text-[#8B766A] hover:text-[#2C221E]"
+            >
+              返回直接选篇章
+            </button>
           </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {starterPets.map((p) => {
-              const selected = p.key === species;
-              return (
-                <button
-                  key={p.key}
-                  type="button"
-                  onClick={() => {
-                    playSfx("pop");
-                    setSpecies(p.key);
-                    if (starterPets.some((sp) => sp.name === petName) || petName === "小语") {
-                      setPetName(p.name);
-                    }
-                  }}
-                  className={`flex flex-col items-center rounded-2xl p-2.5 text-center transition active:scale-95 ${
-                    selected
-                      ? "bg-amber-400/25 ring-2 ring-amber-300"
-                      : "bg-white/8 ring-1 ring-white/12"
-                  }`}
-                >
-                  {p.key === "fox" ? (
-                    <img src={withBasePath("/game-art/pet-fox.png")} alt={p.name} className="h-12 w-12 object-contain" />
-                  ) : (
-                    <span className="grid h-12 w-12 place-items-center text-3xl">{p.emoji}</span>
-                  )}
-                  <span className="mt-1 text-[11px] font-black text-white">{p.name}</span>
-                  {p.key === "fox" && (
-                    <span className="mt-0.5 rounded-full bg-emerald-400/25 px-1.5 text-[9px] font-bold text-emerald-200">
-                      手绘精装
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <label className="block">
-            <span className="mb-1 block text-xs font-bold text-white/75">为语灵取名</span>
-            <input
-              type="text"
-              maxLength={12}
-              value={petName}
-              onChange={(e) => setPetName(e.target.value)}
-              placeholder={activePet.name}
-              className="w-full rounded-2xl border border-white/20 bg-black/35 px-4 py-3 text-sm font-bold text-white outline-none focus:border-amber-300"
-            />
-          </label>
-        </div>
-      )}
-
-      {/* Step 2: 亲手拆新手盲盒 + 实时试穿装扮 */}
-      {step === 2 && (
-        <div className="relative z-10 my-auto space-y-4 py-3">
-          <div className="text-center">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-black text-amber-200">
-              <SparkleIcon className="h-3.5 w-3.5" />
-              <span>新手福利 · 亲手拆装扮盲盒</span>
-            </span>
-            <h1 className="mt-2 text-2xl font-black text-white">
-              {boxOpened ? "为语灵戴上冒险装扮！" : "点击摇晃拆开免费礼盒"}
-            </h1>
-          </div>
-
-          <div className="rounded-3xl border border-amber-300/30 bg-[#1c1646]/80 p-5 text-center backdrop-blur-md">
-            {!boxOpened ? (
-              <div className="py-4">
-                <button
-                  type="button"
-                  onClick={openStarterBox}
-                  className={`mx-auto grid h-36 w-36 place-items-center rounded-3xl bg-gradient-to-br from-amber-300/30 to-orange-500/30 text-7xl ring-2 ring-amber-300/60 transition active:scale-95 ${
-                    boxShaking ? "animate-shake" : "animate-float"
-                  }`}
-                >
-                  🎁
-                </button>
-                <p className="mt-4 text-xs font-bold text-amber-200">
-                  {boxShaking ? "✨ 礼盒正在发光打开…" : "轻点礼盒，领取全套 4 件新手装扮！"}
-                </p>
-              </div>
-            ) : (
-              <div>
-                <div className="mx-auto h-36 w-36 actor-bob-slow">
-                  <PetAvatar species={species} cosmetics={equipped} />
+        ) : (
+          <div className="kid-card mx-auto w-full max-w-md space-y-3 rounded-[28px] p-4">
+            {initialMode !== "placement" && (
+              <>
+                {/* 顶部只留立绘 + 性格简介，不再把特性与下卡重复显示 */}
+                <div className="flex items-center gap-3.5 border-b border-[#EFE3D0] pb-3 text-left">
+                  <div className="h-20 w-20 shrink-0 actor-bob-slow rounded-2xl border border-[#F0DFC4] bg-[#FFF5DF] p-1">
+                    <PetAvatar species={species} cosmetics={DEFAULT_EQUIPPED_COSMETICS} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-game-display text-lg font-black text-[#2C221E]">
+                      {activePet.name}
+                    </div>
+                    <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#7A685E]">
+                      {activePet.desc}
+                    </p>
+                  </div>
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-2 text-left">
-                  {starterItems.map((item) => {
-                    const isEq = equipped[item.slot] === item.key;
-                    const toggleable = item.slot === "head" || item.slot === "aura";
+
+                {/* 3 只初始语灵统一走 <PetAvatar />，彻底消除图片与系统 Emoji 混搭 */}
+                <div className="grid grid-cols-3 gap-2">
+                  {starterPets.map((p) => {
+                    const selected = p.key === species;
                     return (
                       <button
-                        key={item.key}
+                        key={p.key}
                         type="button"
-                        disabled={!toggleable}
                         onClick={() => {
                           playSfx("pop");
-                          setEquipped((prev) => ({
-                            ...prev,
-                            [item.slot]: prev[item.slot] === item.key ? null : item.key,
-                          }));
+                          setSpecies(p.key);
+                          const defaultNames = Object.values(DEFAULT_ENGLISH_NAME_BY_SPECIES);
+                          if (defaultNames.includes(petName) || !isValidEnglishPetName(petName)) {
+                            setPetName(defaultEnglishPetName(p.key));
+                          }
                         }}
-                        className={`flex items-center gap-2 rounded-2xl p-2.5 text-xs transition ${
-                          isEq
-                            ? "bg-amber-400/20 ring-1 ring-amber-300"
-                            : "bg-white/8 ring-1 ring-white/10"
+                        className={`flex flex-col items-center rounded-2xl border-2 p-2 text-center transition active:scale-95 ${
+                          selected
+                            ? "border-[#F3B352] bg-[#FFF2D6]"
+                            : "border-[#EADAC0] bg-white hover:bg-[#FAF3E8]"
                         }`}
                       >
-                        <span className="text-xl">{item.icon}</span>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate font-black text-white">{item.name}</div>
-                          <div className="text-[10px] text-amber-200">
-                            {toggleable ? (isEq ? "已穿戴 · 点摘下" : "点试穿") : "已拥有"}
-                          </div>
+                        <div className="h-11 w-11">
+                          <PetAvatar species={p.key} cosmetics={DEFAULT_EQUIPPED_COSMETICS} />
                         </div>
+                        <span className="mt-1 text-xs font-black text-[#2C221E]">{p.name}</span>
+                        <span className="text-[10px] font-extrabold text-[#1E7A48]">
+                          {PASSIVE_LABEL[p.key] ?? p.trait}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
-      {/* Step 3: 选学习等级或 1 分钟定级 */}
-      {step === 3 && (
-        <div className="relative z-10 my-auto space-y-3 py-3">
-          {!quizActive ? (
-            <>
-              <div className="text-center">
-                <h1 className="text-2xl font-black text-white">选择注入游戏的英语等级</h1>
-                <p className="mt-1 text-xs text-white/70">
-                  {recommendation
-                    ? `推荐等级：${recommendation.levelLabel}`
-                    : "同一款游戏可随时切换年级与考级词库（首套全免）"}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setQuizIdx(0);
-                  setAnswers(Array(PLACEMENT_QUESTIONS.length).fill(-1));
-                  setQuizActive(true);
-                }}
-                className="flex w-full items-center justify-between rounded-2xl bg-gradient-to-r from-sky-500/40 to-indigo-500/40 p-3.5 text-left ring-1 ring-sky-300/50 backdrop-blur-md active:scale-98"
-              >
-                <div>
-                  <div className="text-sm font-black text-amber-200">✨ 1 分钟趣味定级测试</div>
-                  <div className="text-[11px] text-white/80">不知道选哪个？答 6 题自动匹配</div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <label className="block">
+                    <span className="mb-1 block text-[11px] font-extrabold text-[#7A685E]">
+                      旅人名号
+                    </span>
+                    <input
+                      type="text"
+                      maxLength={16}
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      placeholder="星语旅人"
+                      className="w-full rounded-xl border-2 border-[#E2D2B8] bg-white px-3 py-2 text-xs font-bold text-[#2C221E] outline-none focus:border-[#F3B352]"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[11px] font-extrabold text-[#7A685E]">
+                      语灵英文名
+                    </span>
+                    <input
+                      type="text"
+                      maxLength={16}
+                      value={petName}
+                      onChange={(e) => {
+                        setError("");
+                        setPetName(e.target.value);
+                      }}
+                      placeholder={`如 ${defaultEnglishPetName(species)} / Milo`}
+                      className="w-full rounded-xl border-2 border-[#E2D2B8] bg-white px-3 py-2 text-xs font-extrabold text-[#2C221E] outline-none focus:border-[#F3B352]"
+                    />
+                  </label>
                 </div>
-                <span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-[#2a1506]">
-                  测一测
-                </span>
-              </button>
 
-              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-[#8B766A]">点选快取：</span>
+                  {PET_ENGLISH_NAME_PRESETS.slice(0, 6).map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        playSfx("pop");
+                        setError("");
+                        setPetName(preset);
+                      }}
+                      className={`rounded-lg px-2.5 py-0.5 text-[11px] font-extrabold transition ${
+                        normalizeEnglishPetName(petName) === preset
+                          ? "bg-[#FFB84D] text-white"
+                          : "bg-[#F3E9D8] text-[#5B493F] hover:bg-[#EADBC3]"
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* 编年史难度与剧本档位选择 */}
+            <div className="border-t border-[#EFE3D0] pt-3">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-black text-[#2C221E]">
+                  {recommendation ? `推荐剧本：${recommendation.levelLabel}` : "选择冒险难度"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuizIdx(0);
+                    setAnswers(Array(PLACEMENT_QUESTIONS.length).fill(-1));
+                    setQuizActive(true);
+                  }}
+                  className="rounded-xl bg-[#EAF4FF] px-2.5 py-1 text-[11px] font-extrabold text-[#1E5B94]"
+                >
+                  ✨ 帮我选难度
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
                 {courses.map((c) => {
                   const meta = adventureMetaFor(c.code);
+                  const track = CHRONICLE_TRACK_META[c.code];
                   const active = selectedCode === c.code;
                   return (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => {
+                        playSfx("pop");
                         setRecommendation(null);
                         setSelectedCode(c.code);
                       }}
-                      className={`flex w-full items-center justify-between gap-2 rounded-2xl p-3 text-left transition ${
+                      className={`rounded-2xl border-2 px-2.5 py-2 text-left text-xs transition ${
                         active
-                          ? "bg-amber-400/20 ring-2 ring-amber-300"
-                          : "bg-white/8 ring-1 ring-white/12"
+                          ? "border-[#F3B352] bg-[#FFF2D6] font-black text-[#2C221E]"
+                          : "border-[#EADAC0] bg-white font-bold text-[#5B493F] hover:bg-[#FAF3E8]"
                       }`}
                     >
-                      <div>
-                        <div className="text-sm font-black text-white">{meta.badge}</div>
-                        <div className="text-[11px] text-white/65">{meta.recommendedFor}</div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate">{track?.title ?? meta.badge}</span>
+                        <span className="shrink-0 text-[10px] font-extrabold text-[#B86814]">
+                          {track?.band ?? meta.badge}
+                        </span>
                       </div>
-                      {active && <CheckIcon className="h-5 w-5 text-amber-300" />}
+                      <div className="mt-0.5 truncate text-[10px] font-medium text-[#8B766A]">
+                        {track?.hint ?? meta.recommendedFor}
+                      </div>
                     </button>
                   );
                 })}
               </div>
-            </>
-          ) : (
-            <div className="space-y-3 rounded-3xl border border-white/15 bg-[#1c1646]/90 p-5 backdrop-blur-md">
-              <div className="flex items-center justify-between text-xs font-bold text-amber-300">
-                <span>定级谜题 · {PLACEMENT_QUESTIONS[quizIdx].hint}</span>
-                <span>{quizIdx + 1}/{PLACEMENT_QUESTIONS.length}</span>
-              </div>
-              <h2 className="text-base font-black text-white">
-                {PLACEMENT_QUESTIONS[quizIdx].prompt}
-              </h2>
-              <div className="space-y-2">
-                {PLACEMENT_QUESTIONS[quizIdx].options.map((opt, idx) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => answerQuestion(idx)}
-                    className="w-full rounded-2xl bg-white/10 px-4 py-3 text-left text-sm font-bold text-white ring-1 ring-white/15 hover:bg-amber-400/25"
-                  >
-                    {opt}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setQuizActive(false)}
-                className="w-full text-center text-xs font-bold text-white/55"
-              >
-                返回直接选等级
-              </button>
             </div>
-          )}
-
-          {error && (
-            <div className="rounded-xl bg-rose-500/25 px-3 py-2 text-center text-xs font-bold text-rose-200">
-              {error}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 底部按钮 */}
-      <div className="relative z-10 flex gap-3 pt-2">
-        {step > 1 && !quizActive && !(initialMode === "placement" && step === 3) && (
-          <button
-            type="button"
-            onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-            className="rounded-2xl bg-white/10 px-5 py-3.5 text-sm font-bold text-white/85"
-          >
-            上一步
-          </button>
+          </div>
         )}
 
-        {step === 1 && (
-          <button
-            type="button"
-            onClick={() => setStep(2)}
-            className="game-btn-gold flex flex-1 items-center justify-center py-3.5 text-base font-black text-white"
-          >
-            下一步：领新手装扮盲盒 →
-          </button>
+        {error && (
+          <div className="mx-auto max-w-md rounded-xl bg-[#FEECE9] px-3 py-2 text-center text-xs font-extrabold text-[#C23B2B]">
+            {error}
+          </div>
         )}
+      </div>
 
-        {step === 2 && (
-          <button
-            type="button"
-            disabled={!boxOpened}
-            onClick={() => setStep(3)}
-            className="game-btn-gold flex flex-1 items-center justify-center py-3.5 text-base font-black text-white disabled:opacity-45"
-          >
-            {boxOpened ? "穿戴完毕，选等级出发 →" : "请先点击拆开免费礼盒"}
-          </button>
-        )}
-
-        {step === 3 && !quizActive && (
+      {!quizActive && (
+        <div className="relative z-10 mx-auto w-full max-w-md pt-1">
           <button
             type="button"
             disabled={submitting}
             onClick={completeOnboarding}
-            className="game-btn-gold flex flex-1 items-center justify-center gap-2 py-3.5 text-base font-black text-white disabled:opacity-60"
+            className="kid-btn-primary flex w-full items-center justify-center gap-2 py-3.5 text-sm font-black disabled:opacity-60"
           >
             <SwordIcon className="h-5 w-5" />
-            <span>{submitting ? "正在开启游戏世界…" : `进入「${matchedMeta.badge}」冒险！`}</span>
+            <span>
+              {submitting
+                ? "正在翻开第一章…"
+                : initialMode === "placement"
+                  ? `应用「${matchedTrack?.title ?? matchedMeta.badge}」返回庭院 →`
+                  : `以「${matchedTrack?.title ?? matchedMeta.badge}」开启第一章 →`}
+            </span>
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

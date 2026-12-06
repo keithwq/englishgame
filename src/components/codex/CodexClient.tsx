@@ -2,32 +2,38 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AGE_TIER_META,
   type AgeTier,
-  type BossDef,
-  type ResolvedStoryLine,
-} from "@/game/content/adventure";
-import type { EquippedCosmetics } from "@/game/content/cosmetics";
+  type CampaignBossDef,
+  type StageStoryLine,
+} from "@/game/campaign";
+import {
+  PET_CATALOG,
+  type EquippedCosmetics,
+  type PetSpeciesDef,
+} from "@/game/content/cosmetics";
+import { getPetPassive } from "@/game/phaserData";
 import { speak, speakStoryQueue, stopSpeaking } from "@/lib/tts";
 import { withBasePath } from "@/lib/basePath";
 import PetAvatar from "@/components/game/PetAvatar";
-import { LockIcon, SparkleIcon, SwordIcon } from "@/components/game/GameIcons";
+import { CheckIcon, LockIcon, SparkleIcon, SwordIcon } from "@/components/game/GameIcons";
 
 export type CodexWorkItem = {
   nodeKey: string;
-  worldKey: AgeTier;
+  ageTiers: AgeTier[];
+  exclusivityTag: string;
   title: string;
-  zoneTitle: string;
+  chapterTag: string;
   unlocked: boolean;
-  lines: ResolvedStoryLine[];
+  lines: StageStoryLine[];
 };
 
 export type CodexBossItem = {
-  boss: BossDef;
+  boss: CampaignBossDef;
   defeated: boolean;
   defeats: number;
-  replayNodeKey: string;
 };
 
 export default function CodexClient({
@@ -36,18 +42,39 @@ export default function CodexClient({
   activeTier,
   courseBadge,
   petSpecies,
+  unlockedSpecies = [petSpecies],
   petCosmetics,
+  initialOpenNodeKey,
+  initialTab = "spirits",
 }: {
   works: CodexWorkItem[];
   bossCards: CodexBossItem[];
   activeTier: AgeTier;
   courseBadge: string;
   petSpecies: string;
+  unlockedSpecies?: string[];
   petCosmetics: EquippedCosmetics;
+  initialOpenNodeKey?: string;
+  initialTab?: "spirits" | "works" | "bosses";
 }) {
-  const [tab, setTab] = useState<"works" | "bosses">("works");
-  const [tierFilter, setTierFilter] = useState<AgeTier>(activeTier);
-  const [openWork, setOpenWork] = useState<CodexWorkItem | null>(null);
+  const router = useRouter();
+  const hasUnlockedOutsideTier = works.some(
+    (w) => w.unlocked && !w.ageTiers.includes(activeTier),
+  );
+  const [tab, setTab] = useState<"spirits" | "works" | "bosses">(
+    initialOpenNodeKey ? "works" : initialTab,
+  );
+  const [activeSpecies, setActiveSpecies] = useState<string>(petSpecies);
+  const [ownedSpecies, setOwnedSpecies] = useState<string[]>(unlockedSpecies);
+  const [deployingKey, setDeployingKey] = useState<string | null>(null);
+  const [codexToast, setCodexToast] = useState("");
+  const [tierFilter, setTierFilter] = useState<"all" | AgeTier>(
+    hasUnlockedOutsideTier || initialOpenNodeKey ? "all" : activeTier,
+  );
+  const [openWork, setOpenWork] = useState<CodexWorkItem | null>(() => {
+    if (!initialOpenNodeKey) return null;
+    return works.find((w) => w.nodeKey === initialOpenNodeKey && w.unlocked) ?? null;
+  });
   const [ttsMode, setTtsMode] = useState<"bilingual" | "en">("bilingual");
   const [playing, setPlaying] = useState(false);
   const [activeLineIdx, setActiveLineIdx] = useState(-1);
@@ -67,7 +94,7 @@ export default function CodexClient({
     setActiveLineIdx(-1);
   }
 
-  function playLines(lines: ResolvedStoryLine[], mode: "bilingual" | "en") {
+  function playLines(lines: StageStoryLine[], mode: "bilingual" | "en") {
     stopPlayback();
     setPlaying(true);
     stopRef.current = speakStoryQueue(
@@ -83,57 +110,273 @@ export default function CodexClient({
     );
   }
 
-  const filteredWorks = works.filter((w) => w.worldKey === tierFilter);
+  async function deploySpirit(spirit: PetSpeciesDef) {
+    if (deployingKey) return;
+    setDeployingKey(spirit.key);
+    try {
+      const res = await fetch("/api/pet/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ species: spirit.key }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setCodexToast(json.error || "切换失败");
+        return;
+      }
+      setActiveSpecies(json.data.species);
+      if (Array.isArray(json.data.unlockedSpecies)) {
+        setOwnedSpecies(json.data.unlockedSpecies);
+      }
+      setCodexToast(`✨ 已派遣「${spirit.name}」出战星光庭院！`);
+      router.refresh();
+    } finally {
+      setDeployingKey(null);
+      window.setTimeout(() => setCodexToast(""), 2400);
+    }
+  }
+
+  const filteredWorks =
+    tierFilter === "all"
+      ? [...works].sort((a, b) => Number(b.unlocked) - Number(a.unlocked))
+      : works.filter((w) => w.ageTiers.includes(tierFilter));
   const unlockedWorks = filteredWorks.filter((w) => w.unlocked);
   const defeatedCount = bossCards.filter((b) => b.defeated).length;
+  const ownedSet = new Set(ownedSpecies);
+  const capturedSpirits = PET_CATALOG.filter((p) => p.tier === "captured");
+  const partnerSpirits = PET_CATALOG.filter((p) => p.tier !== "captured");
+  const capturedOwnedCount = capturedSpirits.filter((p) => ownedSet.has(p.key)).length;
+  const totalCollectedCount = PET_CATALOG.filter((p) => ownedSet.has(p.key)).length;
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-black text-slate-900">冒险图鉴馆</h1>
-        <p className="text-xs text-slate-500">
-          收藏已解锁的有声作品与被你劝退/考倒的生活化 BOSS（当前教材：{courseBadge}）
+        <h1 className="font-game-display text-xl font-black text-[#FFF3D6]">星语图鉴馆</h1>
+        <p className="text-xs font-bold text-amber-100/75">
+          收编羁绊语灵、重温失窃书页 · {courseBadge}
         </p>
       </div>
 
-      {/* 顶部双页签 */}
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-xs ring-1 ring-black/5">
+      {codexToast && (
+        <div className="rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2] px-3.5 py-2 text-center text-xs font-black text-[#B86814] shadow">
+          {codexToast}
+        </div>
+      )}
+
+      {/* 顶部三页签 */}
+      <div className="kid-card grid grid-cols-3 gap-1.5 rounded-2xl p-1.5">
+        <button
+          type="button"
+          onClick={() => setTab("spirits")}
+          className={`rounded-xl py-2.5 text-xs font-black transition ${
+            tab === "spirits" ? "bg-[#FFB84D] text-white shadow-xs" : "text-[#7A685E]"
+          }`}
+        >
+          🦊 语灵 ({totalCollectedCount}/{PET_CATALOG.length})
+        </button>
         <button
           type="button"
           onClick={() => setTab("works")}
           className={`rounded-xl py-2.5 text-xs font-black transition ${
-            tab === "works" ? "bg-orange-500 text-white shadow" : "text-slate-600"
+            tab === "works" ? "bg-[#FFB84D] text-white shadow-xs" : "text-[#7A685E]"
           }`}
         >
-          📖 冒险作品 ({works.filter((w) => w.unlocked).length}/{works.length})
+          📖 书页 ({works.filter((w) => w.unlocked).length}/{works.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("bosses")}
           className={`rounded-xl py-2.5 text-xs font-black transition ${
-            tab === "bosses" ? "bg-orange-500 text-white shadow" : "text-slate-600"
+            tab === "bosses" ? "bg-[#FFB84D] text-white shadow-xs" : "text-[#7A685E]"
           }`}
         >
-          🃏 BOSS 名片 ({defeatedCount}/{bossCards.length})
+          🃏 对手 ({defeatedCount}/{bossCards.length})
         </button>
       </div>
+
+      {/* Tab 0: 语灵收集图鉴 */}
+      {tab === "spirits" && (
+        <div className="space-y-4">
+          <div className="kid-card rounded-[24px] p-4">
+            <div className="flex items-center justify-between text-xs font-black">
+              <span className="text-[#2C221E]">⚔️ 羁绊语灵名册</span>
+              <span className="text-[#1E7A48]">
+                已收编 {capturedOwnedCount}/{capturedSpirits.length}
+              </span>
+            </div>
+            <p className="mt-1 text-xs font-medium text-[#7A685E]">
+              在庭院战胜各关对手后即可收编，随时派遣并肩作战！
+            </p>
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#EFE4D2]">
+              <div
+                className="h-full bg-gradient-to-r from-[#FFB84D] to-[#2BB673] transition-all"
+                style={{
+                  width: `${Math.round((capturedOwnedCount / Math.max(1, capturedSpirits.length)) * 100)}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {capturedSpirits.map((sp) => {
+              const isOwned = ownedSet.has(sp.key);
+              const isActive = activeSpecies === sp.key;
+              const passive = getPetPassive(sp.key);
+              return (
+                <div
+                  key={sp.key}
+                  className={`kid-card rounded-[24px] p-4 transition ${
+                    !isOwned ? "opacity-80" : ""
+                  }`}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border border-[#EFE3D0] bg-[#FFF5DF] p-1.5">
+                      {isOwned ? (
+                        <PetAvatar species={sp.key} cosmetics={petCosmetics} />
+                      ) : sp.artImage ? (
+                        <img
+                          src={withBasePath(sp.artImage)}
+                          alt="未收编语灵"
+                          className="h-full w-full object-contain opacity-25 grayscale"
+                        />
+                      ) : (
+                        <span className="text-3xl opacity-30 grayscale">{sp.emoji}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-base font-black text-[#2C221E]">
+                          {isOwned ? sp.name : `???（${sp.trait}）`}
+                        </span>
+                        <span className="text-[11px] font-extrabold text-[#1E7A48]">
+                          {passive.label}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs font-medium leading-relaxed text-[#7A685E]">
+                        {isOwned ? sp.desc : sp.captureHint ?? "击败对应关卡的对手后即可收编。"}
+                      </p>
+                      <div className="mt-2.5 flex items-center gap-2">
+                        {isOwned ? (
+                          isActive ? (
+                            <span className="inline-flex items-center gap-1 rounded-xl bg-[#EAF6EE] px-3 py-1.5 text-xs font-black text-[#1E7A48]">
+                              <CheckIcon className="h-3.5 w-3.5" />
+                              出战中
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={deployingKey === sp.key}
+                              onClick={() => deploySpirit(sp)}
+                              className="kid-btn-primary inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-black disabled:opacity-50"
+                            >
+                              <SwordIcon className="h-3.5 w-3.5" />
+                              <span>{deployingKey === sp.key ? "派遣中…" : "派遣出战"}</span>
+                            </button>
+                          )
+                        ) : (
+                          <Link
+                            href={`/play?stage=${sp.captureStageKey ?? "ch1_bee_meadow"}`}
+                            className="kid-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs font-black"
+                          >
+                            <LockIcon className="h-3.5 w-3.5" />
+                            <span>前往收编 →</span>
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="pt-1">
+            <h2 className="mb-2 text-xs font-black tracking-wider text-amber-200/90">
+              🌟 初始伙伴与稀有语灵
+            </h2>
+            <div className="grid grid-cols-2 gap-2.5">
+              {partnerSpirits.map((sp) => {
+                const isOwned = ownedSet.has(sp.key);
+                const isActive = activeSpecies === sp.key;
+                const passive = getPetPassive(sp.key);
+                return (
+                  <div
+                    key={sp.key}
+                    className={`kid-card flex flex-col justify-between rounded-2xl p-3 ${
+                      !isOwned ? "opacity-80" : ""
+                    }`}
+                  >
+                    <div>
+                      <div className="mx-auto h-16 w-16">
+                        <PetAvatar species={sp.key} cosmetics={petCosmetics} />
+                      </div>
+                      <div className="mt-1 text-center text-xs font-black text-[#2C221E]">
+                        {sp.name}
+                      </div>
+                      <div className="mt-0.5 text-center text-[11px] font-bold text-[#1E7A48]">
+                        {passive.label}
+                      </div>
+                    </div>
+                    <div className="mt-2.5 text-center">
+                      {isOwned ? (
+                        isActive ? (
+                          <span className="inline-block rounded-xl bg-[#EAF6EE] px-3 py-1 text-[11px] font-black text-[#1E7A48]">
+                            ✓ 出战中
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={deployingKey === sp.key}
+                            onClick={() => deploySpirit(sp)}
+                            className="kid-btn-primary px-3 py-1 text-[11px] font-black"
+                          >
+                            派遣出战
+                          </button>
+                        )
+                      ) : (
+                        <Link
+                          href="/pet"
+                          className="kid-btn-secondary inline-block px-3 py-1 text-[11px] font-bold"
+                        >
+                          {sp.tier === "vip" ? "VIP 解锁" : `🪙${sp.unlockCoins} 解锁`}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tab 1: 冒险作品馆 */}
       {tab === "works" && (
         <div className="space-y-3">
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setTierFilter("all")}
+              className={`shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-black transition ${
+                tierFilter === "all"
+                  ? "bg-[#FFB84D] text-white shadow-xs"
+                  : "bg-[#FFFBF2]/90 text-[#5B493F]"
+              }`}
+            >
+              全部篇章
+            </button>
             {(["fairytale", "campus", "youth"] as AgeTier[]).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTierFilter(t)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-black transition ${
+                className={`shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-black transition ${
                   tierFilter === t
-                    ? "bg-sky-500 text-white shadow-xs"
-                    : "bg-white text-slate-600 ring-1 ring-slate-200"
+                    ? "bg-[#38BDF8] text-white shadow-xs"
+                    : "bg-[#FFFBF2]/90 text-[#5B493F]"
                 }`}
               >
-                {AGE_TIER_META[t].name} · {AGE_TIER_META[t].workLabel}
+                {AGE_TIER_META[t].name}
               </button>
             ))}
           </div>
@@ -149,12 +392,12 @@ export default function CodexClient({
                   playLines(allLines, ttsMode);
                 }
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-black text-white shadow-md active:scale-98"
+              className="kid-btn-primary flex w-full items-center justify-center gap-2 py-3 text-xs font-black"
             >
               <span>
                 {playing
                   ? "⏸ 停止连播"
-                  : `🔊 一键连播本栏全部 ${unlockedWorks.length} 篇已解锁作品`}
+                  : `🔊 连续听读已解锁的 ${unlockedWorks.length} 篇故事`}
               </span>
             </button>
           )}
@@ -163,27 +406,22 @@ export default function CodexClient({
             {filteredWorks.map((w) => (
               <div
                 key={w.nodeKey}
-                className={`rounded-2xl p-4 ring-1 transition ${
-                  w.unlocked
-                    ? "bg-white shadow-sm ring-black/5"
-                    : "bg-slate-100/80 ring-slate-200/80 opacity-80"
+                className={`kid-card rounded-2xl p-4 transition ${
+                  !w.unlocked ? "opacity-75" : ""
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800">
-                        {w.zoneTitle}
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400">
-                        {w.lines.length} 句
-                      </span>
+                    <div className="flex items-center gap-2 text-[11px] font-extrabold text-[#B86814]">
+                      <span>{w.chapterTag}</span>
+                      <span className="text-[#C7B59B]">·</span>
+                      <span className="text-[#8B766A]">{w.lines.length} 句</span>
                     </div>
-                    <h3 className="mt-1 truncate text-base font-black text-slate-900">
-                      {w.unlocked ? w.title : "???（未解锁篇章）"}
+                    <h3 className="mt-0.5 truncate text-base font-black text-[#2C221E]">
+                      {w.unlocked ? w.title : "???（未解锁）"}
                     </h3>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {w.unlocked ? w.lines[0]?.en : "在大地图推进或踢馆本区即可收录"}
+                    <p className="mt-0.5 truncate text-xs font-medium text-[#7A685E]">
+                      {w.unlocked ? w.lines[0]?.en : "推进庭院冒险即可收录"}
                     </p>
                   </div>
 
@@ -194,14 +432,14 @@ export default function CodexClient({
                         stopPlayback();
                         setOpenWork(w);
                       }}
-                      className="shrink-0 rounded-xl bg-orange-500 px-3.5 py-2 text-xs font-black text-white shadow-xs active:scale-95"
+                      className="kid-btn-primary shrink-0 px-3.5 py-2 text-xs font-black"
                     >
-                      打开听读
+                      翻看听读
                     </button>
                   ) : (
                     <Link
-                      href={`/play/${w.nodeKey}`}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-600 ring-1 ring-slate-200"
+                      href={`/play?stage=${w.nodeKey}`}
+                      className="kid-btn-secondary inline-flex shrink-0 items-center gap-1 px-3 py-2 text-xs font-bold"
                     >
                       <LockIcon className="h-3.5 w-3.5" />
                       <span>去解锁</span>
@@ -214,60 +452,53 @@ export default function CodexClient({
         </div>
       )}
 
-      {/* Tab 2: 生活化 BOSS 击败图鉴名片 */}
+      {/* Tab 2: BOSS 击败图鉴名片 */}
       {tab === "bosses" && (
         <div className="space-y-3">
-          {bossCards.map(({ boss, defeated, defeats, replayNodeKey }) => (
+          {bossCards.map(({ boss, defeated, defeats }) => (
             <div
               key={boss.key}
-              className={`rounded-3xl p-4 ring-1 transition ${
-                defeated
-                  ? "bg-white shadow-sm ring-amber-200"
-                  : "bg-slate-100/80 ring-slate-200"
+              className={`kid-card rounded-[24px] p-4 transition ${
+                !defeated ? "opacity-80" : ""
               }`}
             >
               <div className="flex items-start gap-3.5">
-                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-amber-50 p-1.5 ring-1 ring-amber-200/60">
+                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border border-[#EFE3D0] bg-[#FFF5DF] p-1.5">
                   <img
                     src={withBasePath(boss.image)}
                     alt={boss.name}
                     className={`h-full w-full object-contain ${
-                      !defeated ? "brightness-0 opacity-30" : ""
+                      !defeated ? "opacity-25 grayscale" : ""
                     }`}
                   />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-base font-black text-slate-900">
-                        {defeated ? boss.name : "神秘生活 BOSS"}
-                      </span>
-                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
-                        {boss.mechanicName}
-                      </span>
-                    </div>
+                    <span className="text-base font-black text-[#2C221E]">
+                      {defeated ? boss.name : "神秘守关对手"}
+                    </span>
                     {defeated && (
-                      <span className="text-[11px] font-black text-emerald-600">
-                        已劝退 {defeats} 次
+                      <span className="text-xs font-extrabold text-[#1E7A48]">
+                        击退 {defeats} 次
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    {defeated ? boss.roastBio : `提示：称号「${boss.title}」，在大地图挑战后即可收集此名片。`}
+                  <p className="mt-1 text-xs font-medium leading-relaxed text-[#7A685E]">
+                    {defeated ? boss.roastBio : `提示：${boss.title}，在庭院击败后收集名片。`}
                   </p>
 
                   {defeated && (
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="truncate text-[11px] font-semibold italic text-amber-700">
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-bold italic text-[#B86814]">
                         “{boss.defeatQuote}”
                       </span>
                       <Link
-                        href={`/play/${replayNodeKey}`}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-800"
+                        href={`/play?stage=${boss.replayStageKey}`}
+                        className="kid-btn-secondary inline-flex shrink-0 items-center gap-1 px-2.5 py-1 text-[11px] font-black"
                       >
                         <SwordIcon className="h-3 w-3" />
-                        <span>再去刷金币</span>
+                        <span>重战</span>
                       </Link>
                     </div>
                   )}
@@ -281,42 +512,45 @@ export default function CodexClient({
       {/* 作品双语阅读与朗读弹窗 */}
       {openWork && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 backdrop-blur-xs sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-xs sm:items-center"
           onClick={() => {
             stopPlayback();
             setOpenWork(null);
           }}
         >
           <div
-            className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl"
+            className="kid-card max-h-[85vh] w-full max-w-md overflow-y-auto rounded-[28px] p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="h-10 w-10">
-                  <PetAvatar species={petSpecies} cosmetics={petCosmetics} />
+              <div className="flex items-center gap-2.5">
+                <div className="h-11 w-11">
+                  <PetAvatar species={activeSpecies} cosmetics={petCosmetics} />
                 </div>
                 <div>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-orange-600">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#B86814]">
                     <SparkleIcon className="h-3 w-3" />
-                    {AGE_TIER_META[openWork.worldKey].workLabel}
+                    {openWork.chapterTag}
                   </span>
-                  <h3 className="text-base font-black text-slate-900">{openWork.title}</h3>
+                  <h3 className="font-game-display text-base font-black text-[#2C221E]">
+                    {openWork.title}
+                  </h3>
                 </div>
               </div>
               <button
                 type="button"
+                aria-label="关闭"
                 onClick={() => {
                   stopPlayback();
                   setOpenWork(null);
                 }}
-                className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#EFE4D2] text-sm font-black text-[#7A685E]"
               >
-                关闭
+                ✕
               </button>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2 border-y border-slate-100 py-2.5">
+            <div className="mt-3 flex items-center justify-between gap-2 border-y border-[#EFE3D0] py-2.5">
               <div className="flex gap-1.5">
                 <button
                   type="button"
@@ -324,8 +558,8 @@ export default function CodexClient({
                     setTtsMode("bilingual");
                     if (playing) playLines(openWork.lines, "bilingual");
                   }}
-                  className={`rounded-full px-3 py-1 text-xs font-black ${
-                    ttsMode === "bilingual" ? "bg-orange-500 text-white" : "bg-slate-100 text-slate-600"
+                  className={`rounded-xl px-3 py-1 text-xs font-black ${
+                    ttsMode === "bilingual" ? "bg-[#FFB84D] text-white" : "bg-[#F3E9D8] text-[#7A685E]"
                   }`}
                 >
                   中英逐句
@@ -336,8 +570,8 @@ export default function CodexClient({
                     setTtsMode("en");
                     if (playing) playLines(openWork.lines, "en");
                   }}
-                  className={`rounded-full px-3 py-1 text-xs font-black ${
-                    ttsMode === "en" ? "bg-sky-500 text-white" : "bg-slate-100 text-slate-600"
+                  className={`rounded-xl px-3 py-1 text-xs font-black ${
+                    ttsMode === "en" ? "bg-[#38BDF8] text-white" : "bg-[#F3E9D8] text-[#7A685E]"
                   }`}
                 >
                   纯英文
@@ -348,33 +582,33 @@ export default function CodexClient({
                 onClick={() =>
                   playing ? stopPlayback() : playLines(openWork.lines, ttsMode)
                 }
-                className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-black text-white"
+                className="rounded-xl bg-[#EAF6EE] px-3.5 py-1.5 text-xs font-black text-[#1E7A48]"
               >
-                {playing ? "⏸ 暂停" : "🔊 朗读本篇"}
+                {playing ? "⏸ 暂停" : "🔊 朗读故事"}
               </button>
             </div>
 
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-3 space-y-2">
               {openWork.lines.map((ln, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-2xl p-3 transition ${
+                  className={`rounded-2xl border p-3 transition ${
                     activeLineIdx === idx
-                      ? "bg-amber-50 ring-2 ring-orange-400"
-                      : "bg-slate-50 ring-1 ring-slate-200/70"
+                      ? "border-[#F3B352] bg-[#FFF2D6]"
+                      : "border-[#EADAC0] bg-white"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-extrabold text-slate-900">{ln.en}</p>
+                    <p className="text-sm font-extrabold text-[#2C221E]">{ln.en}</p>
                     <button
                       type="button"
                       onClick={() => speak(ln.en, "en-US")}
-                      className="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-sky-600 ring-1 ring-sky-200"
+                      className="shrink-0 rounded-xl bg-[#EAF4FF] px-2 py-0.5 text-xs font-bold text-[#1E5B94]"
                     >
                       🔊
                     </button>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">{ln.zh}</p>
+                  <p className="mt-1 text-xs font-medium text-[#7A685E]">{ln.zh}</p>
                 </div>
               ))}
             </div>

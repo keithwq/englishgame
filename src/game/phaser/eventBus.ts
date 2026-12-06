@@ -1,4 +1,6 @@
+import type { VoiceLanguage } from "@/lib/gameSettings";
 import type { SfxName } from "@/lib/sfx";
+import type { AgeTier } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
 import type {
   BeeStoryBeat,
@@ -6,18 +8,41 @@ import type {
   CutsceneId,
   NagWave,
   StoryStage,
+  WeakWordSeed,
 } from "../phaserData";
 
 export type ActiveSceneKey = "world" | "bee" | "nag";
 
+export type EncounterBeatPayload = {
+  beatIndex: number;
+  total: number;
+  beat: BeeStoryBeat;
+  hearts: number;
+  maxHearts: number;
+  shield: number;
+  combo: number;
+  hintsLeft: number;
+  liveCoins: number;
+  chargePct: number;
+  eliminatedWords: string[];
+  clue: string | null;
+  autoFilledIndices: number[];
+};
+
 export type PhaserToReactEvents = {
   "scene-ready": { scene: ActiveSceneKey };
   "open-wardrobe": undefined;
-  "encounter-beat": {
+  "world-pickup": { coins: number; word: string; meaning?: string };
+  "encounter-beat": EncounterBeatPayload;
+  "encounter-charge": { chargePct: number };
+  "beat-inscribed": {
     beatIndex: number;
     total: number;
-    beat: BeeStoryBeat;
-    hint?: { word: string; phonetic: string; meaning: string } | null;
+    en: string;
+    zh: string;
+    targetWord: string;
+    meaning: string;
+    phonetic: string;
   };
   "nag-wave": {
     waveIndex: number;
@@ -29,11 +54,21 @@ export type PhaserToReactEvents = {
   };
   "battle-result": {
     kind: "bee" | "nag";
+    stageId: string;
     cleared: boolean;
     stars: number;
     score: number;
     mistakes: number;
+    hitsCount: number;
+    totalBeats: number;
     wrongWords: { word: string; meaning: string }[];
+    wordResults: {
+      word: string;
+      meaning: string;
+      phonetic?: string;
+      correct: boolean;
+      elapsedMs?: number;
+    }[];
   };
   "play-sfx": { name: SfxName };
   "speak-text": { text: string; lang?: string };
@@ -41,16 +76,51 @@ export type PhaserToReactEvents = {
     speaker: "fox" | "bee" | "nag";
     mood?: string;
     text?: string;
+    enText?: string;
     enPrefix?: string;
   };
   "trigger-cutscene": { id: CutsceneId };
+  "open-overworld": undefined;
+  "zone-changed": { zoneLabel: string };
+  "shard-read-prompt": { shardId: string; word: string; meaning: string };
 };
 
 export type ReactToPhaserEvents = {
   "update-cosmetics": { cosmetics: EquippedCosmetics };
+  "update-species": { species: string };
+  "update-pet-name": { petName: string };
   "launch-orb": { word: string };
+  "use-hint": undefined;
+  "advance-beat": undefined;
+  "set-paused": { paused: boolean };
+  "shard-read-result": { shardId: string; success: boolean; starlightEarned?: number };
   "fire-counter": { word: string };
-  "start-scene": { scene: ActiveSceneKey; courseCode?: string; petName?: string };
+  "start-scene": {
+    scene: ActiveSceneKey;
+    stageId?: string;
+    ageTier?: AgeTier;
+    courseCode?: string;
+    petName?: string;
+    weakWords?: WeakWordSeed[];
+  };
+  "set-campaign-state": {
+    currentStageKey: string | null;
+    currentStageTitle: string;
+    currentAnchor: "bee" | "nag" | null;
+    clearedCount: number;
+    totalCount: number;
+    ageTier: AgeTier;
+    overworldUnlocked?: boolean;
+  };
+  "enter-zone": {
+    stageKey: string;
+    title: string;
+    enemyTexture: "monster_bee" | "monster_nag";
+    enemyName: string;
+    kind: "story" | "boss";
+    overworldUnlocked: boolean;
+  };
+  "update-weak-words": { weakWords: WeakWordSeed[] };
   "return-to-map": undefined;
   "focus-camera": { target: CameraFocusTarget };
   "set-story-stage": { stage: StoryStage };
@@ -58,7 +128,7 @@ export type ReactToPhaserEvents = {
   "play-celebration": undefined;
   "cutscene-active": { active: boolean };
   "set-title-mode": { active: boolean };
-  "update-settings": { animLevel: "full" | "reduced" };
+  "update-settings": { animLevel?: "full" | "reduced"; voiceLang?: VoiceLanguage };
 };
 
 type Listener<T> = (payload: T) => void;

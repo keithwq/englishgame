@@ -2,35 +2,93 @@ import type { AnimLevel } from "@/lib/gameSettings";
 import { withBasePath } from "@/lib/basePath";
 import * as Phaser from "phaser";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import type { CameraFocusTarget, StoryStage } from "../phaserData";
+import {
+  EXTRA_AMBIENT_SHARDS,
+  getCourtyardShardWords,
+  type CameraFocusTarget,
+  type StoryStage,
+} from "../phaserData";
 import type { GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
-import { ensureGameTextures, getDpr, spawnComicBubble } from "./textures";
+import {
+  ensureGameTextures,
+  getDpr,
+  getGameFontFamily,
+  preloadPetAndSpiritTextures,
+  spawnComicBubble,
+} from "./textures";
+
+type WorldShard = {
+  id: string;
+  container: Phaser.GameObjects.Container;
+  word: string;
+  meaning: string;
+  x: number;
+  collected: boolean;
+};
+
+const ZONE_SIGNPOSTS = [
+  { ratio: 0.16, label: "西境石桥", icon: "🪨" },
+  { ratio: 0.38, label: "星光庭院", icon: "🏰" },
+  { ratio: 0.58, label: "萤火花径", icon: "✨" },
+  { ratio: 0.78, label: "东境秘林", icon: "🌿" },
+] as const;
 
 export class WorldMapScene extends Phaser.Scene {
   private pet?: PhaserPetHandle;
-  private bg?: Phaser.GameObjects.Image;
+  private bgTiles: Phaser.GameObjects.Image[] = [];
   private beeGroup?: Phaser.GameObjects.Container;
   private beeImg?: Phaser.GameObjects.Image;
   private beeShadow?: Phaser.GameObjects.Ellipse;
   private beeBadge?: Phaser.GameObjects.Container;
+  private beeBadgeBg?: Phaser.GameObjects.Graphics;
   private beeLabel?: Phaser.GameObjects.Text;
+  private beePageProp?: Phaser.GameObjects.Container;
   private nagGroup?: Phaser.GameObjects.Container;
   private nagImg?: Phaser.GameObjects.Image;
   private nagBadge?: Phaser.GameObjects.Container;
+  private nagBadgeBg?: Phaser.GameObjects.Graphics;
+  private nagLabel?: Phaser.GameObjects.Text;
+  private portalGroup?: Phaser.GameObjects.Container;
   private guidePill?: Phaser.GameObjects.Container;
+  private guidePillBg?: Phaser.GameObjects.Graphics;
   private guideText?: Phaser.GameObjects.Text;
   private firefliesEmitter?: Phaser.GameObjects.Particles.ParticleEmitter;
+  private shards: WorldShard[] = [];
   private unsubList: (() => void)[] = [];
 
-  private worldW = 720;
+  private worldW = 2400;
   private groundY = 570;
   private storyStage: StoryStage = "act1_intro";
+  private currentStageKey: string | null = "ch1_bee_meadow";
+  private currentStageTitle = "林间初遇护蜜小嗡";
+  private currentAnchor: "bee" | "nag" | null = "bee";
+  private clearedCount = 0;
+  private overworldUnlocked = false;
+  private lastZoneLabel = "星光庭院";
+
+  // 当前小地图区域对应的右侧守卫信息（支持从大地图切入任意章节）
+  private activeZoneStageKey = "ch1_bee_meadow";
+  private activeZoneKind: "story" | "boss" = "story";
+  private activeZoneEnemyName = "护蜜小嗡";
+
   private cutsceneActive = false;
+  private shardPromptOpen = false;
   private titleMode = true;
   private animLevel: AnimLevel = "full";
   private attractTime = 0;
   private busyTransition = false;
+  private didGreetAct1 = false;
+
+  // 键盘移动控制
+  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
+  private wasdKeys?: {
+    W: Phaser.Input.Keyboard.Key;
+    A: Phaser.Input.Keyboard.Key;
+    S: Phaser.Input.Keyboard.Key;
+    D: Phaser.Input.Keyboard.Key;
+  };
+  private keyStepCooldownMs = 0;
 
   // 镜头拖拽 / 点击地面寻路状态
   private pointerDownPos: { x: number; y: number } | null = null;
@@ -43,45 +101,52 @@ export class WorldMapScene extends Phaser.Scene {
 
   preload() {
     if (!this.textures.exists("bg_camp")) this.load.image("bg_camp", withBasePath("/game-art/bg-camp-night.png"));
-    if (!this.textures.exists("bg_battle")) this.load.image("bg_battle", withBasePath("/game-art/bg-battle-midnight.png"));
-    if (!this.textures.exists("pet_fox")) this.load.image("pet_fox", withBasePath("/game-art/pet-fox.png"));
-    if (!this.textures.exists("monster_bee")) this.load.image("monster_bee", withBasePath("/game-art/monster-hastewasp.png"));
-    if (!this.textures.exists("monster_nag")) this.load.image("monster_nag", withBasePath("/game-art/monster-confusling.png"));
+    preloadPetAndSpiritTextures(this);
   }
 
   create() {
     ensureGameTextures(this);
+    this.input.setTopOnly(true);
     this.busyTransition = false;
     this.cutsceneActive = false;
+    this.shardPromptOpen = false;
+    this.shards = [];
+    this.bgTiles = [];
+    this.keyStepCooldownMs = 0;
 
     const bridge = this.registry.get("bridge") as GameBridge;
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
+    const petSpecies = (this.registry.get("petSpecies") as string | undefined) ?? "fox";
+    const courseCode = (this.registry.get("courseCode") as string | undefined) ?? "ket";
     this.storyStage = (this.registry.get("storyStage") as StoryStage) ?? "act1_intro";
+    this.currentStageKey = (this.registry.get("currentStageKey") as string | null | undefined) ?? "ch1_bee_meadow";
+    this.currentStageTitle = (this.registry.get("currentStageTitle") as string | undefined) ?? "林间初遇护蜜小嗡";
+    this.currentAnchor = (this.registry.get("currentAnchor") as "bee" | "nag" | null | undefined) ?? "bee";
+    this.clearedCount = (this.registry.get("clearedCount") as number | undefined) ?? 0;
+    this.overworldUnlocked = this.clearedCount > 0;
+    this.activeZoneStageKey = this.currentStageKey ?? "ch1_bee_meadow";
+    this.activeZoneKind = "story";
+    this.activeZoneEnemyName = "护蜜小嗡";
     this.titleMode = (this.registry.get("titleMode") as boolean | undefined) ?? true;
     this.animLevel = (this.registry.get("animLevel") as AnimLevel | undefined) ?? "full";
     this.attractTime = 0;
+    this.lastZoneLabel = "星光庭院";
 
     const w = this.scale.width;
     const h = this.scale.height;
 
-    // 1. 清晰构图全景：确保主角居中时两侧 NPC 不会半截卡在屏幕边缘，点击或拖拽后平滑切换全景视角
-    const rawW = Math.round(960 * Math.max(h / 540, w / 960));
-    this.worldW = Math.max(Math.round(w * 1.75), Math.min(rawW, Math.round(w * 1.95)));
-    const bgScale = Math.max(h / 540, this.worldW / 960);
-    this.groundY = h * 0.75;
+    this.worldW = Math.max(Math.round(w * 3.4), 2400);
+    this.groundY = h * 0.74;
 
     this.cameras.main.setBounds(0, 0, this.worldW, h);
 
     // 图层 0：远景星空飘云视差（scrollFactor 0.35）
     this.buildSkyParallax(w, h);
 
-    // 图层 1：水彩庭院主场景
-    const bg = this.add.image(0, 0, "bg_camp").setOrigin(0, 0);
-    bg.setScale(bgScale);
-    bg.setDepth(1);
-    this.bg = bg;
+    // 图层 1：无缝镜像平铺水彩庭院画卷
+    this.buildTiledBackdrop(h);
 
-    // 上下柔和渐变暗角，无任何生硬几何色块
+    // 上下柔和渐变暗角
     const topVignette = this.add.graphics();
     topVignette.fillGradientStyle(0x090b1e, 0x090b1e, 0x090b1e, 0x090b1e, 0.34, 0.34, 0, 0);
     topVignette.fillRect(0, 0, w, h * 0.2);
@@ -97,38 +162,53 @@ export class WorldMapScene extends Phaser.Scene {
     // 图层 2：夜雾 + 萤火虫微光
     this.buildAtmosphere(h);
 
-    // 图层 3：石板路地面角色层
-    const beeX = this.worldW * 0.84;
-    const nagX = this.worldW * 0.14;
-    const foxStartX = this.worldW * 0.46;
+    // 图层 2.5：小地图地标路牌
+    this.buildZoneSignposts();
 
+    // 图层 3：石板路地面角色层（扩大漫游尺度）
+    const nagX = Math.round(this.worldW * 0.16);
+    const foxStartX = Math.round(this.worldW * 0.34);
+    const beeX = Math.round(this.worldW * 0.72);
+
+    this.buildOverworldPortal(bridge, 120);
     this.buildBeeNpc(bridge, beeX);
     this.buildNagBossNpc(bridge, nagX);
+    this.buildPathShards(bridge, foxStartX, beeX, courseCode);
     this.syncStageVisibility(false);
 
-    // 玩家小狐狸站立在中央石板广场
-    const pet = createPhaserPet(this, foxStartX, this.groundY, cosmetics, 148);
+    // 玩家语灵站立在星光庭院广场
+    const pet = createPhaserPet(this, foxStartX, this.groundY, cosmetics, 148, petSpecies);
     pet.container.setDepth(12);
-    pet.container.setSize(128, 158);
+    pet.container.setSize(76, 128);
     pet.container.setInteractive({ useHandCursor: true });
     pet.container.on("pointerdown", () => {
-      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.isDraggingCamera) return;
+      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.shardPromptOpen || this.isDraggingCamera) return;
       bridge.toReact.emit("play-sfx", { name: "foxHappy" });
-      bridge.toReact.emit("character-voice", { speaker: "fox", mood: "dress" });
+      bridge.toReact.emit("character-voice", { speaker: "fox", mood: "greet" });
       pet.playHappyJump();
       const head = pet.getHeadTopWorld();
-      spawnComicBubble(this, head.x, head.y - 6, "来挑一套新装扮吧！", {
+      spawnComicBubble(this, head.x, head.y - 6, "走吧，去寻回失窃的星语书页！", {
         borderColor: 0xfbbf24,
         depth: 35,
       });
-      bridge.toReact.emit("open-wardrobe");
     });
     this.pet = pet;
 
-    // 屏幕边缘跨屏导航指示牌（标题模式下自动隐藏）
+    // 屏幕边缘跨屏导航指示牌
     this.buildOffscreenGuidePill(bridge, w, h);
 
-    // 初始进入模式：标题巡航展示 or 实机跟随狐狸
+    // 注册 WASD / 方向键漫游
+    if (this.input.keyboard) {
+      this.cursors = this.input.keyboard.createCursorKeys();
+      this.wasdKeys = {
+        W: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+        A: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+        S: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
+        D: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+      };
+    }
+
+    // 初始进入模式：标题巡航展示 or 实机小地图探索
     this.applyTitleModeState(this.titleMode);
 
     // 拖拽漫游地图 + 点击地面寻路
@@ -141,11 +221,82 @@ export class WorldMapScene extends Phaser.Scene {
         this.pet?.updateCosmetics(next);
         if (!this.titleMode) this.pet?.playHappyJump();
       }),
-      bridge.toPhaser.on("start-scene", ({ scene, courseCode, petName }) => {
-        if (courseCode) this.registry.set("courseCode", courseCode);
-        if (petName) this.registry.set("petName", petName);
+      bridge.toPhaser.on("update-species", ({ species }) => {
+        this.registry.set("petSpecies", species);
+        this.pet?.setSpecies(species);
+      }),
+      bridge.toPhaser.on("update-pet-name", ({ petName }) => {
+        this.registry.set("petName", petName);
+      }),
+      bridge.toPhaser.on("start-scene", ({ scene, stageId: nextStageId, ageTier: nextAgeTier, courseCode: nextCourse, petName: nextName, weakWords }) => {
+        if (nextStageId) this.registry.set("stageId", nextStageId);
+        if (nextAgeTier) this.registry.set("ageTier", nextAgeTier);
+        if (nextCourse) this.registry.set("courseCode", nextCourse);
+        if (nextName) this.registry.set("petName", nextName);
+        if (weakWords) this.registry.set("weakWords", weakWords);
         if (scene === "bee") this.enterBattleScene("BeeEncounterScene");
         if (scene === "nag") this.enterBattleScene("NagBubbleScene");
+      }),
+      bridge.toPhaser.on("set-campaign-state", ({ currentStageKey, currentStageTitle, currentAnchor, clearedCount, totalCount, ageTier, overworldUnlocked }) => {
+        this.currentStageKey = currentStageKey;
+        this.currentStageTitle = currentStageTitle;
+        this.currentAnchor = currentAnchor;
+        this.clearedCount = clearedCount;
+        this.overworldUnlocked = overworldUnlocked ?? clearedCount > 0;
+        if (currentStageKey) {
+          this.activeZoneStageKey = currentStageKey;
+        }
+        this.registry.set("currentStageKey", currentStageKey);
+        this.registry.set("currentStageTitle", currentStageTitle);
+        this.registry.set("currentAnchor", currentAnchor);
+        this.registry.set("clearedCount", clearedCount);
+        this.registry.set("totalCount", totalCount);
+        this.registry.set("ageTier", ageTier);
+        this.syncStageVisibility(!this.titleMode);
+      }),
+      bridge.toPhaser.on("enter-zone", ({ stageKey, title, enemyTexture, enemyName, kind, overworldUnlocked }) => {
+        this.enterLocalZone(bridge, { stageKey, title, enemyTexture, enemyName, kind, overworldUnlocked });
+      }),
+      bridge.toPhaser.on("shard-read-result", ({ shardId, success, starlightEarned }) => {
+        this.shardPromptOpen = false;
+        const shard = this.shards.find((s) => s.id === shardId);
+        if (!shard || shard.collected) return;
+        if (success) {
+          shard.collected = true;
+          const sx = shard.container.x;
+          const sy = shard.container.y;
+          shard.container.destroy();
+
+          const burst = this.add.particles(sx, sy, "fx_glow", {
+            speed: { min: 55, max: 145 },
+            scale: { start: 0.85, end: 0 },
+            alpha: { start: 1, end: 0 },
+            lifespan: 620,
+            tint: [0xfde047, 0x38bdf8, 0xa78bfa],
+            blendMode: Phaser.BlendModes.ADD,
+            emitting: false,
+          });
+          burst.setDepth(28);
+          burst.explode(16);
+          this.time.delayedCall(700, () => burst.destroy());
+
+          this.pet?.playHappyJump();
+          bridge.toReact.emit("play-sfx", { name: "victory" });
+          spawnComicBubble(
+            this,
+            sx,
+            sy - 40,
+            `✨ +${starlightEarned ?? 5} 星光 · ${shard.word} (${shard.meaning})`,
+            {
+              borderColor: 0xfde047,
+              duration: 1500,
+              depth: 35,
+            },
+          );
+        }
+      }),
+      bridge.toPhaser.on("update-weak-words", ({ weakWords }) => {
+        this.registry.set("weakWords", weakWords);
       }),
       bridge.toPhaser.on("focus-camera", ({ target }) => {
         this.focusCameraOn(target);
@@ -160,11 +311,16 @@ export class WorldMapScene extends Phaser.Scene {
         this.registry.set("titleMode", active);
         this.applyTitleModeState(active);
       }),
-      bridge.toPhaser.on("update-settings", ({ animLevel }) => {
-        this.animLevel = animLevel;
-        this.registry.set("animLevel", animLevel);
-        if (this.firefliesEmitter) {
-          this.firefliesEmitter.emitting = animLevel === "full";
+      bridge.toPhaser.on("update-settings", ({ animLevel, voiceLang }) => {
+        if (animLevel) {
+          this.animLevel = animLevel;
+          this.registry.set("animLevel", animLevel);
+          if (this.firefliesEmitter) {
+            this.firefliesEmitter.emitting = animLevel === "full";
+          }
+        }
+        if (voiceLang) {
+          this.registry.set("voiceLang", voiceLang);
         }
       }),
       bridge.toPhaser.on("walk-to-target", ({ target }) => {
@@ -185,14 +341,10 @@ export class WorldMapScene extends Phaser.Scene {
     const onResize = (gs: Phaser.Structs.Size) => {
       const nw = gs.width;
       const nh = gs.height;
-      const nextRawW = Math.round(960 * Math.max(nh / 540, nw / 960));
-      this.worldW = Math.max(Math.round(nw * 1.75), Math.min(nextRawW, Math.round(nw * 1.95)));
-      const nextScale = Math.max(nh / 540, this.worldW / 960);
-      this.groundY = nh * 0.75;
+      this.worldW = Math.max(Math.round(nw * 3.4), 2400);
+      this.groundY = nh * 0.74;
       this.cameras.main.setBounds(0, 0, this.worldW, nh);
-      if (this.bg) {
-        this.bg.setScale(nextScale);
-      }
+      this.layoutTiledBackdrop(nh);
       if (this.guidePill) {
         this.guidePill.setY(nh * 0.54);
       }
@@ -212,7 +364,7 @@ export class WorldMapScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     if (this.titleMode) {
       if (this.animLevel === "full") {
-        this.attractTime += delta * 0.00025;
+        this.attractTime += delta * 0.00018;
         const maxScroll = Math.max(0, this.worldW - this.scale.width);
         this.cameras.main.scrollX = (Math.sin(this.attractTime) * 0.5 + 0.5) * maxScroll;
       }
@@ -220,7 +372,245 @@ export class WorldMapScene extends Phaser.Scene {
       return;
     }
 
+    const bridge = this.registry.get("bridge") as GameBridge;
+    this.handleKeyboardMovement(bridge, delta);
+    this.updateZoneIndicator(bridge);
     this.updateGuidePillPosition();
+  }
+
+  private buildTiledBackdrop(h: number) {
+    for (const tile of this.bgTiles) tile.destroy();
+    this.bgTiles = [];
+
+    const texFrame = this.textures.get("bg_camp").get();
+    const baseW = Math.max(1, texFrame.width || 960);
+    const baseH = Math.max(1, texFrame.height || 540);
+    const tileScale = Math.max(h / baseH, 0.5);
+    const scaledW = baseW * tileScale;
+    const count = Math.max(2, Math.ceil(this.worldW / scaledW) + 1);
+
+    for (let i = 0; i < count; i++) {
+      const tile = this.add.image(i * scaledW, 0, "bg_camp").setOrigin(0, 0);
+      tile.setScale(tileScale);
+      tile.setFlipX(i % 2 === 1);
+      tile.setDepth(1);
+      this.bgTiles.push(tile);
+    }
+  }
+
+  private layoutTiledBackdrop(h: number) {
+    if (this.bgTiles.length === 0) return;
+    const texFrame = this.textures.get("bg_camp").get();
+    const baseW = Math.max(1, texFrame.width || 960);
+    const baseH = Math.max(1, texFrame.height || 540);
+    const tileScale = Math.max(h / baseH, 0.5);
+    const scaledW = baseW * tileScale;
+    for (let i = 0; i < this.bgTiles.length; i++) {
+      const tile = this.bgTiles[i];
+      tile.setScale(tileScale);
+      tile.setPosition(i * scaledW, 0);
+    }
+  }
+
+  private redrawPillGraphics(
+    g: Phaser.GameObjects.Graphics,
+    width: number,
+    height: number,
+    borderColor: number,
+    fillColor = 0xfffbf2,
+    fillAlpha = 0.96,
+  ) {
+    g.clear();
+    g.fillStyle(fillColor, fillAlpha);
+    g.lineStyle(2, borderColor, 1);
+    g.fillRoundedRect(-width / 2, -height / 2, width, height, height / 2);
+    g.strokeRoundedRect(-width / 2, -height / 2, width, height, height / 2);
+  }
+
+  private buildZoneSignposts() {
+    for (const post of ZONE_SIGNPOSTS) {
+      const sx = Math.round(this.worldW * post.ratio);
+      const sy = this.groundY - 54;
+      const g = this.add.container(sx, sy);
+      g.setDepth(6);
+
+      const label = this.add
+        .text(0, -8, `${post.icon} ${post.label}`, {
+          fontFamily: getGameFontFamily(),
+          fontSize: "11px",
+          fontStyle: "bold",
+          color: "#2c221e",
+          resolution: getDpr(),
+        })
+        .setOrigin(0.5);
+
+      const sw = Math.max(88, Math.ceil(Math.max(label.width, label.getBounds().width)) + 22);
+      const pole = this.add.graphics();
+      pole.fillStyle(0x475569, 0.85);
+      pole.fillRoundedRect(-3, 0, 6, 48, 3);
+      pole.fillStyle(0xfffbf2, 0.94);
+      pole.lineStyle(1.5, 0xf0b44c, 0.95);
+      pole.fillRoundedRect(-sw / 2, -20, sw, 24, 10);
+      pole.strokeRoundedRect(-sw / 2, -20, sw, 24, 10);
+
+      g.add([pole, label]);
+    }
+  }
+
+  private buildOverworldPortal(bridge: GameBridge, portalX: number) {
+    const portal = this.add.container(portalX, this.groundY - 22);
+    portal.setDepth(13);
+
+    const outer = this.add.circle(0, 0, 38, 0x38bdf8, 0.16);
+    outer.setStrokeStyle(2.5, 0xfbbf24, 0.85);
+    const inner = this.add.circle(0, 0, 24, 0x4f46e5, 0.42);
+    const icon = this.add
+      .text(0, -2, "🗺️", {
+        fontSize: "24px",
+        resolution: getDpr(),
+      })
+      .setOrigin(0.5);
+    const pill = this.createQuestMarker("✦", 0x38bdf8, "世界大地图");
+    pill.setPosition(0, -56);
+
+    portal.add([outer, inner, icon, pill]);
+    portal.setSize(96, 120);
+    portal.setInteractive(new Phaser.Geom.Rectangle(-48, -72, 96, 118), Phaser.Geom.Rectangle.Contains);
+    if (portal.input) portal.input.cursor = "pointer";
+
+    this.tweens.add({
+      targets: outer,
+      scaleX: { from: 0.92, to: 1.1 },
+      scaleY: { from: 0.92, to: 1.1 },
+      alpha: { from: 0.18, to: 0.36 },
+      duration: 1300,
+      yoyo: true,
+      repeat: -1,
+    });
+
+    portal.on("pointerdown", (
+      _pointer: Phaser.Input.Pointer,
+      _lx: number,
+      _ly: number,
+      event: Phaser.Types.Input.EventData,
+    ) => {
+      event.stopPropagation();
+      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.shardPromptOpen || !this.overworldUnlocked) {
+        return;
+      }
+      playSfxSafe(bridge, "hint");
+      bridge.toReact.emit("open-overworld");
+    });
+
+    this.portalGroup = portal;
+  }
+
+  private enterLocalZone(
+    bridge: GameBridge,
+    zone: {
+      stageKey: string;
+      title: string;
+      enemyTexture: "monster_bee" | "monster_nag";
+      enemyName: string;
+      kind: "story" | "boss";
+      overworldUnlocked: boolean;
+    },
+  ) {
+    this.activeZoneStageKey = zone.stageKey;
+    this.activeZoneKind = zone.kind;
+    this.activeZoneEnemyName = zone.enemyName;
+    this.currentStageKey = zone.stageKey;
+    this.currentStageTitle = zone.title;
+    this.currentAnchor = "bee";
+    this.overworldUnlocked = zone.overworldUnlocked;
+
+    if (this.beeImg) {
+      this.beeImg.setTexture(zone.enemyTexture);
+      this.beeImg.setScale(116 / Math.max(1, this.beeImg.height));
+      this.beeImg.setFlipX(zone.enemyTexture === "monster_bee");
+    }
+    if (this.beeLabel) {
+      this.beeLabel.setText(
+        `${zone.kind === "boss" ? "⚔" : "!"} ${zone.title.slice(0, 8)}`,
+      );
+    }
+
+    // 轻微染色区分不同探索章节氛围
+    const zoneTint =
+      zone.kind === "boss"
+        ? 0xd8b4fe
+        : zone.stageKey === "ch1_ft_firefly"
+          ? 0xd9f99d
+          : zone.stageKey === "ch1_yt_cipher"
+            ? 0xbae6fd
+            : 0xffffff;
+    for (const tile of this.bgTiles) {
+      tile.setTint(zoneTint);
+    }
+
+    this.cameras.main.fadeOut(160, 10, 8, 28);
+    this.time.delayedCall(170, () => {
+      if (this.pet) {
+        const entryX = Math.round(this.worldW * 0.34);
+        this.pet.stopWalk();
+        this.pet.container.setPosition(entryX, this.groundY);
+        this.pet.setFacing("right");
+        this.cameras.main.centerOn(entryX, this.scale.height / 2);
+        this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
+      }
+      this.syncStageVisibility(false);
+      this.cameras.main.fadeIn(220, 10, 8, 28);
+      bridge.toReact.emit("zone-changed", { zoneLabel: zone.title });
+    });
+  }
+
+  private handleKeyboardMovement(bridge: GameBridge, delta: number) {
+    if (this.cutsceneActive || this.busyTransition || this.shardPromptOpen || !this.pet) return;
+    let dx = 0;
+    let dy = 0;
+    if (this.cursors?.left.isDown || this.wasdKeys?.A.isDown) dx -= 1;
+    if (this.cursors?.right.isDown || this.wasdKeys?.D.isDown) dx += 1;
+    if (this.cursors?.up.isDown || this.wasdKeys?.W.isDown) dy -= 1;
+    if (this.cursors?.down.isDown || this.wasdKeys?.S.isDown) dy += 1;
+
+    if (dx === 0 && dy === 0) return;
+
+    this.pet.stopWalk();
+    const len = Math.hypot(dx, dy) || 1;
+    const speed = 240 * (Math.min(delta, 100) / 1000);
+    const nextX = Phaser.Math.Clamp(this.pet.container.x + (dx / len) * speed, 56, this.worldW - 56);
+    const minY = this.scale.height * 0.56;
+    const maxY = this.scale.height * 0.88;
+    const nextY = Phaser.Math.Clamp(this.pet.container.y + (dy / len) * speed, minY, maxY);
+
+    if (dx !== 0) {
+      this.pet.setFacing(dx < 0 ? "left" : "right");
+    }
+    this.pet.container.setPosition(nextX, nextY);
+    this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
+
+    this.keyStepCooldownMs -= delta;
+    if (this.keyStepCooldownMs <= 0) {
+      this.keyStepCooldownMs = 240;
+      bridge.toReact.emit("play-sfx", { name: "foxStep" });
+    }
+  }
+
+  private updateZoneIndicator(bridge: GameBridge) {
+    if (!this.pet || this.titleMode) return;
+    const ratio = this.pet.container.x / Math.max(1, this.worldW);
+    const zoneLabel =
+      ratio < 0.27
+        ? "西境石桥"
+        : ratio < 0.48
+          ? "星光庭院"
+          : ratio < 0.68
+            ? "萤火花径"
+            : "东境秘林";
+    if (zoneLabel !== this.lastZoneLabel) {
+      this.lastZoneLabel = zoneLabel;
+      bridge.toReact.emit("zone-changed", { zoneLabel });
+    }
   }
 
   private applyTitleModeState(active: boolean) {
@@ -228,19 +618,38 @@ export class WorldMapScene extends Phaser.Scene {
     this.nagBadge?.setVisible(!active);
     this.pet?.container.setVisible(!active);
     this.beeGroup?.setVisible(!active);
+    this.portalGroup?.setVisible(!active && this.overworldUnlocked);
     if (active) {
+      this.shardPromptOpen = false;
       this.nagGroup?.setVisible(false);
-    } else {
-      this.syncStageVisibility(false);
-    }
-
-    if (active) {
+      this.beePageProp?.setVisible(false);
+      for (const s of this.shards) s.container.setVisible(false);
       this.cameras.main.stopFollow();
       this.guidePill?.setVisible(false);
       this.attractTime = 0;
-    } else if (this.pet) {
-      this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
-      this.cameras.main.centerOn(this.pet.container.x, this.scale.height / 2);
+      return;
+    }
+
+    this.syncStageVisibility(false);
+    if (this.pet) {
+      const cam = this.cameras.main;
+      const w = this.scale.width;
+      const h = this.scale.height;
+      cam.setDeadzone(w * 0.25, h);
+      cam.centerOn(this.pet.container.x, h / 2);
+      cam.startFollow(this.pet.container, true, 0.08, 0.08);
+
+      if (this.storyStage === "act1_intro" && !this.didGreetAct1 && this.beeGroup) {
+        this.didGreetAct1 = true;
+        this.time.delayedCall(350, () => {
+          if (!this.scene || this.titleMode || !this.pet) return;
+          const head = this.pet.getHeadTopWorld();
+          spawnComicBubble(this, head.x, head.y - 6, "向东漫步林径，收集星屑找小嗡吧！", {
+            borderColor: 0x38bdf8,
+            duration: 2400,
+          });
+        });
+      }
     }
   }
 
@@ -268,17 +677,17 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private buildAtmosphere(h: number) {
-    for (let i = 0; i < 3; i++) {
-      const mist = this.add.image(this.worldW * (0.2 + i * 0.3), h * 0.68, "fx_mist");
+    for (let i = 0; i < 6; i++) {
+      const mist = this.add.image(this.worldW * (0.1 + i * 0.16), h * 0.68, "fx_mist");
       mist.setScale(1.4, 1.1);
       mist.setScrollFactor(0.88);
       mist.setDepth(3);
-      mist.setAlpha(0.38);
+      mist.setAlpha(0.36);
       this.tweens.add({
         targets: mist,
         x: mist.x + (i % 2 === 0 ? 50 : -50),
-        alpha: { from: 0.25, to: 0.48 },
-        duration: 6000 + i * 1400,
+        alpha: { from: 0.24, to: 0.46 },
+        duration: 6000 + i * 1100,
         yoyo: true,
         repeat: -1,
         ease: "Sine.easeInOut",
@@ -293,7 +702,7 @@ export class WorldMapScene extends Phaser.Scene {
       scale: { start: 0.36, end: 0 },
       alpha: { start: 0.78, end: 0 },
       lifespan: 2800,
-      frequency: 200,
+      frequency: 160,
       tint: [0xfef08a, 0xfbbf24, 0x7dd3fc],
       blendMode: Phaser.BlendModes.ADD,
       emitting: this.animLevel === "full",
@@ -316,11 +725,31 @@ export class WorldMapScene extends Phaser.Scene {
     beeImg.setFlipX(true);
     this.beeImg = beeImg;
 
+    // 失窃的发光金色书页（就在护蜜小嗡身侧）
+    const pageProp = this.add.container(-44, -46);
+    const pageGlow = this.add.circle(0, 0, 16, 0xfde047, 0.28);
+    const pageCard = this.add.graphics();
+    pageCard.fillStyle(0xfef3c7, 0.96);
+    pageCard.lineStyle(2, 0xf59e0b, 1);
+    pageCard.fillRoundedRect(-9, -11, 18, 22, 3);
+    pageCard.strokeRoundedRect(-9, -11, 18, 22, 3);
+    pageProp.add([pageGlow, pageCard]);
+    this.tweens.add({
+      targets: pageProp,
+      y: "-=8",
+      angle: { from: -6, to: 6 },
+      duration: 1200,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+    this.beePageProp = pageProp;
+
     const badge = this.createQuestMarker("!", 0xfbbf24, "护蜜小嗡");
     badge.setPosition(0, -172);
     this.beeBadge = badge;
 
-    beeGroup.add([groundRing, beeShadow, beeImg, badge]);
+    beeGroup.add([groundRing, beeShadow, pageProp, beeImg, badge]);
     beeGroup.setSize(128, 220);
     beeGroup.setInteractive(new Phaser.Geom.Rectangle(-64, -185, 128, 210), Phaser.Geom.Rectangle.Contains);
     if (beeGroup.input) beeGroup.input.cursor = "pointer";
@@ -363,8 +792,109 @@ export class WorldMapScene extends Phaser.Scene {
     });
 
     beeGroup.on("pointerdown", () => {
-      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.isDraggingCamera) return;
+      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.shardPromptOpen || this.isDraggingCamera) return;
       this.walkToBeeAndTrigger(bridge);
+    });
+  }
+
+  private buildPathShards(
+    bridge: GameBridge,
+    foxStartX: number,
+    beeX: number,
+    courseCode: string,
+  ) {
+    const baseShards = getCourtyardShardWords(courseCode);
+    const shardWords = [...baseShards, ...EXTRA_AMBIENT_SHARDS];
+    const startX = Math.round(foxStartX + 160);
+    const endX = Math.max(startX + 360, beeX - 90);
+    const count = shardWords.length;
+
+    for (let i = 0; i < count; i++) {
+      const t = i / Math.max(1, count - 1);
+      const sx = Math.round(startX + (endX - startX) * t);
+      const waveY = (i % 2 === 0 ? -1 : 1) * 18;
+      const sy = this.groundY + 10 + waveY;
+      const item = shardWords[i] ?? { word: "star", meaning: "星星" };
+
+      const c = this.add.container(sx, sy);
+      c.setDepth(16);
+      const img = this.add.image(0, 0, "fx_shard");
+      const label = this.add
+        .text(0, 20, item.word, {
+          fontFamily: getGameFontFamily(),
+          fontSize: "11px",
+          fontStyle: "bold",
+          color: "#fef08a",
+          backgroundColor: "rgba(15, 23, 42, 0.72)",
+          padding: { x: 5, y: 2 },
+          resolution: getDpr(),
+        })
+        .setOrigin(0.5);
+
+      c.add([img, label]);
+      c.setSize(68, 72);
+      c.setInteractive(new Phaser.Geom.Rectangle(-34, -32, 68, 72), Phaser.Geom.Rectangle.Contains);
+      if (c.input) c.input.cursor = "pointer";
+
+      this.tweens.add({
+        targets: img,
+        y: "-=7",
+        duration: 950 + i * 110,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+
+      const shard: WorldShard = {
+        id: `shard_${i}_${item.word}`,
+        container: c,
+        word: item.word,
+        meaning: item.meaning,
+        x: sx,
+        collected: false,
+      };
+      this.shards.push(shard);
+
+      c.on("pointerdown", (
+        _pointer: Phaser.Input.Pointer,
+        _localX: number,
+        _localY: number,
+        event: Phaser.Types.Input.EventData,
+      ) => {
+        event.stopPropagation();
+        if (
+          this.titleMode ||
+          this.busyTransition ||
+          this.cutsceneActive ||
+          this.shardPromptOpen ||
+          this.isDraggingCamera ||
+          shard.collected ||
+          !shard.container.visible ||
+          !this.pet
+        ) {
+          return;
+        }
+        this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
+        this.pet.walkTo(
+          sx,
+          this.groundY,
+          () => this.collectShard(shard, bridge),
+          () => bridge.toReact.emit("play-sfx", { name: "foxStep" }),
+        );
+      });
+    }
+  }
+
+  private collectShard(shard: WorldShard, bridge: GameBridge) {
+    if (shard.collected || !shard.container.visible || this.shardPromptOpen) return;
+    this.shardPromptOpen = true;
+    this.pet?.stopWalk();
+    bridge.toReact.emit("play-sfx", { name: "hint" });
+    bridge.toReact.emit("speak-text", { text: shard.word, lang: "en-US" });
+    bridge.toReact.emit("shard-read-prompt", {
+      shardId: shard.id,
+      word: shard.word,
+      meaning: shard.meaning,
     });
   }
 
@@ -409,18 +939,45 @@ export class WorldMapScene extends Phaser.Scene {
     });
 
     nagGroup.on("pointerdown", () => {
-      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.isDraggingCamera) return;
+      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.shardPromptOpen || this.isDraggingCamera) return;
       this.walkToNagAndTrigger(bridge);
     });
   }
 
   private syncStageVisibility(animateSpawn: boolean) {
     if (this.beeLabel) {
-      this.beeLabel.setText(this.storyStage === "act1_intro" ? "! 护蜜小嗡" : "♥ 好朋友小嗡");
+      const beeTitle =
+        this.activeZoneStageKey !== "ch1_bee_meadow"
+          ? `${this.activeZoneKind === "boss" ? "⚔" : "!"} ${this.activeZoneEnemyName.slice(0, 6)}`
+          : this.clearedCount === 0 || this.currentAnchor === "bee"
+            ? "! 护蜜小嗡"
+            : "♥ 森林花园";
+      this.beeLabel.setText(beeTitle);
+      if (this.beeBadgeBg) {
+        const bw = Math.max(88, Math.ceil(Math.max(this.beeLabel.width, this.beeLabel.getBounds().width)) + 26);
+        this.redrawPillGraphics(this.beeBadgeBg, bw, 28, 0xfbbf24);
+      }
     }
+    if (this.nagLabel) {
+      const nagTitle = "⚔ 絮叨怪";
+      this.nagLabel.setText(nagTitle);
+      if (this.nagBadgeBg) {
+        const nw = Math.max(88, Math.ceil(Math.max(this.nagLabel.width, this.nagLabel.getBounds().width)) + 26);
+        this.redrawPillGraphics(this.nagBadgeBg, nw, 28, 0xfb7185);
+      }
+    }
+    this.beePageProp?.setVisible(!this.titleMode && this.storyStage === "act1_intro");
+    this.portalGroup?.setVisible(!this.titleMode && this.overworldUnlocked);
+
+    const showShards = !this.titleMode;
+    for (const s of this.shards) {
+      if (!s.collected) s.container.setVisible(showShards);
+    }
+
     if (!this.nagGroup) return;
 
-    const shouldShowNag = !this.titleMode && this.storyStage !== "act1_intro";
+    const shouldShowNag =
+      !this.titleMode && (this.clearedCount >= 1 || this.storyStage !== "act1_intro" || this.currentAnchor === "nag");
     if (shouldShowNag && !this.nagGroup.visible && animateSpawn) {
       this.nagGroup.setVisible(true);
       this.nagGroup.setScale(0.3);
@@ -443,46 +1000,46 @@ export class WorldMapScene extends Phaser.Scene {
     c.setDepth(30);
 
     const bg = this.add.graphics();
-    bg.fillStyle(0x0f172a, 0.82);
-    bg.lineStyle(2, 0xfbbf24, 0.9);
-    bg.fillRoundedRect(-64, -17, 128, 34, 17);
-    bg.strokeRoundedRect(-64, -17, 128, 34, 17);
+    this.guidePillBg = bg;
 
     const txt = this.add
       .text(0, 0, "护蜜小嗡 →", {
-        fontFamily: "system-ui, -apple-system, sans-serif",
+        fontFamily: getGameFontFamily(),
         fontSize: "12px",
         fontStyle: "bold",
-        color: "#fde68a",
+        color: "#2c221e",
         resolution: getDpr(),
       })
       .setOrigin(0.5);
     this.guideText = txt;
 
+    const gw = Math.max(104, Math.ceil(Math.max(txt.width, txt.getBounds().width)) + 26);
+    this.redrawPillGraphics(bg, gw, 34, 0xf0b44c);
+
     c.add([bg, txt]);
-    c.setSize(128, 34);
+    c.setSize(gw, 34);
     c.setInteractive({ useHandCursor: true });
     c.setVisible(false);
     this.guidePill = c;
 
     c.on("pointerdown", () => {
-      if (this.titleMode || this.busyTransition || this.cutsceneActive) return;
-      if (this.storyStage === "act1_intro") {
-        this.walkToBeeAndTrigger(bridge);
-      } else if (this.storyStage === "act2_ambush") {
+      if (this.titleMode || this.busyTransition || this.cutsceneActive || this.shardPromptOpen) return;
+      if (this.currentAnchor === "nag") {
         this.walkToNagAndTrigger(bridge);
+      } else {
+        this.walkToBeeAndTrigger(bridge);
       }
     });
   }
 
   private updateGuidePillPosition() {
     if (!this.guidePill || !this.guideText) return;
-    if (this.titleMode || this.cutsceneActive || this.busyTransition || this.storyStage === "chapter1_done") {
+    if (this.titleMode || this.cutsceneActive || this.busyTransition || this.shardPromptOpen || !this.currentAnchor) {
       this.guidePill.setVisible(false);
       return;
     }
 
-    const targetObj = this.storyStage === "act1_intro" ? this.beeGroup : this.nagGroup;
+    const targetObj = this.currentAnchor === "bee" ? this.beeGroup : this.nagGroup;
     if (!targetObj || !targetObj.visible) {
       this.guidePill.setVisible(false);
       return;
@@ -492,14 +1049,23 @@ export class WorldMapScene extends Phaser.Scene {
     const viewLeft = cam.scrollX + 36;
     const viewRight = cam.scrollX + cam.width - 36;
 
-    if (targetObj.x > viewRight) {
+    if (targetObj.x > viewRight || targetObj.x < viewLeft) {
+      const nextLabel =
+        targetObj.x > viewRight
+          ? this.currentAnchor === "bee"
+            ? `${this.activeZoneEnemyName.slice(0, 6)} →`
+            : "挑战 BOSS →"
+          : this.currentAnchor === "bee"
+            ? `← ${this.activeZoneEnemyName.slice(0, 6)}`
+            : "← 挑战 BOSS";
+      this.guideText.setText(nextLabel);
+      const gw = Math.max(104, Math.ceil(Math.max(this.guideText.width, this.guideText.getBounds().width)) + 26);
+      if (this.guidePillBg) {
+        this.redrawPillGraphics(this.guidePillBg, gw, 34, 0xf0b44c);
+      }
+      this.guidePill.setSize(gw, 34);
+      this.guidePill.setX(targetObj.x > viewRight ? cam.width - gw / 2 - 12 : gw / 2 + 12);
       this.guidePill.setVisible(true);
-      this.guidePill.setX(cam.width - 74);
-      this.guideText.setText(this.storyStage === "act1_intro" ? "护蜜小嗡 →" : "絮叨怪 →");
-    } else if (targetObj.x < viewLeft) {
-      this.guidePill.setVisible(true);
-      this.guidePill.setX(74);
-      this.guideText.setText(this.storyStage === "act1_intro" ? "← 护蜜小嗡" : "← 絮叨怪");
     } else {
       this.guidePill.setVisible(false);
     }
@@ -507,7 +1073,7 @@ export class WorldMapScene extends Phaser.Scene {
 
   private setupWorldPointerNavigation(bridge: GameBridge) {
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-      if (this.titleMode || this.cutsceneActive || this.busyTransition) return;
+      if (this.titleMode || this.cutsceneActive || this.busyTransition || this.shardPromptOpen) return;
       this.pointerDownPos = { x: pointer.x, y: pointer.y };
       this.startScrollX = this.cameras.main.scrollX;
       this.isDraggingCamera = false;
@@ -519,7 +1085,8 @@ export class WorldMapScene extends Phaser.Scene {
         !pointer.isDown ||
         !this.pointerDownPos ||
         this.cutsceneActive ||
-        this.busyTransition
+        this.busyTransition ||
+        this.shardPromptOpen
       ) {
         return;
       }
@@ -538,12 +1105,12 @@ export class WorldMapScene extends Phaser.Scene {
       this.time.delayedCall(20, () => {
         this.isDraggingCamera = false;
       });
-      if (this.titleMode || wasDrag || this.cutsceneActive || this.busyTransition || !this.pet) return;
+      if (this.titleMode || wasDrag || this.cutsceneActive || this.busyTransition || this.shardPromptOpen || !this.pet) return;
       if (currentlyOver && currentlyOver.length > 0) return;
 
       const worldX = Phaser.Math.Clamp(pointer.worldX, 56, this.worldW - 56);
-      const minY = this.scale.height * 0.62;
-      const maxY = this.scale.height * 0.84;
+      const minY = this.scale.height * 0.56;
+      const maxY = this.scale.height * 0.88;
       const targetY = Phaser.Math.Clamp(pointer.y, minY, maxY);
 
       const ring = this.add.ellipse(worldX, targetY + 62, 16, 6, 0xfde047, 0.75);
@@ -565,8 +1132,16 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private walkToBeeAndTrigger(bridge: GameBridge) {
-    if (this.titleMode || this.busyTransition || !this.pet || !this.beeGroup) return;
+    if (this.titleMode || this.busyTransition || this.shardPromptOpen || !this.pet || !this.beeGroup) return;
     this.busyTransition = true;
+    const targetStageId =
+      this.activeZoneStageKey ||
+      (this.currentAnchor === "bee" && this.currentStageKey ? this.currentStageKey : "ch1_bee_meadow");
+    const targetScene: "BeeEncounterScene" | "NagBubbleScene" =
+      this.activeZoneKind === "boss" && targetStageId !== "ch2_cp_riddle"
+        ? "NagBubbleScene"
+        : "BeeEncounterScene";
+    this.registry.set("stageId", targetStageId);
     this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
     bridge.toReact.emit("play-sfx", { name: "beeBuzz" });
 
@@ -576,10 +1151,10 @@ export class WorldMapScene extends Phaser.Scene {
       () => {
         this.pet?.setFacing("right");
         this.busyTransition = false;
-        if (this.storyStage === "act1_intro") {
+        if (this.storyStage === "act1_intro" && targetStageId === "ch1_bee_meadow") {
           bridge.toReact.emit("trigger-cutscene", { id: "bee_pre" });
         } else {
-          this.enterBattleScene("BeeEncounterScene");
+          this.enterBattleScene(targetScene);
         }
       },
       () => bridge.toReact.emit("play-sfx", { name: "foxStep" }),
@@ -587,8 +1162,14 @@ export class WorldMapScene extends Phaser.Scene {
   }
 
   private walkToNagAndTrigger(bridge: GameBridge) {
-    if (this.titleMode || this.busyTransition || !this.pet || !this.nagGroup || !this.nagGroup.visible) return;
+    if (this.titleMode || this.busyTransition || this.shardPromptOpen || !this.pet || !this.nagGroup || !this.nagGroup.visible) return;
     this.busyTransition = true;
+    const targetStageId =
+      this.currentAnchor === "nag" && this.currentStageKey
+        ? this.currentStageKey
+        : "ch1_nag_bridge";
+    this.registry.set("stageId", targetStageId);
+    const isStoryStage = targetStageId === "ch2_cp_riddle";
     this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
     bridge.toReact.emit("play-sfx", { name: "nagLaunch" });
 
@@ -598,7 +1179,9 @@ export class WorldMapScene extends Phaser.Scene {
       () => {
         this.pet?.setFacing("left");
         this.busyTransition = false;
-        if (this.storyStage === "act2_ambush") {
+        if (isStoryStage) {
+          this.enterBattleScene("BeeEncounterScene");
+        } else if (this.storyStage === "act2_ambush" && targetStageId === "ch1_nag_bridge") {
           bridge.toReact.emit("trigger-cutscene", { id: "nag_pre" });
         } else {
           this.enterBattleScene("NagBubbleScene");
@@ -617,7 +1200,7 @@ export class WorldMapScene extends Phaser.Scene {
     let ty = h * 0.5;
 
     if (target === "castle") {
-      tx = this.pet?.container.x ?? this.worldW * 0.46;
+      tx = this.pet?.container.x ?? this.worldW * 0.38;
       ty = h * 0.42;
     } else if (target === "bee" && this.beeGroup) {
       tx = this.beeGroup.x;
@@ -668,25 +1251,32 @@ export class WorldMapScene extends Phaser.Scene {
     const c = this.add.container(0, 0);
     const txt = this.add
       .text(0, 0, `${symbol} ${label}`, {
-        fontFamily: "system-ui, -apple-system, sans-serif",
+        fontFamily: getGameFontFamily(),
         fontSize: "12px",
         fontStyle: "bold",
-        color: "#ffffff",
+        color: "#2c221e",
         resolution: getDpr(),
       })
       .setOrigin(0.5);
+
+    const bw = Math.max(88, Math.ceil(Math.max(txt.width, txt.getBounds().width)) + 26);
+    const pill = this.add.graphics();
+    this.redrawPillGraphics(pill, bw, 28, color);
+
     if (label === "护蜜小嗡") {
       this.beeLabel = txt;
+      this.beeBadgeBg = pill;
     }
-
-    const bw = Math.max(96, Math.ceil(txt.getBounds().width) + 22);
-    const pill = this.add.graphics();
-    pill.fillStyle(0x0f172a, 0.8);
-    pill.lineStyle(2, color, 1);
-    pill.fillRoundedRect(-bw / 2, -14, bw, 28, 14);
-    pill.strokeRoundedRect(-bw / 2, -14, bw, 28, 14);
+    if (label === "絮叨怪·阿糊") {
+      this.nagLabel = txt;
+      this.nagBadgeBg = pill;
+    }
 
     c.add([pill, txt]);
     return c;
   }
+}
+
+function playSfxSafe(bridge: GameBridge, name: "hint" | "pop") {
+  bridge.toReact.emit("play-sfx", { name });
 }

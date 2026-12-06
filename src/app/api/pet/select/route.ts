@@ -3,10 +3,15 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { fail, ok, readJson } from "@/lib/api";
 import { ensurePet } from "@/lib/gamification";
-import { parseUnlockedSpecies, petSpeciesDef } from "@/game/content/cosmetics";
+import { PET_CATALOG, parseUnlockedSpecies, petSpeciesDef, type PetSpeciesKey } from "@/game/content/cosmetics";
+
+const validKeys = new Set<string>(PET_CATALOG.map((p) => p.key));
 
 const schema = z.object({
-  species: z.enum(["fox", "dragon", "cat", "owl", "unicorn", "celestial"]),
+  species: z
+    .string()
+    .min(1)
+    .refine((val): val is PetSpeciesKey => validKeys.has(val), { message: "语灵参数错误" }),
 });
 
 export async function POST(req: Request) {
@@ -26,6 +31,9 @@ export async function POST(req: Request) {
 
   if (def.tier === "vip" && user.membershipTier !== "vip" && !alreadyOwned) {
     return fail("该稀有语灵仅限 VIP 会员解锁", 403);
+  }
+  if (def.tier === "captured" && !alreadyOwned) {
+    return fail(def.captureHint || "击败对应关卡的对手后即可收编为语灵", 403);
   }
 
   let nextCoins = user.coins;

@@ -1,26 +1,59 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { BADGE_DEFS, ensureActiveCourse, ensurePet, xpProgress } from "@/lib/gamification";
-import { parseEquippedCosmetics } from "@/game/content/cosmetics";
+import { BADGE_DEFS, ensureActiveCourse, ensurePet } from "@/lib/gamification";
+import { parseEquippedCosmetics, petSpeciesDef } from "@/game/content/cosmetics";
 import { adventureMetaFor } from "@/game/placement";
-import type { AgeModePref } from "@/game/content/adventure";
+import {
+  computeCampaignProgress,
+  resolveAgeTier,
+  type AgeModePref,
+} from "@/game/campaign";
+import { getUserWeakWords } from "@/lib/weak-words";
 import PetAvatar from "@/components/game/PetAvatar";
-import ProfileTabs from "@/components/ProfileTabs";
-import ProfileSettingsCard from "@/components/profile/ProfileSettingsCard";
+import ProfileChronicleClient from "@/components/profile/ProfileChronicleClient";
 
 export default async function ProfilePage() {
   const user = (await getCurrentUser())!;
-  const xp = xpProgress(user.xp);
-  const [pet, { activeCourse, courses, unlockedIds }, badges] = await Promise.all([
-    ensurePet(user.id),
-    ensureActiveCourse(user.id),
-    prisma.badge.findMany({ where: { userId: user.id }, select: { code: true } }),
-  ]);
+  const [pet, { activeCourse, courses, unlockedIds }, badges, clearedNodes, inscribedRows, inscribedCount] =
+    await Promise.all([
+      ensurePet(user.id),
+      ensureActiveCourse(user.id),
+      prisma.badge.findMany({ where: { userId: user.id }, select: { code: true } }),
+      prisma.userNodeProgress.findMany({
+        where: { userId: user.id, stars: { gt: 0 } },
+        select: { nodeKey: true, stars: true },
+      }),
+      prisma.userWordProgress.findMany({
+        where: { userId: user.id, reps: { gt: 0 } },
+        orderBy: [{ lastReview: "desc" }],
+        take: 24,
+        select: {
+          everWrong: true,
+          word: { select: { text: true, meaning: true, phonetic: true } },
+        },
+      }),
+      prisma.userWordProgress.count({
+        where: { userId: user.id, reps: { gt: 0 } },
+      }),
+    ]);
+
+  const course = activeCourse ?? courses[0];
+  const courseCode = course?.code ?? "ket";
+  const ageTier = resolveAgeTier(courseCode, user.ageMode);
+  const weakWords = course ? await getUserWeakWords(user.id, course.id, 6) : [];
+
+  const clearedStars: Record<string, number> = {};
+  for (const row of clearedNodes) {
+    clearedStars[row.nodeKey] = Math.max(clearedStars[row.nodeKey] ?? 0, row.stars);
+  }
+  const campaign = computeCampaignProgress(ageTier, clearedStars);
+  const campaignPct =
+    campaign.totalCount > 0 ? Math.round((campaign.clearedCount / campaign.totalCount) * 100) : 0;
 
   const earned = new Set(badges.map((b) => b.code));
-  const accuracy =
-    user.totalReviews > 0 ? Math.round((user.correctReviews / user.totalReviews) * 100) : 0;
-  const course = activeCourse ?? courses[0];
+  const isGuest = user.email.endsWith("@guest.lexipet.local");
+  const speciesDef = petSpeciesDef(pet.species);
 
   const switchableCourses = courses.map((c) => ({
     id: c.id,
@@ -29,84 +62,129 @@ export default async function ProfilePage() {
     unlocked: unlockedIds.has(c.id),
   }));
 
+  const inscribedWords = inscribedRows.map((r) => ({
+    word: r.word.text,
+    meaning: r.word.meaning,
+    phonetic: r.word.phonetic,
+    everWrong: r.everWrong,
+  }));
+
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl bg-gradient-to-br from-orange-500 to-amber-500 p-5 text-white shadow-lg">
+      {/* 旅人人物志主卡 */}
+      <div className="kid-card rounded-[28px] p-5">
         <div className="flex items-center gap-3">
-          <div className="h-14 w-14 shrink-0 rounded-2xl bg-white/20 p-1 backdrop-blur-xs">
+          <div className="h-14 w-14 shrink-0 rounded-2xl border border-[#EFE3D0] bg-[#FFF5DF] p-1">
             <PetAvatar
               species={pet.species}
               cosmetics={parseEquippedCosmetics(pet.equippedCosmetics)}
             />
           </div>
-          <div className="flex-1">
-            <h1 className="text-xl font-black">{user.name}</h1>
-            <p className="text-xs opacity-90">{user.email}</p>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-extrabold text-[#B86814]">星语旅人志</div>
+            <h1 className="font-game-display truncate text-xl font-black text-[#2C221E]">
+              {user.name}
+            </h1>
+            <p className="truncate text-xs font-bold text-[#7A685E]">
+              {pet.name} · {speciesDef.name} Lv.{pet.level}
+            </p>
           </div>
-          <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-black">
-            Lv.{user.level}
-          </span>
+          <Link
+            href="/play?enter=play"
+            className="kid-btn-primary shrink-0 px-3.5 py-2 text-xs font-black"
+          >
+            回庭院 →
+          </Link>
         </div>
+
+        <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#F3E9D8] px-3.5 py-2 text-xs">
+          {isGuest ? (
+            <>
+              <span className="font-bold text-[#5B493F]">🛡️ 试玩存档 · 尚未绑定邮箱</span>
+              <Link href="/register" className="font-black text-[#B85D0E] hover:underline">
+                绑定保存 →
+              </Link>
+            </>
+          ) : (
+            <span className="truncate font-bold text-[#5B493F]">{user.email}</span>
+          )}
+        </div>
+
         <div className="mt-3">
-          <div className="flex justify-between text-xs opacity-90">
-            <span>XP {xp.into}/{xp.need}</span>
-            <span>距下一级 {xp.need - xp.into}</span>
+          <div className="flex justify-between text-xs font-bold text-[#7A685E]">
+            <span className="font-black text-[#2C221E]">第一章 · 失窃的星语书页</span>
+            <span>
+              {campaign.currentStage ? campaign.currentStage.title : "第一章已完结"}
+            </span>
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-black/15">
-            <div className="h-full bg-white" style={{ width: `${xp.pct}%` }} />
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#EFE4D2]">
+            <div
+              className="h-full bg-gradient-to-r from-[#FFB84D] to-[#2BB673] transition-all"
+              style={{ width: `${campaignPct}%` }}
+            />
           </div>
         </div>
+
         <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
-          <Stat label="总复习" value={user.totalReviews} />
-          <Stat label="正确率" value={`${accuracy}%`} />
+          <Stat label="冒险进度" value={`${campaign.clearedCount}/${campaign.totalCount}`} />
+          <Stat label="星语词印" value={inscribedCount} />
+          <Stat label="待收服词灵" value={weakWords.length} />
           <Stat label="金币" value={user.coins} />
-          <Stat label="连击" value={`${user.streak}天`} />
         </div>
       </div>
 
-      {/* 年龄风格与教材设置 */}
-      <ProfileSettingsCard
+      <ProfileChronicleClient
+        inscribedWords={inscribedWords}
+        weakWordCount={weakWords.length}
+        isGuest={isGuest}
         ageMode={(user.ageMode as AgeModePref) ?? "auto"}
         courses={switchableCourses}
         activeCourseId={course?.id ?? ""}
-        activeCourseBadge={adventureMetaFor(course?.code ?? "ket").badge}
+        activeCourseBadge={adventureMetaFor(courseCode).badge}
         coins={user.coins}
         isVip={user.membershipTier === "vip"}
-      />
-
-      {/* 徽章墙 */}
-      <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-        <h2 className="font-black text-slate-900">徽章墙（{earned.size}/{BADGE_DEFS.length}）</h2>
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {BADGE_DEFS.map((b) => {
-            const got = earned.has(b.code);
-            return (
-              <div
-                key={b.code}
-                className={`flex flex-col items-center rounded-xl p-2 text-center ${
-                  got ? "bg-amber-50" : "bg-black/[0.03]"
-                }`}
-              >
-                <span className={`text-3xl ${got ? "" : "grayscale opacity-40"}`}>{b.icon}</span>
-                <span className={`mt-1 text-[10px] font-bold ${got ? "text-slate-900" : "text-slate-400"}`}>
-                  {b.name}
-                </span>
-              </div>
-            );
-          })}
+      >
+        {/* 星语勋章墙 */}
+        <div className="kid-card rounded-[24px] p-4">
+          <h2 className="font-game-display font-black text-[#2C221E]">
+            星语勋章墙（{earned.size}/{BADGE_DEFS.length}）
+          </h2>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {BADGE_DEFS.map((b) => {
+              const got = earned.has(b.code);
+              return (
+                <div
+                  key={b.code}
+                  title={b.desc}
+                  className={`flex flex-col items-center rounded-2xl border p-2 text-center ${
+                    got
+                      ? "border-[#F3B352] bg-[#FFF6E5]"
+                      : "border-[#EADAC0] bg-white opacity-70"
+                  }`}
+                >
+                  <span className={`text-3xl ${got ? "" : "grayscale opacity-35"}`}>{b.icon}</span>
+                  <span
+                    className={`mt-1 text-[10px] font-bold ${
+                      got ? "text-[#2C221E]" : "text-[#8B766A]"
+                    }`}
+                  >
+                    {b.name}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
-
-      <ProfileTabs />
+      </ProfileChronicleClient>
     </div>
   );
 }
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div>
-      <div className="text-lg font-black">{value}</div>
-      <div className="opacity-85">{label}</div>
+    <div className="rounded-2xl border border-[#EADAC0] bg-white py-1.5">
+      <div className="text-base font-black text-[#2C221E]">{value}</div>
+      <div className="text-[10px] font-bold text-[#7A685E]">{label}</div>
     </div>
   );
 }

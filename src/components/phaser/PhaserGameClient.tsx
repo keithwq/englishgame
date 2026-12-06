@@ -7,41 +7,74 @@ import type * as Phaser from "phaser";
 import {
   BLIND_BOX_POOLS,
   COSMETICS,
+  petSpeciesDef,
   type BlindBoxPoolKey,
   type CosmeticDef,
   type CosmeticSlot,
   type EquippedCosmetics,
 } from "@/game/content/cosmetics";
 import {
-  getBeeStoryBeats,
+  AGE_TIER_META,
+  computeCampaignProgress,
+  findCampaignStage,
+  getStageStoryLines,
+  resolveAgeTier,
+  type CampaignStageDef,
+} from "@/game/campaign";
+import {
   getChapter1Cutscene,
-  getQuestObjective,
-  type BeeStoryBeat,
   type CutsceneId,
   type NagWave,
   type StoryDialogueLine,
   type StoryStage,
+  type WeakWordSeed,
 } from "@/game/phaserData";
-import { GameBridge, type ActiveSceneKey } from "@/game/phaser/eventBus";
+import { GameBridge, type ActiveSceneKey, type EncounterBeatPayload } from "@/game/phaser/eventBus";
 import { withBasePath } from "@/lib/basePath";
+import { isValidEnglishPetName } from "@/lib/petName";
 import { createPhaserGame } from "@/game/phaser/createGame";
 import {
+  enSpeakerFor,
   pickCharacterLine,
   speakCharacterLine,
+  speakDialogue,
   speakEnglishThenReaction,
+  speakQuestionPrompt,
 } from "@/lib/characterAudio";
-import { getGameSettings, saveGameSettings, type GameSettings } from "@/lib/gameSettings";
+import {
+  getGameSettings,
+  saveGameSettings,
+  type GameSettings,
+  type VoiceLanguage,
+} from "@/lib/gameSettings";
 import { isSfxMuted, playSfx, type SfxName } from "@/lib/sfx";
 import { prefetchVoice, speak, speakStoryQueue, stopSpeaking } from "@/lib/tts";
-import type { SwitchableCourse } from "@/components/camp/CourseSwitcherModal";
-import { CoinIcon, SparkleIcon, StarIcon } from "@/components/game/GameIcons";
+import type { SwitchableCourse } from "@/components/game/CourseSwitcherModal";
+import { CoinIcon, StarIcon } from "@/components/game/GameIcons";
 import TitleScreenOverlay, { SystemSettingsModal } from "./TitleScreenOverlay";
+import WorldOverworldOverlay from "./WorldOverworldOverlay";
+import ShardReadAloudModal, { type ShardResolveMethod } from "./ShardReadAloudModal";
+import PetNameModal from "./PetNameModal";
 
 const DRAWER_SLOTS: { key: CosmeticSlot; label: string }[] = [
   { key: "head", label: "头饰" },
-  { key: "aura", label: "粒子光环" },
+  { key: "neck", label: "颈饰披风" },
   { key: "hand", label: "星杖特效" },
+  { key: "aura", label: "粒子光环" },
 ];
+
+function speciesEmoji(species: string): string {
+  return petSpeciesDef(species).emoji;
+}
+
+type CapturedSpiritSummary = {
+  key: string;
+  name: string;
+  emoji: string;
+  trait: string;
+  desc: string;
+  artImage?: string;
+};
 
 function shortLevelLabel(code: string): string {
   if (code === "primary") return "小学";
@@ -51,13 +84,21 @@ function shortLevelLabel(code: string): string {
   return code.toUpperCase().slice(0, 4);
 }
 
+function cleanNarrationPrefix(text: string): string {
+  return text
+    .replace(/^失窃书页\s*·\s*第\s*\d+\s*行[：:]\s*/, "")
+    .replace(/^Lost Page,\s*Line\s*\d+[：:]\s*/i, "");
+}
+
 export default function PhaserGameClient({
   courseId,
   courseCode,
   switchableCourses,
-  petName,
+  userName = "星语旅人",
+  petName: initialPetName,
   petLevel,
   initialCoins,
+  initialStarlight = 0,
   initialPity,
   initialEquipped,
   initialOwnedCosmetics,
@@ -66,13 +107,22 @@ export default function PhaserGameClient({
   ageMode = "campus",
   initialPetSpecies = "fox",
   initialUnlockedSpecies = ["fox"],
+  startDirectly = false,
+  enterMode,
+  isGuest = false,
+  initialWeakWords = [],
+  initialSceneMode = "world",
+  initialStageId = "ch1_bee_meadow",
+  initialClearedStars = {},
 }: {
   courseId: string;
   courseCode: string;
   switchableCourses: SwitchableCourse[];
+  userName?: string;
   petName: string;
   petLevel: number;
   initialCoins: number;
+  initialStarlight?: number;
   initialPity: number;
   initialEquipped: EquippedCosmetics;
   initialOwnedCosmetics: string[];
@@ -81,7 +131,17 @@ export default function PhaserGameClient({
   ageMode?: string;
   initialPetSpecies?: string;
   initialUnlockedSpecies?: string[];
+  startDirectly?: boolean;
+  enterMode?: "title" | "play" | "new_chapter";
+  isGuest?: boolean;
+  initialWeakWords?: WeakWordSeed[];
+  initialSceneMode?: "world" | "bee" | "nag";
+  initialStageId?: string;
+  initialClearedStars?: Record<string, number>;
 }) {
+  const resolvedEnterMode: "title" | "play" | "new_chapter" =
+    enterMode ?? (startDirectly || initialSceneMode !== "world" ? "play" : "title");
+  void isGuest;
   const router = useRouter();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const bridgeRef = useRef<GameBridge | null>(null);
@@ -90,19 +150,49 @@ export default function PhaserGameClient({
   const chapterTimerRef = useRef<number | null>(null);
   const storyStageRef = useRef<StoryStage>(initialStoryStage);
   const pendingCutsceneRef = useRef<CutsceneId | null>(null);
+  const weakWordsRef = useRef<WeakWordSeed[]>(initialWeakWords);
+  const courseCodeRef = useRef<string>(courseCode);
+  const ageTierRef = useRef(resolveAgeTier(courseCode, ageMode));
+  const activeStageIdRef = useRef<string>(initialStageId);
+  const petSpeciesRef = useRef<string>(initialPetSpecies);
+  const lastSpokenBeatKeyRef = useRef<string>("");
+  const lastSpokenWaveIdRef = useRef<string>("");
+  const zoneTimerRef = useRef<number | null>(null);
+  const mapUnlockToastShownRef = useRef(false);
 
-  const [screenMode, setScreenMode] = useState<"title" | "chapter_card" | "playing">("title");
-  const [sceneKey, setSceneKey] = useState<ActiveSceneKey>("world");
+  const [screenMode, setScreenMode] = useState<"title" | "chapter_card" | "playing">(
+    resolvedEnterMode === "new_chapter"
+      ? "chapter_card"
+      : resolvedEnterMode === "play"
+        ? "playing"
+        : "title",
+  );
+  const [sceneKey, setSceneKey] = useState<ActiveSceneKey>(initialSceneMode);
   const [storyStage, setStoryStage] = useState<StoryStage>(initialStoryStage);
+  const [clearedStars, setClearedStars] = useState<Record<string, number>>(initialClearedStars);
+  const [activeStageId, setActiveStageId] = useState<string>(initialStageId);
+  const [chapterDrawerOpen, setChapterDrawerOpen] = useState(false);
+  const [overworldOpen, setOverworldOpen] = useState(false);
+  const [zoneBanner, setZoneBanner] = useState("");
+  const [weakWords, setWeakWords] = useState<WeakWordSeed[]>(initialWeakWords);
   const [settings, setSettings] = useState<GameSettings>(() => getGameSettings());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [pauseOpen, setPauseOpen] = useState(false);
 
   const [currentCourseId, setCurrentCourseId] = useState(courseId);
   const [currentCourseCode, setCurrentCourseCode] = useState(courseCode);
   const [courses, setCourses] = useState<SwitchableCourse[]>(switchableCourses);
   const [currentAgeMode, setCurrentAgeMode] = useState(ageMode);
+  const [petName, setPetName] = useState(initialPetName);
+  const petNameRef = useRef(initialPetName);
+  const [petNameModalOpen, setPetNameModalOpen] = useState(false);
+  const [petNamePromptDismissed, setPetNamePromptDismissed] = useState(false);
   const [petSpecies, setPetSpecies] = useState(initialPetSpecies);
   const [unlockedSpecies, setUnlockedSpecies] = useState<string[]>(initialUnlockedSpecies);
+
+  useEffect(() => {
+    petNameRef.current = petName;
+  }, [petName]);
 
   const [activeCutscene, setActiveCutscene] = useState<{
     id: CutsceneId;
@@ -111,16 +201,30 @@ export default function PhaserGameClient({
   } | null>(null);
 
   const [coins, setCoins] = useState(initialCoins);
+  const [starlight, setStarlight] = useState(initialStarlight);
+  const [liveBattleCoins, setLiveBattleCoins] = useState(0);
+  const [activeShardPrompt, setActiveShardPrompt] = useState<{
+    shardId: string;
+    word: string;
+    meaning: string;
+  } | null>(null);
   const [pity, setPity] = useState(initialPity);
   const [equipped, setEquipped] = useState<EquippedCosmetics>(initialEquipped);
   const [owned, setOwned] = useState<string[]>(initialOwnedCosmetics);
 
-  const [beeState, setBeeState] = useState<{
+  const [beeState, setBeeState] = useState<EncounterBeatPayload | null>(null);
+  const [beeChargePct, setBeeChargePct] = useState(0);
+  const [pickedTileIds, setPickedTileIds] = useState<number[]>([]);
+  const [justInscribed, setJustInscribed] = useState<{
     beatIndex: number;
     total: number;
-    beat: BeeStoryBeat;
-    hint?: { word: string; phonetic: string; meaning: string } | null;
+    en: string;
+    zh: string;
+    targetWord: string;
+    meaning: string;
+    phonetic: string;
   } | null>(null);
+  const [showStoryReview, setShowStoryReview] = useState(false);
 
   const [nagState, setNagState] = useState<{
     waveIndex: number;
@@ -133,11 +237,17 @@ export default function PhaserGameClient({
 
   const [resultModal, setResultModal] = useState<{
     kind: "bee" | "nag";
+    stageId: string;
     cleared: boolean;
     stars: number;
     coinsEarned: number;
+    hitsCount: number;
+    totalBeats: number;
     wrongWords: { word: string; meaning: string }[];
+    newlyCapturedSpirit?: CapturedSpiritSummary | null;
+    capturedSpirit?: CapturedSpiritSummary | null;
   } | null>(null);
+  const [deployingSpirit, setDeployingSpirit] = useState(false);
   const [ttsMode, setTtsMode] = useState<"bilingual" | "en">("bilingual");
   const [playingStory, setPlayingStory] = useState(false);
   const [activeLineIdx, setActiveLineIdx] = useState(-1);
@@ -155,14 +265,33 @@ export default function PhaserGameClient({
   } | null>(null);
 
   const ownedSet = useMemo(() => new Set(owned), [owned]);
-  const storyBeats = useMemo(
-    () => getBeeStoryBeats(currentCourseCode, petName),
-    [currentCourseCode, petName],
+  const activeAgeTier = useMemo(
+    () => resolveAgeTier(currentCourseCode, currentAgeMode),
+    [currentCourseCode, currentAgeMode],
   );
-  const questObjective = useMemo(() => getQuestObjective(storyStage), [storyStage]);
+  const ageProfile = AGE_TIER_META[activeAgeTier];
+  const campaign = useMemo(
+    () => computeCampaignProgress(activeAgeTier, clearedStars),
+    [activeAgeTier, clearedStars],
+  );
+  const overworldUnlocked = campaign.clearedCount > 0;
+  const resultStoryLines = useMemo(
+    () =>
+      resultModal
+        ? getStageStoryLines(resultModal.stageId, currentCourseCode, petName)
+        : [],
+    [resultModal, currentCourseCode, petName],
+  );
+
+  const needsEnglishPetName =
+    screenMode === "playing" &&
+    sceneKey === "world" &&
+    !activeCutscene &&
+    !petNamePromptDismissed &&
+    !isValidEnglishPetName(petName);
 
   function openCutscene(id: CutsceneId) {
-    const lines = getChapter1Cutscene(id, petName, currentAgeMode);
+    const lines = getChapter1Cutscene(id, petNameRef.current, currentAgeMode, petSpeciesRef.current);
     if (lines.length === 0) return;
     setActiveCutscene({ id, lines, index: 0 });
     bridgeRef.current?.toPhaser.emit("cutscene-active", { active: true });
@@ -173,7 +302,11 @@ export default function PhaserGameClient({
     if (first.sfx) {
       playSfx(first.sfx as SfxName);
     }
-    speakCharacterLine(first.speaker, first.text);
+    if (lines[1]) {
+      prefetchVoice(lines[1].speaker, lines[1].text);
+      prefetchVoice(enSpeakerFor(lines[1].speaker), lines[1].enText);
+    }
+    speakDialogue(first.speaker, { zh: first.text, en: first.enText });
   }
 
   function advanceCutscene() {
@@ -188,7 +321,12 @@ export default function PhaserGameClient({
       if (nextLine.sfx) {
         playSfx(nextLine.sfx as SfxName);
       }
-      speakCharacterLine(nextLine.speaker, nextLine.text);
+      const lookahead = activeCutscene.lines[nextIndex + 1];
+      if (lookahead) {
+        prefetchVoice(lookahead.speaker, lookahead.text);
+        prefetchVoice(enSpeakerFor(lookahead.speaker), lookahead.enText);
+      }
+      speakDialogue(nextLine.speaker, { zh: nextLine.text, en: nextLine.enText });
       return;
     }
 
@@ -200,14 +338,20 @@ export default function PhaserGameClient({
     if (finishedId === "bee_pre") {
       bridgeRef.current?.toPhaser.emit("start-scene", {
         scene: "bee",
-        courseCode: currentCourseCode,
+        stageId: activeStageIdRef.current,
+        ageTier: ageTierRef.current,
+        courseCode: courseCodeRef.current,
         petName,
+        weakWords,
       });
     } else if (finishedId === "nag_pre") {
       bridgeRef.current?.toPhaser.emit("start-scene", {
         scene: "nag",
-        courseCode: currentCourseCode,
+        stageId: activeStageIdRef.current,
+        ageTier: ageTierRef.current,
+        courseCode: courseCodeRef.current,
         petName,
+        weakWords,
       });
     }
   }
@@ -221,14 +365,20 @@ export default function PhaserGameClient({
     if (finishedId === "bee_pre") {
       bridgeRef.current?.toPhaser.emit("start-scene", {
         scene: "bee",
-        courseCode: currentCourseCode,
+        stageId: activeStageIdRef.current,
+        ageTier: ageTierRef.current,
+        courseCode: courseCodeRef.current,
         petName,
+        weakWords,
       });
     } else if (finishedId === "nag_pre") {
       bridgeRef.current?.toPhaser.emit("start-scene", {
         scene: "nag",
-        courseCode: currentCourseCode,
+        stageId: activeStageIdRef.current,
+        ageTier: ageTierRef.current,
+        courseCode: courseCodeRef.current,
         petName,
+        weakWords,
       });
     }
   }
@@ -239,9 +389,72 @@ export default function PhaserGameClient({
     if (partial.voiceEnabled === false) {
       stopSpeaking();
     }
-    if (partial.animLevel) {
-      bridgeRef.current?.toPhaser.emit("update-settings", { animLevel: partial.animLevel });
+    if (partial.animLevel || partial.voiceLang) {
+      bridgeRef.current?.toPhaser.emit("update-settings", {
+        animLevel: partial.animLevel,
+        voiceLang: partial.voiceLang,
+      });
     }
+  }
+
+  function switchVoiceLanguage(nextLang: VoiceLanguage, replayCurrent = true) {
+    playSfx("pop");
+    updateSettings({ voiceLang: nextLang, voiceEnabled: true });
+    if (!replayCurrent) return;
+
+    if (activeCutscene) {
+      const cur = activeCutscene.lines[activeCutscene.index];
+      if (cur) {
+        speakDialogue(cur.speaker, { zh: cur.text, en: cur.enText }, { langOverride: nextLang });
+      }
+      return;
+    }
+
+    if (sceneKey === "bee" && beeState && !justInscribed) {
+      const stageSpeaker = findCampaignStage(activeStageIdRef.current)?.enemySpeaker ?? "bee";
+      speakQuestionPrompt(
+        {
+          enemySpeaker: stageSpeaker,
+          dialogueZh: beeState.beat.beeBubble,
+          dialogueEn: beeState.beat.beeBubbleEn,
+          narrationZh: beeState.beat.cue,
+          narrationEn: beeState.beat.cueEn,
+        },
+        { langOverride: nextLang },
+      );
+      return;
+    }
+
+    if (sceneKey === "nag" && nagState) {
+      speakDialogue(
+        "nag",
+        { zh: nagState.wave.nagBubble, en: nagState.wave.nagBubbleEn },
+        { langOverride: nextLang },
+      );
+      return;
+    }
+
+    speakDialogue(
+      "fox",
+      {
+        zh: nextLang === "zh" ? "已切换为中文语音！" : "已开启中英双语语音！",
+        en: "Switched to English voice!",
+      },
+      { langOverride: nextLang },
+    );
+  }
+
+  function cycleVoiceLanguage() {
+    const order: VoiceLanguage[] = ["zh", "en", "bilingual"];
+    const nextLang = order[(order.indexOf(settings.voiceLang) + 1) % order.length];
+    switchVoiceLanguage(nextLang, true);
+    showToast(
+      nextLang === "zh"
+        ? "🔊 已切换为中文配音"
+        : nextLang === "en"
+          ? "🔊 Switched to English Voice"
+          : "🔊 已开启中英双语配音",
+    );
   }
 
   function toggleQuickAudio() {
@@ -276,14 +489,17 @@ export default function PhaserGameClient({
     if (cutsceneToOpen) {
       window.setTimeout(() => openCutscene(cutsceneToOpen), 240);
     } else {
-      const greet = pickCharacterLine("fox", "greet");
-      if (greet) speakCharacterLine("fox", greet, { interrupt: false });
+      const zhGreet = pickCharacterLine("fox", "greet", "zh");
+      const enGreet = pickCharacterLine("fox", "greet", "en");
+      if (zhGreet || enGreet) {
+        speakDialogue("fox", { zh: zhGreet, en: enGreet }, { interrupt: false });
+      }
     }
   }
 
-  function launchGameTransition(stageToEnter: StoryStage, cutsceneToOpen: CutsceneId | null, voiceText: string) {
+  function launchGameTransition(stageToEnter: StoryStage, cutsceneToOpen: CutsceneId | null, voiceText: string, voiceEnText?: string) {
     playSfx("gameStart");
-    speakCharacterLine("fox", voiceText);
+    speakDialogue("fox", { zh: voiceText, en: voiceEnText ?? "Ready to set off? Let the starlight adventure continue!" });
     setScreenMode("chapter_card");
     pendingCutsceneRef.current = cutsceneToOpen;
 
@@ -295,6 +511,39 @@ export default function PhaserGameClient({
     }, 1350);
   }
 
+  function startStoryPlayback(
+    mode: "bilingual" | "en",
+    customLines?: { en: string; zh: string }[],
+  ) {
+    const queueLines = customLines ?? resultStoryLines;
+    if (queueLines.length === 0) return;
+    stopTtsRef.current?.();
+    setPlayingStory(true);
+    stopTtsRef.current = speakStoryQueue(
+      queueLines.map((b) => ({ en: b.en, zh: b.zh })),
+      {
+        mode,
+        onLineChange: (idx) => setActiveLineIdx(idx),
+        onEnd: () => {
+          setPlayingStory(false);
+          setActiveLineIdx(-1);
+        },
+      },
+    );
+  }
+
+  function stopStoryPlayback() {
+    stopTtsRef.current?.();
+    stopTtsRef.current = null;
+    setPlayingStory(false);
+    setActiveLineIdx(-1);
+  }
+
+  function setBattlePaused(nextPaused: boolean) {
+    setPauseOpen(nextPaused);
+    bridgeRef.current?.toPhaser.emit("set-paused", { paused: nextPaused });
+  }
+
   function handleContinueGame() {
     const stageNow = storyStageRef.current;
     const cut: CutsceneId | null =
@@ -303,9 +552,10 @@ export default function PhaserGameClient({
   }
 
   function handleStartNewGame() {
-    storyStageRef.current = "act1_intro";
-    setStoryStage("act1_intro");
-    launchGameTransition("act1_intro", "intro", "全新的星光旅程，出发吧！");
+    stopStoryPlayback();
+    stopSpeaking();
+    playSfx("gameStart");
+    router.push("/onboarding?mode=new_game");
   }
 
   function handleReturnToTitle() {
@@ -319,6 +569,12 @@ export default function PhaserGameClient({
     setResultModal(null);
     setBeeState(null);
     setNagState(null);
+    setJustInscribed(null);
+    setLiveBattleCoins(0);
+    setPickedTileIds([]);
+    setBattlePaused(false);
+    setActiveShardPrompt(null);
+    setOverworldOpen(false);
     setWardrobeOpen(false);
     setSettingsOpen(false);
     setScreenMode("title");
@@ -328,6 +584,18 @@ export default function PhaserGameClient({
     }
     bridgeRef.current?.toPhaser.emit("set-title-mode", { active: true });
     playSfx("pop");
+  }
+
+  function showZoneBanner(label: string) {
+    if (zoneTimerRef.current !== null) {
+      window.clearTimeout(zoneTimerRef.current);
+      zoneTimerRef.current = null;
+    }
+    setZoneBanner(label);
+    zoneTimerRef.current = window.setTimeout(() => {
+      setZoneBanner("");
+      zoneTimerRef.current = null;
+    }, 2200);
   }
 
   function showToast(msg: string) {
@@ -346,15 +614,23 @@ export default function PhaserGameClient({
     const unsubs = [
       bridge.toReact.on("scene-ready", ({ scene }) => {
         setSceneKey(scene);
+        setBattlePaused(false);
+        lastSpokenBeatKeyRef.current = "";
+        lastSpokenWaveIdRef.current = "";
         if (scene === "world") {
           setBeeState(null);
           setNagState(null);
           setResultModal(null);
+          setJustInscribed(null);
+          setLiveBattleCoins(0);
+          setPickedTileIds([]);
+          setBeeChargePct(0);
+          setActiveShardPrompt(null);
 
           const stageNow = storyStageRef.current;
           bridge.toPhaser.emit("set-story-stage", { stage: stageNow });
 
-          if (pendingCutsceneRef.current) {
+          if (pendingCutsceneRef.current && resolvedEnterMode !== "new_chapter") {
             const nextCut = pendingCutsceneRef.current;
             pendingCutsceneRef.current = null;
             window.setTimeout(() => {
@@ -369,16 +645,85 @@ export default function PhaserGameClient({
       bridge.toReact.on("open-wardrobe", () => {
         setWardrobeOpen(true);
       }),
+      bridge.toReact.on("open-overworld", () => {
+        playSfx("pop");
+        setOverworldOpen(true);
+      }),
+      bridge.toReact.on("zone-changed", ({ zoneLabel }) => {
+        showZoneBanner(zoneLabel);
+      }),
+      bridge.toReact.on("shard-read-prompt", (payload) => {
+        setActiveShardPrompt(payload);
+      }),
+      bridge.toReact.on("world-pickup", async ({ coins: gained, word, meaning }) => {
+        setCoins((prev) => prev + gained);
+        showToast(`✦ 铭刻星语「${word}${meaning ? ` · ${meaning}` : ""}」+${gained} 金币`);
+        try {
+          const r = await fetch("/api/adventure/pickup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              amount: gained,
+              word,
+              meaning,
+              courseCode: courseCodeRef.current,
+            }),
+          });
+          const j = await r.json();
+          if (r.ok && j.ok && typeof j.data?.totalCoins === "number") {
+            setCoins(j.data.totalCoins);
+          }
+        } catch {
+          /* ignore */
+        }
+      }),
       bridge.toReact.on("trigger-cutscene", ({ id }) => {
         openCutscene(id);
       }),
       bridge.toReact.on("encounter-beat", (payload) => {
+        setJustInscribed(null);
+        if (payload.beatIndex === 0) {
+          const stageKey = activeStageIdRef.current;
+          const courseNow = String(gameRef.current?.registry.get("courseCode") ?? courseCodeRef.current);
+          getStageStoryLines(stageKey, courseNow, petNameRef.current).forEach((ln) => {
+            prefetchVoice("en", ln.en);
+          });
+        }
         setBeeState(payload);
+        setBeeChargePct(payload.chargePct);
+        setLiveBattleCoins(payload.liveCoins);
+        setPickedTileIds([]);
         prefetchVoice("en", payload.beat.en);
+        const speakKey = `${activeStageIdRef.current}:${payload.beatIndex}`;
+        if (lastSpokenBeatKeyRef.current !== speakKey) {
+          lastSpokenBeatKeyRef.current = speakKey;
+          const stageSpeaker = findCampaignStage(activeStageIdRef.current)?.enemySpeaker ?? "bee";
+          speakQuestionPrompt({
+            enemySpeaker: stageSpeaker,
+            dialogueZh: payload.beat.beeBubble,
+            dialogueEn: payload.beat.beeBubbleEn,
+            narrationZh: payload.beat.cue,
+            narrationEn: payload.beat.cueEn,
+          });
+        }
+      }),
+      bridge.toReact.on("beat-inscribed", (payload) => {
+        setJustInscribed(payload);
+      }),
+      bridge.toReact.on("encounter-charge", ({ chargePct }) => {
+        setBeeChargePct(chargePct);
       }),
       bridge.toReact.on("nag-wave", (payload) => {
         setNagState(payload);
         prefetchVoice("en", payload.wave.correctWord);
+        const waveSpeakKey = `${activeStageIdRef.current}:${payload.waveIndex}:${payload.wave.id}`;
+        if (lastSpokenWaveIdRef.current !== waveSpeakKey) {
+          lastSpokenWaveIdRef.current = waveSpeakKey;
+          speakDialogue("nag", {
+            zh: payload.wave.nagBubble,
+            en: payload.wave.nagBubbleEn,
+          });
+        }
       }),
       bridge.toReact.on("play-sfx", ({ name }) => {
         playSfx(name);
@@ -386,60 +731,88 @@ export default function PhaserGameClient({
       bridge.toReact.on("speak-text", ({ text, lang }) => {
         if (!isSfxMuted()) speak(text, lang ?? "en-US");
       }),
-      bridge.toReact.on("character-voice", ({ speaker, mood, text, enPrefix }) => {
-        const line = text ?? (mood ? pickCharacterLine(speaker, mood) : "");
+      bridge.toReact.on("character-voice", ({ speaker, mood, text, enText, enPrefix }) => {
+        const line = text ?? (mood ? pickCharacterLine(speaker, mood, "zh") : "");
+        const resolvedEn = enText ?? (mood ? pickCharacterLine(speaker, mood, "en") : undefined);
         if (enPrefix) {
-          speakEnglishThenReaction(enPrefix, speaker, line);
-        } else if (line) {
-          speakCharacterLine(speaker, line);
+          speakEnglishThenReaction(enPrefix, speaker, { zh: line, en: resolvedEn });
+        } else if (line || resolvedEn) {
+          speakDialogue(speaker, { zh: line, en: resolvedEn });
         }
       }),
       bridge.toReact.on("battle-result", async (res) => {
-        const nodeKey = res.kind === "bee" ? "ft_bee_story" : "cp_boss_teacher";
-        let coinsEarned = res.cleared ? (res.kind === "bee" ? 25 : 50) : 0;
+        const nodeKey = res.stageId || (res.kind === "bee" ? "ch1_bee_meadow" : "ch1_nag_bridge");
+        const stageDef = findCampaignStage(nodeKey);
+        const courseNow = gameRef.current?.registry.get("courseCode") ?? courseCodeRef.current;
+        let coinsEarned = res.cleared ? (stageDef?.coinReward ?? 50) : 0;
+        let newlyCapturedSpirit: CapturedSpiritSummary | null = null;
+        let capturedSpirit: CapturedSpiritSummary | null = null;
         try {
           const r = await fetch("/api/adventure/complete", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               nodeKey,
-              courseCode: gameRef.current?.registry.get("courseCode") ?? currentCourseCode,
+              courseCode: courseNow,
               score: res.score,
               stars: res.stars,
               cleared: res.cleared,
+              wordResults: res.wordResults,
             }),
           });
           const j = await r.json();
           if (j.ok) {
             coinsEarned = j.data.coinsEarned ?? coinsEarned;
             if (typeof j.data.totalCoins === "number") setCoins(j.data.totalCoins);
+            if (Array.isArray(j.data.unlockedSpecies)) {
+              setUnlockedSpecies(j.data.unlockedSpecies);
+            }
+            if (j.data.newlyCapturedSpirit) {
+              newlyCapturedSpirit = j.data.newlyCapturedSpirit;
+            }
+            if (j.data.capturedSpirit) {
+              capturedSpirit = j.data.capturedSpirit;
+            }
+            if (Array.isArray(j.data.weakWords)) {
+              weakWordsRef.current = j.data.weakWords;
+              setWeakWords(j.data.weakWords);
+              bridge.toPhaser.emit("update-weak-words", { weakWords: j.data.weakWords });
+            }
           }
         } catch {
           /* ignore */
         }
+        setLiveBattleCoins(0);
 
         if (res.cleared) {
-          if (res.kind === "bee" && storyStageRef.current === "act1_intro") {
+          setClearedStars((prev) => ({
+            ...prev,
+            [nodeKey]: Math.max(prev[nodeKey] ?? 0, Math.max(1, res.stars)),
+          }));
+          if (nodeKey === "ch1_bee_meadow" && storyStageRef.current === "act1_intro") {
             storyStageRef.current = "act2_ambush";
             setStoryStage("act2_ambush");
             pendingCutsceneRef.current = "nag_ambush";
-          } else if (res.kind === "nag" && storyStageRef.current !== "chapter1_done") {
+          } else if (nodeKey === "ch1_nag_bridge" && storyStageRef.current !== "chapter1_done") {
             storyStageRef.current = "chapter1_done";
             setStoryStage("chapter1_done");
             pendingCutsceneRef.current = "epilogue";
           }
         }
 
+        setShowStoryReview(false);
         setResultModal({
           kind: res.kind,
+          stageId: nodeKey,
           cleared: res.cleared,
           stars: res.stars,
           coinsEarned,
+          hitsCount: res.hitsCount,
+          totalBeats: res.totalBeats,
           wrongWords: res.wrongWords,
+          newlyCapturedSpirit,
+          capturedSpirit,
         });
-        if (res.kind === "bee" && res.cleared) {
-          startStoryPlayback("bilingual");
-        }
         router.refresh();
       }),
     ];
@@ -449,15 +822,34 @@ export default function PhaserGameClient({
       bridge,
       cosmetics: initialEquipped,
       courseCode: currentCourseCode,
+      ageTier: activeAgeTier,
       petName,
+      petSpecies: initialPetSpecies,
       storyStage: initialStoryStage,
-      startInTitle: true,
+      startInTitle: resolvedEnterMode !== "play",
       animLevel: initialSettings.animLevel,
+      voiceLang: initialSettings.voiceLang,
+      weakWords: initialWeakWords,
+      initialScene: initialSceneMode,
+      initialStageId,
+      currentStageKey: campaign.currentStage?.key ?? null,
+      currentStageTitle: campaign.currentStage?.title ?? "自由探索",
+      currentAnchor: campaign.currentStage?.npcAnchor ?? null,
+      clearedCount: campaign.clearedCount,
+      totalCount: campaign.totalCount,
     });
     gameRef.current = game;
 
+    if (resolvedEnterMode === "new_chapter" && initialSceneMode === "world") {
+      pendingCutsceneRef.current = "intro";
+    }
+
     return () => {
       if (chapterTimerRef.current) window.clearTimeout(chapterTimerRef.current);
+      if (zoneTimerRef.current !== null) {
+        window.clearTimeout(zoneTimerRef.current);
+        zoneTimerRef.current = null;
+      }
       unsubs.forEach((fn) => fn());
       stopTtsRef.current?.();
       stopSpeaking();
@@ -470,31 +862,20 @@ export default function PhaserGameClient({
   }, []);
 
   useEffect(() => {
+    courseCodeRef.current = currentCourseCode;
+    ageTierRef.current = activeAgeTier;
     gameRef.current?.registry.set("courseCode", currentCourseCode);
-  }, [currentCourseCode]);
-
-  function startStoryPlayback(mode: "bilingual" | "en") {
-    stopTtsRef.current?.();
-    setPlayingStory(true);
-    stopTtsRef.current = speakStoryQueue(
-      storyBeats.map((b) => ({ en: b.en, zh: b.zh })),
-      {
-        mode,
-        onLineChange: (idx) => setActiveLineIdx(idx),
-        onEnd: () => {
-          setPlayingStory(false);
-          setActiveLineIdx(-1);
-        },
-      },
-    );
-  }
-
-  function stopStoryPlayback() {
-    stopTtsRef.current?.();
-    stopTtsRef.current = null;
-    setPlayingStory(false);
-    setActiveLineIdx(-1);
-  }
+    gameRef.current?.registry.set("ageTier", activeAgeTier);
+    bridgeRef.current?.toPhaser.emit("set-campaign-state", {
+      currentStageKey: campaign.currentStage?.key ?? null,
+      currentStageTitle: campaign.currentStage?.title ?? "全部篇章已通关",
+      currentAnchor: campaign.currentStage?.npcAnchor ?? null,
+      clearedCount: campaign.clearedCount,
+      totalCount: campaign.totalCount,
+      ageTier: activeAgeTier,
+      overworldUnlocked,
+    });
+  }, [currentCourseCode, activeAgeTier, campaign, overworldUnlocked]);
 
   async function equipCosmetic(slot: CosmeticSlot, key: string | null) {
     const optimistic = { ...equipped, [slot]: key };
@@ -574,14 +955,219 @@ export default function PhaserGameClient({
   }
 
   function returnToWorld() {
+    const unlockedJustNow =
+      resultModal?.cleared &&
+      resultModal.stageId === "ch1_bee_meadow" &&
+      !mapUnlockToastShownRef.current;
     stopStoryPlayback();
     setResultModal(null);
     setBeeState(null);
     setNagState(null);
+    setJustInscribed(null);
+    setLiveBattleCoins(0);
+    setPickedTileIds([]);
+    setBattlePaused(false);
     bridgeRef.current?.toPhaser.emit("return-to-map");
+    if (unlockedJustNow) {
+      mapUnlockToastShownRef.current = true;
+      window.setTimeout(() => {
+        showToast("🗺️ 世界大地图已解锁，点底部「大地图」查看！");
+      }, 450);
+    }
   }
 
-  const slotItems = COSMETICS.filter((c) => c.slot === slotFilter);
+  function launchStage(stage: CampaignStageDef) {
+    stopStoryPlayback();
+    setOverworldOpen(false);
+    setChapterDrawerOpen(false);
+    setWardrobeOpen(false);
+    setActiveShardPrompt(null);
+    setResultModal(null);
+    setBeeState(null);
+    setNagState(null);
+    setJustInscribed(null);
+    setBeeChargePct(0);
+    setLiveBattleCoins(0);
+    setPickedTileIds([]);
+    setBattlePaused(false);
+    activeStageIdRef.current = stage.key;
+    setActiveStageId(stage.key);
+    if (stage.kind === "story") {
+      getStageStoryLines(stage.key, currentCourseCode, petName).forEach((ln) => {
+        prefetchVoice("en", ln.en);
+      });
+    }
+    playSfx("gameStart");
+    bridgeRef.current?.toPhaser.emit("start-scene", {
+      scene: stage.kind === "boss" ? "nag" : "bee",
+      stageId: stage.key,
+      ageTier: activeAgeTier,
+      courseCode: currentCourseCode,
+      petName,
+      weakWords,
+    });
+  }
+
+  function handleEnterLocalMapZone(stage: CampaignStageDef) {
+    setOverworldOpen(false);
+    setChapterDrawerOpen(false);
+    activeStageIdRef.current = stage.key;
+    setActiveStageId(stage.key);
+    showZoneBanner(stage.title);
+    playSfx("hint");
+    if (sceneKey !== "world") {
+      returnToWorld();
+      window.setTimeout(() => {
+        bridgeRef.current?.toPhaser.emit("enter-zone", {
+          stageKey: stage.key,
+          title: stage.title,
+          enemyTexture: stage.enemyTexture,
+          enemyName: stage.enemyName,
+          kind: stage.kind,
+          overworldUnlocked,
+        });
+      }, 120);
+    } else {
+      bridgeRef.current?.toPhaser.emit("enter-zone", {
+        stageKey: stage.key,
+        title: stage.title,
+        enemyTexture: stage.enemyTexture,
+        enemyName: stage.enemyName,
+        kind: stage.kind,
+        overworldUnlocked,
+      });
+    }
+  }
+
+  function launchRevengeBattle() {
+    setOverworldOpen(false);
+    setChapterDrawerOpen(false);
+    activeStageIdRef.current = "ch1_nag_bridge";
+    setActiveStageId("ch1_nag_bridge");
+    playSfx("gameStart");
+    bridgeRef.current?.toPhaser.emit("start-scene", {
+      scene: "nag",
+      stageId: "ch1_nag_bridge",
+      ageTier: activeAgeTier,
+      courseCode: currentCourseCode,
+      petName,
+      weakWords,
+    });
+  }
+
+  async function handleShardReadSuccess(method: ShardResolveMethod = "voice") {
+    const prompt = activeShardPrompt;
+    if (!prompt) return;
+    const starlightReward = 5;
+    const coinReward = 3;
+    setActiveShardPrompt(null);
+    setStarlight((prev) => prev + starlightReward);
+    setCoins((prev) => prev + coinReward);
+    bridgeRef.current?.toPhaser.emit("shard-read-result", {
+      shardId: prompt.shardId,
+      success: true,
+      starlightEarned: starlightReward,
+    });
+    showToast(
+      method === "voice"
+        ? `✨ 朗读正确！「${prompt.word}」凝聚 +${starlightReward} 星光！`
+        : `✨ 听音辨义成功！「${prompt.word}」凝聚 +${starlightReward} 星光！`,
+    );
+
+    try {
+      const r = await fetch("/api/adventure/pickup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: coinReward,
+          starlight: starlightReward,
+          spoken: method === "voice",
+          mode: method,
+          word: prompt.word,
+          meaning: prompt.meaning,
+          courseCode: courseCodeRef.current,
+        }),
+      });
+      const j = await r.json();
+      if (r.ok && j.ok) {
+        if (typeof j.data?.totalCoins === "number") setCoins(j.data.totalCoins);
+        if (typeof j.data?.totalStarlight === "number") setStarlight(j.data.totalStarlight);
+      }
+    } catch {
+      /* ignore */
+    }
+    router.refresh();
+  }
+
+  function handleShardReadCancel() {
+    const prompt = activeShardPrompt;
+    setActiveShardPrompt(null);
+    if (!prompt) return;
+    bridgeRef.current?.toPhaser.emit("shard-read-result", {
+      shardId: prompt.shardId,
+      success: false,
+    });
+  }
+
+  function handlePickSpellTile(tileId: number) {
+    if (!beeState || beeState.beat.mode !== "spell") return;
+    if (pickedTileIds.includes(tileId)) return;
+    const remainingHoles = beeState.beat.spellHoles.filter(
+      (idx) => !beeState.autoFilledIndices.includes(idx),
+    );
+    if (pickedTileIds.length >= remainingHoles.length) return;
+    const nextPicked = [...pickedTileIds, tileId];
+    setPickedTileIds(nextPicked);
+    playSfx("pop");
+
+    if (nextPicked.length === remainingHoles.length) {
+      const chars = beeState.beat.targetWord.split("");
+      remainingHoles.forEach((holeIdx, k) => {
+        const tile = beeState.beat.spellTiles.find((t) => t.id === nextPicked[k]);
+        if (tile) chars[holeIdx] = tile.ch;
+      });
+      bridgeRef.current?.toPhaser.emit("launch-orb", { word: chars.join("") });
+    }
+  }
+
+  function skipChapterCard() {
+    const cut = pendingCutsceneRef.current;
+    pendingCutsceneRef.current = null;
+    enterPlayFromChapterCard(storyStageRef.current, cut);
+  }
+
+  async function handleDeployCapturedSpirit(spirit: CapturedSpiritSummary) {
+    if (deployingSpirit) return;
+    setDeployingSpirit(true);
+    try {
+      const res = await fetch("/api/pet/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ species: spirit.key }),
+      });
+      const json = await res.json();
+      if (res.ok && json.ok) {
+        petSpeciesRef.current = json.data.species;
+        setPetSpecies(json.data.species);
+        if (Array.isArray(json.data.unlockedSpecies)) {
+          setUnlockedSpecies(json.data.unlockedSpecies);
+        }
+        bridgeRef.current?.toPhaser.emit("update-species", { species: json.data.species });
+        playSfx("foxHappy");
+        showToast(`✨ 已派遣「${spirit.name}」出战！`);
+        router.refresh();
+      }
+    } finally {
+      setDeployingSpirit(false);
+    }
+  }
+
+  const slotItems = useMemo(() => {
+    const items = COSMETICS.filter((c) => c.slot === slotFilter);
+    return [...items].sort(
+      (a, b) => Number(ownedSet.has(b.key)) - Number(ownedSet.has(a.key)) || a.price - b.price,
+    );
+  }, [slotFilter, ownedSet]);
   const actSubtitle =
     storyStage === "act1_intro"
       ? "第 1 幕 · 月夜花园的护蜜守卫"
@@ -621,9 +1207,11 @@ export default function PhaserGameClient({
             router.refresh();
           }}
           onPetChanged={(species, unlocked, nextCoins) => {
+            petSpeciesRef.current = species;
             setPetSpecies(species);
             setUnlockedSpecies(unlocked);
             setCoins(nextCoins);
+            bridgeRef.current?.toPhaser.emit("update-species", { species });
             router.refresh();
           }}
           onOpenWardrobe={() => setWardrobeOpen(true)}
@@ -632,116 +1220,196 @@ export default function PhaserGameClient({
         />
       )}
 
-      {/* 1.8 章节片头卡（点击可提前跳过，增强 RPG 仪式感） */}
+      {/* 1.8 章节片头卡（点击触发交互解锁音频，展示本幕前情提要） */}
       {screenMode === "chapter_card" && (
         <div
           className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-[#08071a]/95 px-6 text-center text-white"
-          onClick={() => {
-            const cut = pendingCutsceneRef.current;
-            pendingCutsceneRef.current = null;
-            enterPlayFromChapterCard(storyStageRef.current, cut);
-          }}
+          onClick={skipChapterCard}
         >
           <div className="mx-auto flex w-56 items-center gap-3 text-[11px] font-bold tracking-[0.35em] text-amber-300/75">
             <span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-300/60" />
             <span>CHAPTER I</span>
             <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-300/60" />
           </div>
-          <h2 className="mt-3 bg-gradient-to-b from-amber-100 to-amber-400 bg-clip-text font-serif text-3xl font-black tracking-[0.14em] text-transparent">
+          <h2 className="font-game-display mt-3 bg-gradient-to-b from-amber-100 to-amber-400 bg-clip-text text-3xl font-black tracking-[0.1em] text-transparent">
             第一章 · 失窃的星语书页
           </h2>
-          <p className="mt-2.5 text-xs font-bold tracking-wider text-amber-100/75">{actSubtitle}</p>
-          <span className="mt-8 text-[10px] tracking-widest text-white/40">轻触屏幕立即进入</span>
+          <p className="mt-2.5 text-xs font-bold tracking-wider text-amber-200">
+            {userName} 与 {petName} 的星语编年史
+          </p>
+          <p className="mt-1 text-[11px] font-bold tracking-wider text-amber-100/65">{actSubtitle}</p>
+          <p className="mt-4 max-w-xs rounded-2xl border border-amber-300/20 bg-white/6 px-4 py-2.5 text-xs leading-relaxed text-amber-50/85">
+            {storyStage === "act1_intro"
+              ? "夜风吹散了月亮钟楼的《星语编年史》，护蜜小嗡误把第一页当成宝藏护了起来——去用星光英语化解误会吧！"
+              : storyStage === "act2_ambush"
+                ? "第一页已回归《星语编年史》，西边石桥却传来絮叨怪的催眠噪音——用对应词弹把第二页夺回来！"
+                : "失窃的星语书页已悉数归位，庭院灯火重明——继续收编伙伴、重温高阶试炼！"}
+          </p>
+          {resolvedEnterMode === "new_chapter" ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                skipChapterCard();
+              }}
+              className="game-btn-gold mt-7 animate-pulse px-7 py-3 text-sm font-black tracking-wider text-white"
+            >
+              ✦ 翻开第一章
+            </button>
+          ) : (
+            <span className="mt-8 text-[10px] tracking-widest text-white/40">轻触屏幕立即进入</span>
+          )}
         </div>
       )}
 
-      {/* 2. 实机顶部极简绝对单行 HUD（z-40 保证剧情对白遮罩之上也能随时一键回首页） */}
+      {/* 2. 实机顶部轻盈单行 HUD（点击语灵名可起英文名） */}
       {screenMode === "playing" && (
         <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-12 items-center justify-between gap-2 px-3 pt-2 pt-safe">
-          <div className="pointer-events-auto flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-slate-950/72 px-3 text-xs font-black text-white ring-1 ring-amber-300/35 backdrop-blur-md">
-            <span className="text-amber-100">🦊 Lv.{petLevel}</span>
-            <span className="text-white/25">|</span>
-            <span className="flex items-center gap-1 text-amber-300 tabular-nums">
-              <CoinIcon className="h-3.5 w-3.5" />
-              {coins}
+          <div className="pointer-events-auto flex h-9 min-w-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FFFBF2]/92 px-3 text-xs font-extrabold text-[#2C221E] border border-[#F0DFC4] backdrop-blur-md shadow-md">
+            <button
+              type="button"
+              disabled={sceneKey !== "world"}
+              onClick={() => {
+                if (sceneKey === "world") {
+                  playSfx("pop");
+                  setPetNameModalOpen(true);
+                }
+              }}
+              title={sceneKey === "world" ? "点击修改语灵英文名" : undefined}
+              className="flex min-w-0 items-center gap-1 text-[#2C221E] disabled:cursor-default"
+            >
+              <span>{speciesEmoji(petSpecies)}</span>
+              <span className="max-w-[78px] truncate">{petName}</span>
+              {sceneKey === "world" && (
+                <span className="text-[10px] font-bold text-[#B87B3A]">✎</span>
+              )}
+              <span className="text-[11px] font-bold text-[#8B766A]">Lv.{petLevel}</span>
+            </button>
+            <span className="text-[#E2D2B8]">|</span>
+            <span className="text-[#C46A10] tabular-nums" title="朗读凝聚的星光">
+              ✨ {starlight}
             </span>
-            <span className="text-white/25">|</span>
-            <span className="rounded-full bg-amber-300/20 px-2 py-0.5 text-[10px] font-black text-amber-200">
-              {shortLevelLabel(currentCourseCode)}
+            <span className="text-[#E2D2B8]">|</span>
+            <span
+              className={`flex items-center gap-0.5 text-[#B86814] tabular-nums transition-transform ${
+                liveBattleCoins > 0 ? "scale-105 text-[#D97706]" : ""
+              }`}
+            >
+              <CoinIcon className="h-3.5 w-3.5" />
+              {coins + liveBattleCoins}
             </span>
           </div>
 
           <div className="pointer-events-auto flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap">
             <button
               type="button"
+              onClick={cycleVoiceLanguage}
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#FFFBF2]/92 text-[11px] font-black text-[#5B493F] border border-[#F0DFC4] backdrop-blur-md shadow-sm active:scale-95"
+              title="点击切换对话语言（中文 / 英文 / 中英双语）"
+            >
+              {settings.voiceLang === "en" ? "EN" : settings.voiceLang === "bilingual" ? "双" : "中"}
+            </button>
+            <button
+              type="button"
               onClick={toggleQuickAudio}
-              className="grid h-9 w-9 place-items-center rounded-full bg-slate-950/72 text-sm text-amber-200 ring-1 ring-white/20 backdrop-blur-md active:scale-95"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[#FFFBF2]/92 text-sm text-[#5B493F] border border-[#F0DFC4] backdrop-blur-md shadow-sm active:scale-95"
               title="声音开关"
             >
               {settings.sfxEnabled || settings.voiceEnabled ? "🔊" : "🔇"}
             </button>
-            {sceneKey !== "world" && (
+            {sceneKey !== "world" ? (
               <button
                 type="button"
-                onClick={returnToWorld}
-                className="h-9 rounded-full bg-slate-950/72 px-3 text-xs font-black text-white/90 ring-1 ring-white/25 backdrop-blur-md active:scale-95"
+                onClick={() => {
+                  playSfx("pop");
+                  setBattlePaused(true);
+                }}
+                className="h-9 rounded-full bg-[#FFFBF2]/92 px-3 text-xs font-extrabold text-[#2C221E] border border-[#F0DFC4] backdrop-blur-md shadow-sm active:scale-95"
               >
-                ← 庭院
+                ⏸ 暂停
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleReturnToTitle}
+                className="h-9 rounded-full bg-[#FFFBF2]/92 px-3 text-xs font-extrabold text-[#2C221E] border border-[#F0DFC4] backdrop-blur-md shadow-sm active:scale-95"
+              >
+                🏠 首页
               </button>
             )}
-            <button
-              type="button"
-              onClick={handleReturnToTitle}
-              className="h-9 rounded-full bg-slate-950/78 px-3 text-xs font-black text-amber-100 ring-1 ring-amber-300/35 backdrop-blur-md active:scale-95"
-            >
-              🏠 首页
-            </button>
           </div>
         </div>
       )}
 
-      {/* 2.5 主线任务指引条（安全间距 top-[58px]，与顶部 48px 绝对零重叠） */}
-      {screenMode === "playing" && sceneKey === "world" && !activeCutscene && !wardrobeOpen && (
-        <div className="pointer-events-none absolute inset-x-0 top-[58px] z-20 flex justify-center px-3">
-          <div className="pointer-events-auto flex max-w-sm items-center gap-2 rounded-full bg-slate-950/68 px-3 py-1.5 text-white ring-1 ring-amber-300/28 backdrop-blur-md shadow-lg">
+      {/* 大世界即时拾取提示 */}
+      {screenMode === "playing" && sceneKey === "world" && toast && !wardrobeOpen && (
+        <div className="pointer-events-none fixed inset-x-0 top-[100px] z-30 flex justify-center px-4">
+          <div className="animate-pop rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/95 px-3.5 py-1 text-xs font-extrabold text-[#B85D0E] shadow-xl backdrop-blur-md">
+            {toast}
+          </div>
+        </div>
+      )}
+
+      {/* 区域切换轻提示 */}
+      {screenMode === "playing" && sceneKey === "world" && zoneBanner && !toast && !wardrobeOpen && (
+        <div className="pointer-events-none fixed inset-x-0 top-[100px] z-25 flex justify-center px-4">
+          <div className="animate-pop rounded-full border border-[#C3DFF7] bg-[#FFFBF2]/95 px-3.5 py-1 text-xs font-bold text-[#1E5B94] shadow-lg backdrop-blur-md">
+            📍 {zoneBanner}
+          </div>
+        </div>
+      )}
+
+      {/* 2.5 主线任务轻提示条 */}
+      {screenMode === "playing" && sceneKey === "world" && !activeCutscene && !wardrobeOpen && !chapterDrawerOpen && (
+        <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 flex justify-center px-3">
+          {campaign.currentStage ? (
             <button
               type="button"
               onClick={() => {
                 playSfx("pop");
-                if (questObjective.target) {
-                  bridgeRef.current?.toPhaser.emit("walk-to-target", { target: questObjective.target });
-                } else {
-                  openCutscene("intro");
-                }
+                const targetStage = campaign.currentStage!;
+                activeStageIdRef.current = targetStage.key;
+                setActiveStageId(targetStage.key);
+                bridgeRef.current?.toPhaser.emit("walk-to-target", {
+                  target: targetStage.npcAnchor,
+                });
               }}
-              className="flex min-w-0 items-center gap-2 text-left active:scale-[0.98]"
+              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-full bg-[#FFFBF2]/92 px-3.5 py-1.5 text-[#2C221E] border border-[#F0DFC4] backdrop-blur-md shadow-md transition active:scale-[0.98]"
             >
-              <span className="shrink-0 text-[10px] font-black text-amber-300">
-                {questObjective.chapterLabel}
+              <span className="shrink-0 text-xs font-extrabold text-[#B86814] tabular-nums">
+                {campaign.clearedCount}/{campaign.totalCount}
               </span>
-              <span className="truncate text-xs font-bold text-amber-50">{questObjective.title}</span>
-              {questObjective.target && (
-                <span className="shrink-0 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-[#2a1506]">
-                  前往 →
-                </span>
-              )}
+              <span className="truncate text-[13px] font-extrabold text-[#2C221E]">
+                {campaign.currentStage.title}
+              </span>
+              <span className="shrink-0 rounded-full bg-[#FFB84D] px-3 py-0.5 text-[11px] font-black text-white">
+                出发 →
+              </span>
             </button>
+          ) : (
             <button
               type="button"
               onClick={() => {
                 playSfx("pop");
-                openCutscene(storyStage === "act2_ambush" ? "nag_ambush" : "intro");
+                setChapterDrawerOpen(true);
               }}
-              className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-sky-200"
-              title="重温剧情"
+              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-full bg-[#FFFBF2]/92 px-3.5 py-1.5 text-[#2C221E] border border-[#BCE5CB] backdrop-blur-md shadow-md transition active:scale-[0.98]"
             >
-              🎬
+              <span className="shrink-0 text-xs font-extrabold text-[#1E7A48] tabular-nums">
+                ✦ {campaign.clearedCount}/{campaign.totalCount}
+              </span>
+              <span className="truncate text-[13px] font-extrabold text-[#2C221E]">
+                星语书页已全部归位
+              </span>
+              <span className="shrink-0 text-xs font-black text-[#1E7A48]">
+                重温 ▸
+              </span>
             </button>
-          </div>
+          )}
         </div>
       )}
 
-      {/* 2.8 RPG 剧情对白演出条 */}
+      {/* 2.8 RPG 剧情对白演出条（绘本暖卡，无实心胶囊标题） */}
       {screenMode === "playing" && sceneKey === "world" && activeCutscene && (
         <div
           className="absolute inset-0 z-30 flex items-end justify-center bg-gradient-to-t from-slate-950/75 via-transparent to-transparent p-3 pb-6 pb-safe"
@@ -749,17 +1417,17 @@ export default function PhaserGameClient({
         >
           {(() => {
             const line = activeCutscene.lines[activeCutscene.index];
-            const accent =
+            const speakerColor =
               line.speaker === "fox"
-                ? "border-amber-300/60 bg-amber-400 text-[#2a1506]"
+                ? "text-[#C46A10]"
                 : line.speaker === "bee"
-                  ? "border-yellow-300/60 bg-yellow-300 text-amber-950"
+                  ? "text-[#B45309]"
                   : line.speaker === "nag"
-                    ? "border-rose-400/60 bg-rose-500 text-white"
-                    : "border-sky-300/50 bg-sky-400 text-slate-950";
+                    ? "text-[#C23B2B]"
+                    : "text-[#1E5B94]";
             return (
               <div
-                className="animate-pop w-full max-w-md rounded-3xl border border-amber-300/35 bg-[#151133]/92 p-4 text-white shadow-2xl backdrop-blur-md"
+                className="kid-card animate-pop w-full max-w-md rounded-[28px] p-4"
                 onClick={(e) => {
                   e.stopPropagation();
                   advanceCutscene();
@@ -770,35 +1438,67 @@ export default function PhaserGameClient({
                     <img
                       src={withBasePath(line.portrait)}
                       alt={line.name}
-                      className="h-14 w-14 shrink-0 rounded-2xl bg-white/10 object-contain p-1 ring-1 ring-amber-300/40"
+                      className="h-14 w-14 shrink-0 rounded-2xl border border-[#E8D8BE] bg-[#F5ECDE] object-contain p-1"
                     />
                   ) : (
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-sky-400/20 text-2xl ring-1 ring-sky-300/40">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#D4E6F7] bg-[#EAF4FF] text-2xl">
                       📖
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-black ${accent}`}>
+                      <span className={`truncate text-sm font-black ${speakerColor}`}>
                         {line.name}
                       </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          skipCutscene();
-                        }}
-                        className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-white/70 hover:bg-white/20"
-                      >
-                        跳过
-                      </button>
+                      <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            speakDialogue(line.speaker, { zh: line.text, en: line.enText });
+                          }}
+                          className="rounded-xl bg-[#EAF4FF] px-2.5 py-1 text-xs font-extrabold text-[#1E5B94] hover:bg-[#DCEEFF]"
+                        >
+                          🔊 重听
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            skipCutscene();
+                          }}
+                          className="px-1.5 py-1 text-xs font-bold text-[#8B766A] hover:text-[#2C221E]"
+                        >
+                          跳过
+                        </button>
+                      </div>
                     </div>
-                    <p className="mt-2 text-sm font-bold leading-relaxed text-amber-50">{line.text}</p>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-amber-300/85">
-                      <span>
-                        剧情 {activeCutscene.index + 1}/{activeCutscene.lines.length}
+                    {settings.voiceLang === "en" ? (
+                      <>
+                        <p className="mt-1.5 text-[15px] font-bold leading-relaxed text-[#2C221E]">
+                          {line.enText}
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-[#7A685E]">{line.text}</p>
+                      </>
+                    ) : settings.voiceLang === "bilingual" ? (
+                      <>
+                        <p className="mt-1.5 text-[15px] font-bold leading-relaxed text-[#2C221E]">
+                          {line.enText}
+                        </p>
+                        <p className="mt-1 text-[13px] font-bold leading-relaxed text-[#6E5D54]">
+                          {line.text}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="mt-1.5 text-[15px] font-bold leading-relaxed text-[#2C221E]">
+                        {line.text}
+                      </p>
+                    )}
+                    <div className="mt-2.5 flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#9A8577] tabular-nums">
+                        {activeCutscene.index + 1}/{activeCutscene.lines.length}
                       </span>
-                      <span className="animate-pulse font-black">点击继续 ▸</span>
+                      <span className="animate-pulse font-black text-[#C46A10]">轻点继续 ▸</span>
                     </div>
                   </div>
                 </div>
@@ -808,22 +1508,58 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 3. 大世界底部极简 3 项悬浮坞 */}
-      {screenMode === "playing" && sceneKey === "world" && !wardrobeOpen && !activeCutscene && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-4 pb-safe">
-          <div className="pointer-events-auto flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-black text-white ring-1 ring-white/20 backdrop-blur-md shadow-xl">
+      {/* 3. 大世界底部紧凑导航坞（绘本暖卡，绝不溢出） */}
+      {screenMode === "playing" && sceneKey === "world" && !wardrobeOpen && !chapterDrawerOpen && !overworldOpen && !activeCutscene && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3 pb-safe">
+          <div className="pointer-events-auto flex w-full max-w-md items-center justify-around gap-0.5 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-1.5 py-1.5 text-[#2C221E] shadow-xl backdrop-blur-md">
+            {overworldUnlocked && (
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx("pop");
+                  setOverworldOpen(true);
+                }}
+                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#EAF6EE] py-1 text-[#1E7A48] transition active:scale-95"
+              >
+                <span className="text-base leading-none">🗺️</span>
+                <span className="whitespace-nowrap text-[10px] font-extrabold">大地图</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                playSfx("pop");
+                setChapterDrawerOpen(true);
+              }}
+              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#EAF4FF] py-1 text-[#1E5B94] transition active:scale-95"
+            >
+              <span className="text-base leading-none">📜</span>
+              <span className="whitespace-nowrap text-[10px] font-extrabold">章节</span>
+            </button>
+            <Link
+              href="/codex"
+              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#5B493F] transition hover:bg-[#F3E9D8] active:scale-95"
+            >
+              <span className="text-base leading-none">📖</span>
+              <span className="whitespace-nowrap text-[10px] font-extrabold">图鉴</span>
+            </Link>
             <button
               type="button"
               onClick={() => {
                 playSfx("pop");
                 setWardrobeOpen(true);
               }}
-              className="rounded-full bg-amber-400/20 px-3 py-1 text-amber-200 hover:bg-amber-400/30"
+              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#FFF2D6] py-1 text-[#B86814] transition active:scale-95"
             >
-              🎁 换装盲盒
+              <span className="text-base leading-none">🎁</span>
+              <span className="whitespace-nowrap text-[10px] font-extrabold">换装</span>
             </button>
-            <Link href="/codex" className="rounded-full px-3 py-1 text-white/85 hover:text-white">
-              📖 图鉴
+            <Link
+              href="/profile"
+              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#5B493F] transition hover:bg-[#F3E9D8] active:scale-95"
+            >
+              <span className="text-base leading-none">👤</span>
+              <span className="whitespace-nowrap text-[10px] font-extrabold">旅人志</span>
             </Link>
             <button
               type="button"
@@ -831,112 +1567,460 @@ export default function PhaserGameClient({
                 playSfx("pop");
                 setSettingsOpen(true);
               }}
-              className="rounded-full px-3 py-1 text-white/85 hover:text-white"
+              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#7A685E] transition hover:bg-[#F3E9D8] active:scale-95"
+              title="设置"
             >
-              ⚙ 设置
+              <span className="text-base leading-none">⚙</span>
+              <span className="whitespace-nowrap text-[10px] font-extrabold">设置</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* 4. 玩法甲板①：小蜜蜂情景互动底部操作甲板 */}
-      {screenMode === "playing" && sceneKey === "bee" && beeState && !resultModal && (
-        <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
-          <div className="rounded-3xl border border-amber-300/25 bg-[#191438]/88 p-4 text-white shadow-[0_-12px_36px_rgba(0,0,0,0.45)] backdrop-blur-md">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex gap-1">
-                {Array.from({ length: beeState.total }).map((_, idx) => (
-                  <span
-                    key={idx}
-                    className={`h-2 w-6 rounded-full transition ${
-                      idx < beeState.beatIndex
-                        ? "bg-emerald-400"
-                        : idx === beeState.beatIndex
-                          ? "bg-amber-400"
-                          : "bg-white/15"
-                    }`}
-                  />
-                ))}
+      {/* 3.5 画布内「星语章节卷轴」抽屉（绘本暖卡，精简无多余胶囊） */}
+      {chapterDrawerOpen && (
+        <div
+          className="absolute inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-[2px]"
+          onClick={() => setChapterDrawerOpen(false)}
+        >
+          <div
+            className="kid-card animate-pop max-h-[78vh] w-full overflow-y-auto rounded-t-[28px] border-x-0 border-b-0 p-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-2 border-b border-[#EFE3D0] pb-3">
+              <div>
+                <h2 className="font-game-display text-lg font-black text-[#2C221E]">
+                  星语编年史 · {campaign.clearedCount}/{campaign.totalCount}
+                </h2>
+                <p className="mt-0.5 text-xs font-bold text-[#7A685E]">
+                  {ageProfile.name} · {shortLevelLabel(currentCourseCode)}
+                </p>
               </div>
               <button
                 type="button"
-                onClick={() => speak(beeState.beat.en, "en-US")}
-                className="rounded-full bg-white/12 px-2.5 py-1 text-[11px] font-bold text-sky-200 active:scale-95"
+                aria-label="关闭"
+                onClick={() => setChapterDrawerOpen(false)}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#EFE4D2] text-sm font-black text-[#7A685E]"
               >
-                🔊 听台词
+                ✕
               </button>
             </div>
 
-            <div className="mt-2.5 text-center">
-              <p className="text-base font-black leading-snug text-white">
-                {beeState.beat.en.replace(
-                  new RegExp(`\\b${beeState.beat.targetWord}\\b`, "i"),
-                  "_____",
-                )}
-              </p>
-              <p className="mt-0.5 text-xs text-amber-200/90">{beeState.beat.zh}</p>
-            </div>
-
-            {beeState.hint && (
-              <div className="mt-2 rounded-xl bg-amber-400/20 px-3 py-1.5 text-center text-xs font-bold text-amber-100 ring-1 ring-amber-300/40">
-                💡 {beeState.hint.word} {beeState.hint.phonetic} · {beeState.hint.meaning}
+            {weakWords.length > 0 && (
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#F5C5BC] bg-[#FFF0ED] px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-[#C23B2B]">
+                    🔥 回声试炼战（{weakWords.length} 词）
+                  </div>
+                  <div className="truncate text-[11px] font-medium text-[#8B534B]">
+                    再去挑战还没收服的词灵
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChapterDrawerOpen(false);
+                    activeStageIdRef.current = "ch1_nag_bridge";
+                    setActiveStageId("ch1_nag_bridge");
+                    bridgeRef.current?.toPhaser.emit("start-scene", {
+                      scene: "nag",
+                      stageId: "ch1_nag_bridge",
+                      ageTier: activeAgeTier,
+                      courseCode: currentCourseCode,
+                      petName: petNameRef.current,
+                      weakWords,
+                    });
+                  }}
+                  className="shrink-0 rounded-xl bg-[#E14B3C] px-3.5 py-1.5 text-xs font-black text-white shadow-xs active:scale-95"
+                >
+                  出战
+                </button>
               </div>
             )}
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              {beeState.beat.orbs.map((word) => (
-                <button
-                  key={word}
-                  type="button"
-                  onClick={() => bridgeRef.current?.toPhaser.emit("launch-orb", { word })}
-                  className="game-btn-gold py-3 text-sm font-black tracking-wide text-white"
+            <div className="mt-3 space-y-2.5">
+              {campaign.stages.map(({ stage, index, stars, cleared, unlocked, isCurrent }) => (
+                <div
+                  key={stage.key}
+                  className={`rounded-2xl border p-3.5 transition ${
+                    isCurrent
+                      ? "border-[#F3B352] bg-[#FFF6E5]"
+                      : unlocked
+                        ? "border-[#EADAC0] bg-white"
+                        : "border-[#EFE4D4] bg-[#F6EFE4] opacity-65"
+                  }`}
                 >
-                  ✨ {word}
-                </button>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 text-xs font-extrabold">
+                        <span className="text-[#C46A10]">第 {index + 1} 幕</span>
+                        {cleared && (
+                          <span className="text-[#E6951D]">{"★".repeat(stars)}</span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 text-sm font-black text-[#2C221E]">{stage.title}</div>
+                      <div className="mt-0.5 text-xs font-medium text-[#7A685E]">{stage.subtitle}</div>
+                    </div>
+
+                    {unlocked ? (
+                      <button
+                        type="button"
+                        onClick={() => launchStage(stage)}
+                        className={
+                          isCurrent
+                            ? "kid-btn-primary shrink-0 px-3.5 py-2 text-xs font-black"
+                            : "kid-btn-secondary shrink-0 px-3.5 py-2 text-xs font-black"
+                        }
+                      >
+                        {cleared ? "重玩" : "出发 →"}
+                      </button>
+                    ) : (
+                      <span className="shrink-0 text-xs font-bold text-[#A59488]">
+                        🔒 未解锁
+                      </span>
+                    )}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* 5. 玩法甲板②：反向唠叨弹幕物理战操作甲板 */}
+      {/* 4. 玩法甲板①：顶部单行战况条 + 绘本护眼题卡 */}
+      {screenMode === "playing" && sceneKey === "bee" && beeState && !resultModal && (
+        <>
+          {/* 顶部单行极简战况条：仅保留血量与蓄力 */}
+          <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3">
+            <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
+              <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
+                {Array.from({ length: beeState.maxHearts }).map((_, i) => (
+                  <span key={i} className={i < beeState.hearts ? "" : "opacity-25 grayscale"}>
+                    ❤️
+                  </span>
+                ))}
+                {beeState.shield > 0 && (
+                  <span className="ml-1 text-xs font-black text-[#1E5B94]">
+                    🛡️{beeState.shield}
+                  </span>
+                )}
+                {beeState.combo >= 2 && (
+                  <span className="ml-1 text-xs font-black text-[#C46A10]">
+                    🔥{beeState.combo}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-black">
+                <span
+                  className={`tabular-nums ${
+                    beeChargePct >= 65 ? "animate-pulse text-[#C93B2B]" : "text-[#8B766A]"
+                  }`}
+                >
+                  {beeChargePct >= 65 ? "⚡ 蓄力" : "蓄力"}
+                </span>
+                <div className="h-2.5 w-24 overflow-hidden rounded-full bg-[#EFE4D2]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-100 ${
+                      beeChargePct >= 65
+                        ? "bg-gradient-to-r from-[#FB923C] to-[#EF4444]"
+                        : "bg-gradient-to-r from-[#FBBF24] to-[#F59E0B]"
+                    }`}
+                    style={{ width: `${beeChargePct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
+            <div
+              className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5"
+              onClick={() => {
+                if (justInscribed) {
+                  bridgeRef.current?.toPhaser.emit("advance-beat");
+                }
+              }}
+            >
+              {/* 顶部无胶囊极简行：圆点进度 + 单一听句子 & 提示 */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {Array.from({ length: beeState.total }).map((_, idx) => (
+                      <span
+                        key={idx}
+                        className={`h-2 rounded-full transition-all ${
+                          idx < beeState.beatIndex || (justInscribed && idx === justInscribed.beatIndex)
+                            ? "w-2 bg-[#2BB673]"
+                            : idx === beeState.beatIndex
+                              ? "w-4 bg-[#F59E0B]"
+                              : "w-2 bg-[#E5D8C5]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs font-extrabold text-[#8B766A] tabular-nums">
+                    {(justInscribed ? justInscribed.beatIndex : beeState.beatIndex) + 1}/{beeState.total}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      speak(justInscribed ? justInscribed.en : beeState.beat.en, "en-US");
+                    }}
+                    className="rounded-xl bg-[#F4EBDD] px-3 py-1.5 text-xs font-extrabold text-[#5B493F] transition hover:bg-[#EAE0CE] active:scale-95"
+                  >
+                    🔊 听句子
+                  </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(justInscribed) || beeState.hintsLeft <= 0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      bridgeRef.current?.toPhaser.emit("use-hint");
+                    }}
+                    title="使用洞察提示"
+                    className="rounded-xl bg-[#EAF6EE] px-2.5 py-1.5 text-xs font-extrabold text-[#1E7A48] transition hover:bg-[#DCF0E4] active:scale-95 disabled:opacity-40"
+                  >
+                    💡 {beeState.hintsLeft}
+                  </button>
+                </div>
+              </div>
+
+              {/* 中部唯一焦点：大字英文填空 + 命中后直接嵌入金色/翠绿完成词 */}
+              <div className="mt-3.5 text-center">
+                <p className="text-[20px] font-black leading-snug text-[#2C221E]">
+                  {(() => {
+                    const activeEn = justInscribed ? justInscribed.en : beeState.beat.en;
+                    const activeTarget = justInscribed
+                      ? justInscribed.targetWord
+                      : beeState.beat.targetWord;
+                    const escaped = activeTarget.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    const parts = activeEn.split(new RegExp(`(\\b${escaped}\\b)`, "i"));
+                    return parts.map((part, idx) =>
+                      part.toLowerCase() === activeTarget.toLowerCase() ? (
+                        justInscribed ? (
+                          <span key={idx} className="kid-blank-filled animate-pop">
+                            {part}
+                          </span>
+                        ) : (
+                          <span key={idx} className="kid-blank-slot">
+                            ?
+                          </span>
+                        )
+                      ) : (
+                        <span key={idx}>{part}</span>
+                      ),
+                    );
+                  })()}
+                </p>
+                {justInscribed ? (
+                  <p className="mt-1.5 text-[13px] font-extrabold text-[#1E7A48]">
+                    ✦ 命中！
+                  </p>
+                ) : (
+                  <p className="mt-1.5 text-[13px] font-bold text-[#7A685E]">
+                    {settings.voiceLang === "en"
+                      ? cleanNarrationPrefix(beeState.beat.cueEn)
+                      : cleanNarrationPrefix(beeState.beat.cue)}
+                  </p>
+                )}
+              </div>
+
+              {!justInscribed && beeState.clue && (
+                <p className="mt-2 text-center text-xs font-extrabold text-[#B85D0E]">
+                  {beeState.clue}
+                </p>
+              )}
+
+              {beeState.beat.mode === "cast" ? (
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {beeState.beat.orbs.map((word) => {
+                    const eliminated = beeState.eliminatedWords.includes(word);
+                    const matchedHit =
+                      justInscribed &&
+                      word.toLowerCase() === justInscribed.targetWord.toLowerCase();
+                    return (
+                      <button
+                        key={word}
+                        type="button"
+                        disabled={eliminated || Boolean(justInscribed)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          bridgeRef.current?.toPhaser.emit("launch-orb", { word });
+                        }}
+                        className={
+                          matchedHit
+                            ? "rounded-[18px] border-2 border-[#34D399] bg-[#DCFCE7] py-3.5 text-[19px] font-black tracking-wide text-[#166534]"
+                            : eliminated
+                              ? "rounded-[18px] border-2 border-[#EDE2D0] bg-[#F6EFE4] py-3.5 text-[19px] font-bold text-[#B8AAA0] line-through"
+                              : "kid-option-btn py-3.5 text-[19px] font-black tracking-wide disabled:opacity-60"
+                        }
+                      >
+                        {word}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    {beeState.beat.targetWord.split("").map((ch, idx) => {
+                      const holes = beeState.beat.spellHoles;
+                      const autoFilled = beeState.autoFilledIndices;
+                      const remainingHoles = holes.filter((i) => !autoFilled.includes(i));
+                      const isHole = holes.includes(idx);
+                      const isAuto = autoFilled.includes(idx);
+                      if (justInscribed) {
+                        return (
+                          <span
+                            key={idx}
+                            className="grid h-9 w-8 place-items-center rounded-xl border border-[#86EFAC] bg-[#DCFCE7] text-base font-black text-[#166534]"
+                          >
+                            {ch}
+                          </span>
+                        );
+                      }
+                      if (!isHole) {
+                        return (
+                          <span
+                            key={idx}
+                            className="grid h-9 w-8 place-items-center rounded-xl bg-[#F3E9D8] text-base font-black text-[#2C221E]"
+                          >
+                            {ch}
+                          </span>
+                        );
+                      }
+                      if (isAuto) {
+                        return (
+                          <span
+                            key={idx}
+                            className="grid h-9 w-8 place-items-center rounded-xl border border-[#86EFAC] bg-[#DCFCE7] text-base font-black text-[#166534]"
+                          >
+                            {ch}
+                          </span>
+                        );
+                      }
+                      const remPos = remainingHoles.indexOf(idx);
+                      const pickedId = pickedTileIds[remPos];
+                      const pickedChar =
+                        pickedId !== undefined
+                          ? beeState.beat.spellTiles.find((t) => t.id === pickedId)?.ch
+                          : undefined;
+                      return (
+                        <span
+                          key={idx}
+                          className={`grid h-9 w-8 place-items-center rounded-xl text-base font-black transition ${
+                            pickedChar
+                              ? "bg-[#FFB84D] text-white"
+                              : "border-2 border-dashed border-[#EE9E38] bg-[#FFF2D6] text-[#C4640C]"
+                          }`}
+                        >
+                          {pickedChar ?? "?"}
+                        </span>
+                      );
+                    })}
+                    {!justInscribed && pickedTileIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playSfx("pop");
+                          setPickedTileIds((prev) => prev.slice(0, -1));
+                        }}
+                        className="ml-1 rounded-xl bg-[#EFE4D2] px-2.5 py-1.5 text-xs font-extrabold text-[#5B493F] hover:bg-[#E5D5BC]"
+                      >
+                        ⌫
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    {beeState.beat.spellTiles.map((tile) => {
+                      const used = pickedTileIds.includes(tile.id);
+                      return (
+                        <button
+                          key={tile.id}
+                          type="button"
+                          disabled={used || Boolean(justInscribed)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePickSpellTile(tile.id);
+                          }}
+                          className={`h-11 min-w-[44px] px-3 text-lg font-black transition ${
+                            used || justInscribed
+                              ? "rounded-[18px] border-2 border-[#EDE2D0] bg-[#F5EFE5] text-[#C0B2A6]"
+                              : "kid-option-btn"
+                          }`}
+                        >
+                          {tile.ch}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* 5. 玩法甲板②：反向唠叨弹幕战（去重复长台词框与 ⚡ 噪音） */}
       {screenMode === "playing" && sceneKey === "nag" && nagState && !resultModal && (
         <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
-          <div className="rounded-3xl border border-rose-300/30 bg-[#1c1338]/90 p-4 text-white shadow-[0_-12px_36px_rgba(0,0,0,0.5)] backdrop-blur-md">
-            <div className="flex items-center justify-between text-xs font-black">
-              <div className="flex items-center gap-1">
+          <div className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2 text-xs font-black">
+              <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
                 {Array.from({ length: nagState.maxHearts }).map((_, i) => (
                   <span key={i} className={i < nagState.hearts ? "" : "opacity-25 grayscale"}>
                     ❤️
                   </span>
                 ))}
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-rose-200">对方耐心 {nagState.patiencePct}%</span>
-                <div className="h-2 w-24 overflow-hidden rounded-full bg-white/15">
+              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+                <span className="shrink-0 whitespace-nowrap text-[#8B766A] tabular-nums">
+                  对方耐心 {nagState.patiencePct}%
+                </span>
+                <div className="h-2.5 w-24 overflow-hidden rounded-full bg-[#EFE4D2]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all"
+                    className="h-full rounded-full bg-gradient-to-r from-[#FB7185] to-[#F59E0B] transition-all"
                     style={{ width: `${nagState.patiencePct}%` }}
                   />
                 </div>
               </div>
             </div>
 
-            <div className="mt-2.5 text-center">
-              <span className="rounded-full bg-rose-500/25 px-3 py-1 text-xs font-black text-rose-100">
-                发射「{nagState.wave.meaningHint}」击碎来袭气泡！
-              </span>
+            <div className="mt-3.5 flex items-center justify-center gap-2.5">
+              <div className="text-center text-[20px] font-black text-[#2C221E]">
+                击碎「<span className="text-[#C23B2B]">{nagState.wave.meaningHint}</span>」
+              </div>
+              <button
+                type="button"
+                aria-label="重听台词"
+                onClick={() =>
+                  speakDialogue("nag", {
+                    zh: nagState.wave.nagBubble,
+                    en: nagState.wave.nagBubbleEn,
+                  })
+                }
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#F4EBDD] text-sm text-[#5B493F] hover:bg-[#EAE0CE] active:scale-95"
+              >
+                🔊
+              </button>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               {nagState.wave.options.map((word) => (
                 <button
                   key={word}
                   type="button"
                   onClick={() => bridgeRef.current?.toPhaser.emit("fire-counter", { word })}
-                  className="rounded-2xl bg-gradient-to-b from-sky-400 to-indigo-600 py-3 text-sm font-black text-white shadow-[0_4px_0_#1e1b4b] transition active:translate-y-0.5 active:scale-95"
+                  className="kid-option-btn-sky py-3.5 text-[19px] font-black tracking-wide"
                 >
-                  ⚡ {word}
+                  {word}
                 </button>
               ))}
             </div>
@@ -944,23 +2028,23 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 6. 画布内实时换装 & 金币盲盒抽屉（标题页与游戏中均可呼出） */}
+      {/* 6. 画布内实时换装 & 金币盲盒抽屉（绘本暖卡） */}
       {wardrobeOpen && (
         <div
           className="absolute inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
           onClick={() => setWardrobeOpen(false)}
         >
           <div
-            className="animate-pop max-h-[70vh] w-full overflow-y-auto rounded-t-3xl border-t border-amber-300/35 bg-[#1b1540]/95 p-4 text-white shadow-2xl"
+            className="kid-card animate-pop max-h-[70vh] w-full overflow-y-auto rounded-t-[28px] border-x-0 border-b-0 p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <div className="flex gap-1.5 rounded-xl bg-white/10 p-1">
+              <div className="flex gap-1.5 rounded-xl bg-[#F3E9D8] p-1">
                 <button
                   type="button"
                   onClick={() => setWardrobeTab("equip")}
-                  className={`rounded-lg px-3 py-1 text-xs font-black ${
-                    wardrobeTab === "equip" ? "bg-amber-400 text-[#2a1506]" : "text-white/75"
+                  className={`rounded-lg px-3 py-1 text-xs font-black transition ${
+                    wardrobeTab === "equip" ? "bg-[#FFB84D] text-white" : "text-[#7A685E]"
                   }`}
                 >
                   👕 实时换装
@@ -968,8 +2052,8 @@ export default function PhaserGameClient({
                 <button
                   type="button"
                   onClick={() => setWardrobeTab("blindbox")}
-                  className={`rounded-lg px-3 py-1 text-xs font-black ${
-                    wardrobeTab === "blindbox" ? "bg-amber-400 text-[#2a1506]" : "text-white/75"
+                  className={`rounded-lg px-3 py-1 text-xs font-black transition ${
+                    wardrobeTab === "blindbox" ? "bg-[#FFB84D] text-white" : "text-[#7A685E]"
                   }`}
                 >
                   🎁 金币盲盒
@@ -977,15 +2061,16 @@ export default function PhaserGameClient({
               </div>
               <button
                 type="button"
+                aria-label="关闭"
                 onClick={() => setWardrobeOpen(false)}
-                className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white/80"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#EFE4D2] text-sm font-black text-[#7A685E]"
               >
-                收起
+                ✕
               </button>
             </div>
 
             {toast && (
-              <div className="mt-2 rounded-xl bg-amber-400/20 px-3 py-1.5 text-center text-xs font-bold text-amber-200">
+              <div className="mt-2 rounded-xl bg-[#FFF2D6] px-3 py-1.5 text-center text-xs font-bold text-[#B85D0E]">
                 {toast}
               </div>
             )}
@@ -998,10 +2083,10 @@ export default function PhaserGameClient({
                       key={s.key}
                       type="button"
                       onClick={() => setSlotFilter(s.key)}
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      className={`rounded-xl px-3 py-1 text-xs font-bold transition ${
                         slotFilter === s.key
-                          ? "bg-sky-400/25 text-sky-200 ring-1 ring-sky-300/50"
-                          : "bg-white/8 text-white/65"
+                          ? "bg-[#EAF4FF] text-[#1E5B94]"
+                          : "bg-[#F3E9D8] text-[#7A685E]"
                       }`}
                     >
                       {s.label}
@@ -1016,20 +2101,20 @@ export default function PhaserGameClient({
                     return (
                       <div
                         key={item.key}
-                        className={`flex items-center justify-between gap-2 rounded-2xl bg-white/8 p-2.5 ring-1 ${
-                          isEq ? "ring-amber-300" : "ring-white/10"
+                        className={`flex items-center justify-between gap-2 rounded-2xl border p-2.5 ${
+                          isEq ? "border-[#F3B352] bg-[#FFF6E5]" : "border-[#EADAC0] bg-white"
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="text-lg">{item.icon}</div>
-                          <div className="truncate text-xs font-black">{item.name}</div>
+                          <div className="truncate text-xs font-black text-[#2C221E]">{item.name}</div>
                         </div>
                         {isOwned ? (
                           <button
                             type="button"
                             onClick={() => equipCosmetic(item.slot, isEq ? null : item.key)}
                             className={`shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-black ${
-                              isEq ? "bg-amber-400 text-[#2a1506]" : "bg-emerald-500/30 text-emerald-200"
+                              isEq ? "bg-[#FFB84D] text-white" : "bg-[#EAF6EE] text-[#1E7A48]"
                             }`}
                           >
                             {isEq ? "已戴" : "穿戴"}
@@ -1039,12 +2124,12 @@ export default function PhaserGameClient({
                             type="button"
                             disabled={busy || coins < item.price}
                             onClick={() => buyCosmetic(item)}
-                            className="shrink-0 rounded-xl bg-amber-400/20 px-2.5 py-1.5 text-[11px] font-black text-amber-200 disabled:opacity-45"
+                            className="shrink-0 rounded-xl bg-[#FFF2D6] px-2.5 py-1.5 text-[11px] font-black text-[#B86814] disabled:opacity-45"
                           >
                             🪙 {item.price}
                           </button>
                         ) : (
-                          <span className="text-[10px] text-white/50">盲盒限定</span>
+                          <span className="text-[10px] font-bold text-[#9A8577]">盲盒限定</span>
                         )}
                       </div>
                     );
@@ -1053,28 +2138,28 @@ export default function PhaserGameClient({
               </div>
             ) : (
               <div className="mt-3 space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-bold text-amber-200">
-                  <span>小保底进度：每 5 抽必得未拥有稀有/隐藏款</span>
-                  <span>{pity}/5</span>
+                <div className="flex items-center justify-between text-xs font-bold text-[#B86814]">
+                  <span>每 5 抽必得未拥有稀有款</span>
+                  <span className="tabular-nums">{pity}/5</span>
                 </div>
                 {(Object.values(BLIND_BOX_POOLS) as (typeof BLIND_BOX_POOLS)[BlindBoxPoolKey][]).map(
                   (pool) => (
                     <div
                       key={pool.key}
-                      className="flex items-center justify-between gap-3 rounded-2xl bg-white/8 p-3 ring-1 ring-white/12"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#EADAC0] bg-white p-3"
                     >
                       <div>
-                        <div className="text-sm font-black">
+                        <div className="text-sm font-black text-[#2C221E]">
                           {pool.key === "adventure" ? "🎁 " : "🌟 "}
                           {pool.name}
                         </div>
-                        <div className="text-[11px] text-white/65">{pool.desc}</div>
+                        <div className="text-xs font-medium text-[#7A685E]">{pool.desc}</div>
                       </div>
                       <button
                         type="button"
                         disabled={busy || coins < pool.cost}
                         onClick={() => rollBox(pool.key)}
-                        className="game-btn-gold shrink-0 px-3.5 py-2 text-xs font-black text-white disabled:opacity-45"
+                        className="kid-btn-primary shrink-0 px-3.5 py-2 text-xs font-black disabled:opacity-45"
                       >
                         {busy ? "开箱中…" : `🪙 ${pool.cost} 开盒`}
                       </button>
@@ -1087,24 +2172,26 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 7. 盲盒揭晓弹窗 */}
+      {/* 7. 盲盒揭晓弹窗（绘本暖卡） */}
       {boxReveal && (
         <div
           className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
           onClick={() => setBoxReveal(null)}
         >
           <div
-            className="animate-pop w-full max-w-xs rounded-3xl border border-amber-300/40 bg-[#1e1747] p-5 text-center text-white shadow-2xl"
+            className="kid-card animate-pop w-full max-w-xs rounded-[28px] p-5 text-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-xs font-black text-amber-300">
-              {boxReveal.pityTriggered ? "✨ 小保底闪光降临！" : "🎁 盲盒揭晓！"}
+            <div className="text-xs font-extrabold text-[#C46A10]">
+              {boxReveal.pityTriggered ? "✨ 小保底闪光降临！" : "🎁 盲盒揭晓"}
             </div>
             <div className="my-3 text-6xl animate-float">{boxReveal.item.icon}</div>
-            <div className="text-xl font-black">{boxReveal.item.name}</div>
-            <p className="mt-1 text-xs text-white/70">{boxReveal.item.desc}</p>
+            <div className="font-game-display text-xl font-black text-[#2C221E]">
+              {boxReveal.item.name}
+            </div>
+            <p className="mt-1 text-xs font-medium text-[#7A685E]">{boxReveal.item.desc}</p>
             {boxReveal.isDuplicate && (
-              <div className="mt-2 rounded-xl bg-amber-400/20 px-3 py-1.5 text-xs font-bold text-amber-200">
+              <div className="mt-2 rounded-xl bg-[#FFF2D6] px-3 py-1.5 text-xs font-bold text-[#B85D0E]">
                 已有该款，自动折返 +{boxReveal.refundCoins} 金币！
               </div>
             )}
@@ -1116,14 +2203,14 @@ export default function PhaserGameClient({
                   setBoxReveal(null);
                   await equipCosmetic(target.slot, target.key);
                 }}
-                className="game-btn-gold flex-1 py-2.5 text-xs font-black text-white"
+                className="kid-btn-primary flex-1 py-2.5 text-xs font-black"
               >
-                穿到狐狸身上
+                立即穿戴
               </button>
               <button
                 type="button"
                 onClick={() => setBoxReveal(null)}
-                className="rounded-2xl bg-white/12 px-4 py-2.5 text-xs font-bold text-white/80"
+                className="kid-btn-secondary px-4 py-2.5 text-xs font-bold"
               >
                 收下
               </button>
@@ -1132,132 +2219,334 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 8. 结算弹窗 */}
+      {/* 8. 结算弹窗（无胶囊标题 · 零框套框 · 失败不显示 +0 金币 · 突出错词与核心行动） */}
       {resultModal && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="animate-pop max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl border border-amber-300/35 bg-[#1b1540] p-5 text-white shadow-2xl">
-            <div className="text-center">
-              <div className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-black text-amber-200">
-                <SparkleIcon className="h-3.5 w-3.5" />
-                <span>
-                  {resultModal.kind === "bee"
-                    ? "和好成篇 · 解锁双语有声故事！"
-                    : resultModal.cleared
-                      ? "成功击退唠叨弹幕！"
-                      : "再接再厉！"}
-                </span>
-              </div>
-
-              {resultModal.cleared && (
-                <div className="mt-3 flex justify-center gap-2">
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/72 p-4 backdrop-blur-xs">
+          <div className="kid-card animate-pop max-h-[84vh] w-full max-w-sm overflow-y-auto rounded-[28px] p-5 text-center">
+            {resultModal.cleared ? (
+              <div>
+                <div className="flex justify-center gap-2">
                   {[1, 2, 3].map((n) => (
-                    <StarIcon key={n} filled={n <= resultModal.stars} className="h-7 w-7" />
+                    <StarIcon key={n} filled={n <= resultModal.stars} className="h-8 w-8" />
                   ))}
                 </div>
-              )}
-
-              <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-black text-amber-300">
-                <CoinIcon className="h-4 w-4" />+{resultModal.coinsEarned} 金币
+                <h2 className="font-game-display mt-2 text-[22px] font-black text-[#2C221E]">
+                  {resultModal.kind === "bee" ? "太棒了，书页归位！" : "成功击退唠叨怪！"}
+                </h2>
+                {resultModal.coinsEarned > 0 && (
+                  <div className="mt-1 inline-flex items-center gap-1 text-sm font-extrabold text-[#C46A10]">
+                    <CoinIcon className="h-4 w-4" />
+                    <span>+{resultModal.coinsEarned} 金币</span>
+                  </div>
+                )}
               </div>
-            </div>
-
-            {resultModal.kind === "bee" && resultModal.cleared && (
-              <div className="mt-4 space-y-2 rounded-2xl bg-black/30 p-3">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTtsMode("bilingual");
-                        if (playingStory) startStoryPlayback("bilingual");
-                      }}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
-                        ttsMode === "bilingual" ? "bg-amber-400 text-[#2a1506]" : "bg-white/10 text-white/70"
-                      }`}
-                    >
-                      中英逐句
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTtsMode("en");
-                        if (playingStory) startStoryPlayback("en");
-                      }}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
-                        ttsMode === "en" ? "bg-sky-400 text-slate-900" : "bg-white/10 text-white/70"
-                      }`}
-                    >
-                      纯英文
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      playingStory ? stopStoryPlayback() : startStoryPlayback(ttsMode)
-                    }
-                    className="rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-black text-white"
-                  >
-                    {playingStory ? "⏸ 暂停" : "🔊 朗读故事"}
-                  </button>
+            ) : (
+              <div>
+                <div className="text-3xl leading-none">
+                  {resultModal.kind === "bee" ? "🐝" : "💬"}
                 </div>
-
-                {storyBeats.map((b, idx) => (
-                  <div
-                    key={b.beatIndex}
-                    className={`rounded-xl p-2 text-xs transition ${
-                      activeLineIdx === idx ? "bg-amber-400/20 ring-1 ring-amber-300" : "bg-white/5"
-                    }`}
-                  >
-                    <div className="font-bold text-white">{b.en}</div>
-                    <div className="text-white/65">{b.zh}</div>
-                  </div>
-                ))}
+                <h2 className="font-game-display mt-1.5 text-[22px] font-black text-[#2C221E]">
+                  {resultModal.hitsCount === 0
+                    ? resultModal.kind === "bee"
+                      ? "差一点点，再来一局！"
+                      : "先歇口气，再来反击！"
+                    : "就差一点点，再来一局！"}
+                </h2>
+                {!resultModal.cleared && resultModal.wrongWords.length > 0 && (
+                  <p className="mt-1 text-xs font-bold text-[#7A685E]">
+                    记住这招弱点就能赢
+                  </p>
+                )}
               </div>
             )}
 
-            {resultModal.wrongWords.length > 0 && (
-              <div className="mt-3 rounded-2xl bg-rose-500/15 p-3 ring-1 ring-rose-400/30">
-                <div className="text-xs font-black text-rose-200">错词提示（点按听发音）：</div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {/* 仅在失利时展示弱点词闪卡（通关时保持纯庆功，不再插错词练习） */}
+            {!resultModal.cleared && resultModal.wrongWords.length > 0 && (
+              <div className="mt-4 space-y-2 border-t border-[#EFE3D0] pt-4 text-left">
+                <div className="flex flex-wrap justify-center gap-2">
                   {resultModal.wrongWords.map((w) => (
                     <button
                       key={w.word}
                       type="button"
                       onClick={() => speak(w.word, "en-US")}
-                      className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white"
+                      className="kid-option-btn flex items-center gap-2 px-4 py-2.5 text-base font-extrabold"
                     >
-                      🔊 {w.word} · {w.meaning}
+                      <span className="text-sm">🔊</span>
+                      <span className="text-[17px] font-black text-[#2C221E]">{w.word}</span>
+                      <span className="text-[#C7B59B]">·</span>
+                      <span className="text-sm font-bold text-[#7A685E]">
+                        {w.meaning.split(/[；;]/)[0]?.trim() || w.meaning}
+                      </span>
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="mt-4 flex gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  stopStoryPlayback();
-                  const target = resultModal.kind;
-                  setResultModal(null);
-                  bridgeRef.current?.toPhaser.emit("start-scene", {
-                    scene: target,
-                    courseCode: currentCourseCode,
-                    petName,
-                  });
-                }}
-                className="rounded-2xl bg-white/12 px-4 py-3 text-xs font-black text-white"
-              >
-                再玩一次
-              </button>
-              <button
-                type="button"
-                onClick={returnToWorld}
-                className="game-btn-gold flex-1 py-3 text-sm font-black text-white"
-              >
-                返回庭院继续剧情
-              </button>
+            {/* 通关收获：新语灵 / 折叠故事朗读（默认收起，拒绝一屏7块） */}
+            {resultModal.cleared &&
+              (resultModal.newlyCapturedSpirit || resultModal.capturedSpirit) &&
+              (() => {
+                const spirit =
+                  resultModal.newlyCapturedSpirit ?? resultModal.capturedSpirit!;
+                const isNew = Boolean(resultModal.newlyCapturedSpirit);
+                const isActive = petSpecies === spirit.key;
+                return (
+                  <div className="mt-4 flex items-center gap-3 border-t border-[#EFE3D0] pt-4 text-left">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#F0DFC4] bg-[#FFF2D6] p-1">
+                      {spirit.artImage ? (
+                        <img
+                          src={withBasePath(spirit.artImage)}
+                          alt={spirit.name}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-2xl">{spirit.emoji}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-extrabold text-[#C46A10]">
+                        {isNew ? "✨ 收编新伙伴" : "🐾 伙伴羁绊"}
+                      </div>
+                      <div className="truncate text-sm font-black text-[#2C221E]">
+                        {spirit.name}
+                      </div>
+                    </div>
+                    {isActive ? (
+                      <span className="shrink-0 text-xs font-extrabold text-[#1E7A48]">
+                        ✓ 出战中
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={deployingSpirit}
+                        onClick={() => handleDeployCapturedSpirit(spirit)}
+                        className="kid-btn-secondary shrink-0 px-3 py-1.5 text-xs font-black disabled:opacity-50"
+                      >
+                        {deployingSpirit ? "切换中…" : "派遣出战"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
+
+            {resultModal.kind === "bee" && resultModal.cleared && resultStoryLines.length > 0 && (
+              <div className="mt-4 border-t border-[#EFE3D0] pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowStoryReview((v) => !v)}
+                    className="text-xs font-extrabold text-[#1E5B94] hover:underline"
+                  >
+                    {showStoryReview ? "收起故事原文 ▴" : "📖 查看本关故事原文 ▾"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      playingStory ? stopStoryPlayback() : startStoryPlayback(ttsMode)
+                    }
+                    className="rounded-xl bg-[#EAF6EE] px-3 py-1.5 text-xs font-extrabold text-[#1E7A48]"
+                  >
+                    {playingStory ? "⏸ 暂停朗读" : "🔊 听英文故事"}
+                  </button>
+                </div>
+
+                {showStoryReview && (
+                  <div className="mt-2.5 space-y-2 text-left">
+                    <div className="flex justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTtsMode("bilingual");
+                          if (playingStory) startStoryPlayback("bilingual");
+                        }}
+                        className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${
+                          ttsMode === "bilingual" ? "bg-[#FFB84D] text-white" : "bg-[#F3E9D8] text-[#7A685E]"
+                        }`}
+                      >
+                        双语
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTtsMode("en");
+                          if (playingStory) startStoryPlayback("en");
+                        }}
+                        className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${
+                          ttsMode === "en" ? "bg-[#38BDF8] text-white" : "bg-[#F3E9D8] text-[#7A685E]"
+                        }`}
+                      >
+                        英文
+                      </button>
+                    </div>
+                    {resultStoryLines.map((b, idx) => (
+                      <div
+                        key={idx}
+                        className={`rounded-xl px-3 py-2 text-xs transition ${
+                          activeLineIdx === idx
+                            ? "bg-[#FFF2D6] ring-1 ring-[#F3B352]"
+                            : "bg-[#F7EFE2]"
+                        }`}
+                      >
+                        <div className="font-extrabold text-[#2C221E]">{b.en}</div>
+                        <div className="mt-0.5 font-medium text-[#7A685E]">{b.zh}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-5 flex gap-2.5">
+              {!resultModal.cleared ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={returnToWorld}
+                    className="kid-btn-secondary px-4 py-3 text-xs font-black"
+                  >
+                    返回庭院
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopStoryPlayback();
+                      const target = resultModal.kind;
+                      const stageToRetry = resultModal.stageId;
+                      setResultModal(null);
+                      setBeeState(null);
+                      setNagState(null);
+                      setJustInscribed(null);
+                      setBeeChargePct(0);
+                      setLiveBattleCoins(0);
+                      setPickedTileIds([]);
+                      bridgeRef.current?.toPhaser.emit("start-scene", {
+                        scene: target,
+                        stageId: stageToRetry,
+                        ageTier: activeAgeTier,
+                        courseCode: currentCourseCode,
+                        petName,
+                        weakWords,
+                      });
+                    }}
+                    className="kid-btn-primary flex-1 py-3 text-sm font-black"
+                  >
+                    再来一局
+                  </button>
+                </>
+              ) : campaign.currentStage && campaign.currentStage.key !== resultModal.stageId ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={returnToWorld}
+                    className="kid-btn-secondary px-4 py-3 text-xs font-black"
+                  >
+                    回庭院
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => launchStage(campaign.currentStage!)}
+                    className="kid-btn-primary flex-1 py-3 text-sm font-black"
+                  >
+                    下一关 ▸
+                  </button>
+                </>
+              ) : resultModal.kind === "bee" && coins >= 60 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={returnToWorld}
+                    className="kid-btn-secondary px-4 py-3 text-xs font-black"
+                  >
+                    回庭院
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      returnToWorld();
+                      setWardrobeTab("blindbox");
+                      setWardrobeOpen(true);
+                    }}
+                    className="kid-btn-primary flex-1 py-3 text-sm font-black"
+                  >
+                    🎁 去拆盲盒
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopStoryPlayback();
+                      const target = resultModal.kind;
+                      const stageToRetry = resultModal.stageId;
+                      setResultModal(null);
+                      setBeeState(null);
+                      setNagState(null);
+                      setJustInscribed(null);
+                      setBeeChargePct(0);
+                      setLiveBattleCoins(0);
+                      setPickedTileIds([]);
+                      bridgeRef.current?.toPhaser.emit("start-scene", {
+                        scene: target,
+                        stageId: stageToRetry,
+                        ageTier: activeAgeTier,
+                        courseCode: currentCourseCode,
+                        petName,
+                        weakWords,
+                      });
+                    }}
+                    className="kid-btn-secondary px-4 py-3 text-xs font-black"
+                  >
+                    再玩一次
+                  </button>
+                  <button
+                    type="button"
+                    onClick={returnToWorld}
+                    className="kid-btn-primary flex-1 py-3 text-sm font-black"
+                  >
+                    返回庭院
+                  </button>
+                </>
+              )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 8.5 战斗内暂停菜单（绘本暖卡） */}
+      {pauseOpen && (
+        <div
+          className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => setBattlePaused(false)}
+        >
+          <div
+            className="kid-card animate-pop w-full max-w-xs space-y-2.5 rounded-[28px] p-5 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-game-display text-xl font-black text-[#2C221E]">暂停一下</h3>
+            <p className="text-xs font-bold text-[#7A685E]">休息好了随时继续冒险</p>
+            <button
+              type="button"
+              onClick={() => setBattlePaused(false)}
+              className="kid-btn-primary w-full py-3 text-sm font-black"
+            >
+              ▶ 继续冒险
+            </button>
+            <button
+              type="button"
+              onClick={returnToWorld}
+              className="kid-btn-secondary w-full py-2.5 text-xs font-black"
+            >
+              返回庭院
+            </button>
+            <button
+              type="button"
+              onClick={handleReturnToTitle}
+              className="w-full py-1.5 text-xs font-bold text-[#8B766A] hover:text-[#2C221E]"
+            >
+              回到首页
+            </button>
           </div>
         </div>
       )}
@@ -1271,6 +2560,52 @@ export default function PhaserGameClient({
         ageMode={currentAgeMode}
         onChangeAgeMode={updateAgeMode}
         onReturnToTitle={screenMode === "playing" ? handleReturnToTitle : undefined}
+      />
+
+      {/* 10. 星语世界大地图（序幕通关后解锁） */}
+      {overworldOpen && overworldUnlocked && (
+        <WorldOverworldOverlay
+          campaign={campaign}
+          activeAgeTier={activeAgeTier}
+          courseCode={currentCourseCode}
+          petSpecies={petSpecies}
+          unlockedSpecies={unlockedSpecies}
+          weakWords={weakWords}
+          onClose={() => setOverworldOpen(false)}
+          onEnterLocalMap={handleEnterLocalMapZone}
+          onDirectBattle={launchStage}
+          onStartRevenge={launchRevengeBattle}
+        />
+      )}
+      {/* 11. 庭院搜集单词跟读挑战弹窗 */}
+      {activeShardPrompt && (
+        <ShardReadAloudModal
+          key={activeShardPrompt.shardId}
+          word={activeShardPrompt.word}
+          meaning={activeShardPrompt.meaning}
+          onSuccess={handleShardReadSuccess}
+          onCancel={handleShardReadCancel}
+        />
+      )}
+      {/* 12. 语灵英文起名 / 改名弹窗 */}
+      <PetNameModal
+        open={petNameModalOpen || needsEnglishPetName}
+        initialName={petName}
+        species={petSpecies}
+        required={!isValidEnglishPetName(petName)}
+        onSaved={(nextName) => {
+          petNameRef.current = nextName;
+          setPetName(nextName);
+          setPetNamePromptDismissed(true);
+          setPetNameModalOpen(false);
+          bridgeRef.current?.toPhaser.emit("update-pet-name", { petName: nextName });
+          showToast(`✨ 已为语灵取名 ${nextName}！`);
+          router.refresh();
+        }}
+        onClose={() => {
+          setPetNamePromptDismissed(true);
+          setPetNameModalOpen(false);
+        }}
       />
     </div>
   );

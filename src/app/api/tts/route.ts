@@ -20,6 +20,10 @@ const VOICE_PROFILES: Record<string, VoiceProfile> = {
   bee: { voice: "zh-CN-YunxiaNeural", rate: "+10%", pitch: "+14Hz" },
   nag: { voice: "zh-CN-YunjianNeural", rate: "+4%", pitch: "-10Hz" },
   narrator: { voice: "zh-CN-XiaoxiaoNeural", rate: "-2%", pitch: "+0Hz" },
+  fox_en: { voice: "en-US-AnaNeural", rate: "+4%", pitch: "+6Hz" },
+  bee_en: { voice: "en-US-JennyNeural", rate: "+8%", pitch: "+10Hz" },
+  nag_en: { voice: "en-US-GuyNeural", rate: "+4%", pitch: "-8Hz" },
+  narrator_en: { voice: "en-US-AriaNeural", rate: "-2%", pitch: "+0Hz" },
   en: { voice: "en-US-EmmaNeural", rate: "-4%", pitch: "+0Hz" },
 };
 
