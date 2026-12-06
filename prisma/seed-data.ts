@@ -82,7 +82,7 @@ export const SEED_COURSES: SeedCourse[] = [
     language: "en",
     code: "high",
     title: "高中英语（高考）",
-    description: "高考高频词汇 200 词，覆盖虚拟语气、定语从句、倒装句、强调句与非谓语动词等重难点。",
+    description: "高考高频核心词 800 词（动词 400 + 名词/形容词 400），覆盖虚拟语气、定语从句、倒装句、强调句与非谓语动词等重难点语法。",
     icon: "📕",
     sortOrder: 4,
     words: HIGH_WORDS,
