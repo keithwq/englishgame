@@ -1,0 +1,192 @@
+import type { SeedGrammar, SeedWord } from "./seed-data";
+
+// 3-6 岁启蒙英语 150 词（幼儿英语入门，超简单话题）
+export const TODDLER_WORDS: SeedWord[] = [
+  // === 问候 ===
+  { text: "hello", meaning: "你好", phonetic: "/həˈləʊ/", example: "Hello, Mom!", exampleMeaning: "妈妈好！", frequency: 1 },
+  { text: "hi", meaning: "嗨", phonetic: "/haɪ/", example: "Hi there!", exampleMeaning: "嗨！", frequency: 2 },
+  { text: "bye", meaning: "再见", phonetic: "/baɪ/", example: "Bye-bye!", exampleMeaning: "拜拜！", frequency: 3 },
+  { text: "goodbye", meaning: "再见", phonetic: "/ˌɡʊdˈbaɪ/", example: "Goodbye, Dad!", exampleMeaning: "爸爸再见！", frequency: 4 },
+  { text: "please", meaning: "请", phonetic: "/pliːz/", example: "Please help me.", exampleMeaning: "请帮我。", frequency: 5 },
+  { text: "thank you", meaning: "谢谢", phonetic: "/ˈθæŋk juː/", example: "Thank you very much.", exampleMeaning: "非常感谢。", frequency: 6 },
+  { text: "sorry", meaning: "对不起", phonetic: "/ˈsɒri/", example: "Sorry, I'm late.", exampleMeaning: "对不起，我迟到了。", frequency: 7 },
+  { text: "yes", meaning: "是", phonetic: "/jes/", example: "Yes, I do.", exampleMeaning: "是的。", frequency: 8 },
+  { text: "no", meaning: "不", phonetic: "/nəʊ/", example: "No, thank you.", exampleMeaning: "不用，谢谢。", frequency: 9 },
+
+  // === 数字 ===
+  { text: "one", meaning: "一", phonetic: "/wʌn/", example: "One cat.", exampleMeaning: "一只猫。", frequency: 10 },
+  { text: "two", meaning: "二", phonetic: "/tuː/", example: "Two dogs.", exampleMeaning: "两只狗。", frequency: 11 },
+  { text: "three", meaning: "三", phonetic: "/θriː/", example: "Three apples.", exampleMeaning: "三个苹果。", frequency: 12 },
+  { text: "four", meaning: "四", phonetic: "/fɔː(r)/", example: "Four birds.", exampleMeaning: "四只鸟。", frequency: 13 },
+  { text: "five", meaning: "五", phonetic: "/faɪv/", example: "Five fingers.", exampleMeaning: "五根手指。", frequency: 14 },
+  { text: "six", meaning: "六", phonetic: "/sɪks/", example: "Six little ducks.", exampleMeaning: "六只小鸭子。", frequency: 15 },
+  { text: "seven", meaning: "七", phonetic: "/ˈsevn/", example: "Seven days.", exampleMeaning: "七天。", frequency: 16 },
+  { text: "eight", meaning: "八", phonetic: "/eɪt/", example: "Eight toys.", exampleMeaning: "八个玩具。", frequency: 17 },
+  { text: "nine", meaning: "九", phonetic: "/naɪn/", example: "Nine bears.", exampleMeaning: "九只熊。", frequency: 18 },
+  { text: "ten", meaning: "十", phonetic: "/ten/", example: "Ten toes.", exampleMeaning: "十个脚趾。", frequency: 19 },
+
+  // === 颜色 ===
+  { text: "red", meaning: "红色", phonetic: "/red/", example: "I like red.", exampleMeaning: "我喜欢红色。", frequency: 20 },
+  { text: "blue", meaning: "蓝色", phonetic: "/bluː/", example: "Blue sky.", exampleMeaning: "蓝色的天空。", frequency: 21 },
+  { text: "yellow", meaning: "黄色", phonetic: "/ˈjeləʊ/", example: "Yellow banana.", exampleMeaning: "黄色香蕉。", frequency: 22 },
+  { text: "green", meaning: "绿色", phonetic: "/ɡriːn/", example: "Green grass.", exampleMeaning: "绿色的草。", frequency: 23 },
+  { text: "black", meaning: "黑色", phonetic: "/blæk/", example: "Black cat.", exampleMeaning: "黑猫。", frequency: 24 },
+  { text: "white", meaning: "白色", phonetic: "/waɪt/", example: "White snow.", exampleMeaning: "白色的雪。", frequency: 25 },
+  { text: "pink", meaning: "粉色", phonetic: "/pɪŋk/", example: "Pink flower.", exampleMeaning: "粉色的花。", frequency: 26 },
+  { text: "brown", meaning: "棕色", phonetic: "/braʊn/", example: "Brown bear.", exampleMeaning: "棕色的熊。", frequency: 27 },
+  { text: "orange", meaning: "橙色", phonetic: "/ˈɒrɪndʒ/", example: "Orange juice.", exampleMeaning: "橙汁。", frequency: 28 },
+
+  // === 水果 ===
+  { text: "apple", meaning: "苹果", phonetic: "/ˈæpl/", example: "Yummy apple!", exampleMeaning: "好吃的苹果！", frequency: 29 },
+  { text: "banana", meaning: "香蕉", phonetic: "/bəˈnænə/", example: "Monkey likes banana.", exampleMeaning: "猴子喜欢香蕉。", frequency: 30 },
+  { text: "orange", meaning: "橙子", phonetic: "/ˈɒrɪndʒ/", example: "Sweet orange.", exampleMeaning: "甜甜的橙子。", frequency: 31 },
+  { text: "grape", meaning: "葡萄", phonetic: "/ɡreɪp/", example: "Purple grapes.", exampleMeaning: "紫葡萄。", frequency: 32 },
+  { text: "pear", meaning: "梨", phonetic: "/peə(r)/", example: "Green pear.", exampleMeaning: "绿梨。", frequency: 33 },
+  { text: "peach", meaning: "桃子", phonetic: "/piːtʃ/", example: "Pink peach.", exampleMeaning: "粉桃子。", frequency: 34 },
+  { text: "watermelon", meaning: "西瓜", phonetic: "/ˈwɔːtəmelən/", example: "Big watermelon.", exampleMeaning: "大西瓜。", frequency: 35 },
+  { text: "strawberry", meaning: "草莓", phonetic: "/ˈstrɔːbəri/", example: "Red strawberry.", exampleMeaning: "红草莓。", frequency: 36 },
+
+  // === 动物 ===
+  { text: "cat", meaning: "猫", phonetic: "/kæt/", example: "Meow, cat!", exampleMeaning: "喵，猫咪！", frequency: 37 },
+  { text: "dog", meaning: "狗", phonetic: "/dɒɡ/", example: "Woof, dog!", exampleMeaning: "汪汪，狗狗！", frequency: 38 },
+  { text: "pig", meaning: "猪", phonetic: "/pɪɡ/", example: "Pink pig.", exampleMeaning: "粉猪。", frequency: 39 },
+  { text: "cow", meaning: "牛", phonetic: "/kaʊ/", example: "Moo, cow!", exampleMeaning: "哞，奶牛！", frequency: 40 },
+  { text: "duck", meaning: "鸭子", phonetic: "/dʌk/", example: "Quack, duck!", exampleMeaning: "嘎嘎，鸭子！", frequency: 41 },
+  { text: "chicken", meaning: "小鸡", phonetic: "/ˈtʃɪkɪn/", example: "Chicken chick.", exampleMeaning: "小鸡。", frequency: 42 },
+  { text: "horse", meaning: "马", phonetic: "/hɔːs/", example: "Galloping horse.", exampleMeaning: "奔跑的马。", frequency: 43 },
+  { text: "sheep", meaning: "羊", phonetic: "/ʃiːp/", example: "Baa, sheep!", exampleMeaning: "咩，羊！", frequency: 44 },
+  { text: "rabbit", meaning: "兔子", phonetic: "/ˈræbɪt/", example: "Hop, rabbit!", exampleMeaning: "跳呀跳，兔子！", frequency: 45 },
+  { text: "bird", meaning: "小鸟", phonetic: "/bɜːd/", example: "Tweet, bird!", exampleMeaning: "啾啾，小鸟！", frequency: 46 },
+  { text: "fish", meaning: "鱼", phonetic: "/fɪʃ/", example: "Swim, fish!", exampleMeaning: "游呀游，小鱼！", frequency: 47 },
+  { text: "butterfly", meaning: "蝴蝶", phonetic: "/ˈbʌtəflaɪ/", example: "Pretty butterfly.", exampleMeaning: "美丽的蝴蝶。", frequency: 48 },
+  { text: "bee", meaning: "蜜蜂", phonetic: "/biː/", example: "Buzz, bee!", exampleMeaning: "嗡嗡，蜜蜂！", frequency: 49 },
+  { text: "ant", meaning: "蚂蚁", phonetic: "/ænt/", example: "Tiny ant.", exampleMeaning: "小小的蚂蚁。", frequency: 50 },
+
+  // === 家人 ===
+  { text: "mom", meaning: "妈妈", phonetic: "/mɒm/", example: "I love Mom!", exampleMeaning: "我爱妈妈！", frequency: 51 },
+  { text: "dad", meaning: "爸爸", phonetic: "/dæd/", example: "Daddy!", exampleMeaning: "爸爸！", frequency: 52 },
+  { text: "baby", meaning: "宝宝", phonetic: "/ˈbeɪbi/", example: "Cute baby!", exampleMeaning: "可爱的宝宝！", frequency: 53 },
+  { text: "grandpa", meaning: "爷爷；外公", phonetic: "/ˈɡrænpɑː/", example: "Grandpa bear.", exampleMeaning: "爷爷熊。", frequency: 54 },
+  { text: "grandma", meaning: "奶奶；外婆", phonetic: "/ˈɡrænmɑː/", example: "Grandma hugs.", exampleMeaning: "奶奶的拥抱。", frequency: 55 },
+  { text: "friend", meaning: "朋友", phonetic: "/frend/", example: "My best friend.", exampleMeaning: "我最好的朋友。", frequency: 56 },
+  { text: "teacher", meaning: "老师", phonetic: "/ˈtiːtʃə(r)/", example: "Teacher says hi.", exampleMeaning: "老师说你好。", frequency: 57 },
+
+  // === 身体部位 ===
+  { text: "eye", meaning: "眼睛", phonetic: "/aɪ/", example: "Big eyes.", exampleMeaning: "大眼睛。", frequency: 58 },
+  { text: "ear", meaning: "耳朵", phonetic: "/ɪə(r)/", example: "Wiggly ears.", exampleMeaning: "抖动的耳朵。", frequency: 59 },
+  { text: "nose", meaning: "鼻子", phonetic: "/nəʊz/", example: "Smell with nose.", exampleMeaning: "用鼻子闻。", frequency: 60 },
+  { text: "mouth", meaning: "嘴巴", phonetic: "/maʊθ/", example: "Open mouth.", exampleMeaning: "张开嘴。", frequency: 61 },
+  { text: "hand", meaning: "小手", phonetic: "/hænd/", example: "Wash hands!", exampleMeaning: "洗手！", frequency: 62 },
+  { text: "foot", meaning: "脚脚", phonetic: "/fʊt/", example: "Tiny feet.", exampleMeaning: "小脚脚。", frequency: 63 },
+  { text: "toe", meaning: "脚趾", phonetic: "/təʊ/", example: "Ten little toes.", exampleMeaning: "十个小脚趾。", frequency: 64 },
+  { text: "hair", meaning: "头发", phonetic: "/heə(r)/", example: "Curly hair.", exampleMeaning: "卷卷的头发。", frequency: 65 },
+  { text: "face", meaning: "脸蛋", phonetic: "/feɪs/", example: "Wash your face.", exampleMeaning: "洗脸脸。", frequency: 66 },
+  { text: "head", meaning: "头", phonetic: "/hed/", example: "Touch your head.", exampleMeaning: "摸摸头。", frequency: 67 },
+
+  // === 日常活动 ===
+  { text: "eat", meaning: "吃", phonetic: "/iːt/", example: "Eat your veggies!", exampleMeaning: "吃蔬菜！", frequency: 68 },
+  { text: "drink", meaning: "喝", phonetic: "/drɪŋk/", example: "Drink milk.", exampleMeaning: "喝牛奶。", frequency: 69 },
+  { text: "sleep", meaning: "睡觉", phonetic: "/sliːp/", example: "Good night, sleep tight.", exampleMeaning: "晚安，睡个好觉。", frequency: 70 },
+  { text: "run", meaning: "跑", phonetic: "/rʌn/", example: "Run, run, run!", exampleMeaning: "跑呀跑！", frequency: 71 },
+  { text: "jump", meaning: "跳", phonetic: "/dʒʌmp/", example: "Jump up high!", exampleMeaning: "高高的跳起来！", frequency: 72 },
+  { text: "swim", meaning: "游泳", phonetic: "/swɪm/", example: "I can swim!", exampleMeaning: "我会游泳！", frequency: 73 },
+  { text: "walk", meaning: "走", phonetic: "/wɔːk/", example: "Let's walk.", exampleMeaning: "我们走吧。", frequency: 74 },
+  { text: "play", meaning: "玩", phonetic: "/pleɪ/", example: "Let's play!", exampleMeaning: "我们玩吧！", frequency: 75 },
+  { text: "read", meaning: "读", phonetic: "/riːd/", example: "Read a book.", exampleMeaning: "读一本书。", frequency: 76 },
+  { text: "sing", meaning: "唱歌", phonetic: "/sɪŋ/", example: "Sing a song.", exampleMeaning: "唱首歌。", frequency: 77 },
+  { text: "dance", meaning: "跳舞", phonetic: "/dɑːns/", example: "Dance together!", exampleMeaning: "一起跳舞！", frequency: 78 },
+  { text: "clap", meaning: "拍手", phonetic: "/klæp/", example: "Clap your hands!", exampleMeaning: "拍拍手！", frequency: 79 },
+  { text: "brush", meaning: "刷", phonetic: "/brʌʃ/", example: "Brush teeth!", exampleMeaning: "刷牙！", frequency: 80 },
+  { text: "wash", meaning: "洗", phonetic: "/wɒʃ/", example: "Wash face.", exampleMeaning: "洗脸。", frequency: 81 },
+  { text: "laugh", meaning: "笑", phonetic: "/lɑːf/", example: "Ha ha, laugh!", exampleMeaning: "哈哈哈，笑！", frequency: 82 },
+  { text: "cry", meaning: "哭", phonetic: "/kraɪ/", example: "Don't cry.", exampleMeaning: "别哭。", frequency: 83 },
+  { text: "hug", meaning: "抱", phonetic: "/hʌɡ/", example: "Big hug!", exampleMeaning: "大大的拥抱！", frequency: 84 },
+  { text: "kiss", meaning: "亲", phonetic: "/kɪs/", example: "A kiss for you!", exampleMeaning: "给你一个亲亲！", frequency: 85 },
+
+  // === 玩具 ===
+  { text: "ball", meaning: "球", phonetic: "/bɔːl/", example: "Bounce the ball!", exampleMeaning: "弹小球！", frequency: 86 },
+  { text: "doll", meaning: "娃娃", phonetic: "/dɒl/", example: "My pretty doll.", exampleMeaning: "我的漂亮娃娃。", frequency: 87 },
+  { text: "teddy", meaning: "泰迪熊", phonetic: "/ˈtedi/", example: "Teddy bear hug.", exampleMeaning: "泰迪熊抱抱。", frequency: 88 },
+  { text: "block", meaning: "积木", phonetic: "/blɒk/", example: "Build with blocks.", exampleMeaning: "用积木搭。", frequency: 89 },
+  { text: "car", meaning: "小汽车", phonetic: "/kɑː(r)/", example: "Zoom zoom car!", exampleMeaning: "嗖！小汽车！", frequency: 90 },
+  { text: "bike", meaning: "自行车", phonetic: "/baɪk/", example: "Ride my bike!", exampleMeaning: "骑我的小自行车！", frequency: 91 },
+  { text: "kite", meaning: "风筝", phonetic: "/kaɪt/", example: "Fly a kite!", exampleMeaning: "放风筝！", frequency: 92 },
+  { text: "puzzle", meaning: "拼图", phonetic: "/ˈpʌzl/", example: "Puzzle fun!", exampleMeaning: "拼图真好玩！", frequency: 93 },
+  { text: "book", meaning: "绘本", phonetic: "/bʊk/", example: "My favorite book.", exampleMeaning: "我最爱的绘本。", frequency: 94 },
+
+  // === 家 ===
+  { text: "house", meaning: "房子", phonetic: "/haʊs/", example: "My little house.", exampleMeaning: "我的小房子。", frequency: 95 },
+  { text: "room", meaning: "房间", phonetic: "/ruːm/", example: "My bedroom.", exampleMeaning: "我的小卧室。", frequency: 96 },
+  { text: "bed", meaning: "床", phonetic: "/bed/", example: "My cozy bed.", exampleMeaning: "我的舒服小床。", frequency: 97 },
+  { text: "chair", meaning: "椅子", phonetic: "/tʃeə(r)/", example: "Sit on chair.", exampleMeaning: "坐椅子上。", frequency: 98 },
+  { text: "table", meaning: "桌子", phonetic: "/ˈteɪbl/", example: "Eat at table.", exampleMeaning: "在桌子上吃饭。", frequency: 99 },
+  { text: "door", meaning: "门", phonetic: "/dɔː(r)/", example: "Open the door.", exampleMeaning: "打开门。", frequency: 100 },
+  { text: "window", meaning: "窗户", phonetic: "/ˈwɪndəʊ/", example: "Look at window.", exampleMeaning: "看窗户。", frequency: 101 },
+  { text: "floor", meaning: "地板", phonetic: "/flɔː(r)/", example: "Sit on floor.", exampleMeaning: "坐地板上。", frequency: 102 },
+  { text: "toy", meaning: "玩具", phonetic: "/tɔɪ/", example: "Put toy away.", exampleMeaning: "把玩具收好。", frequency: 103 },
+
+  // === 自然 ===
+  { text: "sun", meaning: "太阳", phonetic: "/sʌn/", example: "The sun is bright.", exampleMeaning: "太阳好亮！", frequency: 104 },
+  { text: "moon", meaning: "月亮", phonetic: "/muːn/", example: "Good night, moon.", exampleMeaning: "晚安，月亮。", frequency: 105 },
+  { text: "star", meaning: "星星", phonetic: "/stɑː(r)/", example: "Twinkle, twinkle star.", exampleMeaning: "一闪一闪小星星。", frequency: 106 },
+  { text: "rain", meaning: "雨", phonetic: "/reɪn/", example: "Pitter-patter rain.", exampleMeaning: "哗啦啦下雨。", frequency: 107 },
+  { text: "snow", meaning: "雪", phonetic: "/snəʊ/", example: "Fluffy snow.", exampleMeaning: "棉花糖一样的雪。", frequency: 108 },
+  { text: "cloud", meaning: "云", phonetic: "/klaʊd/", example: "White cloud.", exampleMeaning: "白云。", frequency: 109 },
+  { text: "tree", meaning: "树", phonetic: "/triː/", example: "Big tree.", exampleMeaning: "大树。", frequency: 110 },
+  { text: "flower", meaning: "花", phonetic: "/ˈflaʊə(r)/", example: "Pretty flower.", exampleMeaning: "漂亮的小花。", frequency: 111 },
+  { text: "grass", meaning: "草", phonetic: "/ɡrɑːs/", example: "Green grass.", exampleMeaning: "绿草。", frequency: 112 },
+  { text: "sky", meaning: "天空", phonetic: "/skaɪ/", example: "Blue sky.", exampleMeaning: "蓝天。", frequency: 113 },
+  { text: "sea", meaning: "大海", phonetic: "/siː/", example: "Big blue sea.", exampleMeaning: "大大的蓝色大海。", frequency: 114 },
+  { text: "beach", meaning: "沙滩", phonetic: "/biːtʃ/", example: "Build sandcastle.", exampleMeaning: "堆沙堡。", frequency: 115 },
+  { text: "mountain", meaning: "山", phonetic: "/ˈmaʊntɪn/", example: "Big mountain.", exampleMeaning: "大山。", frequency: 116 },
+
+  // === 感觉 ===
+  { text: "happy", meaning: "开心的", phonetic: "/ˈhæpi/", example: "I'm happy!", exampleMeaning: "我好开心！", frequency: 117 },
+  { text: "sad", meaning: "伤心的", phonetic: "/sæd/", example: "Don't be sad.", exampleMeaning: "别难过。", frequency: 118 },
+  { text: "angry", meaning: "生气的", phonetic: "/ˈæŋɡri/", example: "Don't be angry.", exampleMeaning: "别生气。", frequency: 119 },
+  { text: "scared", meaning: "害怕的", phonetic: "/skeəd/", example: "I'm scared.", exampleMeaning: "我好害怕。", frequency: 120 },
+  { text: "hot", meaning: "热的", phonetic: "/hɒt/", example: "It's so hot!", exampleMeaning: "好热啊！", frequency: 121 },
+  { text: "cold", meaning: "冷的", phonetic: "/kəʊld/", example: "Brrr, cold!", exampleMeaning: "好冷啊！", frequency: 122 },
+  { text: "hungry", meaning: "饿的", phonetic: "/ˈhʌŋɡri/", example: "I'm hungry!", exampleMeaning: "我饿了！", frequency: 123 },
+  { text: "thirsty", meaning: "渴的", phonetic: "/ˈθɜːsti/", example: "I'm thirsty.", exampleMeaning: "我渴了。", frequency: 124 },
+  { text: "tired", meaning: "累的", phonetic: "/ˈtaɪəd/", example: "I'm tired.", exampleMeaning: "我累了。", frequency: 125 },
+  { text: "big", meaning: "大的", phonetic: "/bɪɡ/", example: "So big!", exampleMeaning: "好大啊！", frequency: 126 },
+  { text: "small", meaning: "小的", phonetic: "/smɔːl/", example: "Tiny small.", exampleMeaning: "好小好小。", frequency: 127 },
+  { text: "fast", meaning: "快的", phonetic: "/fɑːst/", example: "Super fast!", exampleMeaning: "超快！", frequency: 128 },
+  { text: "slow", meaning: "慢的", phonetic: "/sləʊ/", example: "Very slow.", exampleMeaning: "好慢。", frequency: 129 },
+
+  // === 方位 ===
+  { text: "here", meaning: "这里", phonetic: "/hɪə(r)/", example: "Come here!", exampleMeaning: "来这里！", frequency: 130 },
+  { text: "there", meaning: "那里", phonetic: "/ðeə(r)/", example: "Over there!", exampleMeaning: "在那边！", frequency: 131 },
+  { text: "up", meaning: "上", phonetic: "/ʌp/", example: "Up we go!", exampleMeaning: "我们上去！", frequency: 132 },
+  { text: "down", meaning: "下", phonetic: "/daʊn/", example: "Slide down!", exampleMeaning: "滑下来！", frequency: 133 },
+  { text: "in", meaning: "里面", phonetic: "/ɪn/", example: "In the box.", exampleMeaning: "在盒子里。", frequency: 134 },
+  { text: "out", meaning: "外面", phonetic: "/aʊt/", example: "Go out.", exampleMeaning: "出去。", frequency: 135 },
+  { text: "under", meaning: "下面", phonetic: "/ˈʌndə(r)/", example: "Under the bed.", exampleMeaning: "在床底下。", frequency: 136 },
+  { text: "on", meaning: "上面", phonetic: "/ɒn/", example: "On the table.", exampleMeaning: "在桌子上。", frequency: 137 },
+
+  // === 时间 ===
+  { text: "morning", meaning: "早上", phonetic: "/ˈmɔːnɪŋ/", example: "Good morning!", exampleMeaning: "早上好！", frequency: 138 },
+  { text: "afternoon", meaning: "下午", phonetic: "/ˌɑːftəˈnuːn/", example: "Good afternoon!", exampleMeaning: "下午好！", frequency: 139 },
+  { text: "night", meaning: "晚上", phonetic: "/naɪt/", example: "Good night!", exampleMeaning: "晚安！", frequency: 140 },
+  { text: "today", meaning: "今天", phonetic: "/təˈdeɪ/", example: "Today is fun!", exampleMeaning: "今天真好玩！", frequency: 141 },
+  { text: "tomorrow", meaning: "明天", phonetic: "/təˈmɒrəʊ/", example: "See you tomorrow.", exampleMeaning: "明天见。", frequency: 142 },
+  { text: "now", meaning: "现在", phonetic: "/naʊ/", example: "Do it now!", exampleMeaning: "现在就做！", frequency: 143 },
+
+  // === 简单食物 ===
+  { text: "milk", meaning: "牛奶", phonetic: "/mɪlk/", example: "Drink milk.", exampleMeaning: "喝牛奶。", frequency: 144 },
+  { text: "water", meaning: "水", phonetic: "/ˈwɔːtə(r)/", example: "Drink water.", exampleMeaning: "喝水。", frequency: 145 },
+  { text: "bread", meaning: "面包", phonetic: "/bred/", example: "Eat bread.", exampleMeaning: "吃面包。", frequency: 146 },
+  { text: "egg", meaning: "鸡蛋", phonetic: "/eɡ/", example: "Yummy egg.", exampleMeaning: "好吃的鸡蛋。", frequency: 147 },
+  { text: "rice", meaning: "米饭", phonetic: "/raɪs/", example: "Eat rice.", exampleMeaning: "吃米饭。", frequency: 148 },
+  { text: "cake", meaning: "蛋糕", phonetic: "/keɪk/", example: "Birthday cake!", exampleMeaning: "生日蛋糕！", frequency: 149 },
+  { text: "ice cream", meaning: "冰淇淋", phonetic: "/ˌaɪs ˈkriːm/", example: "Yummy ice cream!", exampleMeaning: "好吃的冰淇淋！", frequency: 150 },
+];
+
+export const TODDLER_GRAMMAR: SeedGrammar[] = [
+  { prompt: "I ___ a cat.", options: ["am", "is", "are", "be"], answer: 0, explanation: "I 后面用 am。" },
+  { prompt: "It ___ red.", options: ["am", "is", "are", "be"], answer: 1, explanation: "It 后面用 is。" },
+  { prompt: "One ___ two.", options: ["and", "are", "is", "plus"], answer: 2, explanation: "One is two. 一是……（儿歌句式）。" },
+  { prompt: "___ you happy?", options: ["Am", "Is", "Are", "Be"], answer: 2, explanation: "you 对应的 be 动词是 are。" },
+  { prompt: "I like ___.", options: ["cat", "cats", "a cats", "the cats"], answer: 1, explanation: "like + 复数名词表示喜欢某类东西。" },
+];
