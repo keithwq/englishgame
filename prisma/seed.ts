@@ -79,7 +79,12 @@ async function main() {
       }));
     }
 
-    if (c.code === "ket") {
+    // 话题分配：仅对老的硬编码词表生效，wordFile 模式跳过（话题由源数据决定或留空）
+    let topicCursor = 0;
+    let topicLeft = KET_TOPICS[0]?.count ?? 0;
+    const useTopics = !c.wordFile && c.code === "ket";
+
+    if (useTopics) {
       const topicTotal = KET_TOPICS.reduce((n, t) => n + t.count, 0);
       if (sourceWords.length !== topicTotal) {
         throw new Error(`KET 词库与话题词数不一致: ${sourceWords.length} != ${topicTotal}`);
@@ -87,11 +92,9 @@ async function main() {
     }
 
     const words = [];
-    let topicCursor = 0;
-    let topicLeft = KET_TOPICS[0]?.count ?? 0;
     for (const w of sourceWords) {
       let topic: string | null = null;
-      if (c.code === "ket" && KET_TOPICS.length > 0) {
+      if (useTopics && KET_TOPICS.length > 0) {
         while (topicLeft === 0 && topicCursor < KET_TOPICS.length - 1) {
           topicCursor += 1;
           topicLeft = KET_TOPICS[topicCursor].count;

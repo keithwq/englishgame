@@ -1,14 +1,14 @@
-import { PRIMARY_WORDS, PRIMARY_GRAMMAR } from "./seed-primary";
-import { MIDDLE_WORDS, MIDDLE_GRAMMAR } from "./seed-middle";
-import { HIGH_GRAMMAR } from "./seed-high";
 import { TODDLER_WORDS, TODDLER_GRAMMAR } from "./seed-toddler";
 import { TRANSITION_WORDS, TRANSITION_GRAMMAR } from "./seed-transition";
 import { OXFORD_WORDS, OXFORD_GRAMMAR } from "./seed-oxford";
-import { PET_WORDS, PET_GRAMMAR } from "./seed-pet";
-import { KET_WORDS, KET_GRAMMAR } from "./seed-ket";
-import { FCE_WORDS, FCE_GRAMMAR } from "./seed-fce";
 import { NCE_WORDS, NCE_GRAMMAR } from "./seed-nce";
 import { IELTS_WORDS, IELTS_GRAMMAR } from "./seed-ielts";
+import { PRIMARY_GRAMMAR } from "./seed-primary";
+import { MIDDLE_GRAMMAR } from "./seed-middle";
+import { HIGH_GRAMMAR } from "./seed-high";
+import { KET_GRAMMAR } from "./seed-ket";
+import { PET_GRAMMAR } from "./seed-pet";
+import { FCE_GRAMMAR } from "./seed-fce";
 
 export type SeedWord = {
   text: string;
@@ -54,10 +54,10 @@ export const SEED_COURSES: SeedCourse[] = [
     language: "en",
     code: "primary",
     title: "小学英语",
-    description: "小学阶段基础英语词汇 300 词，覆盖 be 动词、人称代词、单复数、介词等入门语法。",
+    description: "小学阶段课标核心词 ~1000 词（endict xiaoxue 词库），覆盖 be 动词、人称代词、单复数、介词等入门语法。",
     icon: "🧩",
     sortOrder: 1,
-    words: PRIMARY_WORDS,
+    wordFile: "data/words/primary.json",
     grammar: PRIMARY_GRAMMAR
   },
   {
@@ -74,17 +74,17 @@ export const SEED_COURSES: SeedCourse[] = [
     language: "en",
     code: "middle",
     title: "初中英语（中考）",
-    description: "中考核心词汇 500 词，覆盖一般现在/过去/将来/现在完成时态、宾语从句、比较级与情态动词等必考考点。",
+    description: "中考课标核心词 ~2000 词（endict chuzhong 词库），覆盖一般现在/过去/将来/现在完成时态、宾语从句、比较级与情态动词等必考考点。",
     icon: "📗",
     sortOrder: 3,
-    words: MIDDLE_WORDS,
+    wordFile: "data/words/middle.json",
     grammar: MIDDLE_GRAMMAR
   },
   {
     language: "en",
     code: "high",
     title: "高中英语（高考）",
-    description: "高考考纲核心词 ~3500 词（高频动词/名词/形容词全覆盖），覆盖虚拟语气、定语从句、倒装句、强调句与非谓语动词等重难点语法。",
+    description: "高考考纲核心词 ~3800 词，覆盖虚拟语气、定语从句、倒装句、强调句与非谓语动词等重难点语法。",
     icon: "📕",
     sortOrder: 4,
     wordFile: "data/words/high.json",
@@ -94,30 +94,30 @@ export const SEED_COURSES: SeedCourse[] = [
     language: "en",
     code: "ket",
     title: "剑桥 KET（A2）",
-    description: "剑桥少儿英语 KET 级核心词汇 297 词，覆盖家庭/学校/食物/动物/旅行/天气等话题，含 A2 常考语法。",
+    description: "剑桥官方 KET/A2 Key 词汇表 ~1000 词，覆盖家庭/学校/食物/动物/旅行/天气等话题，含 A2 常考语法。",
     icon: "🏅",
     sortOrder: 5,
-    words: KET_WORDS,
+    wordFile: "data/words/ket.json",
     grammar: KET_GRAMMAR
   },
   {
     language: "en",
     code: "pet",
     title: "剑桥 PET（B1）",
-    description: "剑桥 PET 级核心词汇 300 词，偏学术与抽象话题，覆盖学校工作、健康生活、教育职场等 B1 考试高频。",
+    description: "剑桥官方 PET/B1 Preliminary 词汇表 ~1700 词，偏学术与抽象话题，覆盖学校工作、健康生活、教育职场等 B1 考试高频。",
     icon: "🎖️",
     sortOrder: 6,
-    words: PET_WORDS,
+    wordFile: "data/words/pet.json",
     grammar: PET_GRAMMAR
   },
   {
     language: "en",
     code: "fce",
     title: "剑桥 FCE（B2）",
-    description: "剑桥 FCE First 级核心词汇 300 词，偏学术推理与抽象思维，覆盖社会/科技/环境/经济等 B2 高频话题。",
+    description: "剑桥官方 FCE/B2 First 词汇表 ~1300 词，偏学术推理与抽象思维，覆盖社会/科技/环境/经济等 B2 高频话题。",
     icon: "🏆",
     sortOrder: 7,
-    words: FCE_WORDS,
+    wordFile: "data/words/fce.json",
     grammar: FCE_GRAMMAR
   },
   {

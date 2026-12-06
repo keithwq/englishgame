@@ -61,3 +61,12 @@ next-env.d.ts
 .cursor/
 __pycache__/
 *.pyc
+
+# endict dict cache (local lookup index, generated via scripts)
+data/dict/
+
+# temp PDF parse artifacts
+*-parsed.json
+*-cn-parsed.json
+*.pdf
+tmp-*

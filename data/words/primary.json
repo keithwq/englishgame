@@ -1,0 +1,4094 @@
+[
+  {
+    "text": "a few",
+    "meaning": "几个, 少数, 一些"
+  },
+  {
+    "text": "a little",
+    "meaning": "一些, 一点点, 一点儿, 稍微, 些许"
+  },
+  {
+    "text": "a lot of",
+    "meaning": "许多的"
+  },
+  {
+    "text": "a piece of",
+    "meaning": "一块..., 一片..."
+  },
+  {
+    "text": "a slice of",
+    "meaning": "一片,一小块,一部分"
+  },
+  {
+    "text": "able",
+    "meaning": "a. 能干的, 能够的"
+  },
+  {
+    "text": "act",
+    "meaning": "n. 行动, 行为, 幕, 法案"
+  },
+  {
+    "text": "adult",
+    "meaning": "n. 成人, 成虫"
+  },
+  {
+    "text": "afternoon",
+    "meaning": "n. 午后, 下午"
+  },
+  {
+    "text": "age",
+    "meaning": "n. 年龄, 老年, 成年, 寿命, 时代, 时期"
+  },
+  {
+    "text": "air",
+    "meaning": "n. 空气, 旋律, 态度"
+  },
+  {
+    "text": "alive",
+    "meaning": "a. 活着的, 活泼的, 敏感的, 热闹的"
+  },
+  {
+    "text": "all",
+    "meaning": "a. 所有的, 全部的, 一切的"
+  },
+  {
+    "text": "and",
+    "meaning": "conj. 和, 与"
+  },
+  {
+    "text": "angry",
+    "meaning": "a. 生气的, 愤怒的"
+  },
+  {
+    "text": "answer",
+    "meaning": "n. 答案, 回答, 回报, 答辩"
+  },
+  {
+    "text": "apple",
+    "meaning": "n. 苹果, 家伙"
+  },
+  {
+    "text": "are",
+    "meaning": "be的现在时复数或第二人称单数"
+  },
+  {
+    "text": "arrive",
+    "meaning": "vi. 到达, 抵达"
+  },
+  {
+    "text": "as if",
+    "meaning": "好像"
+  },
+  {
+    "text": "ask",
+    "meaning": "vi. 问, 要求"
+  },
+  {
+    "text": "asleep",
+    "meaning": "a. 睡着的, 长眠的, 麻木的"
+  },
+  {
+    "text": "at",
+    "meaning": "prep. 在, 向, 对"
+  },
+  {
+    "text": "at the weekend",
+    "meaning": "在周末"
+  },
+  {
+    "text": "August",
+    "meaning": "n. 八月"
+  },
+  {
+    "text": "aunt",
+    "meaning": "n. 阿姨, 姨妈, 舅妈, 姑妈, 伯母"
+  },
+  {
+    "text": "autumn",
+    "meaning": "n. 秋天, 成熟期"
+  },
+  {
+    "text": "awake",
+    "meaning": "a. 醒着的"
+  },
+  {
+    "text": "back",
+    "meaning": "a. 后面的"
+  },
+  {
+    "text": "bad",
+    "meaning": "a. 坏的"
+  },
+  {
+    "text": "badminton",
+    "meaning": "n. 羽毛球运动"
+  },
+  {
+    "text": "bag",
+    "meaning": "n. 袋子, 袋状物"
+  },
+  {
+    "text": "balloon",
+    "meaning": "n. 气球"
+  },
+  {
+    "text": "bank",
+    "meaning": "n. 银行, 堤, 岸"
+  },
+  {
+    "text": "basketball",
+    "meaning": "n. 篮球"
+  },
+  {
+    "text": "bath",
+    "meaning": "n. 沐浴, 浴室"
+  },
+  {
+    "text": "be born",
+    "meaning": "出生于…; 落地; 诞; 下生"
+  },
+  {
+    "text": "beach",
+    "meaning": "n. 海滩"
+  },
+  {
+    "text": "bean",
+    "meaning": "n. 豆子"
+  },
+  {
+    "text": "beanstalk",
+    "meaning": "n. 豆茎"
+  },
+  {
+    "text": "bear",
+    "meaning": "n. 熊"
+  },
+  {
+    "text": "because",
+    "meaning": "conj. 因为"
+  },
+  {
+    "text": "become",
+    "meaning": "vi. 变成, 变得"
+  },
+  {
+    "text": "bed",
+    "meaning": "n. 床, 睡眠处, 河床, 底座, 路基, 一层"
+  },
+  {
+    "text": "bedroom",
+    "meaning": "n. 卧室"
+  },
+  {
+    "text": "bee",
+    "meaning": "n. 蜜蜂, 聚会"
+  },
+  {
+    "text": "begin",
+    "meaning": "v. 开始"
+  },
+  {
+    "text": "behind",
+    "meaning": "adv. 在后地"
+  },
+  {
+    "text": "bell",
+    "meaning": "n. 铃, 钟"
+  },
+  {
+    "text": "belt",
+    "meaning": "n. 带子, 地带"
+  },
+  {
+    "text": "bench",
+    "meaning": "n. 长椅子"
+  },
+  {
+    "text": "berry",
+    "meaning": "n. 浆果"
+  },
+  {
+    "text": "beside",
+    "meaning": "prep. 在旁边"
+  },
+  {
+    "text": "between",
+    "meaning": "prep. 在...之间"
+  },
+  {
+    "text": "bicycle",
+    "meaning": "n. 自行车"
+  },
+  {
+    "text": "big",
+    "meaning": "a. 大的, 重要的"
+  },
+  {
+    "text": "bin",
+    "meaning": "n. (贮存谷物等的)容器, 箱子"
+  },
+  {
+    "text": "bird",
+    "meaning": "n. 鸟, 羽毛球"
+  },
+  {
+    "text": "biscuit",
+    "meaning": "n. 饼干"
+  },
+  {
+    "text": "blackboard",
+    "meaning": "n. 黑板"
+  },
+  {
+    "text": "blind",
+    "meaning": "n. 蒙蔽物, 窗帘"
+  },
+  {
+    "text": "board",
+    "meaning": "n. 木板, 甲板, 膳食, 会议桌"
+  },
+  {
+    "text": "boat",
+    "meaning": "n. 船"
+  },
+  {
+    "text": "book",
+    "meaning": "n. 书, 书籍, 帐簿, 名册, 工作簿"
+  },
+  {
+    "text": "boot",
+    "meaning": "n. 长靴, 踢, 解雇, 效用"
+  },
+  {
+    "text": "botanical",
+    "meaning": "a. 植物学的"
+  },
+  {
+    "text": "bow",
+    "meaning": "n. 弓, 眼睛框"
+  },
+  {
+    "text": "box",
+    "meaning": "n. 盒子, 箱, 方框, 一巴掌"
+  },
+  {
+    "text": "boy",
+    "meaning": "n. 男孩"
+  },
+  {
+    "text": "brave",
+    "meaning": "a. 勇敢的, 美好的, 华丽的"
+  },
+  {
+    "text": "breakfast",
+    "meaning": "n. 早餐"
+  },
+  {
+    "text": "breathe",
+    "meaning": "vi. 呼吸, 生存, 低语"
+  },
+  {
+    "text": "bright",
+    "meaning": "a. 明亮的, 聪明的, 鲜明的, 欢快的"
+  },
+  {
+    "text": "bring",
+    "meaning": "vt. 带来, 产生, 促使, 提出"
+  },
+  {
+    "text": "broken",
+    "meaning": "a. 坏掉的, 打破的, 断掉的"
+  },
+  {
+    "text": "brown",
+    "meaning": "n. 褐色"
+  },
+  {
+    "text": "brush",
+    "meaning": "n. 刷子, 毛笔, 争吵"
+  },
+  {
+    "text": "build",
+    "meaning": "v. 建立, 建筑"
+  },
+  {
+    "text": "builder",
+    "meaning": "n. 建立者"
+  },
+  {
+    "text": "building",
+    "meaning": "n. 建筑物, 建筑"
+  },
+  {
+    "text": "burn",
+    "meaning": "vt. 烧, 烧毁, 烧伤"
+  },
+  {
+    "text": "bus",
+    "meaning": "n. 公共汽车"
+  },
+  {
+    "text": "bus-stop",
+    "meaning": "n. 公共汽车站"
+  },
+  {
+    "text": "businessman",
+    "meaning": "n. 商人, 实业家, 工商业家"
+  },
+  {
+    "text": "businesswoman",
+    "meaning": "n. 商人, 办理实务的人, 经商者"
+  },
+  {
+    "text": "but",
+    "meaning": "prep. 除了"
+  },
+  {
+    "text": "butter",
+    "meaning": "n. 奶油, 黄油"
+  },
+  {
+    "text": "butterfly",
+    "meaning": "n. 蝴蝶"
+  },
+  {
+    "text": "button",
+    "meaning": "n. 钮扣, 按钮"
+  },
+  {
+    "text": "buy",
+    "meaning": "vt. 买, 获得"
+  },
+  {
+    "text": "call",
+    "meaning": "n. 呼叫, 访问, 打电话, 号召, 召集, 要求"
+  },
+  {
+    "text": "camera",
+    "meaning": "n. 照相机, 摄影机, 密谈室, 暗箱"
+  },
+  {
+    "text": "can",
+    "meaning": "vt. 装罐"
+  },
+  {
+    "text": "Canada",
+    "meaning": "n. 加拿大"
+  },
+  {
+    "text": "car",
+    "meaning": "n. 汽车, 客车"
+  },
+  {
+    "text": "card",
+    "meaning": "n. 卡片, 纸牌, 节目单, 明信片, 梳棉机"
+  },
+  {
+    "text": "careful",
+    "meaning": "a. 小心的, 谨慎的"
+  },
+  {
+    "text": "carrot",
+    "meaning": "n. 胡萝卜"
+  },
+  {
+    "text": "carton",
+    "meaning": "n. 硬纸盒, 纸板箱"
+  },
+  {
+    "text": "castle",
+    "meaning": "n. 城堡, 象棋中的车"
+  },
+  {
+    "text": "cat",
+    "meaning": "n. 猫, 恶妇"
+  },
+  {
+    "text": "catch",
+    "meaning": "n. 捕捉, 陷阱, 捕捉之物, 抓, 拉手"
+  },
+  {
+    "text": "cave",
+    "meaning": "n. 洞, 穴"
+  },
+  {
+    "text": "cereals",
+    "meaning": "n. 谷类食品；谷类"
+  },
+  {
+    "text": "change",
+    "meaning": "n. 变化, 找回的零钱, 找头, 更换"
+  },
+  {
+    "text": "charcoal",
+    "meaning": "n. 木炭"
+  },
+  {
+    "text": "cheap",
+    "meaning": "a. 便宜的, 不值钱的, 可鄙的"
+  },
+  {
+    "text": "cheese",
+    "meaning": "n. 乳酪"
+  },
+  {
+    "text": "cherry",
+    "meaning": "n. 樱桃, 樱桃树, 樱桃色"
+  },
+  {
+    "text": "chick",
+    "meaning": "n. 小鸡, 小鸟, 竹帘"
+  },
+  {
+    "text": "chicken wing",
+    "meaning": "锁双臂"
+  },
+  {
+    "text": "child",
+    "meaning": "n. 孩子, 产物, 追随者"
+  },
+  {
+    "text": "children",
+    "meaning": "pl. 孩子, 孩子们"
+  },
+  {
+    "text": "Chinese",
+    "meaning": "n. 中文, 中国话, 中国人"
+  },
+  {
+    "text": "chinese new year",
+    "meaning": "n. 春节"
+  },
+  {
+    "text": "chocolate",
+    "meaning": "n. 巧克力"
+  },
+  {
+    "text": "choir",
+    "meaning": "n. 唱诗班, 唱诗班的席位"
+  },
+  {
+    "text": "choose",
+    "meaning": "vt. 选择, 宁愿, 欲"
+  },
+  {
+    "text": "chopsticks",
+    "meaning": "n. 筷子"
+  },
+  {
+    "text": "cigarette",
+    "meaning": "n. 香烟, 纸烟"
+  },
+  {
+    "text": "cinema",
+    "meaning": "n. 电影院, 电影"
+  },
+  {
+    "text": "circle",
+    "meaning": "n. 圆周, 社交圈, 循环, 范围"
+  },
+  {
+    "text": "city",
+    "meaning": "n. 城市, 市"
+  },
+  {
+    "text": "clap",
+    "meaning": "n. 拍手, 拍手声, 霹雳声, 花柳病"
+  },
+  {
+    "text": "class",
+    "meaning": "n. 班级, 阶级, 种类, 课"
+  },
+  {
+    "text": "classmate",
+    "meaning": "n. 同班同学"
+  },
+  {
+    "text": "classroom",
+    "meaning": "n. 教室"
+  },
+  {
+    "text": "clean",
+    "meaning": "a. 干净的, 清白的, 简洁的"
+  },
+  {
+    "text": "clerk",
+    "meaning": "n. 办事员, 职员, 文书"
+  },
+  {
+    "text": "climb",
+    "meaning": "v. 攀登, 上升, 爬"
+  },
+  {
+    "text": "clock",
+    "meaning": "n. 时钟, 计时器, (袜子上的)绣花边花"
+  },
+  {
+    "text": "close",
+    "meaning": "n. 结束, 完结"
+  },
+  {
+    "text": "closed",
+    "meaning": "a. 关闭的, 限于少数人的"
+  },
+  {
+    "text": "clothes",
+    "meaning": "n. 衣服"
+  },
+  {
+    "text": "cloud",
+    "meaning": "n. 云, 阴暗, 烟雾, 疑团"
+  },
+  {
+    "text": "cloudy",
+    "meaning": "a. 多云的, 有愁容的, 云的, 浑浊的"
+  },
+  {
+    "text": "club",
+    "meaning": "n. 俱乐部, 木棍, 球棒"
+  },
+  {
+    "text": "coat",
+    "meaning": "n. 外套"
+  },
+  {
+    "text": "cocoon",
+    "meaning": "n. 茧"
+  },
+  {
+    "text": "coffee",
+    "meaning": "n. 咖啡, 咖啡色"
+  },
+  {
+    "text": "coke",
+    "meaning": "n. 可口可乐, 焦炭"
+  },
+  {
+    "text": "cold",
+    "meaning": "n. 感冒, 寒冷"
+  },
+  {
+    "text": "collect",
+    "meaning": "v. 收集, 聚集, 集中, 搜集"
+  },
+  {
+    "text": "collect stamps",
+    "meaning": "集邮"
+  },
+  {
+    "text": "colour",
+    "meaning": "n. 颜色, 面色, 颜料, 外貌"
+  },
+  {
+    "text": "come from",
+    "meaning": "来自, 出生于"
+  },
+  {
+    "text": "compass",
+    "meaning": "n. 指南针, 范围, 音域"
+  },
+  {
+    "text": "computer",
+    "meaning": "n. 电脑, 电子计算机"
+  },
+  {
+    "text": "congee",
+    "meaning": "vi. 告别, 鞠躬告辞"
+  },
+  {
+    "text": "constable",
+    "meaning": "n. 治安官, 警官, 总管"
+  },
+  {
+    "text": "construction site",
+    "meaning": "工地"
+  },
+  {
+    "text": "cook",
+    "meaning": "n. 厨子, 厨师"
+  },
+  {
+    "text": "cooked",
+    "meaning": "a. 精疲力竭的, 被揍得昏厥的, 未达到目的就完蛋的, 喝醉了的"
+  },
+  {
+    "text": "cool",
+    "meaning": "n. 凉爽, 凉爽的空气"
+  },
+  {
+    "text": "corn",
+    "meaning": "n. 玉蜀黍, 谷类, 谷粒, 鸡眼"
+  },
+  {
+    "text": "corner",
+    "meaning": "n. 角落, 转角, 窘境"
+  },
+  {
+    "text": "cost",
+    "meaning": "n. 代价, 价值, 费用"
+  },
+  {
+    "text": "countryside",
+    "meaning": "n. 乡下地方, 乡下居民"
+  },
+  {
+    "text": "covered",
+    "meaning": "a. 隐蔽着的, 掩藏着的, 有屋顶的"
+  },
+  {
+    "text": "cow",
+    "meaning": "n. 母牛, 母兽"
+  },
+  {
+    "text": "crab",
+    "meaning": "n. 螃蟹, 偏航, 脾气乖戾的人, 沙果"
+  },
+  {
+    "text": "crayon",
+    "meaning": "n. 蜡笔, 蜡笔画"
+  },
+  {
+    "text": "crisp",
+    "meaning": "a. 脆的, 新鲜的, 活泼的"
+  },
+  {
+    "text": "cross",
+    "meaning": "n. 十字架, 十字架形物件, 交叉, 十字标, 交叉路, 磨难, 杂交"
+  },
+  {
+    "text": "crossing",
+    "meaning": "n. 横越, 横渡, 交叉点, 渡口"
+  },
+  {
+    "text": "crowded",
+    "meaning": "a. 拥挤的, 塞满的"
+  },
+  {
+    "text": "cry",
+    "meaning": "n. 叫声, 哭声, 大叫"
+  },
+  {
+    "text": "cup",
+    "meaning": "n. 杯子, 茶杯, 优胜杯"
+  },
+  {
+    "text": "cupboard",
+    "meaning": "n. 食橱, 碗柜, 餐具柜"
+  },
+  {
+    "text": "cushion",
+    "meaning": "n. 垫子, 橡皮软垫"
+  },
+  {
+    "text": "cut",
+    "meaning": "n. 切口, 割伤, 降低, 切, 割, 砍, 削, 伤口, 削减, 缩短, 删节, 通路"
+  },
+  {
+    "text": "dairy product",
+    "meaning": "乳制品"
+  },
+  {
+    "text": "dance",
+    "meaning": "n. 跳舞, 舞蹈, 舞会"
+  },
+  {
+    "text": "danger",
+    "meaning": "n. 危险, 威胁"
+  },
+  {
+    "text": "daughter",
+    "meaning": "n. 女儿"
+  },
+  {
+    "text": "day",
+    "meaning": "n. 天, 日子, 白天, 工作日"
+  },
+  {
+    "text": "dead",
+    "meaning": "a. 死的, 不活泼的, 麻木的, 熄灭的"
+  },
+  {
+    "text": "dear",
+    "meaning": "n. 亲爱的人"
+  },
+  {
+    "text": "December",
+    "meaning": "n. 十二月"
+  },
+  {
+    "text": "decoration",
+    "meaning": "n. 装饰, 装饰品"
+  },
+  {
+    "text": "degree",
+    "meaning": "n. 程度, 度数, 学位, 度"
+  },
+  {
+    "text": "dentist",
+    "meaning": "n. 牙科医生"
+  },
+  {
+    "text": "department store",
+    "meaning": "百货公司"
+  },
+  {
+    "text": "dessert",
+    "meaning": "n. 餐后甜点"
+  },
+  {
+    "text": "diamond",
+    "meaning": "n. 钻石, 菱形"
+  },
+  {
+    "text": "dictionary",
+    "meaning": "n. 字典, 词典"
+  },
+  {
+    "text": "diet",
+    "meaning": "n. 日常饮食, 议会"
+  },
+  {
+    "text": "different",
+    "meaning": "a. 不同的"
+  },
+  {
+    "text": "dig",
+    "meaning": "vt. 挖, 翻土, 发掘"
+  },
+  {
+    "text": "dining-room",
+    "meaning": "n. 餐厅"
+  },
+  {
+    "text": "dinner",
+    "meaning": "n. 晚餐, 正餐, 宴会"
+  },
+  {
+    "text": "dinosaur",
+    "meaning": "n. 恐龙"
+  },
+  {
+    "text": "dirty",
+    "meaning": "a. 肮脏的, 卑鄙的"
+  },
+  {
+    "text": "dish",
+    "meaning": "n. 盘子, 碟, 菜肴"
+  },
+  {
+    "text": "district",
+    "meaning": "n. 区域, 地方"
+  },
+  {
+    "text": "dive",
+    "meaning": "n. 潜水, 跳水"
+  },
+  {
+    "text": "diver",
+    "meaning": "n. 潜水者"
+  },
+  {
+    "text": "do",
+    "meaning": "v. 做, 进行, 完成"
+  },
+  {
+    "text": "doctor",
+    "meaning": "n. 医生, 博士"
+  },
+  {
+    "text": "dog",
+    "meaning": "n. 狗, 坏蛋"
+  },
+  {
+    "text": "doll",
+    "meaning": "n. 洋娃娃, 无头脑的美丽女人"
+  },
+  {
+    "text": "dolphin",
+    "meaning": "n. 海豚"
+  },
+  {
+    "text": "donkey",
+    "meaning": "n. 驴子, 笨蛋, 顽固者, 辅助发动机, 辅助泵"
+  },
+  {
+    "text": "door",
+    "meaning": "n. 门"
+  },
+  {
+    "text": "dot",
+    "meaning": "n. 点, 圆点, 小数点, 小东西, 嫁妆"
+  },
+  {
+    "text": "down",
+    "meaning": "a. 向下的"
+  },
+  {
+    "text": "Dragon Boat Festival",
+    "meaning": "端午节"
+  },
+  {
+    "text": "draw",
+    "meaning": "vi. 拉, 拖, 拔剑"
+  },
+  {
+    "text": "dress",
+    "meaning": "n. 服装, 覆盖物"
+  },
+  {
+    "text": "drill",
+    "meaning": "n. 钻孔机, 钻子, 播种机, 粗斜纹布"
+  },
+  {
+    "text": "drink",
+    "meaning": "n. 饮料, 酒"
+  },
+  {
+    "text": "drive",
+    "meaning": "n. 驾车, 快车道, 推进力, 驱动, 动力, 击球, 驱动器"
+  },
+  {
+    "text": "drop",
+    "meaning": "n. 滴, 微量, 落下, 空投"
+  },
+  {
+    "text": "drum",
+    "meaning": "n. 鼓, 鼓声"
+  },
+  {
+    "text": "dry",
+    "meaning": "a. 干的, 无酒的, 枯燥无味的, 干燥的"
+  },
+  {
+    "text": "duck",
+    "meaning": "n. 鸭子"
+  },
+  {
+    "text": "duckling",
+    "meaning": "n. 小鸭子"
+  },
+  {
+    "text": "dumpling",
+    "meaning": "n. 面团布丁, 团子"
+  },
+  {
+    "text": "dust",
+    "meaning": "n. 灰尘, 尘埃, 粉末, 花粉, 土, 骚乱"
+  },
+  {
+    "text": "each",
+    "meaning": "a. 每个, 每一"
+  },
+  {
+    "text": "ear",
+    "meaning": "n. 耳朵, 倾听, 听觉, 穗"
+  },
+  {
+    "text": "earth",
+    "meaning": "n. 地球, 泥土, 世界, 尘世"
+  },
+  {
+    "text": "east",
+    "meaning": "n. 东方, 东"
+  },
+  {
+    "text": "eat",
+    "meaning": "v. 吃, 腐蚀"
+  },
+  {
+    "text": "egg",
+    "meaning": "n. 蛋, 卵"
+  },
+  {
+    "text": "eight",
+    "meaning": "num. 八, 八个"
+  },
+  {
+    "text": "electricity",
+    "meaning": "n. 电, 电流, 电学, 热情, 电力供应"
+  },
+  {
+    "text": "elephant",
+    "meaning": "n. 象"
+  },
+  {
+    "text": "eleven",
+    "meaning": "num. 十一, 十一个"
+  },
+  {
+    "text": "else",
+    "meaning": "a. 别的, 其他的"
+  },
+  {
+    "text": "empty",
+    "meaning": "a. 空的, 空虚的, 空腹的, 空洞的"
+  },
+  {
+    "text": "end",
+    "meaning": "n. 结束, 终点, 目标, 末端, 梢, 死亡, 残余"
+  },
+  {
+    "text": "engine",
+    "meaning": "n. 引擎, 发动机, 机车"
+  },
+  {
+    "text": "English",
+    "meaning": "n. 英语"
+  },
+  {
+    "text": "enough",
+    "meaning": "n. 充足, 够, 很多"
+  },
+  {
+    "text": "entrance",
+    "meaning": "n. 入口, 进入点, 入场, 入学, 进入, 开始(阶段), 就任"
+  },
+  {
+    "text": "environment",
+    "meaning": "n. 环境, 外界, 围绕"
+  },
+  {
+    "text": "evening",
+    "meaning": "n. 傍晚, 晚间, 末期"
+  },
+  {
+    "text": "ever",
+    "meaning": "adv. 曾经, 究竟, 永远"
+  },
+  {
+    "text": "every",
+    "meaning": "a. 每一, 所有的"
+  },
+  {
+    "text": "everything",
+    "meaning": "pron. 每件事物, 所有事物"
+  },
+  {
+    "text": "everywhere",
+    "meaning": "adv. 各处, 到处"
+  },
+  {
+    "text": "except",
+    "meaning": "vt. 除, 除外"
+  },
+  {
+    "text": "exciting",
+    "meaning": "a. 令人兴奋的, 刺激的"
+  },
+  {
+    "text": "eye",
+    "meaning": "n. 眼睛, 视力, 看"
+  },
+  {
+    "text": "face",
+    "meaning": "n. 脸, 面容, 正面, 外观"
+  },
+  {
+    "text": "factory",
+    "meaning": "n. 工厂, 产生地, 代理店"
+  },
+  {
+    "text": "family",
+    "meaning": "n. 家庭, 家人, 族"
+  },
+  {
+    "text": "fan",
+    "meaning": "n. 风扇, 迷, 狂热者, 爱好者"
+  },
+  {
+    "text": "farmer",
+    "meaning": "n. 农夫, 农场主"
+  },
+  {
+    "text": "fast",
+    "meaning": "a. 快速的, 紧的"
+  },
+  {
+    "text": "fat",
+    "meaning": "n. 脂肪, 脂油, 肥肉"
+  },
+  {
+    "text": "father",
+    "meaning": "n. 父亲, 祖先, 长辈, 神父, 创始者"
+  },
+  {
+    "text": "favourite",
+    "meaning": "n. 喜欢的事物"
+  },
+  {
+    "text": "fax",
+    "meaning": "n. 传真"
+  },
+  {
+    "text": "feather",
+    "meaning": "n. 羽毛"
+  },
+  {
+    "text": "February",
+    "meaning": "n. 二月"
+  },
+  {
+    "text": "feed",
+    "meaning": "n. 饲料, 一餐, 饲养"
+  },
+  {
+    "text": "feel",
+    "meaning": "vt. 感觉, 觉得, 触摸, 以为"
+  },
+  {
+    "text": "feeler",
+    "meaning": "n. 触角, 试探者, 试探手段"
+  },
+  {
+    "text": "felt pen",
+    "meaning": "n. 毡头笔，水笔 （油墨）毡笔"
+  },
+  {
+    "text": "ferry",
+    "meaning": "n. 渡船, 渡口"
+  },
+  {
+    "text": "festival",
+    "meaning": "a. 节日的, 喜庆的, 快乐的"
+  },
+  {
+    "text": "few",
+    "meaning": "a. 很少的, 不多的, 少数的"
+  },
+  {
+    "text": "fifty",
+    "meaning": "num. 五十, 五十个"
+  },
+  {
+    "text": "fight",
+    "meaning": "n. 打架, 争吵, 斗志"
+  },
+  {
+    "text": "find out",
+    "meaning": "找出, 发现, 想出, 揭发"
+  },
+  {
+    "text": "fine",
+    "meaning": "n. 罚款, 罚金, 晴天, 精细"
+  },
+  {
+    "text": "finger",
+    "meaning": "n. 手指, 指状物, (手套的)手指部分, 指针"
+  },
+  {
+    "text": "finish",
+    "meaning": "n. 完成, 结束, 末道漆, 磨光, 完美"
+  },
+  {
+    "text": "fire",
+    "meaning": "n. 火, 炉火, 电炉, 火灾, 闪光体, 炮火, 热情"
+  },
+  {
+    "text": "fire-engine",
+    "meaning": "消防车"
+  },
+  {
+    "text": "fireman",
+    "meaning": "n. 救火队员, 消防队员"
+  },
+  {
+    "text": "first",
+    "meaning": "adv. 首先, 第一, 优先"
+  },
+  {
+    "text": "fish",
+    "meaning": "n. 鱼, 鱼肉, 鱼类, 接合板"
+  },
+  {
+    "text": "fish finger",
+    "meaning": "n. 冻鱼条"
+  },
+  {
+    "text": "fisherman",
+    "meaning": "n. 渔夫, 钓鱼者, 渔船"
+  },
+  {
+    "text": "fishing",
+    "meaning": "n. 钓鱼, 鱼业"
+  },
+  {
+    "text": "five",
+    "meaning": "num. 五, 五个"
+  },
+  {
+    "text": "flat",
+    "meaning": "a. 平坦的, 单调的, 无力的, 浅的, 萧条的, 干脆的, 无聊的"
+  },
+  {
+    "text": "flour",
+    "meaning": "n. 面粉, 粉沫, 碎粉"
+  },
+  {
+    "text": "flower",
+    "meaning": "n. 花, 开花植物, 精华, 盛时"
+  },
+  {
+    "text": "fluffy",
+    "meaning": "a. 毛绒绒的, 蓬松的, 空洞的, 无内容的, 不明确的"
+  },
+  {
+    "text": "fly",
+    "meaning": "n. 苍蝇, 两翼昆虫, 飞行"
+  },
+  {
+    "text": "foil",
+    "meaning": "n. 箔, 烘托, 衬托"
+  },
+  {
+    "text": "fold",
+    "meaning": "n. 折层, 折, 羊栏, 折痕, 信徒"
+  },
+  {
+    "text": "follow",
+    "meaning": "vt. 跟随, 沿行, 遵循, 追求"
+  },
+  {
+    "text": "foot",
+    "meaning": "n. 脚, 步调, 英尺, 底部, 末尾, 步兵"
+  },
+  {
+    "text": "football",
+    "meaning": "n. 足球, 橄榄球"
+  },
+  {
+    "text": "for",
+    "meaning": "prep. 为, 因为, 至于"
+  },
+  {
+    "text": "forecast",
+    "meaning": "n. 预想, 预测, 预报"
+  },
+  {
+    "text": "forest",
+    "meaning": "n. 森林, 林区"
+  },
+  {
+    "text": "fork",
+    "meaning": "n. 叉子, 叉状物, 分岔"
+  },
+  {
+    "text": "forward",
+    "meaning": "a. 向前的, 早的, 迅速的, 在前的, 进步的"
+  },
+  {
+    "text": "fountain",
+    "meaning": "n. 水源, 源, 喷泉, 泉水, 本源"
+  },
+  {
+    "text": "four",
+    "meaning": "num. 四, 四个"
+  },
+  {
+    "text": "fox",
+    "meaning": "n. 狐狸, 狡猾的人"
+  },
+  {
+    "text": "Friday",
+    "meaning": "n. 星期五"
+  },
+  {
+    "text": "fridge",
+    "meaning": "n. 电冰箱"
+  },
+  {
+    "text": "fried",
+    "meaning": "a. 油炸的"
+  },
+  {
+    "text": "friendly",
+    "meaning": "a. 友好的, 亲切的, 互助的"
+  },
+  {
+    "text": "frightening",
+    "meaning": "a. 令人恐惧的；引起突然惊恐的"
+  },
+  {
+    "text": "frog",
+    "meaning": "n. 青蛙"
+  },
+  {
+    "text": "from",
+    "meaning": "prep. 从, 来自, 根据"
+  },
+  {
+    "text": "frozen",
+    "meaning": "a. 冻结的, 冰冷的, 严寒的, 冻伤的, 冷酷的"
+  },
+  {
+    "text": "fruit",
+    "meaning": "n. 水果, 果类, 结果"
+  },
+  {
+    "text": "full",
+    "meaning": "n. 全部, 完整"
+  },
+  {
+    "text": "garden",
+    "meaning": "n. 花园, 果园, 菜园"
+  },
+  {
+    "text": "gas",
+    "meaning": "n. 气体, 汽油, 瓦斯"
+  },
+  {
+    "text": "gate",
+    "meaning": "n. 门, 牌楼, 大门, 通道, 闸"
+  },
+  {
+    "text": "gently",
+    "meaning": "adv. 温和地, 温柔地, 轻轻地, 逐渐地"
+  },
+  {
+    "text": "get",
+    "meaning": "vt. 得到, 获得, 变成, 使得, 收获, 接通, 抓住, 染上"
+  },
+  {
+    "text": "get it right",
+    "meaning": "回答正确"
+  },
+  {
+    "text": "get off",
+    "meaning": "下来, 脱下, 出发, 动身, 开始, 被容忍"
+  },
+  {
+    "text": "get on",
+    "meaning": "生活, 融洽相处, 进展, 穿上, 上去, 使前进"
+  },
+  {
+    "text": "get to",
+    "meaning": "到达, 接触到, 开始, 对...有影响"
+  },
+  {
+    "text": "giant",
+    "meaning": "n. 巨人, 大力士, 巨大怪物"
+  },
+  {
+    "text": "girl",
+    "meaning": "n. 女孩, 少女, 女佣"
+  },
+  {
+    "text": "give",
+    "meaning": "n. 弹性, 适应性"
+  },
+  {
+    "text": "glass",
+    "meaning": "n. 玻璃, 玻璃杯, 透镜"
+  },
+  {
+    "text": "glasses",
+    "meaning": "n. 眼镜；双筒望远镜；玻璃（glass的复数形式）"
+  },
+  {
+    "text": "glove",
+    "meaning": "n. 手套"
+  },
+  {
+    "text": "glue",
+    "meaning": "n. 胶, 粘性物"
+  },
+  {
+    "text": "go",
+    "meaning": "vi. 去, 走, 达到, 运转, 查阅, 消失, 结束, 放弃, 花费, 流传, 趋于, 打算, 剩下"
+  },
+  {
+    "text": "go on a trip",
+    "meaning": "去作旅行"
+  },
+  {
+    "text": "go shopping",
+    "meaning": "去买东西"
+  },
+  {
+    "text": "goal",
+    "meaning": "n. 目标, 终点, 得分, 球门, 守门员"
+  },
+  {
+    "text": "good",
+    "meaning": "n. 善行, 好处, 利益"
+  },
+  {
+    "text": "goodbye",
+    "meaning": "interj. 再见"
+  },
+  {
+    "text": "goose",
+    "meaning": "n. 鹅, 雌鹅, 鹅肉, 弯把熨斗"
+  },
+  {
+    "text": "granddaughter",
+    "meaning": "n. 孙女, 外孙女"
+  },
+  {
+    "text": "grandfather",
+    "meaning": "n. 祖父, 始祖"
+  },
+  {
+    "text": "grandma",
+    "meaning": "n. 奶奶, 外婆"
+  },
+  {
+    "text": "grandmother",
+    "meaning": "n. 祖母, 女祖先"
+  },
+  {
+    "text": "grandson",
+    "meaning": "n. 孙子, 外孙"
+  },
+  {
+    "text": "grape",
+    "meaning": "n. 葡萄, 葡萄树"
+  },
+  {
+    "text": "grass",
+    "meaning": "n. 草, 草原, 牧场"
+  },
+  {
+    "text": "green",
+    "meaning": "n. 绿色, 绿色颜料"
+  },
+  {
+    "text": "grey",
+    "meaning": "n. 灰色"
+  },
+  {
+    "text": "grow",
+    "meaning": "vt. 种植, 使长满"
+  },
+  {
+    "text": "guitar",
+    "meaning": "n. 吉他"
+  },
+  {
+    "text": "hair",
+    "meaning": "n. 头发, 毛发, 些微"
+  },
+  {
+    "text": "hall",
+    "meaning": "n. 门厅, 走廊, 会堂"
+  },
+  {
+    "text": "ham",
+    "meaning": "n. 火腿, 后腿, 笨拙演员"
+  },
+  {
+    "text": "hammer",
+    "meaning": "n. 锤, 铁锤, 钉锤"
+  },
+  {
+    "text": "hand",
+    "meaning": "n. 手, 爪, 指针, 掌握, 协助, 人手, 手艺, 手迹, 支配, 插手"
+  },
+  {
+    "text": "handkerchief",
+    "meaning": "n. 手帕, 头巾, 围巾"
+  },
+  {
+    "text": "happen",
+    "meaning": "vi. 发生, 发生, 恰巧"
+  },
+  {
+    "text": "harbour",
+    "meaning": "n. 港, 避难所"
+  },
+  {
+    "text": "hard",
+    "meaning": "a. 坚硬的, 硬的, 难的, 艰苦的, 困难的, 坚固的, 猛烈的, 艰难的, 结实的, 确实的"
+  },
+  {
+    "text": "hardworking",
+    "meaning": "a. 苦干的, 不辞辛劳的"
+  },
+  {
+    "text": "have a swim",
+    "meaning": "游泳"
+  },
+  {
+    "text": "hay",
+    "meaning": "n. 干草"
+  },
+  {
+    "text": "head",
+    "meaning": "n. 头, 头脑, 领袖, 脑袋, 最前的部分"
+  },
+  {
+    "text": "healthy",
+    "meaning": "a. 健康的, 有益健康的, 卫生的"
+  },
+  {
+    "text": "heat",
+    "meaning": "n. 热, 热度, 体温, 高潮"
+  },
+  {
+    "text": "heavily",
+    "meaning": "adv. 很重地, 严重地, 难以忍受地"
+  },
+  {
+    "text": "heavy rain",
+    "meaning": "豪雨"
+  },
+  {
+    "text": "helicopter",
+    "meaning": "n. 直升机"
+  },
+  {
+    "text": "help",
+    "meaning": "n. 帮忙, 帮助者, 补救办法, 有益的东西"
+  },
+  {
+    "text": "helpful",
+    "meaning": "a. 有帮助的, 有益的, 有用的"
+  },
+  {
+    "text": "hen",
+    "meaning": "n. 母鸡, 雌禽"
+  },
+  {
+    "text": "her",
+    "meaning": "pron. 她的, 她"
+  },
+  {
+    "text": "hers",
+    "meaning": "pron. 她的"
+  },
+  {
+    "text": "high",
+    "meaning": "n. 高度, 高处"
+  },
+  {
+    "text": "high jump",
+    "meaning": "跳高"
+  },
+  {
+    "text": "hill",
+    "meaning": "n. 小山, 丘陵, 小土堆"
+  },
+  {
+    "text": "history",
+    "meaning": "n. 历史, 过去, 经历, 发展过程, 历史学, 过去的事, 历史记录"
+  },
+  {
+    "text": "hit",
+    "meaning": "n. 打击, 打, 冲撞, 讽刺"
+  },
+  {
+    "text": "hole",
+    "meaning": "n. 孔, 洞, 穴, 漏洞"
+  },
+  {
+    "text": "holiday",
+    "meaning": "n. 假日, 假期, 节日"
+  },
+  {
+    "text": "home",
+    "meaning": "n. 家, 避难所, 故乡"
+  },
+  {
+    "text": "homework",
+    "meaning": "n. 家庭作业, 家里做的工作"
+  },
+  {
+    "text": "hoop",
+    "meaning": "n. 箍, 铁环, 呼呼声"
+  },
+  {
+    "text": "hot",
+    "meaning": "a. 热的, 热心的, 辣的, 热情的, 激动的, 猛烈的, 紧迫的"
+  },
+  {
+    "text": "hot dog",
+    "meaning": "n. <口>热狗（一种中间夹有熏红肠并配有芥菜, 作料等的面包）"
+  },
+  {
+    "text": "hotel",
+    "meaning": "n. 旅馆, 客栈"
+  },
+  {
+    "text": "hour",
+    "meaning": "n. 小时, 钟头, 时间, ...点钟, 课时"
+  },
+  {
+    "text": "how",
+    "meaning": "adv. 如何, 怎样, 多少, 多么"
+  },
+  {
+    "text": "however",
+    "meaning": "adv. 然而, 无论如何, 究竟怎样"
+  },
+  {
+    "text": "hundred",
+    "meaning": "n. 百, 百个东西"
+  },
+  {
+    "text": "hundreds of",
+    "meaning": "几百..., 许许多多..."
+  },
+  {
+    "text": "hurt",
+    "meaning": "n. 伤害, 创伤, 损害"
+  },
+  {
+    "text": "ice-cream",
+    "meaning": "a. 冰淇淋的, 乳白色的"
+  },
+  {
+    "text": "idea",
+    "meaning": "n. 主意, 办法, 理想, 思想, 概念, 意见"
+  },
+  {
+    "text": "if",
+    "meaning": "conj. 如果, 是否, 无论何时, 假设, 即使"
+  },
+  {
+    "text": "in",
+    "meaning": "prep. 在...期间, 在...之内, 处于...之中, 从事于, 按照, 穿着"
+  },
+  {
+    "text": "in front of",
+    "meaning": "在...前面"
+  },
+  {
+    "text": "information",
+    "meaning": "n. 消息, 知识, 通知, 情报, 信息, 问讯处, 起诉"
+  },
+  {
+    "text": "insect",
+    "meaning": "n. 昆虫, 卑鄙的人"
+  },
+  {
+    "text": "instrument",
+    "meaning": "n. 工具, 手段, 仪器"
+  },
+  {
+    "text": "interesting",
+    "meaning": "a. 有趣的"
+  },
+  {
+    "text": "invitation",
+    "meaning": "n. 邀请, 请柬, 引诱"
+  },
+  {
+    "text": "invite",
+    "meaning": "vt. 邀请, 请求, 引起, 招致"
+  },
+  {
+    "text": "is",
+    "meaning": "be的现在式第三人称"
+  },
+  {
+    "text": "island",
+    "meaning": "n. 岛, 岛屿, 孤立地区, 安全岛"
+  },
+  {
+    "text": "it",
+    "meaning": "pron. 它"
+  },
+  {
+    "text": "its",
+    "meaning": "pron. 它的"
+  },
+  {
+    "text": "jam",
+    "meaning": "n. 果酱, 拥塞之物, 堵塞, 困境"
+  },
+  {
+    "text": "January",
+    "meaning": "n. 一月"
+  },
+  {
+    "text": "Japan",
+    "meaning": "n. 日本"
+  },
+  {
+    "text": "jelly",
+    "meaning": "n. 果冻, 果冻甜食, 胶状物"
+  },
+  {
+    "text": "job",
+    "meaning": "n. 工作, 零活, 职业, 事情"
+  },
+  {
+    "text": "join",
+    "meaning": "vi. 参加, 结合, 加入"
+  },
+  {
+    "text": "juice",
+    "meaning": "n. 汁, 活力, 体液"
+  },
+  {
+    "text": "July",
+    "meaning": "n. 七月"
+  },
+  {
+    "text": "jump",
+    "meaning": "n. 跳跃, 跳动, 暴涨, 惊跳"
+  },
+  {
+    "text": "June",
+    "meaning": "n. 六月"
+  },
+  {
+    "text": "jungle",
+    "meaning": "n. 丛林, 杂乱的一堆, 弱肉强食的地方"
+  },
+  {
+    "text": "just",
+    "meaning": "a. 正直的, 合理的, 正确的, 应得的"
+  },
+  {
+    "text": "keep",
+    "meaning": "n. 生计, 维持, 保持"
+  },
+  {
+    "text": "keep a promise",
+    "meaning": "遵守诺言, 履行诺言"
+  },
+  {
+    "text": "key",
+    "meaning": "n. 钥匙, 键, 解答, 关键, 要害, 基调, 线索, 答案, 暗礁"
+  },
+  {
+    "text": "kill",
+    "meaning": "n. 杀, 杀戮, 小河"
+  },
+  {
+    "text": "kilometre",
+    "meaning": "n. 公里, 千米"
+  },
+  {
+    "text": "kind",
+    "meaning": "n. 种类, 性质, 方式"
+  },
+  {
+    "text": "kindergarten",
+    "meaning": "n. 幼稚园"
+  },
+  {
+    "text": "kitchen",
+    "meaning": "n. 厨房, 全套炊具"
+  },
+  {
+    "text": "kite",
+    "meaning": "n. 风筝, 筝帆, 空头支票, 骗子"
+  },
+  {
+    "text": "knee",
+    "meaning": "n. 膝, 膝盖"
+  },
+  {
+    "text": "knife",
+    "meaning": "n. 小刀, 匕首"
+  },
+  {
+    "text": "know",
+    "meaning": "v. 知道, 了解, 认识, 确信"
+  },
+  {
+    "text": "lady",
+    "meaning": "n. 淑女, 夫人, 女士, 贵妇"
+  },
+  {
+    "text": "ladybird",
+    "meaning": "n. 瓢虫"
+  },
+  {
+    "text": "lamp",
+    "meaning": "n. 灯"
+  },
+  {
+    "text": "lamp post",
+    "meaning": "灯柱, 照明柱"
+  },
+  {
+    "text": "land",
+    "meaning": "n. 陆地, 地面, 地界, 地产, 国土, 土地"
+  },
+  {
+    "text": "Lantern Festival",
+    "meaning": "元宵节, 灯节"
+  },
+  {
+    "text": "large",
+    "meaning": "a. 大的, 大量的, 宽大的, 广博的"
+  },
+  {
+    "text": "last",
+    "meaning": "a. 最后的, 末尾的, 最近的"
+  },
+  {
+    "text": "late",
+    "meaning": "a. 迟的, 晚的, 已故的"
+  },
+  {
+    "text": "laugh",
+    "meaning": "n. 笑, 笑声"
+  },
+  {
+    "text": "lay",
+    "meaning": "vt. 放置, 产, 铺设, 布置, 提出, 平息"
+  },
+  {
+    "text": "lay the table",
+    "meaning": "摆餐具,摆餐桌"
+  },
+  {
+    "text": "leaf",
+    "meaning": "n. 叶, 树叶, 花瓣, 页"
+  },
+  {
+    "text": "leap year",
+    "meaning": "闰年"
+  },
+  {
+    "text": "learn",
+    "meaning": "vt. 学习；认识到；得知"
+  },
+  {
+    "text": "leave",
+    "meaning": "n. 许可, 告别, 请假, 休假"
+  },
+  {
+    "text": "left",
+    "meaning": "a. 左边的, 左倾的, 左侧的, 左派的"
+  },
+  {
+    "text": "leg",
+    "meaning": "n. 腿, 假腿, 路程"
+  },
+  {
+    "text": "lemon",
+    "meaning": "n. 柠檬, 柠檬树, 柠檬色"
+  },
+  {
+    "text": "lemon juice",
+    "meaning": "柠檬汁"
+  },
+  {
+    "text": "lemonade",
+    "meaning": "n. 柠檬水"
+  },
+  {
+    "text": "length",
+    "meaning": "n. 长度, 长, 期间, 一段"
+  },
+  {
+    "text": "lesson",
+    "meaning": "n. 课, 课业, 教训"
+  },
+  {
+    "text": "letter",
+    "meaning": "n. 信, 字母, 证书, 字面意义, 铅字, 学问, 出租人"
+  },
+  {
+    "text": "lettuce",
+    "meaning": "n. 莴苣, 生菜, 纸币"
+  },
+  {
+    "text": "library",
+    "meaning": "n. 图书馆, 藏书, 库"
+  },
+  {
+    "text": "lie",
+    "meaning": "n. 谎言, 假象, 位置"
+  },
+  {
+    "text": "lift",
+    "meaning": "n. 举起, 帮助, 昂扬, 电梯"
+  },
+  {
+    "text": "light",
+    "meaning": "n. 光, 光亮, 灯, 日光, 发光体, 光源, 杰出人物, 火花, 眼光"
+  },
+  {
+    "text": "like",
+    "meaning": "a. 相似的, 同样的"
+  },
+  {
+    "text": "lime juice",
+    "meaning": "梨莓汁, 澄清汁"
+  },
+  {
+    "text": "lion",
+    "meaning": "n. 狮子, 狮子(星)座, 国际狮子会会员"
+  },
+  {
+    "text": "list",
+    "meaning": "n. 目录, 名单, 明细表, 布条, 条纹, 列表, 序列, 数据清单"
+  },
+  {
+    "text": "listen",
+    "meaning": "vi. 听, 倾听, 听从"
+  },
+  {
+    "text": "litre",
+    "meaning": "n. 升, 公升"
+  },
+  {
+    "text": "litter",
+    "meaning": "n. 垃圾, 杂乱, 轿, 担架"
+  },
+  {
+    "text": "litter bin",
+    "meaning": "废物箱,垃圾箱"
+  },
+  {
+    "text": "little",
+    "meaning": "n. 一点点, 少许, 一会儿, 短时间"
+  },
+  {
+    "text": "lizard",
+    "meaning": "n. 蜥蜴"
+  },
+  {
+    "text": "log",
+    "meaning": "n. 记录, 圆木, 日志, 计程仪"
+  },
+  {
+    "text": "long",
+    "meaning": "a. 长的, 长久的, 冗长的, 做多头的"
+  },
+  {
+    "text": "look",
+    "meaning": "n. 一看, 神色, 样子, 面容"
+  },
+  {
+    "text": "look after",
+    "meaning": "目送, 照顾, 关心"
+  },
+  {
+    "text": "lorry",
+    "meaning": "n. 卡车, 货车"
+  },
+  {
+    "text": "lost",
+    "meaning": "a. 失去的, 遗失的, 迷惑的"
+  },
+  {
+    "text": "lot",
+    "meaning": "n. 运气, 签, 抽签, 份额, 许多, 一堆"
+  },
+  {
+    "text": "loud",
+    "meaning": "a. 大声的, 不断的, 喧吵的"
+  },
+  {
+    "text": "loudly",
+    "meaning": "adv. 高声地, 大声地, 吵闹地"
+  },
+  {
+    "text": "love",
+    "meaning": "n. 爱, 恋爱, 爱情, 爱好, 性爱"
+  },
+  {
+    "text": "lunch",
+    "meaning": "n. 午餐"
+  },
+  {
+    "text": "madam",
+    "meaning": "n. 女士, 夫人"
+  },
+  {
+    "text": "make",
+    "meaning": "vt. 制造, 安排, 创造, 构成, 使得, 产生, 造成, 整理, 布置, 引起, 到达, 进行"
+  },
+  {
+    "text": "mall",
+    "meaning": "n. 林荫路"
+  },
+  {
+    "text": "man",
+    "meaning": "n. 男人, 人类, 人"
+  },
+  {
+    "text": "many",
+    "meaning": "n. 多数, 多数人"
+  },
+  {
+    "text": "map",
+    "meaning": "n. 地图, 天体图, 映像"
+  },
+  {
+    "text": "march",
+    "meaning": "n. 三月, 进行, 行军, 步伐, 长途跋涉, 进行曲, 边界"
+  },
+  {
+    "text": "market",
+    "meaning": "n. 市场, 交易, 集市, 推销地区, 行情, 市面, 销路"
+  },
+  {
+    "text": "mask",
+    "meaning": "n. 面具, 假面具, 掩饰, 石膏面模"
+  },
+  {
+    "text": "match",
+    "meaning": "n. 比赛, 火柴, 对手"
+  },
+  {
+    "text": "maths",
+    "meaning": "n. 数学"
+  },
+  {
+    "text": "matter",
+    "meaning": "n. 事件, 物质, 原因, 素材, 实体, 重要"
+  },
+  {
+    "text": "may",
+    "meaning": "n. 五月"
+  },
+  {
+    "text": "me",
+    "meaning": "pron. 我"
+  },
+  {
+    "text": "meat",
+    "meaning": "n. 肉, 餐, 食物"
+  },
+  {
+    "text": "melon",
+    "meaning": "n. 瓜, 甜瓜, 红利, 赃物"
+  },
+  {
+    "text": "menu",
+    "meaning": "n. 菜单, (功能)选择单"
+  },
+  {
+    "text": "metre",
+    "meaning": "n. 公尺, 格律, 韵律"
+  },
+  {
+    "text": "might",
+    "meaning": "n. 力量, 权力"
+  },
+  {
+    "text": "milk",
+    "meaning": "n. 奶, 乳状物"
+  },
+  {
+    "text": "milkman",
+    "meaning": "n. 牛奶商, 送奶工, 挤奶的男人"
+  },
+  {
+    "text": "millimetre",
+    "meaning": "n. 毫米"
+  },
+  {
+    "text": "million",
+    "meaning": "n. 百万, 无数"
+  },
+  {
+    "text": "millions of",
+    "meaning": "成千上万的..., 无数的..."
+  },
+  {
+    "text": "mine",
+    "meaning": "n. 矿, 矿藏, 地雷"
+  },
+  {
+    "text": "minibus",
+    "meaning": "n. 中客车, 小型公共汽车"
+  },
+  {
+    "text": "minute",
+    "meaning": "n. 分, 分钟, 片刻, 备忘录, 笔记"
+  },
+  {
+    "text": "mirror",
+    "meaning": "n. 镜子, 写真, 典范"
+  },
+  {
+    "text": "mix",
+    "meaning": "n. 混合物, 混乱, 糊涂"
+  },
+  {
+    "text": "mixture",
+    "meaning": "n. 混合, 混淆, 混合物"
+  },
+  {
+    "text": "model",
+    "meaning": "n. 模型, 模范, 模特儿"
+  },
+  {
+    "text": "Monday",
+    "meaning": "n. 星期一"
+  },
+  {
+    "text": "money",
+    "meaning": "n. 金钱, 一笔款, 财富, 货币, 金额"
+  },
+  {
+    "text": "monkey",
+    "meaning": "n. 猴子, 猿, 打桩锤"
+  },
+  {
+    "text": "month",
+    "meaning": "n. 月"
+  },
+  {
+    "text": "moon",
+    "meaning": "n. 月亮, 月球, 月光"
+  },
+  {
+    "text": "mooncake",
+    "meaning": "n. 月饼"
+  },
+  {
+    "text": "mop",
+    "meaning": "n. 拖把, 鬼脸"
+  },
+  {
+    "text": "more",
+    "meaning": "n. 更多"
+  },
+  {
+    "text": "more than",
+    "meaning": "比...多, 超出预料, 很, 绰绰"
+  },
+  {
+    "text": "morning",
+    "meaning": "n. 早晨, 早上, 初期"
+  },
+  {
+    "text": "most",
+    "meaning": "n. 最多, 最大"
+  },
+  {
+    "text": "moth",
+    "meaning": "n. 蛾害, 蛾, 乌头叶菜豆"
+  },
+  {
+    "text": "mother",
+    "meaning": "n. 母亲, 修女院长"
+  },
+  {
+    "text": "motorbike",
+    "meaning": "n. 机动脚踏两用车, 摩托车"
+  },
+  {
+    "text": "mountain",
+    "meaning": "n. 山, 山脉, 大堆"
+  },
+  {
+    "text": "mouse",
+    "meaning": "n. 老鼠, 胆小羞怯的人, 鼠标"
+  },
+  {
+    "text": "mouth",
+    "meaning": "n. 嘴, 口, 口腔, 口状物"
+  },
+  {
+    "text": "move",
+    "meaning": "n. 移动, 迁居, 步骤"
+  },
+  {
+    "text": "museum",
+    "meaning": "n. 博物馆"
+  },
+  {
+    "text": "music",
+    "meaning": "n. 音乐, 乐曲"
+  },
+  {
+    "text": "musical",
+    "meaning": "n. 音乐片, 音乐舞台剧"
+  },
+  {
+    "text": "my",
+    "meaning": "pron. 我的"
+  },
+  {
+    "text": "name",
+    "meaning": "n. 名字, 名称, 姓名, 名义, 名誉, 文件名"
+  },
+  {
+    "text": "narrow",
+    "meaning": "n. 狭窄部分, 隘路"
+  },
+  {
+    "text": "near",
+    "meaning": "a. 近的, 近亲的, 近似的"
+  },
+  {
+    "text": "needle",
+    "meaning": "n. 针, 尖"
+  },
+  {
+    "text": "nephew",
+    "meaning": "n. 侄子, 外甥"
+  },
+  {
+    "text": "nest",
+    "meaning": "n. 巢, 窝, 休息所, 隐匿处"
+  },
+  {
+    "text": "new",
+    "meaning": "a. 新的, 陌生的, 最近的, 不熟悉的"
+  },
+  {
+    "text": "New Zealand",
+    "meaning": "新西兰"
+  },
+  {
+    "text": "next",
+    "meaning": "n. 下一个"
+  },
+  {
+    "text": "nice",
+    "meaning": "a. 美好的, 和蔼的, 正派的, 做得好的, 精密的, 细微的, 挑剔的, 谨慎的"
+  },
+  {
+    "text": "niece",
+    "meaning": "n. 侄女, 甥女"
+  },
+  {
+    "text": "night",
+    "meaning": "n. 夜, 夜晚, 晚上, 黑暗, 夜晚的工作"
+  },
+  {
+    "text": "nine",
+    "meaning": "num. 九, 九个"
+  },
+  {
+    "text": "no",
+    "meaning": "n. 不, 拒绝, 否决票"
+  },
+  {
+    "text": "nod",
+    "meaning": "n. 点头, 打盹, 晃动"
+  },
+  {
+    "text": "noise",
+    "meaning": "n. 噪音, 杂音, 响声, 喧闹"
+  },
+  {
+    "text": "noisy",
+    "meaning": "a. 嘈杂的, 喧闹的"
+  },
+  {
+    "text": "noodle",
+    "meaning": "n. 面条, 笨蛋"
+  },
+  {
+    "text": "noon",
+    "meaning": "n. 正午, 中午, 全盛期"
+  },
+  {
+    "text": "north",
+    "meaning": "n. 北方, 北"
+  },
+  {
+    "text": "nose",
+    "meaning": "n. 鼻子, 突出部分, 嗅觉"
+  },
+  {
+    "text": "not",
+    "meaning": "adv. 不, 非, 未"
+  },
+  {
+    "text": "note",
+    "meaning": "n. 笔记, 记录, 注解, 票据, 符号, 显要, 注重, 便笺, 照会"
+  },
+  {
+    "text": "November",
+    "meaning": "n. 十一月"
+  },
+  {
+    "text": "now",
+    "meaning": "adv. 现在, 刚才, 目前"
+  },
+  {
+    "text": "number",
+    "meaning": "n. 数, 数字, 数目, 号码"
+  },
+  {
+    "text": "nurse",
+    "meaning": "n. 护士, 保姆, 奶妈"
+  },
+  {
+    "text": "nut",
+    "meaning": "n. 坚果, 核心, 螺帽"
+  },
+  {
+    "text": "object",
+    "meaning": "n. 物体, 目标, 目的, 对象, 宾语, 客体"
+  },
+  {
+    "text": "ocean",
+    "meaning": "n. 海洋, 广阔, 许多, 一大片"
+  },
+  {
+    "text": "October",
+    "meaning": "n. 十月"
+  },
+  {
+    "text": "office",
+    "meaning": "n. 办公室, 部, 公职, 职责"
+  },
+  {
+    "text": "old",
+    "meaning": "n. 以前, 往昔"
+  },
+  {
+    "text": "on",
+    "meaning": "prep. 在...之上"
+  },
+  {
+    "text": "on foot",
+    "meaning": "步行, 在进行中"
+  },
+  {
+    "text": "one",
+    "meaning": "n. 一(个)"
+  },
+  {
+    "text": "onion",
+    "meaning": "n. 洋葱"
+  },
+  {
+    "text": "open",
+    "meaning": "n. 公开, 户外, 空旷"
+  },
+  {
+    "text": "or",
+    "meaning": "conj. 或, 或者"
+  },
+  {
+    "text": "orange",
+    "meaning": "n. 柑橘, 桔子, 橘色"
+  },
+  {
+    "text": "orange juice",
+    "meaning": "橘子汁"
+  },
+  {
+    "text": "other",
+    "meaning": "a. 其他的, 另外的, 从前的"
+  },
+  {
+    "text": "others",
+    "meaning": "pron. 其他人"
+  },
+  {
+    "text": "out",
+    "meaning": "a. 外面的, 熄灭的, 结束的"
+  },
+  {
+    "text": "out of",
+    "meaning": "在...外, 离开..., 从...里面, 出于, 由于, 因为, 缺乏, 没有, 放弃, 丧失"
+  },
+  {
+    "text": "outside",
+    "meaning": "n. 外面, 外表, 外界"
+  },
+  {
+    "text": "oven",
+    "meaning": "n. 烤箱, 灶, 子宫"
+  },
+  {
+    "text": "over",
+    "meaning": "adv. 结束, 越过, 从头到尾"
+  },
+  {
+    "text": "pack",
+    "meaning": "n. 包裹, 一伙, 一副, 背包, 包装"
+  },
+  {
+    "text": "page",
+    "meaning": "n. 页, 记录, 事件, 专栏, 男侍"
+  },
+  {
+    "text": "paint",
+    "meaning": "n. 油漆, 颜料, 绘画作品, 涂漆"
+  },
+  {
+    "text": "pancake",
+    "meaning": "n. 薄烤饼, 薄煎饼, 烙饼"
+  },
+  {
+    "text": "panda",
+    "meaning": "n. 大熊猫, 小熊猫"
+  },
+  {
+    "text": "paper",
+    "meaning": "n. 纸, 文件, 文章, 报纸, 证券, 证件"
+  },
+  {
+    "text": "parachute",
+    "meaning": "n. 降落伞"
+  },
+  {
+    "text": "parcel",
+    "meaning": "n. 包裹, 部分, 片"
+  },
+  {
+    "text": "parent",
+    "meaning": "n. 父母, 父母亲, 根源"
+  },
+  {
+    "text": "park",
+    "meaning": "n. 公园, 停车处"
+  },
+  {
+    "text": "parrot",
+    "meaning": "n. 鹦鹉, 应声虫"
+  },
+  {
+    "text": "part",
+    "meaning": "n. 部分, 局部, 零件, 要素, 等分, 职责, 角色, 部位"
+  },
+  {
+    "text": "party",
+    "meaning": "n. 宴会, 党, 政党, 团体, 当事人, 聚会"
+  },
+  {
+    "text": "pavement",
+    "meaning": "n. 路面, 人行道, 铺面路, 铺路材料"
+  },
+  {
+    "text": "peach",
+    "meaning": "n. 桃子, 桃树, 桃色, 美人儿, 极好的事物"
+  },
+  {
+    "text": "pear",
+    "meaning": "n. 梨子, 梨树, 梨木"
+  },
+  {
+    "text": "peel",
+    "meaning": "n. 皮, 外壳"
+  },
+  {
+    "text": "pelican",
+    "meaning": "n. 鹈鹕鸟, 伽蓝鸟"
+  },
+  {
+    "text": "pen",
+    "meaning": "n. 钢笔, 笔, 笔调, 笔杆子, 作家, 围栏, 栅栏, 禽畜"
+  },
+  {
+    "text": "pencil",
+    "meaning": "n. 铅笔, 色笔, 眉笔, 画笔, 光线束"
+  },
+  {
+    "text": "per",
+    "meaning": "prep. 每一, 通过, 经, 按照"
+  },
+  {
+    "text": "pet",
+    "meaning": "n. 宠物, 受宠爱的人, 宠坏的孩子, 不悦, 生气"
+  },
+  {
+    "text": "phone",
+    "meaning": "n. 电话, 受话器, 耳机"
+  },
+  {
+    "text": "photo",
+    "meaning": "n. 相片, 照片, 逼真的描绘"
+  },
+  {
+    "text": "photograph",
+    "meaning": "n. 相片, 照片, 逼真的描绘"
+  },
+  {
+    "text": "physical education",
+    "meaning": "体育"
+  },
+  {
+    "text": "piano",
+    "meaning": "n. 钢琴"
+  },
+  {
+    "text": "pick",
+    "meaning": "n. 精选, 选择, 掘, 精华, 牙签, 鹤嘴锄"
+  },
+  {
+    "text": "pick up",
+    "meaning": "掘地, 捡起, 获得, 学会, 看到, 中途带, 搭乘, 重新找到, 振作, 加快, 好转, 整理"
+  },
+  {
+    "text": "picnic",
+    "meaning": "n. 野餐, 远足, 愉快的经历"
+  },
+  {
+    "text": "picture",
+    "meaning": "n. 图画, 照片, 景色, 美丽如画的人(或物), 化身, 生动的描述, 想像, 形象思维"
+  },
+  {
+    "text": "piece",
+    "meaning": "n. 块, 片, 篇, 碎片, 部分, 部件, 标准量"
+  },
+  {
+    "text": "pig",
+    "meaning": "n. 猪, 猪肉, 贪婪的人, 猪一样的人"
+  },
+  {
+    "text": "pilot",
+    "meaning": "n. 飞行员, 领航员, 航船者, 导向器, 驾驶仪, 向导, 领导人"
+  },
+  {
+    "text": "pin",
+    "meaning": "n. 大头针, 针, 别针, 栓, 销子, 图钉, 插头, 管脚, 品(液量单位)"
+  },
+  {
+    "text": "pineapple",
+    "meaning": "n. 凤梨, 菠萝, 失业救济金"
+  },
+  {
+    "text": "pink",
+    "meaning": "n. 粉红色, 石竹花, 化身, 典范, 头面人物, 极度"
+  },
+  {
+    "text": "pipe",
+    "meaning": "n. 管, 导管, 输送管, 管状器官, 声带, 尖细的声音, 烟斗, 笛, 管乐器"
+  },
+  {
+    "text": "pitch",
+    "meaning": "n. 程度, 坡度, 顶点, 前倾, 倾斜, 投掷, 音高, 螺距, 节距, 摊位, 树脂, 沥青"
+  },
+  {
+    "text": "pizza",
+    "meaning": "n. 比萨饼"
+  },
+  {
+    "text": "place",
+    "meaning": "n. 地方, 地点, 位置, 住所, 座位, 地位, 处境, 特权, 空间, 余地, 职务, 位"
+  },
+  {
+    "text": "plane",
+    "meaning": "n. 平面, 扁平物, 机翼, 飞机, 水准, 地位"
+  },
+  {
+    "text": "plant",
+    "meaning": "n. 植物, 作物, 工厂, 树枝, 生长, 设施, 成套设备"
+  },
+  {
+    "text": "plastic",
+    "meaning": "n. 塑料, 可塑体, 可塑性物质"
+  },
+  {
+    "text": "plate",
+    "meaning": "n. 碟, 盘子, 盆中物, 金属板, 图版, 金银餐具, 印版, 金属牌(照)"
+  },
+  {
+    "text": "play",
+    "meaning": "n. 游戏, 游玩, 玩笑, 运动, 比赛, 赌博, 跳动, 表演, 剧本"
+  },
+  {
+    "text": "playground",
+    "meaning": "n. 运动场, 操场, 度假胜地, 活动场所"
+  },
+  {
+    "text": "playtime",
+    "meaning": "n. 游戏时间, 娱乐时间, 演出时间, 开幕时刻"
+  },
+  {
+    "text": "plenty of",
+    "meaning": "许多的"
+  },
+  {
+    "text": "plum",
+    "meaning": "n. 李子"
+  },
+  {
+    "text": "point",
+    "meaning": "n. 点, 小数点, 标点, 地点, 要点, 特点, 尖端, 分数, 得分, 穴位"
+  },
+  {
+    "text": "policeman",
+    "meaning": "n. 警察"
+  },
+  {
+    "text": "policewoman",
+    "meaning": "n. 女警察"
+  },
+  {
+    "text": "pollute",
+    "meaning": "vt. 污染, 弄脏, 玷污"
+  },
+  {
+    "text": "pollution",
+    "meaning": "n. 污染, 玷污"
+  },
+  {
+    "text": "pond",
+    "meaning": "n. 池塘"
+  },
+  {
+    "text": "poor",
+    "meaning": "a. 贫穷的, 贫乏的, 不幸的, 可怜的, 拙劣的, 卑鄙的"
+  },
+  {
+    "text": "post",
+    "meaning": "n. 柱, 杆, 准星, 邮件, 邮政, 标竿, 职位, 岗位, 哨所, 兵营"
+  },
+  {
+    "text": "post box",
+    "meaning": "邮箱"
+  },
+  {
+    "text": "poster",
+    "meaning": "n. 海报, 招贴, 驿马"
+  },
+  {
+    "text": "postman",
+    "meaning": "n. 邮递员"
+  },
+  {
+    "text": "potato",
+    "meaning": "n. 马铃薯"
+  },
+  {
+    "text": "power station",
+    "meaning": "发电所, 电站"
+  },
+  {
+    "text": "prawn",
+    "meaning": "n. 明虾, 对虾"
+  },
+  {
+    "text": "present",
+    "meaning": "n. 现在, 礼品, 瞄准"
+  },
+  {
+    "text": "primary school",
+    "meaning": "n. 小学, 初等学校; 参见：elementary school"
+  },
+  {
+    "text": "product",
+    "meaning": "n. 产品, 结果, 乘积"
+  },
+  {
+    "text": "programme",
+    "meaning": "n. 节目, 节目单, 程序, 纲要, 大纲, 计划"
+  },
+  {
+    "text": "project",
+    "meaning": "n. 计划, 设计, 事业"
+  },
+  {
+    "text": "promise",
+    "meaning": "n. 诺言, 约定的事情, 有指望"
+  },
+  {
+    "text": "pump",
+    "meaning": "n. 抽水机, 打气筒, 泵, 抽吸"
+  },
+  {
+    "text": "puppet",
+    "meaning": "n. 傀儡, 木偶"
+  },
+  {
+    "text": "puppy",
+    "meaning": "n. 小狗, 小动物, 自负的年轻人"
+  },
+  {
+    "text": "purple",
+    "meaning": "n. 紫色, 帝位"
+  },
+  {
+    "text": "put",
+    "meaning": "vt. 放, 摆, 安置, 移动, 发射, 投掷, 写上, 表达, 使从事, 使受到, 驱使, 赋予"
+  },
+  {
+    "text": "put out",
+    "meaning": "放出, 伸出, 生产, 出版, 发布, 熄灭, 消除, 使困扰, 使脱臼, 把...杀出局, 出航"
+  },
+  {
+    "text": "puzzle",
+    "meaning": "n. 难题, 迷惑"
+  },
+  {
+    "text": "quarter",
+    "meaning": "n. 四分之一, 一刻钟, 季度, 地区"
+  },
+  {
+    "text": "queen",
+    "meaning": "n. 王后, 女王"
+  },
+  {
+    "text": "question",
+    "meaning": "n. 问题, 询问"
+  },
+  {
+    "text": "quick",
+    "meaning": "a. 快的, 迅速的, 敏捷的, 灵敏的, 急速的"
+  },
+  {
+    "text": "quickly",
+    "meaning": "adv. 很快地"
+  },
+  {
+    "text": "quiet",
+    "meaning": "n. 安静, 闲适, 平静"
+  },
+  {
+    "text": "quietly",
+    "meaning": "adv. 安静地, 沉着地, 秘密地"
+  },
+  {
+    "text": "quilt",
+    "meaning": "n. 棉被"
+  },
+  {
+    "text": "quite",
+    "meaning": "adv. 相当, 完全, 十分"
+  },
+  {
+    "text": "rabbit",
+    "meaning": "n. 兔子"
+  },
+  {
+    "text": "race",
+    "meaning": "n. 种族, 人种, 赛跑, 比赛, 急流, 人类, 同道, 姜根"
+  },
+  {
+    "text": "radio",
+    "meaning": "n. 无线电, 收音机, 无线电报, 无线电广播, 无线电台"
+  },
+  {
+    "text": "railway",
+    "meaning": "n. 铁路, 轨道"
+  },
+  {
+    "text": "rain",
+    "meaning": "n. 雨, 下雨, 雨天"
+  },
+  {
+    "text": "rainbow",
+    "meaning": "n. 彩虹"
+  },
+  {
+    "text": "raindrop",
+    "meaning": "n. 雨滴, 雨点"
+  },
+  {
+    "text": "rainy",
+    "meaning": "a. 下雨的, 多雨的"
+  },
+  {
+    "text": "rat",
+    "meaning": "n. 鼠, 卑鄙的人, 破坏者, 变节者"
+  },
+  {
+    "text": "raw",
+    "meaning": "n. 擦伤处, 半成品"
+  },
+  {
+    "text": "read",
+    "meaning": "v. 读, 阅读, 理解"
+  },
+  {
+    "text": "recorder",
+    "meaning": "n. 记录员, 录音机"
+  },
+  {
+    "text": "red",
+    "meaning": "a. 红的, 红色的, 红肿的, 流血的"
+  },
+  {
+    "text": "relative",
+    "meaning": "n. 亲戚, 关系词"
+  },
+  {
+    "text": "remember",
+    "meaning": "vt. 记得, 回忆起, 记住, 铭记, 纪念"
+  },
+  {
+    "text": "reservoir",
+    "meaning": "n. 贮水池, 贮藏处, 贮备, 水库"
+  },
+  {
+    "text": "rest",
+    "meaning": "n. 休息, 睡眠, 安息, 稍息, 静止, 支架, 休息处, 其余者, 剩余部分"
+  },
+  {
+    "text": "restaurant",
+    "meaning": "n. 餐馆, 饭店"
+  },
+  {
+    "text": "rice",
+    "meaning": "n. 米, 米饭, 稻"
+  },
+  {
+    "text": "rich",
+    "meaning": "a. 富裕的, 富饶的, 浓厚的, 贵重的"
+  },
+  {
+    "text": "ride",
+    "meaning": "n. 骑马, 乘坐, 乘车, 搭便车"
+  },
+  {
+    "text": "rise",
+    "meaning": "n. 上升, 增加, 上涨, 高地, 升高, 出现"
+  },
+  {
+    "text": "river",
+    "meaning": "n. 河, 江"
+  },
+  {
+    "text": "road",
+    "meaning": "n. 路, 道路, 公路, 途径, 方法"
+  },
+  {
+    "text": "robot",
+    "meaning": "n. 机械人, 自动机械, 机械般工作的人"
+  },
+  {
+    "text": "rock",
+    "meaning": "n. 岩石, 岩礁, 石头, 基石, 暗礁, 摇动, 摇滚乐"
+  },
+  {
+    "text": "roll",
+    "meaning": "n. 卷, 滚动, 名单, 案卷, 压路机"
+  },
+  {
+    "text": "roof",
+    "meaning": "n. 屋顶, 室顶"
+  },
+  {
+    "text": "room",
+    "meaning": "n. 房间, 空位, 场所"
+  },
+  {
+    "text": "root",
+    "meaning": "n. 根, 根本, 根源, 基础, 底部"
+  },
+  {
+    "text": "rope",
+    "meaning": "n. 绳, 索, 粗绳, 绞索, 决窍"
+  },
+  {
+    "text": "rough",
+    "meaning": "n. 粗糙的东西, 毛坯, 未加工品, 梗概, 草图, 暴徒, 艰难"
+  },
+  {
+    "text": "round",
+    "meaning": "n. 圆, 圆形物, 巡回, 循环, 一轮, 一回合, 一局, 范围, 轮唱"
+  },
+  {
+    "text": "rubber",
+    "meaning": "n. 橡皮, 橡胶, 做摩擦动作的人, 按摩师, 决胜盘"
+  },
+  {
+    "text": "rubbish",
+    "meaning": "n. 废物, 垃圾, 胡说"
+  },
+  {
+    "text": "rug",
+    "meaning": "n. 小块地毯, 揭露某人"
+  },
+  {
+    "text": "rule",
+    "meaning": "n. 规则, 统治, 控制, 支配, 规律, 标准, 章程, 破折号, 铅线"
+  },
+  {
+    "text": "ruler",
+    "meaning": "n. 统治者, 管理者, 尺, 直尺"
+  },
+  {
+    "text": "run",
+    "meaning": "n. 跑, 赛跑, 奔跑, 奔跑的路程, 趋向, 流出, 运转时间, 连续"
+  },
+  {
+    "text": "run away",
+    "meaning": "潜逃"
+  },
+  {
+    "text": "safe",
+    "meaning": "n. 保险箱, 冷藏室"
+  },
+  {
+    "text": "sail",
+    "meaning": "n. 帆, 篷, 帆船, 航程, 帆状物"
+  },
+  {
+    "text": "salad",
+    "meaning": "n. 色拉"
+  },
+  {
+    "text": "salt",
+    "meaning": "n. 盐, 风趣, 刺激"
+  },
+  {
+    "text": "same",
+    "meaning": "a. 相同的, 同样的"
+  },
+  {
+    "text": "sand",
+    "meaning": "n. 沙, 沙子, 沙滩, 光阴, 生涯"
+  },
+  {
+    "text": "sandal",
+    "meaning": "n. 凉鞋, 拖鞋, 檀香木"
+  },
+  {
+    "text": "sandcastle",
+    "meaning": "n. 沙堡"
+  },
+  {
+    "text": "sandwich",
+    "meaning": "n. 三明治, 夹心面包, 夹层板"
+  },
+  {
+    "text": "Saturday",
+    "meaning": "n. 星期六"
+  },
+  {
+    "text": "sausage",
+    "meaning": "n. 香肠, 腊肠"
+  },
+  {
+    "text": "save",
+    "meaning": "n. 救球"
+  },
+  {
+    "text": "scarf",
+    "meaning": "n. 围巾, 头巾, 领带, 领巾, 嵌接"
+  },
+  {
+    "text": "school",
+    "meaning": "n. 学校, 鱼群, 门派, 学派"
+  },
+  {
+    "text": "science",
+    "meaning": "n. 科学, 学科, 学问, 自然科学"
+  },
+  {
+    "text": "score",
+    "meaning": "n. 得分, 抓痕, 二十个, 刻痕, 帐目, 乐谱, 起跑线, 终点线, 大量"
+  },
+  {
+    "text": "screwdriver",
+    "meaning": "n. 螺丝起子"
+  },
+  {
+    "text": "sea",
+    "meaning": "n. 海, 海洋, 海浪, 大量"
+  },
+  {
+    "text": "seal",
+    "meaning": "n. 印章, 封条, 海豹, 海豹皮, 火漆, 封蜡, 玺, 保证, 批准, 象征, 标志"
+  },
+  {
+    "text": "season",
+    "meaning": "n. 季节, 时节, 当令期, 时期"
+  },
+  {
+    "text": "seaweed",
+    "meaning": "n. 海草, 海藻"
+  },
+  {
+    "text": "second",
+    "meaning": "n. 秒, 瞬间, 第二名, 支持者, 助手"
+  },
+  {
+    "text": "secondary school",
+    "meaning": "n. 中学"
+  },
+  {
+    "text": "secretary",
+    "meaning": "n. 秘书, 书记, 大臣"
+  },
+  {
+    "text": "section",
+    "meaning": "n. 区段, 部分, 区域, 节, 截面, 处, 科, 区, 扇区"
+  },
+  {
+    "text": "see",
+    "meaning": "vt. 看见, 查看, 参观, 游览, 理解, 知道, 同意"
+  },
+  {
+    "text": "sell",
+    "meaning": "vt. 卖, 背叛, 销售, 出卖"
+  },
+  {
+    "text": "send",
+    "meaning": "vt. 发送, 使进入, 寄, 派遣, 发射, 使陷于"
+  },
+  {
+    "text": "September",
+    "meaning": "n. 九月"
+  },
+  {
+    "text": "seven",
+    "meaning": "num. 七, 七个"
+  },
+  {
+    "text": "sew",
+    "meaning": "vt. 缝纫, 缝合, 缝"
+  },
+  {
+    "text": "shadow",
+    "meaning": "n. 阴影, 荫, 影子, 影像, 阴暗, 幽灵, 少许, 隐蔽处, 庇护"
+  },
+  {
+    "text": "shake",
+    "meaning": "n. 摇动, 震动"
+  },
+  {
+    "text": "shaker",
+    "meaning": "n. 摇动者, 摇动器, 混和器"
+  },
+  {
+    "text": "Shanghai",
+    "meaning": "n. 上海, 浦东鸡"
+  },
+  {
+    "text": "shape",
+    "meaning": "n. 形状, 形态, 外形, 形式, 身材"
+  },
+  {
+    "text": "share",
+    "meaning": "n. 部分, 参与, 一份, 参股, 份额"
+  },
+  {
+    "text": "shark",
+    "meaning": "n. 鲨鱼, 骗子"
+  },
+  {
+    "text": "sharp",
+    "meaning": "n. 半升音调, 利刃, 骗子"
+  },
+  {
+    "text": "she",
+    "meaning": "pron. 她"
+  },
+  {
+    "text": "sheep",
+    "meaning": "n. 羊, 胆小者"
+  },
+  {
+    "text": "shelf",
+    "meaning": "n. 架子, 搁板"
+  },
+  {
+    "text": "shell",
+    "meaning": "n. 贝壳, 壳, 外形, 炮弹"
+  },
+  {
+    "text": "shine",
+    "meaning": "n. 光泽, 阳光"
+  },
+  {
+    "text": "shirt",
+    "meaning": "n. 衬衫, 内衣, 汗衫"
+  },
+  {
+    "text": "shoe",
+    "meaning": "n. 鞋, 靴, 外胎"
+  },
+  {
+    "text": "shop",
+    "meaning": "n. 商店, 工厂, 车间"
+  },
+  {
+    "text": "shop assistant",
+    "meaning": "n. 店员"
+  },
+  {
+    "text": "shopping",
+    "meaning": "n. 买东西, 购物"
+  },
+  {
+    "text": "short",
+    "meaning": "a. 短的, 近的, 矮的, 短期的, 简短的, 少量的"
+  },
+  {
+    "text": "shorts",
+    "meaning": "n. 短裤, (美)男人的短衬裤"
+  },
+  {
+    "text": "should",
+    "meaning": "aux. 应该, 将要"
+  },
+  {
+    "text": "shoulder",
+    "meaning": "n. 肩, 肩膀, 衣肩"
+  },
+  {
+    "text": "shout",
+    "meaning": "n. 呼喊, 喊声"
+  },
+  {
+    "text": "show",
+    "meaning": "n. 显示, 表现, 展览, 卖弄, 炫耀, 外观, 演出, 洋相"
+  },
+  {
+    "text": "shower",
+    "meaning": "n. 阵雨, 淋浴, 一阵, 展出者, 显示者"
+  },
+  {
+    "text": "sick",
+    "meaning": "n. 病人"
+  },
+  {
+    "text": "sign",
+    "meaning": "n. 符号, 招牌, 征兆, 正负号, 手势"
+  },
+  {
+    "text": "sincerely",
+    "meaning": "adv. 真诚地"
+  },
+  {
+    "text": "sing",
+    "meaning": "vi. 唱, 唱歌, 演唱, 鸣, 啼"
+  },
+  {
+    "text": "singer",
+    "meaning": "n. 歌手"
+  },
+  {
+    "text": "sir",
+    "meaning": "n. 先生, 阁下"
+  },
+  {
+    "text": "sister",
+    "meaning": "n. 姐妹, 姐, 妹, 护士, 修女"
+  },
+  {
+    "text": "sit",
+    "meaning": "vi. 坐, 就座, 坐落"
+  },
+  {
+    "text": "sitting-room",
+    "meaning": "n. 起居室"
+  },
+  {
+    "text": "six",
+    "meaning": "num. 六, 六个"
+  },
+  {
+    "text": "skate",
+    "meaning": "n. 溜冰, 冰鞋"
+  },
+  {
+    "text": "skateboard",
+    "meaning": "n. 溜冰板"
+  },
+  {
+    "text": "sketch-book",
+    "meaning": "n. 写生簿, 素描簿"
+  },
+  {
+    "text": "skin",
+    "meaning": "n. 皮肤, 皮"
+  },
+  {
+    "text": "skip",
+    "meaning": "n. 跳跃, 跳读"
+  },
+  {
+    "text": "sky",
+    "meaning": "n. 天空, 天色, 天堂"
+  },
+  {
+    "text": "sleep",
+    "meaning": "n. 睡眠, 静止, 昏迷, 麻木, 长眠, 冬眠"
+  },
+  {
+    "text": "slice",
+    "meaning": "n. 薄的切片, 一部分, 菜刀"
+  },
+  {
+    "text": "slide",
+    "meaning": "n. 滑, 滑道, 山崩, 雪崩, 幻灯片"
+  },
+  {
+    "text": "slow",
+    "meaning": "a. 慢的, 缓慢的, 迟缓的, 迟钝的, 冷漠的, 落后的"
+  },
+  {
+    "text": "slowly",
+    "meaning": "adv. 慢慢地, 迟缓地"
+  },
+  {
+    "text": "small",
+    "meaning": "a. 小的, 少的, 小型的, 低微的, 小气的, 细微的"
+  },
+  {
+    "text": "smell",
+    "meaning": "n. 味道, 气味, 嗅觉, 嗅, 臭味, 气息"
+  },
+  {
+    "text": "smoke",
+    "meaning": "n. 烟, 雾气, 烟熏剂, 抽烟, 烟色"
+  },
+  {
+    "text": "smooth",
+    "meaning": "a. 平滑的, 平稳的, 流畅的, 和蔼的, 安祥的, 圆滑的, 调匀的, 无毛的"
+  },
+  {
+    "text": "snacks",
+    "meaning": "n. 快餐；小吃；零嘴（snack的复数）"
+  },
+  {
+    "text": "snake",
+    "meaning": "n. 蛇, 阴险的人"
+  },
+  {
+    "text": "snow",
+    "meaning": "n. 雪, 积雪, 下雪, 雪花形干扰"
+  },
+  {
+    "text": "soap",
+    "meaning": "n. 肥皂, 阿谀"
+  },
+  {
+    "text": "sock",
+    "meaning": "n. 短袜, 鞋垫, 一击"
+  },
+  {
+    "text": "sofa",
+    "meaning": "n. 沙发"
+  },
+  {
+    "text": "soft",
+    "meaning": "a. 软的, 温和的, 柔和的, 柔滑的, 温柔的, 软弱的, 坡度小的, 笨的, 纸币的"
+  },
+  {
+    "text": "soft drink",
+    "meaning": "n. 不含酒精的饮料"
+  },
+  {
+    "text": "soldier",
+    "meaning": "n. 军人, 士兵, 兵蚁"
+  },
+  {
+    "text": "solve",
+    "meaning": "vt. 解决, 付给, 溶解"
+  },
+  {
+    "text": "some",
+    "meaning": "pron. 一些, 一部分, 若干"
+  },
+  {
+    "text": "some more",
+    "meaning": "再来一点"
+  },
+  {
+    "text": "someone",
+    "meaning": "pron. 有人, 某人"
+  },
+  {
+    "text": "somewhere",
+    "meaning": "adv. 到某处, 在某处"
+  },
+  {
+    "text": "son",
+    "meaning": "n. 儿子, 女婿, 子孙"
+  },
+  {
+    "text": "soon",
+    "meaning": "adv. 不久, 早, 快, 宁可"
+  },
+  {
+    "text": "soup",
+    "meaning": "n. 汤, 马力"
+  },
+  {
+    "text": "sour",
+    "meaning": "a. 酸的, 酸臭的, 发酵的, 愠怒的, 讨厌的, 拙劣的, 不健全的"
+  },
+  {
+    "text": "south",
+    "meaning": "n. 南方, 南"
+  },
+  {
+    "text": "South China",
+    "meaning": "华南"
+  },
+  {
+    "text": "soya milk",
+    "meaning": "豆乳"
+  },
+  {
+    "text": "space",
+    "meaning": "n. 位置, 空间, 距离, 太空, 空白, 间隔, (期刊等的)篇幅"
+  },
+  {
+    "text": "spacecraft",
+    "meaning": "n. 航天飞船"
+  },
+  {
+    "text": "spaceship",
+    "meaning": "n. 宇宙飞船"
+  },
+  {
+    "text": "special",
+    "meaning": "n. 专辑, 专车, 号外, 特别的东西, 负有特别任务的人员"
+  },
+  {
+    "text": "spell",
+    "meaning": "n. 符咒, 魅力, 轮值, 轮班, 工作时间, 一次发作"
+  },
+  {
+    "text": "spend",
+    "meaning": "vt. 花费, 浪费, 度过, 消耗, 消磨"
+  },
+  {
+    "text": "spin",
+    "meaning": "n. 旋转, 自旋, 疾驰, 情绪低落"
+  },
+  {
+    "text": "spinner",
+    "meaning": "n. 纺纱工人, 旋床工人, 纺纱机, 机头罩, 旋转动作, (美)(非正式)卡车司机"
+  },
+  {
+    "text": "spoon",
+    "meaning": "n. 匙, 调羹, 匙形工具"
+  },
+  {
+    "text": "sport",
+    "meaning": "n. 运动, 游戏, 娱乐, 消遣, 玩笑"
+  },
+  {
+    "text": "spring",
+    "meaning": "n. 春天, 弹簧, 跳跃, 弹性, 活力, 泉, 源泉"
+  },
+  {
+    "text": "square",
+    "meaning": "n. 正方形, 街区, 广场, 平方, 直角尺"
+  },
+  {
+    "text": "squid",
+    "meaning": "n. 枪乌贼, 鱿鱼, 反潜水雷发射装置"
+  },
+  {
+    "text": "staff",
+    "meaning": "n. 全体人员, 工作班子, 棍棒, 杆, 拐杖, 支柱, 权杖"
+  },
+  {
+    "text": "stalk",
+    "meaning": "n. 茎, 追踪, 高视阔步"
+  },
+  {
+    "text": "stamp",
+    "meaning": "n. 印, 邮票, 打印器, 戳子, 图章, 印花税票, 标志, 特征, 类型, 跺脚"
+  },
+  {
+    "text": "stand",
+    "meaning": "n. 站立, 站住, 停顿, 讲台, 看台, 立场, 法院证人席"
+  },
+  {
+    "text": "star",
+    "meaning": "n. 星, 恒星, 星形物, 运气, 明星"
+  },
+  {
+    "text": "starry",
+    "meaning": "a. 星光照耀的, 多星的, 星形的, 明亮的"
+  },
+  {
+    "text": "start",
+    "meaning": "n. 惊起, 出发, 开端, 起点, 吃惊, 有利条件"
+  },
+  {
+    "text": "station",
+    "meaning": "n. 车站, 站, 局, 驻地, 位置, 身分, 地位"
+  },
+  {
+    "text": "stay",
+    "meaning": "n. 停留, 逗留, 制止, 延缓, 停止, 支柱, 支撑物, 支索"
+  },
+  {
+    "text": "stay up",
+    "meaning": "不睡觉"
+  },
+  {
+    "text": "steak",
+    "meaning": "n. 牛排, 鱼排, 肉排"
+  },
+  {
+    "text": "step",
+    "meaning": "n. 步骤, 步, 步幅, 脚步声, 踏级, 步伐, 短距离, 步态, 手段, 等级"
+  },
+  {
+    "text": "stick",
+    "meaning": "n. 棍, 棒, 刺, 枯枝, 茎, 条状物"
+  },
+  {
+    "text": "still",
+    "meaning": "n. 蒸馏室, 寂静, 剧照"
+  },
+  {
+    "text": "stone",
+    "meaning": "n. 石头, 宝石, 果核, 纪念碑, 结石"
+  },
+  {
+    "text": "Stone Age",
+    "meaning": "石器时代"
+  },
+  {
+    "text": "stop",
+    "meaning": "n. 停止, 车站, 逗留, 填塞, 障碍, (风琴的)音栓"
+  },
+  {
+    "text": "story",
+    "meaning": "n. 故事, 小说, 传奇, 描述, 阅历, 经历, 层"
+  },
+  {
+    "text": "strawberry",
+    "meaning": "n. 草莓"
+  },
+  {
+    "text": "stream",
+    "meaning": "n. 水流, 小河, 流出, 趋势, 人潮"
+  },
+  {
+    "text": "street",
+    "meaning": "n. 街道, 马路, 街区"
+  },
+  {
+    "text": "string",
+    "meaning": "n. 线, 细绳, 一串, 字符串"
+  },
+  {
+    "text": "strong",
+    "meaning": "a. 强壮的, 坚固的, 坚强的, 强烈的, 有力的, 优良的"
+  },
+  {
+    "text": "student",
+    "meaning": "n. 学生, 研究者, 学者"
+  },
+  {
+    "text": "subject",
+    "meaning": "n. 科目, 主题, 臣民, 主语, 题目, (事物的)经受者, 学科, 受治疗者, 原因, 理由"
+  },
+  {
+    "text": "sugar",
+    "meaning": "n. 糖, 糖块, 甜言蜜语"
+  },
+  {
+    "text": "sum",
+    "meaning": "n. 总数, 总和, 金额, 概要, 顶点"
+  },
+  {
+    "text": "summer",
+    "meaning": "n. 夏季, 全盛时期"
+  },
+  {
+    "text": "sun",
+    "meaning": "n. 太阳, 日, 日光, 阳光"
+  },
+  {
+    "text": "sundae",
+    "meaning": "n. 圣代冰淇淋"
+  },
+  {
+    "text": "Sunday",
+    "meaning": "n. 星期日"
+  },
+  {
+    "text": "sunglasses",
+    "meaning": "n. 太阳镜, 墨镜, 太阳眼镜"
+  },
+  {
+    "text": "sunny",
+    "meaning": "a. 阳光充足的, 乐观的, 快乐的, 像太阳的"
+  },
+  {
+    "text": "super",
+    "meaning": "n. 跑龙套角色, 冗员, 特级品, 特大号, 管理人"
+  },
+  {
+    "text": "supermarket",
+    "meaning": "n. 超级市场"
+  },
+  {
+    "text": "sushi",
+    "meaning": "n. 寿司（生鱼片冷饭团）"
+  },
+  {
+    "text": "swan",
+    "meaning": "n. 天鹅, 天鹅星座, 有才华的诗人"
+  },
+  {
+    "text": "sweet",
+    "meaning": "n. 甜蜜, 糖果, 情人"
+  },
+  {
+    "text": "swim",
+    "meaning": "n. 游泳, 漂浮, 潮流, 眩晕"
+  },
+  {
+    "text": "swimming pool",
+    "meaning": "n. 游泳池"
+  },
+  {
+    "text": "swing",
+    "meaning": "n. 摇摆, 振幅, 音律, 节奏, 涨落, 秋千, 旋转, 行动自由"
+  },
+  {
+    "text": "sword",
+    "meaning": "n. 刀, 剑, 战争, 武力, 剑状物"
+  },
+  {
+    "text": "table",
+    "meaning": "n. 桌子, 餐桌, 工作台, 铭文, 表格, 表, 高原, 平地层"
+  },
+  {
+    "text": "table-tennis",
+    "meaning": "n. 乒乓球"
+  },
+  {
+    "text": "tadpole",
+    "meaning": "n. 蝌蚪"
+  },
+  {
+    "text": "tail",
+    "meaning": "n. 尾部, 后部, 辫子, 随员, 特务, 燕尾服, 踪迹, 限定继承(权)"
+  },
+  {
+    "text": "take",
+    "meaning": "vt. 拿, 取, 抓, 带领, 获得, 就座, 接受, 吃, 吸引, 采取, 乘, 需要, 花费"
+  },
+  {
+    "text": "talk",
+    "meaning": "n. 谈话, 交谈, 会谈, 讲话, 演讲, 空谈, 谣言, 方言, 语言"
+  },
+  {
+    "text": "talk about",
+    "meaning": "讨论, 谈论; 考虑（做…）; 唠; 话"
+  },
+  {
+    "text": "tall",
+    "meaning": "a. 高的, 长的, 夸大的"
+  },
+  {
+    "text": "tap",
+    "meaning": "n. 轻打, 水龙头"
+  },
+  {
+    "text": "tape",
+    "meaning": "n. 带子, 录音带, 磁带, 窄带, 卷尺"
+  },
+  {
+    "text": "taro",
+    "meaning": "n. 芋头"
+  },
+  {
+    "text": "taste",
+    "meaning": "n. 味道, 品味, 味觉, 感受, 体验, 爱好, 审美, 少量"
+  },
+  {
+    "text": "taxi",
+    "meaning": "n. 出租车"
+  },
+  {
+    "text": "tea",
+    "meaning": "n. 茶, 茶叶"
+  },
+  {
+    "text": "teach",
+    "meaning": "vt. 教, 讲授, 教导, 教育"
+  },
+  {
+    "text": "teacher",
+    "meaning": "n. 教师, 老师, 导师"
+  },
+  {
+    "text": "teenager",
+    "meaning": "n. 十三岁到十九岁的少年"
+  },
+  {
+    "text": "telephone",
+    "meaning": "n. 电话, 电话机"
+  },
+  {
+    "text": "television",
+    "meaning": "n. 电视"
+  },
+  {
+    "text": "tell",
+    "meaning": "vt. 告诉, 说, 吩咐, 断定, 知道"
+  },
+  {
+    "text": "tell a lie",
+    "meaning": "说谎话"
+  },
+  {
+    "text": "temperature",
+    "meaning": "n. 温度, 发烧, 热度"
+  },
+  {
+    "text": "temple",
+    "meaning": "n. 圣堂, 庙宇, 教堂, 礼拜堂, 太阳穴, 鬓角"
+  },
+  {
+    "text": "ten",
+    "meaning": "num. 十, 十个"
+  },
+  {
+    "text": "tennis",
+    "meaning": "n. 网球"
+  },
+  {
+    "text": "tennis court",
+    "meaning": "网球场"
+  },
+  {
+    "text": "term",
+    "meaning": "n. 术语, 专有名词, 期限, 学期, 任期, 条件, 价钱, 关系, 地位, 项, 界石"
+  },
+  {
+    "text": "Thailand",
+    "meaning": "n. 泰国"
+  },
+  {
+    "text": "thank",
+    "meaning": "n. 谢意, 感谢"
+  },
+  {
+    "text": "thanks",
+    "meaning": "n. 感谢, 谢意, 谢忱"
+  },
+  {
+    "text": "that",
+    "meaning": "a. 那, 那个"
+  },
+  {
+    "text": "the",
+    "meaning": "art. 那"
+  },
+  {
+    "text": "then",
+    "meaning": "adv. 然后, 当时"
+  },
+  {
+    "text": "these",
+    "meaning": "pron. 这些"
+  },
+  {
+    "text": "they",
+    "meaning": "pron. 他们, 它们"
+  },
+  {
+    "text": "thick",
+    "meaning": "a. 厚的, 粗壮的, 浓的, 迟钝的, 浑浊的, 多雾的, 过分的, 口齿不清的"
+  },
+  {
+    "text": "thin",
+    "meaning": "a. 薄的, 细的, 瘦的, 稀疏的, 稀薄的, 淡的, 弱的, 空洞的"
+  },
+  {
+    "text": "think",
+    "meaning": "vt. 想, 考虑, 想起, 想像, 打算, 认为"
+  },
+  {
+    "text": "think of",
+    "meaning": "考虑, 关心, 想起, 记起, 想像, 有...的看法"
+  },
+  {
+    "text": "thirteen",
+    "meaning": "num. 十三, 十三个"
+  },
+  {
+    "text": "thirty",
+    "meaning": "num. 三十, 三十个"
+  },
+  {
+    "text": "this",
+    "meaning": "pron. 这, 本"
+  },
+  {
+    "text": "those",
+    "meaning": "pron. 那些"
+  },
+  {
+    "text": "thousand",
+    "meaning": "num. 千"
+  },
+  {
+    "text": "thousands of",
+    "meaning": "成千上万,数千,许许多多"
+  },
+  {
+    "text": "three",
+    "meaning": "num. 三, 三个"
+  },
+  {
+    "text": "through",
+    "meaning": "adv. 穿越, 从头至尾, 到底, 因为"
+  },
+  {
+    "text": "throw",
+    "meaning": "vt. 投, 掷, 抛, 发射, 摔下, 匆匆穿上(或脱下), 抛弃, 摆脱"
+  },
+  {
+    "text": "thunder",
+    "meaning": "n. 雷, 雷声"
+  },
+  {
+    "text": "Thursday",
+    "meaning": "n. 星期四"
+  },
+  {
+    "text": "ticket",
+    "meaning": "n. 票, 券, 车票, 标签, 入场券, 证明书"
+  },
+  {
+    "text": "tie",
+    "meaning": "n. 带子, 线, 鞋带, 领带, 领结, 关系, 束缚, 平局, 不分胜负"
+  },
+  {
+    "text": "tiger",
+    "meaning": "n. 老虎, 虎, 凶暴的人"
+  },
+  {
+    "text": "time",
+    "meaning": "n. 时间, 时侯, 时机, 时期, 期限, 次数, 节拍, 暂停, 规定时间"
+  },
+  {
+    "text": "timetable",
+    "meaning": "n. 时间表"
+  },
+  {
+    "text": "tin",
+    "meaning": "n. 锡, 马口铁, 罐头"
+  },
+  {
+    "text": "tired",
+    "meaning": "a. 疲累的, 疲乏的, 厌倦的"
+  },
+  {
+    "text": "to",
+    "meaning": "prep. 到, 向, 趋于"
+  },
+  {
+    "text": "toast",
+    "meaning": "n. 吐司, 烤面包, 干杯"
+  },
+  {
+    "text": "today",
+    "meaning": "n. 今天, 当今, 现在"
+  },
+  {
+    "text": "toe",
+    "meaning": "n. 足趾, 趾部, 脚趾"
+  },
+  {
+    "text": "together",
+    "meaning": "adv. 一起, 共同, 彼此"
+  },
+  {
+    "text": "toilet",
+    "meaning": "n. 厕所, 梳妆"
+  },
+  {
+    "text": "tomato",
+    "meaning": "n. 番茄, 西红柿"
+  },
+  {
+    "text": "tomorrow",
+    "meaning": "n. 明天, 未来"
+  },
+  {
+    "text": "tongue",
+    "meaning": "n. 舌, 语言能力, 讲话方式, 语言"
+  },
+  {
+    "text": "tongue-twister",
+    "meaning": "n. 拗口的句子（或表达）; 绕口令"
+  },
+  {
+    "text": "tonight",
+    "meaning": "n. 今晚, 今夜"
+  },
+  {
+    "text": "toothbrush",
+    "meaning": "n. 牙刷"
+  },
+  {
+    "text": "toothpaste",
+    "meaning": "n. 牙膏"
+  },
+  {
+    "text": "toothpick",
+    "meaning": "n. 牙签"
+  },
+  {
+    "text": "top",
+    "meaning": "n. 顶部, 顶端, 极点, 上面, 上部, 顶篷, 最高地位, 首位, 陀螺"
+  },
+  {
+    "text": "toucan",
+    "meaning": "n. 巨嘴鸟"
+  },
+  {
+    "text": "touch",
+    "meaning": "n. 触觉, 碰, 触, 机灵, 轻触, 格调, 少许, 缺点, 弹力"
+  },
+  {
+    "text": "towel",
+    "meaning": "n. 手巾, 毛巾"
+  },
+  {
+    "text": "tower",
+    "meaning": "n. 塔, 高楼, 堡垒"
+  },
+  {
+    "text": "town",
+    "meaning": "n. 城镇, 市, 镇"
+  },
+  {
+    "text": "toy",
+    "meaning": "n. 玩具, 小玩艺儿, 小型的东西, 消遣"
+  },
+  {
+    "text": "traffic",
+    "meaning": "n. 交通, 通行, 运输, 交通量, 贸易, 交易, 交往, 通信量"
+  },
+  {
+    "text": "traffic jam",
+    "meaning": "塞车, 交通阻塞"
+  },
+  {
+    "text": "traffic light",
+    "meaning": "红绿灯"
+  },
+  {
+    "text": "train",
+    "meaning": "n. 火车, 列车, 行列, 长队, 一连串的后果, 顺序"
+  },
+  {
+    "text": "tram",
+    "meaning": "n. 电车轨道, 煤车, 纬纱, 纬丝"
+  },
+  {
+    "text": "tree",
+    "meaning": "n. 树, 木料, 树状物"
+  },
+  {
+    "text": "triangle",
+    "meaning": "n. 三角形, 三个一组, 三角关系"
+  },
+  {
+    "text": "trip",
+    "meaning": "n. 旅行, 绊倒, 摔倒, 失足, 差错, 旅程"
+  },
+  {
+    "text": "trunk",
+    "meaning": "n. 树干, 干线, 躯干, 主干, 象鼻, 箱子"
+  },
+  {
+    "text": "try",
+    "meaning": "n. 尝试, 试验, 审理, 审判"
+  },
+  {
+    "text": "Tuesday",
+    "meaning": "n. 星期二"
+  },
+  {
+    "text": "turn",
+    "meaning": "n. 转弯, 转动, 旋转, 翻转, 一圈, 顺次, 改动, 变化, 性格, 特色, 形状, 转折"
+  },
+  {
+    "text": "twelve",
+    "meaning": "num. 十二, 十二个"
+  },
+  {
+    "text": "twenty-one",
+    "meaning": "num. 二十一, 二十一个"
+  },
+  {
+    "text": "twinkle",
+    "meaning": "n. 闪烁, 闪耀, 瞬息"
+  },
+  {
+    "text": "two",
+    "meaning": "num. 二, 二个"
+  },
+  {
+    "text": "ugly",
+    "meaning": "a. 丑陋的, 邪恶的, 险恶的, 不祥的"
+  },
+  {
+    "text": "umbrella",
+    "meaning": "n. 伞, 雨伞, 保护伞"
+  },
+  {
+    "text": "uncle",
+    "meaning": "n. 叔父, 伯父, 姨丈"
+  },
+  {
+    "text": "under",
+    "meaning": "prep. 在...之下, 低于"
+  },
+  {
+    "text": "unhealthy",
+    "meaning": "a. 不健康的"
+  },
+  {
+    "text": "uniform",
+    "meaning": "n. 制服"
+  },
+  {
+    "text": "unit",
+    "meaning": "n. 单位, 分队, 部队, 单元, 部件, 装置"
+  },
+  {
+    "text": "up",
+    "meaning": "a. 向上的, 起床的, 涨的"
+  },
+  {
+    "text": "van",
+    "meaning": "n. 货车, 篷车, 先锋, 前驱, 前卫"
+  },
+  {
+    "text": "vegetable",
+    "meaning": "n. 蔬菜, 植物, 无精打采之人"
+  },
+  {
+    "text": "very",
+    "meaning": "a. 真正的, 恰好的, 十足的, 特有的"
+  },
+  {
+    "text": "very much",
+    "meaning": "非常; 良; 无可不可"
+  },
+  {
+    "text": "video",
+    "meaning": "n. 影像, 电视"
+  },
+  {
+    "text": "village",
+    "meaning": "n. 村庄"
+  },
+  {
+    "text": "violet",
+    "meaning": "n. 堇菜, 紫罗兰"
+  },
+  {
+    "text": "violin",
+    "meaning": "n. 小提琴"
+  },
+  {
+    "text": "visit",
+    "meaning": "n. 拜访, 访问, 游览, 视察"
+  },
+  {
+    "text": "volleyball",
+    "meaning": "n. 排球"
+  },
+  {
+    "text": "waiter",
+    "meaning": "n. 侍者"
+  },
+  {
+    "text": "warm",
+    "meaning": "a. 暖和的, 暖的, 温暖的, 热烈的, 兴奋的, 激烈的, 多情的, 色情的"
+  },
+  {
+    "text": "wash",
+    "meaning": "n. 洗, 洗涤, 冲洗, 洗的衣服, 冲积物, 洼地"
+  },
+  {
+    "text": "watch",
+    "meaning": "n. 观察, 手表, 看守, 守护, 监视, 值班人"
+  },
+  {
+    "text": "water",
+    "meaning": "n. 水, 雨水, 海水, 水位, 水面, 流水"
+  },
+  {
+    "text": "waterfall",
+    "meaning": "n. 瀑布"
+  },
+  {
+    "text": "wave",
+    "meaning": "n. 波, 波浪, 波动, 起伏, 高潮, 潮涌, 挥手致意, (气压)突变"
+  },
+  {
+    "text": "way",
+    "meaning": "n. 路, 路线, 路途, 方法, 道路, 情形, 规模, 习惯, 行业, 方面"
+  },
+  {
+    "text": "we",
+    "meaning": "pron. 我们"
+  },
+  {
+    "text": "wear",
+    "meaning": "n. 穿着, 戴, 使用, 耗损, 服装, 耐久性"
+  },
+  {
+    "text": "Wednesday",
+    "meaning": "n. 星期三"
+  },
+  {
+    "text": "week",
+    "meaning": "n. 星期, 周"
+  },
+  {
+    "text": "weekend",
+    "meaning": "n. 周末, 周末休假"
+  },
+  {
+    "text": "weigh",
+    "meaning": "vt. 称...重量, 衡量, 把...压弯, 考虑, 权衡, 起锚"
+  },
+  {
+    "text": "weight",
+    "meaning": "n. 重, 重量, 体重, 砝码, 重大, 影响, 力量"
+  },
+  {
+    "text": "well",
+    "meaning": "n. 井, 泉水, 源泉, 好"
+  },
+  {
+    "text": "were",
+    "meaning": "be的过去式"
+  },
+  {
+    "text": "west",
+    "meaning": "n. 西方, 西部"
+  },
+  {
+    "text": "wet",
+    "meaning": "n. 湿气, 潮湿, 水分, 雨天"
+  },
+  {
+    "text": "whale",
+    "meaning": "n. 鲸"
+  },
+  {
+    "text": "what",
+    "meaning": "pron. 什么"
+  },
+  {
+    "text": "wheel",
+    "meaning": "n. 轮子, 车轮, 轮, 方向盘, 旋转, 机构, 重要人物"
+  },
+  {
+    "text": "when",
+    "meaning": "conj. 当...的时候"
+  },
+  {
+    "text": "wide",
+    "meaning": "a. 宽的, 广阔的, 普遍的, 宽阔的, 广泛的, 一般的"
+  },
+  {
+    "text": "wild",
+    "meaning": "n. 荒野, 荒地"
+  },
+  {
+    "text": "will",
+    "meaning": "n. 意志, 决心, 意愿, 意向, 干劲, 遗嘱"
+  },
+  {
+    "text": "wind",
+    "meaning": "n. 风, 气息, 气味, 呼吸, 风声, 趋势, 空谈, 卷绕, 弯曲"
+  },
+  {
+    "text": "windy",
+    "meaning": "a. 多风的, 风强的, 腹胀的, 吹牛的"
+  },
+  {
+    "text": "wing",
+    "meaning": "n. 翅膀, 翼, 机翼, 派别"
+  },
+  {
+    "text": "wink",
+    "meaning": "n. 眨眼, 使眼色, 瞬间"
+  },
+  {
+    "text": "winter",
+    "meaning": "n. 冬季, 萧条期, 衰退期"
+  },
+  {
+    "text": "with",
+    "meaning": "prep. 和...在一起, 以, 由于"
+  },
+  {
+    "text": "without",
+    "meaning": "prep. 没有, 不, 在...之外"
+  },
+  {
+    "text": "wolf",
+    "meaning": "n. 狼, 残忍贪婪之人, 极度穷困"
+  },
+  {
+    "text": "wonder",
+    "meaning": "n. 奇迹, 惊奇, 惊愕"
+  },
+  {
+    "text": "wonderful",
+    "meaning": "a. 令人惊奇的, 奇妙的, 极好的"
+  },
+  {
+    "text": "wood",
+    "meaning": "n. 木材, 木制品"
+  },
+  {
+    "text": "work",
+    "meaning": "n. 工作, 劳动, 职业, 行为, 功, 作品, 成果, 产品, 工程"
+  },
+  {
+    "text": "worker",
+    "meaning": "n. 工人, 劳动者"
+  },
+  {
+    "text": "world",
+    "meaning": "n. 世界, 地球, 宇宙, 万物, 世人, 人间, 领域, 世事, 世故, 社会生活, 大量"
+  },
+  {
+    "text": "would",
+    "meaning": "aux. 将, 愿意"
+  },
+  {
+    "text": "write",
+    "meaning": "vt. 书写, 著述, 写, 写满, 写信给"
+  },
+  {
+    "text": "wrong",
+    "meaning": "a. 错误的, 不正当的, 失常的"
+  },
+  {
+    "text": "X-ray",
+    "meaning": "a. X射线的"
+  },
+  {
+    "text": "yellow",
+    "meaning": "n. 黄色"
+  },
+  {
+    "text": "yesterday",
+    "meaning": "n. 昨天"
+  },
+  {
+    "text": "yet",
+    "meaning": "adv. 还, 尚, 仍然, 已经, 然而"
+  },
+  {
+    "text": "yoghurt",
+    "meaning": "n. 酸乳, 酸奶"
+  },
+  {
+    "text": "you",
+    "meaning": "pron. 你, 你们"
+  },
+  {
+    "text": "your",
+    "meaning": "pron. 你的, 你们的"
+  },
+  {
+    "text": "yours",
+    "meaning": "pron. 你的(东西), 你们的(东西)"
+  },
+  {
+    "text": "zebra",
+    "meaning": "n. 斑马"
+  },
+  {
+    "text": "zebra crossing",
+    "meaning": "斑马线"
+  },
+  {
+    "text": "zoo",
+    "meaning": "n. 动物园"
+  },
+  {
+    "text": "zoo-keeper",
+    "meaning": "n. 动物园管理员"
+  }
+]

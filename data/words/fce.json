@@ -1,0 +1,5182 @@
+[
+  {
+    "text": "Background",
+    "meaning": "n. 背景, 背景资料"
+  },
+  {
+    "text": "English",
+    "meaning": "n. 英语"
+  },
+  {
+    "text": "is",
+    "meaning": "be的现在式第三人称"
+  },
+  {
+    "text": "The",
+    "meaning": "art. 那"
+  },
+  {
+    "text": "that",
+    "meaning": "a. 那, 那个"
+  },
+  {
+    "text": "vocabulary",
+    "meaning": "n. 词汇(量), 词汇表"
+  },
+  {
+    "text": "Business",
+    "meaning": "n. 生意, 事情, 业务, 商业, 商行, 职责"
+  },
+  {
+    "text": "How",
+    "meaning": "adv. 如何, 怎样, 多少, 多么"
+  },
+  {
+    "text": "Usage",
+    "meaning": "n. 用法, 使用, 习惯, 惯用法, 习惯法"
+  },
+  {
+    "text": "associated",
+    "meaning": "a. 联合的"
+  },
+  {
+    "text": "an",
+    "meaning": "art. 一"
+  },
+  {
+    "text": "additions",
+    "meaning": "n. 附件；增加固定资产；附加物（addition的复数）"
+  },
+  {
+    "text": "established",
+    "meaning": "a. (被)建立的, 固定的, 既定的, 确定的, 确认的, 确立的, (被)制定的"
+  },
+  {
+    "text": "language",
+    "meaning": "n. 语言, 文字, 措辞"
+  },
+  {
+    "text": "speaker",
+    "meaning": "n. 说话人, 讲演者, 发言人, 喇叭, 扬声器"
+  },
+  {
+    "text": "Some",
+    "meaning": "pron. 一些, 一部分, 若干"
+  },
+  {
+    "text": "included",
+    "meaning": "a. 包括在内"
+  },
+  {
+    "text": "such",
+    "meaning": "a. 如此的, 这样的"
+  },
+  {
+    "text": "Example",
+    "meaning": "n. 例子, 样本, 实例"
+  },
+  {
+    "text": "Words",
+    "meaning": "n. 言语；话语；字（word的复数）"
+  },
+  {
+    "text": "considered",
+    "meaning": "a. 考虑过的, 被尊重的"
+  },
+  {
+    "text": "Compound",
+    "meaning": "n. 混合物, 复合词, 化合物, 院子"
+  },
+  {
+    "text": "been",
+    "meaning": "be的过去分词"
+  },
+  {
+    "text": "Multi-word",
+    "meaning": "含多个单词的；多词组合的"
+  },
+  {
+    "text": "verbs",
+    "meaning": "n. 动词（verb的复数）"
+  },
+  {
+    "text": "and",
+    "meaning": "conj. 和, 与"
+  },
+  {
+    "text": "As",
+    "meaning": "adv. 同样地, 例如"
+  },
+  {
+    "text": "Personal",
+    "meaning": "a. 私人的, 涉及隐私的, 有人性的, 人称的, 亲自的, 身体的"
+  },
+  {
+    "text": "productive",
+    "meaning": "a. 能生产的, 有生产价值的, 多产的"
+  },
+  {
+    "text": "they",
+    "meaning": "pron. 他们, 它们"
+  },
+  {
+    "text": "Abbreviations",
+    "meaning": "n. 缩写( abbreviation的复数形式 ); 缩写词; 略语"
+  },
+  {
+    "text": "abbrev",
+    "meaning": "[计] 缩写"
+  },
+  {
+    "text": "adj",
+    "meaning": "abbr. adjust 调整；adjacent 相邻的；adjustable 可调整的；adjusted 调节过的"
+  },
+  {
+    "text": "adv",
+    "meaning": "abbr. 副词（adverbial）；提倡（advocate）；提前（advance）"
+  },
+  {
+    "text": "Am",
+    "meaning": "be的单数第一人称"
+  },
+  {
+    "text": "Br",
+    "meaning": "[计] 总线请求"
+  },
+  {
+    "text": "conj",
+    "meaning": "(缩)连接词"
+  },
+  {
+    "text": "det",
+    "meaning": "[机] 避蚊氨"
+  },
+  {
+    "text": "exclam",
+    "meaning": "[网络] 惊叹号"
+  },
+  {
+    "text": "int",
+    "meaning": "[计] 整数, 中断"
+  },
+  {
+    "text": "phr",
+    "meaning": "[医][=peak heart rate]最大心搏率"
+  },
+  {
+    "text": "pl",
+    "meaning": "[化] 磷脂"
+  },
+  {
+    "text": "prep",
+    "meaning": "n. (英)(非正式)准备功课, 预备学校, 预料"
+  },
+  {
+    "text": "pron",
+    "meaning": "abbr. 代名词的（pronominal）；代词 （pronoun）；显著的（pronounced）；发音（pronunciation）"
+  },
+  {
+    "text": "sing",
+    "meaning": "vi. 唱, 唱歌, 演唱, 鸣, 啼"
+  },
+  {
+    "text": "Summary",
+    "meaning": "n. 摘要, 概要"
+  },
+  {
+    "text": "Preliminary",
+    "meaning": "n. 初步做法, 初步措施, 预试, 预选赛"
+  },
+  {
+    "text": "additional",
+    "meaning": "a. 附加的, 另外的, 额外的"
+  },
+  {
+    "text": "abbreviation",
+    "meaning": "n. 缩写词, 缩写, 缩短, 节略"
+  },
+  {
+    "text": "ability",
+    "meaning": "n. 能力, 才干"
+  },
+  {
+    "text": "able",
+    "meaning": "a. 能干的, 能够的"
+  },
+  {
+    "text": "about",
+    "meaning": "prep. 在...周围, 大约, 有关, 关于"
+  },
+  {
+    "text": "above",
+    "meaning": "prep. 在上方, 超出"
+  },
+  {
+    "text": "abroad",
+    "meaning": "adv. 往国外, 到室外, 到处"
+  },
+  {
+    "text": "absence",
+    "meaning": "n. 缺席, 缺乏, 没有"
+  },
+  {
+    "text": "absent",
+    "meaning": "a. 缺席的, 不在的, 缺乏的, 漫不经心的"
+  },
+  {
+    "text": "accept",
+    "meaning": "vt. 接受, 承认, 同意, 相信, 赞成, 承担, 承兑, 采纳, 接纳, 容忍"
+  },
+  {
+    "text": "access",
+    "meaning": "n. 通路, 入口, 接近, 进入, 使用权, 发作"
+  },
+  {
+    "text": "accident",
+    "meaning": "n. 意外事件, 机遇, 事故, 次要方面"
+  },
+  {
+    "text": "accommodation",
+    "meaning": "n. 膳宿, 预订铺位, 适应性调节, 调和, 贷款"
+  },
+  {
+    "text": "accompany",
+    "meaning": "vt. 陪伴, 伴随, 补充, 为...伴奏"
+  },
+  {
+    "text": "according",
+    "meaning": "a. 相符的, 根据...而定的"
+  },
+  {
+    "text": "account",
+    "meaning": "n. 报告, 解释, 估价, 理由, 利润, 算账, 帐目"
+  },
+  {
+    "text": "Transport",
+    "meaning": "n. 运输, 运输工具, 激动, 狂喜, 流放犯"
+  },
+  {
+    "text": "accountancy",
+    "meaning": "n. 会计工作, 会计学"
+  },
+  {
+    "text": "accountant",
+    "meaning": "n. 会计人员, 会计师"
+  },
+  {
+    "text": "accounting",
+    "meaning": "n. 会计学, 帐单, 清帐"
+  },
+  {
+    "text": "accounts",
+    "meaning": "n. 账号；会计账簿；账目（account的复数）"
+  },
+  {
+    "text": "accuracy",
+    "meaning": "n. 精确, 正确"
+  },
+  {
+    "text": "accurate",
+    "meaning": "a. 正确的, 精确的"
+  },
+  {
+    "text": "achieve",
+    "meaning": "vt. 完成, 达到"
+  },
+  {
+    "text": "acknowledge",
+    "meaning": "vt. 承认, 告知收悉, 答谢, 报偿"
+  },
+  {
+    "text": "acquaintance",
+    "meaning": "n. 认识, 相识者"
+  },
+  {
+    "text": "acquire",
+    "meaning": "vt. 获得, 学到"
+  },
+  {
+    "text": "acquisition",
+    "meaning": "n. 获得, 获得物"
+  },
+  {
+    "text": "across",
+    "meaning": "prep. 越过, 穿过, 与...相交叉, 在...的对面"
+  },
+  {
+    "text": "act",
+    "meaning": "n. 行动, 行为, 幕, 法案"
+  },
+  {
+    "text": "action",
+    "meaning": "n. 行动, 活动, 动作, 作用, 战斗, 行为, 诉讼"
+  },
+  {
+    "text": "active",
+    "meaning": "a. 活跃的, 起作用的, 积极的, 有效的, 主动的, 活性的, 现行的, 现役的"
+  },
+  {
+    "text": "activity",
+    "meaning": "n. 活动, 行动, 活跃, 活力"
+  },
+  {
+    "text": "actor",
+    "meaning": "n. 男演员, 行动者"
+  },
+  {
+    "text": "actual",
+    "meaning": "a. 真实的, 实际的, 现行的"
+  },
+  {
+    "text": "ad",
+    "meaning": "n. 广告"
+  },
+  {
+    "text": "adapt",
+    "meaning": "vt. 使适应, 改编"
+  },
+  {
+    "text": "add",
+    "meaning": "vt. 增加, 添加, 附带说明, 计算...总和"
+  },
+  {
+    "text": "addition",
+    "meaning": "n. 加法, 增加的人(或物)"
+  },
+  {
+    "text": "book",
+    "meaning": "n. 书, 书籍, 帐簿, 名册, 工作簿"
+  },
+  {
+    "text": "ago",
+    "meaning": "adv. 以前"
+  },
+  {
+    "text": "agree",
+    "meaning": "vi. 同意, 赞成, 应允, 适合"
+  },
+  {
+    "text": "agricultural",
+    "meaning": "a. 农业的"
+  },
+  {
+    "text": "agriculture",
+    "meaning": "n. 农业"
+  },
+  {
+    "text": "aim",
+    "meaning": "n. 目标, 瞄准, 击中目标的能力"
+  },
+  {
+    "text": "this",
+    "meaning": "pron. 这, 本"
+  },
+  {
+    "text": "air",
+    "meaning": "n. 空气, 旋律, 态度"
+  },
+  {
+    "text": "air-conditioned",
+    "meaning": "a. 备有空调设备的"
+  },
+  {
+    "text": "air-conditioning",
+    "meaning": "[医] 空气调节"
+  },
+  {
+    "text": "airline",
+    "meaning": "n. 航线, 航线的设备, 航空公司"
+  },
+  {
+    "text": "airmail",
+    "meaning": "n. 航空邮件"
+  },
+  {
+    "text": "airplane",
+    "meaning": "n. 飞机"
+  },
+  {
+    "text": "airport",
+    "meaning": "n. 飞机场"
+  },
+  {
+    "text": "alarm",
+    "meaning": "n. 惊恐, 警报, 警钟"
+  },
+  {
+    "text": "alike",
+    "meaning": "a. 相似的, 同样的"
+  },
+  {
+    "text": "all",
+    "meaning": "a. 所有的, 全部的, 一切的"
+  },
+  {
+    "text": "allow",
+    "meaning": "vt. 允许, 同意给予, 承认"
+  },
+  {
+    "text": "allowance",
+    "meaning": "n. 津贴, 零用钱, 限额, 折扣, 允许"
+  },
+  {
+    "text": "aloud",
+    "meaning": "adv. 出声地, 大声地"
+  },
+  {
+    "text": "alphabet",
+    "meaning": "n. 字母"
+  },
+  {
+    "text": "already",
+    "meaning": "adv. 已经, 早已"
+  },
+  {
+    "text": "alright",
+    "meaning": "a. 没问题的"
+  },
+  {
+    "text": "also",
+    "meaning": "adv. 也, 并且, 同样地"
+  },
+  {
+    "text": "alternative",
+    "meaning": "n. 两者择一, 供替代的选择"
+  },
+  {
+    "text": "although",
+    "meaning": "conj. 虽然, 尽管"
+  },
+  {
+    "text": "altogether",
+    "meaning": "adv. 完全地, 总而言之"
+  },
+  {
+    "text": "always",
+    "meaning": "adv. 总是, 始终"
+  },
+  {
+    "text": "amazing",
+    "meaning": "a. 令人惊异的"
+  },
+  {
+    "text": "ambassador",
+    "meaning": "n. 大使"
+  },
+  {
+    "text": "ambition",
+    "meaning": "n. 野心, 志向"
+  },
+  {
+    "text": "ambitious",
+    "meaning": "a. 有野心的, 抱负不凡的, 雄心勃勃的"
+  },
+  {
+    "text": "among",
+    "meaning": "prep. 在...之中"
+  },
+  {
+    "text": "amount",
+    "meaning": "n. 总数, 总额"
+  },
+  {
+    "text": "amusing",
+    "meaning": "a. 有趣的, 引人发笑的"
+  },
+  {
+    "text": "analyse",
+    "meaning": "vt. 分析, 细察, 分解"
+  },
+  {
+    "text": "analysis",
+    "meaning": "n. 分析"
+  },
+  {
+    "text": "anger",
+    "meaning": "n. 忿怒"
+  },
+  {
+    "text": "angry",
+    "meaning": "a. 生气的, 愤怒的"
+  },
+  {
+    "text": "art",
+    "meaning": "n. 艺术, 人文科学, 技术, 巧妙, 诡计, 美术"
+  },
+  {
+    "text": "of",
+    "meaning": "prep. 的, 属于"
+  },
+  {
+    "text": "article",
+    "meaning": "n. 文章, 冠词, 物品, 物件, 条款, 契约"
+  },
+  {
+    "text": "ASAP",
+    "meaning": "abbr. 尽快（As Soon As Possible）"
+  },
+  {
+    "text": "ashamed",
+    "meaning": "a. 惭愧的, 羞耻的"
+  },
+  {
+    "text": "ask",
+    "meaning": "vi. 问, 要求"
+  },
+  {
+    "text": "aspect",
+    "meaning": "n. 外观, 方面, 面貌, 方向"
+  },
+  {
+    "text": "like",
+    "meaning": "a. 相似的, 同样的"
+  },
+  {
+    "text": "assembly",
+    "meaning": "n. 与会者, 集会, 装配, 组件"
+  },
+  {
+    "text": "assess",
+    "meaning": "vt. 估定, 对...征税, 评定"
+  },
+  {
+    "text": "assistant",
+    "meaning": "n. 助手, 助理, 助教"
+  },
+  {
+    "text": "associate",
+    "meaning": "n. 同伴, 伙伴, 关联的事物"
+  },
+  {
+    "text": "association",
+    "meaning": "n. 协会"
+  },
+  {
+    "text": "assure",
+    "meaning": "vt. 保证, 使确信, 弄清楚, 担保"
+  },
+  {
+    "text": "at",
+    "meaning": "prep. 在, 向, 对"
+  },
+  {
+    "text": "first",
+    "meaning": "adv. 首先, 第一, 优先"
+  },
+  {
+    "text": "last",
+    "meaning": "a. 最后的, 末尾的, 最近的"
+  },
+  {
+    "text": "least",
+    "meaning": "n. 最少, 最小, 最小限度"
+  },
+  {
+    "text": "once",
+    "meaning": "adv. 一次, 曾经, 一旦"
+  },
+  {
+    "text": "attach",
+    "meaning": "vt. 附上, 使依附, 使附属, 使喜爱, 系, 缚"
+  },
+  {
+    "text": "attack",
+    "meaning": "n. 攻击, 抨击"
+  },
+  {
+    "text": "attend",
+    "meaning": "vt. 参加, 照料, 伴随"
+  },
+  {
+    "text": "attendance",
+    "meaning": "n. 出席, 出席的人数, 照料"
+  },
+  {
+    "text": "attempt",
+    "meaning": "n. 尝试, 企图"
+  },
+  {
+    "text": "attention",
+    "meaning": "n. 注意, 注意力"
+  },
+  {
+    "text": "attitude",
+    "meaning": "n. 态度, 看法, 姿势"
+  },
+  {
+    "text": "attract",
+    "meaning": "vt. 吸引, 诱惑"
+  },
+  {
+    "text": "attraction",
+    "meaning": "n. 吸引, 吸引人的事物, 吸引力"
+  },
+  {
+    "text": "attractive",
+    "meaning": "a. 吸引人的, 有魅力的"
+  },
+  {
+    "text": "audience",
+    "meaning": "n. 听众, 观众, 读者"
+  },
+  {
+    "text": "audit",
+    "meaning": "n. 审计, 查帐"
+  },
+  {
+    "text": "author",
+    "meaning": "n. 作家, 作家的著作, 创始人"
+  },
+  {
+    "text": "authorise",
+    "meaning": "vt. 授权；批准；允许；委任（等于authorize）"
+  },
+  {
+    "text": "authority",
+    "meaning": "n. 权力, 当权者, 当局, 权威, 专家"
+  },
+  {
+    "text": "automatic",
+    "meaning": "n. 自动手枪, 自动机械"
+  },
+  {
+    "text": "availability",
+    "meaning": "n. 有效性, 可利用性, 可利用的人"
+  },
+  {
+    "text": "available",
+    "meaning": "a. 可利用的, 可获得的, 有效的"
+  },
+  {
+    "text": "average",
+    "meaning": "n. 平均, 平均数, 一般水平, 海损"
+  },
+  {
+    "text": "three",
+    "meaning": "num. 三, 三个"
+  },
+  {
+    "text": "avoid",
+    "meaning": "vt. 避免, 防止, 撤消"
+  },
+  {
+    "text": "awake",
+    "meaning": "a. 醒着的"
+  },
+  {
+    "text": "award",
+    "meaning": "n. 奖品, 裁定, 判决"
+  },
+  {
+    "text": "bargain",
+    "meaning": "n. 交易, 买卖协定, 特价商品"
+  },
+  {
+    "text": "base",
+    "meaning": "n. 底部, 垒, 基础, 基地"
+  },
+  {
+    "text": "people",
+    "meaning": "n. 人, 人民, 民族, 平民"
+  },
+  {
+    "text": "projections",
+    "meaning": "n. 投影；发射, 规划；突出部分；预测, 推测（projection的复数形式）"
+  },
+  {
+    "text": "basement",
+    "meaning": "n. 地下室, 墙脚"
+  },
+  {
+    "text": "basic",
+    "meaning": "n. 基本原理, 要素, 基本规律"
+  },
+  {
+    "text": "basis",
+    "meaning": "n. 基础, 主要成分"
+  },
+  {
+    "text": "basket",
+    "meaning": "n. 篮, 篮子"
+  },
+  {
+    "text": "battle",
+    "meaning": "n. 战役"
+  },
+  {
+    "text": "bay",
+    "meaning": "n. 海湾, 狗吠声, 月桂"
+  },
+  {
+    "text": "be",
+    "meaning": "v. 是, 表示, 在"
+  },
+  {
+    "text": "beat",
+    "meaning": "n. 心跳(声), 打, 敲打声, 拍子"
+  },
+  {
+    "text": "quality",
+    "meaning": "n. 品质, 特性, 才能, 质量"
+  },
+  {
+    "text": "because",
+    "meaning": "conj. 因为"
+  },
+  {
+    "text": "become",
+    "meaning": "vi. 变成, 变得"
+  },
+  {
+    "text": "before",
+    "meaning": "prep. 在...之前"
+  },
+  {
+    "text": "beg",
+    "meaning": "v. 乞求, 乞讨, 请求"
+  },
+  {
+    "text": "begin",
+    "meaning": "v. 开始"
+  },
+  {
+    "text": "behave",
+    "meaning": "vi. 举止端正, 行为规矩"
+  },
+  {
+    "text": "professional",
+    "meaning": "n. 专业人才"
+  },
+  {
+    "text": "behaviour",
+    "meaning": "n. 行为, 举止"
+  },
+  {
+    "text": "behind",
+    "meaning": "adv. 在后地"
+  },
+  {
+    "text": "believe",
+    "meaning": "v. 相信"
+  },
+  {
+    "text": "bell",
+    "meaning": "n. 铃, 钟"
+  },
+  {
+    "text": "belong",
+    "meaning": "vi. 属于, 合适"
+  },
+  {
+    "text": "below",
+    "meaning": "prep. 在下面"
+  },
+  {
+    "text": "bend",
+    "meaning": "vi. 变弯曲, 屈服"
+  },
+  {
+    "text": "beneath",
+    "meaning": "prep. 在...下方"
+  },
+  {
+    "text": "benefit",
+    "meaning": "n. 利益"
+  },
+  {
+    "text": "bicycle",
+    "meaning": "n. 自行车"
+  },
+  {
+    "text": "big",
+    "meaning": "a. 大的, 重要的"
+  },
+  {
+    "text": "bored",
+    "meaning": "a. 无聊的；烦人的；无趣的"
+  },
+  {
+    "text": "boring",
+    "meaning": "a. 烦人的, 无聊的, 无趣的"
+  },
+  {
+    "text": "born",
+    "meaning": "a. 天生的"
+  },
+  {
+    "text": "borrow",
+    "meaning": "vt. 借, 借入, 借用"
+  },
+  {
+    "text": "boss",
+    "meaning": "n. 老板, 上司, 岩瘤, 浮雕, 母牛"
+  },
+  {
+    "text": "both",
+    "meaning": "a. 两者的"
+  },
+  {
+    "text": "bottom",
+    "meaning": "n. 底部"
+  },
+  {
+    "text": "box",
+    "meaning": "n. 盒子, 箱, 方框, 一巴掌"
+  },
+  {
+    "text": "brain",
+    "meaning": "n. 脑"
+  },
+  {
+    "text": "branch",
+    "meaning": "n. 树枝, 支店, 支流, 分部"
+  },
+  {
+    "text": "branches",
+    "meaning": "n. 分支机构；分支（branch的复数）"
+  },
+  {
+    "text": "brand",
+    "meaning": "n. 商标, 牌子, 烙印"
+  },
+  {
+    "text": "brave",
+    "meaning": "a. 勇敢的, 美好的, 华丽的"
+  },
+  {
+    "text": "break",
+    "meaning": "n. 休息, 中断, 破裂处, 绝交, 破晓, 突变"
+  },
+  {
+    "text": "bus",
+    "meaning": "n. 公共汽车"
+  },
+  {
+    "text": "into",
+    "meaning": "prep. 进入...之内, 朝..., 深入...之中, 成为...状况"
+  },
+  {
+    "text": "breakfast",
+    "meaning": "n. 早餐"
+  },
+  {
+    "text": "brick",
+    "meaning": "n. 砖块, 积木"
+  },
+  {
+    "text": "brief",
+    "meaning": "n. 摘要, 简报"
+  },
+  {
+    "text": "briefcase",
+    "meaning": "n. 公事包"
+  },
+  {
+    "text": "bright",
+    "meaning": "a. 明亮的, 聪明的, 鲜明的, 欢快的"
+  },
+  {
+    "text": "brilliant",
+    "meaning": "a. 光辉的, 灿烂的, 有才气的"
+  },
+  {
+    "text": "bring",
+    "meaning": "vt. 带来, 产生, 促使, 提出"
+  },
+  {
+    "text": "by",
+    "meaning": "prep. 被, 经, 由, 在...之旁"
+  },
+  {
+    "text": "care",
+    "meaning": "n. 小心, 照料, 忧虑"
+  },
+  {
+    "text": "cab",
+    "meaning": "n. 出租车, 出租汽车, 出租马车"
+  },
+  {
+    "text": "cabinet",
+    "meaning": "n. 橱柜, 内阁"
+  },
+  {
+    "text": "cable",
+    "meaning": "n. 电缆, 海底电报, 缆, 索"
+  },
+  {
+    "text": "call",
+    "meaning": "n. 呼叫, 访问, 打电话, 号召, 召集, 要求"
+  },
+  {
+    "text": "callbox",
+    "meaning": "n. 电话亭"
+  },
+  {
+    "text": "calm",
+    "meaning": "n. 平稳, 风平浪静"
+  },
+  {
+    "text": "camera",
+    "meaning": "n. 照相机, 摄影机, 密谈室, 暗箱"
+  },
+  {
+    "text": "very",
+    "meaning": "a. 真正的, 恰好的, 十足的, 特有的"
+  },
+  {
+    "text": "working",
+    "meaning": "n. 工作, 运转, 劳动"
+  },
+  {
+    "text": "can",
+    "meaning": "vt. 装罐"
+  },
+  {
+    "text": "canal",
+    "meaning": "n. 运河, 水道, 管, 沟渠"
+  },
+  {
+    "text": "celebrate",
+    "meaning": "v. 庆祝, 祝贺, 举行"
+  },
+  {
+    "text": "celebration",
+    "meaning": "n. 庆祝, 庆典"
+  },
+  {
+    "text": "cellar",
+    "meaning": "n. 地窖, 地下室, 藏酒"
+  },
+  {
+    "text": "Celsius",
+    "meaning": "a. 摄氏的"
+  },
+  {
+    "text": "cement",
+    "meaning": "n. 水泥, 胶结剂"
+  },
+  {
+    "text": "cent",
+    "meaning": "n. 分"
+  },
+  {
+    "text": "centigrade",
+    "meaning": "a. 百分度的, 摄氏的"
+  },
+  {
+    "text": "centimetre",
+    "meaning": "n. 厘米, 公分"
+  },
+  {
+    "text": "central",
+    "meaning": "a. 中央的, 重要的"
+  },
+  {
+    "text": "centre",
+    "meaning": "n. 中心, 中心点, 中锋"
+  },
+  {
+    "text": "century",
+    "meaning": "n. 世纪, 百年"
+  },
+  {
+    "text": "certain",
+    "meaning": "a. 确定的, 某一个的, 必然的"
+  },
+  {
+    "text": "certificate",
+    "meaning": "n. 证书, 证明书"
+  },
+  {
+    "text": "chain",
+    "meaning": "n. 链, 枷锁, 束缚"
+  },
+  {
+    "text": "chair",
+    "meaning": "n. 椅子, 显要的席位, 主席"
+  },
+  {
+    "text": "meeting",
+    "meaning": "n. 会议, 会面"
+  },
+  {
+    "text": "chairman",
+    "meaning": "n. 主席, 会长"
+  },
+  {
+    "text": "chairperson",
+    "meaning": "n. 主席"
+  },
+  {
+    "text": "chairwoman",
+    "meaning": "n. 女主席, 女议长"
+  },
+  {
+    "text": "challenge",
+    "meaning": "n. 挑战, 盘问"
+  },
+  {
+    "text": "chance",
+    "meaning": "n. 机会, 意外, 可能性"
+  },
+  {
+    "text": "change",
+    "meaning": "n. 变化, 找回的零钱, 找头, 更换"
+  },
+  {
+    "text": "classify",
+    "meaning": "vt. 分类, 归类, 分等"
+  },
+  {
+    "text": "classroom",
+    "meaning": "n. 教室"
+  },
+  {
+    "text": "clean",
+    "meaning": "a. 干净的, 清白的, 简洁的"
+  },
+  {
+    "text": "clear",
+    "meaning": "a. 清楚的, 明确的, 澄清的"
+  },
+  {
+    "text": "chart",
+    "meaning": "n. 图表, 海图"
+  },
+  {
+    "text": "charter",
+    "meaning": "n. 特许状, 执照, 宪章"
+  },
+  {
+    "text": "chat",
+    "meaning": "n. 闲谈"
+  },
+  {
+    "text": "cheap",
+    "meaning": "a. 便宜的, 不值钱的, 可鄙的"
+  },
+  {
+    "text": "cheat",
+    "meaning": "n. 欺骗, 作弊, 骗子"
+  },
+  {
+    "text": "check",
+    "meaning": "n. 检查, 支票, 阻止物, 寄物牌, 象棋中将军"
+  },
+  {
+    "text": "clock",
+    "meaning": "n. 时钟, 计时器, (袜子上的)绣花边花"
+  },
+  {
+    "text": "close",
+    "meaning": "n. 结束, 完结"
+  },
+  {
+    "text": "cloth",
+    "meaning": "n. 布料, 织品, 布"
+  },
+  {
+    "text": "clothes",
+    "meaning": "n. 衣服"
+  },
+  {
+    "text": "clothing",
+    "meaning": "n. 衣服"
+  },
+  {
+    "text": "club",
+    "meaning": "n. 俱乐部, 木棍, 球棒"
+  },
+  {
+    "text": "clue",
+    "meaning": "n. 线索, 暗示"
+  },
+  {
+    "text": "cm",
+    "meaning": "[计] 厘米, 中央存储器, 通信多路转换器, 控制标志, 磁心存储器"
+  },
+  {
+    "text": "Co",
+    "meaning": "[医] 钴(27号元素)"
+  },
+  {
+    "text": "co-operate",
+    "meaning": "v. 合作；配合"
+  },
+  {
+    "text": "co-operation",
+    "meaning": "n. 合作"
+  },
+  {
+    "text": "co-operative",
+    "meaning": "a. 合作的；有协作精神的；愿意配合的; 齐心协力的；合作进行的"
+  },
+  {
+    "text": "co-ordinate",
+    "meaning": "[经] 协调, 调节"
+  },
+  {
+    "text": "co-ordination",
+    "meaning": "[建] 配位"
+  },
+  {
+    "text": "coach",
+    "meaning": "n. 四轮大马车, 教练"
+  },
+  {
+    "text": "went",
+    "meaning": "go的过去式"
+  },
+  {
+    "text": "coal",
+    "meaning": "n. 煤, 木炭"
+  },
+  {
+    "text": "coast",
+    "meaning": "n. 海岸, 滑坡"
+  },
+  {
+    "text": "coffee",
+    "meaning": "n. 咖啡, 咖啡色"
+  },
+  {
+    "text": "coffee-shop",
+    "meaning": "na. 咖啡店；(一般的)小餐馆"
+  },
+  {
+    "text": "coin",
+    "meaning": "n. 硬币, 金钱, 货币"
+  },
+  {
+    "text": "cold",
+    "meaning": "n. 感冒, 寒冷"
+  },
+  {
+    "text": "colleague",
+    "meaning": "n. 同事, 同僚"
+  },
+  {
+    "text": "collect",
+    "meaning": "v. 收集, 聚集, 集中, 搜集"
+  },
+  {
+    "text": "collection",
+    "meaning": "n. 收集, 采集, (一批)收藏品, 募捐"
+  },
+  {
+    "text": "colour",
+    "meaning": "n. 颜色, 面色, 颜料, 外貌"
+  },
+  {
+    "text": "combination",
+    "meaning": "n. 组合, 合并, 联合"
+  },
+  {
+    "text": "combine",
+    "meaning": "v. (使)联合, (使)结合"
+  },
+  {
+    "text": "come",
+    "meaning": "vi. 过来, 来, 到达, 出现, 开始"
+  },
+  {
+    "text": "price",
+    "meaning": "n. 价格, 代价, 价值"
+  },
+  {
+    "text": "comfort",
+    "meaning": "n. 舒适, 安慰, 安慰者"
+  },
+  {
+    "text": "command",
+    "meaning": "n. 命令, 指挥, 控制, 部队, 司令部"
+  },
+  {
+    "text": "comment",
+    "meaning": "n. 注解, 批评, 评论, 备注"
+  },
+  {
+    "text": "commerce",
+    "meaning": "n. 商业, 商务, 贸易"
+  },
+  {
+    "text": "commercial",
+    "meaning": "a. 商业的, 商用的, 商品化的"
+  },
+  {
+    "text": "commission",
+    "meaning": "n. 委任状, 任官令, 所委职责, 佣金, 犯, 委托, 所托之事"
+  },
+  {
+    "text": "commit",
+    "meaning": "vt. 委托(托付), 犯罪, 指派...作战, 使承担义务"
+  },
+  {
+    "text": "conservative",
+    "meaning": "a. 保守的, 守旧的, 有保存力的"
+  },
+  {
+    "text": "consider",
+    "meaning": "v. 考虑, 思考, 认为"
+  },
+  {
+    "text": "consignment",
+    "meaning": "n. 委托"
+  },
+  {
+    "text": "consist",
+    "meaning": "vi. 组成, 存在于, 一致"
+  },
+  {
+    "text": "constant",
+    "meaning": "n. 常数, 恒量"
+  },
+  {
+    "text": "construct",
+    "meaning": "vt. 构造, 建造, 对...进行构思, 作图"
+  },
+  {
+    "text": "construction",
+    "meaning": "n. 建筑, 构造, 建筑物"
+  },
+  {
+    "text": "consul",
+    "meaning": "n. 领事, 执政官"
+  },
+  {
+    "text": "consulate",
+    "meaning": "n. 领事, 领事任期, 领事馆"
+  },
+  {
+    "text": "consult",
+    "meaning": "vi. 商讨, 商量, 协商, 会诊"
+  },
+  {
+    "text": "consultancy",
+    "meaning": "n. 商量, 协商, 磋商, 会诊, 与...商量, 咨询, 请教, 找(医生)看病, 查阅, 考虑"
+  },
+  {
+    "text": "consultant",
+    "meaning": "n. 顾问, 征询意见者"
+  },
+  {
+    "text": "consultation",
+    "meaning": "n. 请教, 咨询, 磋商会"
+  },
+  {
+    "text": "consumer",
+    "meaning": "n. 消费者"
+  },
+  {
+    "text": "contact",
+    "meaning": "n. 联系, 交际, 熟人, 接触"
+  },
+  {
+    "text": "contain",
+    "meaning": "vt. 包含, 容纳, 控制"
+  },
+  {
+    "text": "contest",
+    "meaning": "n. 竞赛, 争论"
+  },
+  {
+    "text": "continent",
+    "meaning": "n. 大陆, 洲"
+  },
+  {
+    "text": "continue",
+    "meaning": "vi. 继续, 延续, 延长"
+  },
+  {
+    "text": "contract",
+    "meaning": "n. 合约, 婚约, 契约"
+  },
+  {
+    "text": "per",
+    "meaning": "prep. 每一, 通过, 经, 按照"
+  },
+  {
+    "text": "contribute",
+    "meaning": "vt. 有助于, 捐助, 投稿"
+  },
+  {
+    "text": "contribution",
+    "meaning": "n. 捐助, 捐助之物, 贡献"
+  },
+  {
+    "text": "control",
+    "meaning": "n. 控制, 管理, 克制, 控制器, 操纵装置"
+  },
+  {
+    "text": "convenience",
+    "meaning": "n. 方便, 便利的事物, 方便的时候"
+  },
+  {
+    "text": "convenient",
+    "meaning": "a. 方便的, 合宜的"
+  },
+  {
+    "text": "conversation",
+    "meaning": "n. 会话, 说话, 交谈"
+  },
+  {
+    "text": "cool",
+    "meaning": "n. 凉爽, 凉爽的空气"
+  },
+  {
+    "text": "copy",
+    "meaning": "n. 副本, 摹仿, 一册"
+  },
+  {
+    "text": "corner",
+    "meaning": "n. 角落, 转角, 窘境"
+  },
+  {
+    "text": "corporate",
+    "meaning": "a. 社团的, 合伙的, 公司的"
+  },
+  {
+    "text": "correct",
+    "meaning": "a. 正确的, 合适的"
+  },
+  {
+    "text": "correction",
+    "meaning": "n. 订正, 改正, 改正的地方"
+  },
+  {
+    "text": "correspond",
+    "meaning": "vi. 符合, 通信, 相当"
+  },
+  {
+    "text": "correspondence",
+    "meaning": "n. 相符, 通信, 信件"
+  },
+  {
+    "text": "corridor",
+    "meaning": "n. 走廊, 回廊, 人口密集地带"
+  },
+  {
+    "text": "cost",
+    "meaning": "n. 代价, 价值, 费用"
+  },
+  {
+    "text": "cup",
+    "meaning": "n. 杯子, 茶杯, 优胜杯"
+  },
+  {
+    "text": "cupboard",
+    "meaning": "n. 食橱, 碗柜, 餐具柜"
+  },
+  {
+    "text": "curious",
+    "meaning": "a. 好奇的, 求知的, 古怪的"
+  },
+  {
+    "text": "currency",
+    "meaning": "n. 货币, 通货, 流通, 通用"
+  },
+  {
+    "text": "current",
+    "meaning": "n. 涌流, 趋势, 流"
+  },
+  {
+    "text": "curriculum",
+    "meaning": "n. 课程"
+  },
+  {
+    "text": "curve",
+    "meaning": "n. 曲线, 弯曲, 曲线球"
+  },
+  {
+    "text": "custom",
+    "meaning": "n. 习惯, 风俗, 海关, 自定义"
+  },
+  {
+    "text": "customer",
+    "meaning": "n. 消费者"
+  },
+  {
+    "text": "customs",
+    "meaning": "n. 海关, 关卡, 关税"
+  },
+  {
+    "text": "cut",
+    "meaning": "n. 切口, 割伤, 降低, 切, 割, 砍, 削, 伤口, 削减, 缩短, 删节, 通路"
+  },
+  {
+    "text": "sales",
+    "meaning": "a. 销售的"
+  },
+  {
+    "text": "decrease",
+    "meaning": "n. 减少, 减少量"
+  },
+  {
+    "text": "deduct",
+    "meaning": "vt. 扣除, 减去"
+  },
+  {
+    "text": "deep",
+    "meaning": "a. 深的"
+  },
+  {
+    "text": "defeat",
+    "meaning": "n. 败北, 失败"
+  },
+  {
+    "text": "defective",
+    "meaning": "a. 有缺陷的, 欠缺的"
+  },
+  {
+    "text": "defence",
+    "meaning": "n. 防卫, 防卫设备"
+  },
+  {
+    "text": "defend",
+    "meaning": "vt. 防护, 辩护, 防卫"
+  },
+  {
+    "text": "definite",
+    "meaning": "a. 明确的, 一定的"
+  },
+  {
+    "text": "degree",
+    "meaning": "n. 程度, 度数, 学位, 度"
+  },
+  {
+    "text": "delay",
+    "meaning": "n. 耽搁, 迟滞"
+  },
+  {
+    "text": "delegate",
+    "meaning": "n. 代表"
+  },
+  {
+    "text": "delete",
+    "meaning": "vt. 删除"
+  },
+  {
+    "text": "deletion",
+    "meaning": "n. 删除, 删除部分"
+  },
+  {
+    "text": "delighted",
+    "meaning": "a. 高兴的, 快乐的"
+  },
+  {
+    "text": "deliver",
+    "meaning": "vt. 递送, 陈述, 释放, 发表, 引渡, 投递, 交付"
+  },
+  {
+    "text": "delivery",
+    "meaning": "n. 递送, 交付, 分娩, 交货, 引渡"
+  },
+  {
+    "text": "demand",
+    "meaning": "n. 要求, 需求, 需要"
+  },
+  {
+    "text": "demonstrate",
+    "meaning": "vt. 示范, 证明"
+  },
+  {
+    "text": "demonstration",
+    "meaning": "n. 示范, 实证"
+  },
+  {
+    "text": "deny",
+    "meaning": "v. 否认, 拒绝"
+  },
+  {
+    "text": "dep",
+    "meaning": "abbr. 或然的偏转误差（Deflection Error Probable）；紧急民防计划（Domestic Emergency Plan）"
+  },
+  {
+    "text": "depart",
+    "meaning": "vi. 离开, 出发, 背离, 违反, 去世"
+  },
+  {
+    "text": "department",
+    "meaning": "n. 部门, 系, 机关"
+  },
+  {
+    "text": "departure",
+    "meaning": "n. 离开, 出发, 违背, 偏离"
+  },
+  {
+    "text": "depend",
+    "meaning": "vi. 靠, 视...而定, 信赖"
+  },
+  {
+    "text": "deposit",
+    "meaning": "n. 存款, 定金, 堆积物"
+  },
+  {
+    "text": "depressed",
+    "meaning": "a. 沮丧的, 降低的"
+  },
+  {
+    "text": "depression",
+    "meaning": "n. 不景气, 消沉, 沮丧, 洼地"
+  },
+  {
+    "text": "Dept",
+    "meaning": "n. 部, 学部, 学校, 研究室, 系, 科室, 部门, 科, 处, 局, 司, 车间"
+  },
+  {
+    "text": "depth",
+    "meaning": "n. 深度, 深处, 深奥"
+  },
+  {
+    "text": "describe",
+    "meaning": "vt. 描述, 描绘, 画"
+  },
+  {
+    "text": "description",
+    "meaning": "n. 描述, 说明, 种类"
+  },
+  {
+    "text": "desert",
+    "meaning": "n. 沙漠, 应得的赏罚, 功劳"
+  },
+  {
+    "text": "design",
+    "meaning": "n. 设计, 图样, 方案, 企图"
+  },
+  {
+    "text": "desk",
+    "meaning": "n. 书桌, 办公桌, 工作台"
+  },
+  {
+    "text": "desktop",
+    "meaning": "n. 桌面"
+  },
+  {
+    "text": "despatch",
+    "meaning": "v. 派遣"
+  },
+  {
+    "text": "despite",
+    "meaning": "n. 轻视, 憎恨"
+  },
+  {
+    "text": "destination",
+    "meaning": "n. 目的地, 目标, 目的"
+  },
+  {
+    "text": "destroy",
+    "meaning": "vt. 破坏, 毁坏, 消灭"
+  },
+  {
+    "text": "detail",
+    "meaning": "n. 细节, 详情"
+  },
+  {
+    "text": "develop",
+    "meaning": "vt. 发展, 使发达, 进步, 洗印, 显影"
+  },
+  {
+    "text": "diagram",
+    "meaning": "n. 图表；图解"
+  },
+  {
+    "text": "dial",
+    "meaning": "n. 刻度盘, 钟面, 转盘"
+  },
+  {
+    "text": "diary",
+    "meaning": "n. 日记"
+  },
+  {
+    "text": "dictate",
+    "meaning": "vi. 听写, 口述, 口授"
+  },
+  {
+    "text": "dictation",
+    "meaning": "n. 听写, 口述, 命令"
+  },
+  {
+    "text": "dictionary",
+    "meaning": "n. 字典, 词典"
+  },
+  {
+    "text": "die",
+    "meaning": "vi. 死亡, 消逝, 平息, 熄灭, 漠然, 渴望"
+  },
+  {
+    "text": "differ",
+    "meaning": "vi. 不一致, 不同"
+  },
+  {
+    "text": "difference",
+    "meaning": "n. 不同, 差异"
+  },
+  {
+    "text": "different",
+    "meaning": "a. 不同的"
+  },
+  {
+    "text": "difficult",
+    "meaning": "a. 困难的"
+  },
+  {
+    "text": "dig",
+    "meaning": "vt. 挖, 翻土, 发掘"
+  },
+  {
+    "text": "digital",
+    "meaning": "a. 数字显示的, 数字的"
+  },
+  {
+    "text": "dining",
+    "meaning": "n. 正餐, 宴会"
+  },
+  {
+    "text": "dinner",
+    "meaning": "n. 晚餐, 正餐, 宴会"
+  },
+  {
+    "text": "dip",
+    "meaning": "v. 浸, 降下, 把(手、勺等)伸入, 舀取"
+  },
+  {
+    "text": "diploma",
+    "meaning": "n. 文凭, 毕业证书"
+  },
+  {
+    "text": "direct",
+    "meaning": "a. 直接的, 坦白的"
+  },
+  {
+    "text": "direction",
+    "meaning": "n. 方向, 指导, 趋势"
+  },
+  {
+    "text": "directory",
+    "meaning": "n. 目录, 工商名录, 指南"
+  },
+  {
+    "text": "disabled",
+    "meaning": "a. 残废的, 有缺陷的, 失效的"
+  },
+  {
+    "text": "disappoint",
+    "meaning": "vt. 使失望"
+  },
+  {
+    "text": "discount",
+    "meaning": "n. 折扣, 贴现率"
+  },
+  {
+    "text": "discover",
+    "meaning": "vt. 发现, 找到, 暴露"
+  },
+  {
+    "text": "discuss",
+    "meaning": "vt. 讨论, 论述"
+  },
+  {
+    "text": "draw",
+    "meaning": "vi. 拉, 拖, 拔剑"
+  },
+  {
+    "text": "drawer",
+    "meaning": "n. 抽屉, 开票人"
+  },
+  {
+    "text": "dream",
+    "meaning": "n. 梦, 空想, 愿望"
+  },
+  {
+    "text": "dress",
+    "meaning": "n. 服装, 覆盖物"
+  },
+  {
+    "text": "drink",
+    "meaning": "n. 饮料, 酒"
+  },
+  {
+    "text": "drive",
+    "meaning": "n. 驾车, 快车道, 推进力, 驱动, 动力, 击球, 驱动器"
+  },
+  {
+    "text": "driving",
+    "meaning": "n. 赶, 操纵, 驾驶"
+  },
+  {
+    "text": "drop",
+    "meaning": "n. 滴, 微量, 落下, 空投"
+  },
+  {
+    "text": "number",
+    "meaning": "n. 数, 数字, 数目, 号码"
+  },
+  {
+    "text": "dry",
+    "meaning": "a. 干的, 无酒的, 枯燥无味的, 干燥的"
+  },
+  {
+    "text": "DTP",
+    "meaning": "abbr. 桌上出版业（desktop publishing）；详细的试验计划（Detailed Test Plan）"
+  },
+  {
+    "text": "due",
+    "meaning": "n. 应得的东西, 应付款"
+  },
+  {
+    "text": "dull",
+    "meaning": "a. 钝的, 无趣的, 呆滞的, 阴暗的"
+  },
+  {
+    "text": "duplicate",
+    "meaning": "n. 副本, 复本, 复制品"
+  },
+  {
+    "text": "during",
+    "meaning": "prep. 在...的时候"
+  },
+  {
+    "text": "duty",
+    "meaning": "n. 责任, 关税, 职务, 尊敬"
+  },
+  {
+    "text": "DVD",
+    "meaning": "abbr. 数字化视频光盘（Digital Video Disk）"
+  },
+  {
+    "text": "energy",
+    "meaning": "n. 精力, 精神, 活力, 能量"
+  },
+  {
+    "text": "engagement",
+    "meaning": "n. 诺言, 约会, 婚约, 交战"
+  },
+  {
+    "text": "each",
+    "meaning": "a. 每个, 每一"
+  },
+  {
+    "text": "eager",
+    "meaning": "a. 热心的, 渴望的, 热望的"
+  },
+  {
+    "text": "early",
+    "meaning": "a. 早的, 早熟的"
+  },
+  {
+    "text": "earn",
+    "meaning": "vt. 赚得, 获得, 博得"
+  },
+  {
+    "text": "earnings",
+    "meaning": "n. 所赚的钱, 工资, 收入"
+  },
+  {
+    "text": "east",
+    "meaning": "n. 东方, 东"
+  },
+  {
+    "text": "eastern",
+    "meaning": "n. 东方人, 东正教徒"
+  },
+  {
+    "text": "easy",
+    "meaning": "a. 容易的, 缓缓的, 舒适的, 从容的, 宽容的, 流畅的, 随便的, 自在的, 疲软的"
+  },
+  {
+    "text": "eat",
+    "meaning": "v. 吃, 腐蚀"
+  },
+  {
+    "text": "e-commerce",
+    "meaning": "n. 电子商务"
+  },
+  {
+    "text": "economic",
+    "meaning": "a. 经济上的, 实用的, 节省的"
+  },
+  {
+    "text": "entire",
+    "meaning": "n. 整个, 全部"
+  },
+  {
+    "text": "entrance",
+    "meaning": "n. 入口, 进入点, 入场, 入学, 进入, 开始(阶段), 就任"
+  },
+  {
+    "text": "entry",
+    "meaning": "n. 登录, 条目, 进入, 入口, 报关"
+  },
+  {
+    "text": "envelope",
+    "meaning": "n. 信封, 封套, 封袋"
+  },
+  {
+    "text": "environment",
+    "meaning": "n. 环境, 外界, 围绕"
+  },
+  {
+    "text": "environmental",
+    "meaning": "a. 周围的, 环境的"
+  },
+  {
+    "text": "equal",
+    "meaning": "n. 对手, 匹敌, 同辈"
+  },
+  {
+    "text": "equip",
+    "meaning": "vt. 装备, 配备"
+  },
+  {
+    "text": "escalator",
+    "meaning": "n. 电动扶梯, 自动扶梯"
+  },
+  {
+    "text": "escape",
+    "meaning": "n. 逃亡, 避难设备, 逃跑"
+  },
+  {
+    "text": "especially",
+    "meaning": "adv. 尤其, 特别, 格外"
+  },
+  {
+    "text": "essential",
+    "meaning": "n. 要素, 要点, 本质"
+  },
+  {
+    "text": "establish",
+    "meaning": "vt. 建立, 确立, 制定"
+  },
+  {
+    "text": "estimate",
+    "meaning": "n. 估计, 判断"
+  },
+  {
+    "text": "EU",
+    "meaning": "[化] 富集铀; 浓缩铀"
+  },
+  {
+    "text": "exchange",
+    "meaning": "n. 交换, (电话)交换局, 交换机, 汇兑, 交易所"
+  },
+  {
+    "text": "Euro",
+    "meaning": "n. 欧元（欧盟的统一货币单位）"
+  },
+  {
+    "text": "even",
+    "meaning": "a. 平坦的, 相等的, 连贯的, 均等的, 公平的, 偶数的, 平均的, 平衡的, 恰好的"
+  },
+  {
+    "text": "event",
+    "meaning": "n. 事件, 结果, 事情的进程, 竞赛项目"
+  },
+  {
+    "text": "ever",
+    "meaning": "adv. 曾经, 究竟, 永远"
+  },
+  {
+    "text": "everything",
+    "meaning": "pron. 每件事物, 所有事物"
+  },
+  {
+    "text": "everywhere",
+    "meaning": "adv. 各处, 到处"
+  },
+  {
+    "text": "exact",
+    "meaning": "a. 精确的, 准确的, 精密的"
+  },
+  {
+    "text": "exam",
+    "meaning": "n. 考试, 测验"
+  },
+  {
+    "text": "examination",
+    "meaning": "n. 考试, 测验, 审查"
+  },
+  {
+    "text": "examine",
+    "meaning": "v. 检查, 调查, 考试"
+  },
+  {
+    "text": "exceed",
+    "meaning": "vt. 超过, 超越, 胜过"
+  },
+  {
+    "text": "excellent",
+    "meaning": "a. 优良的, 杰出的, 出色的"
+  },
+  {
+    "text": "except",
+    "meaning": "vt. 除, 除外"
+  },
+  {
+    "text": "excess",
+    "meaning": "n. 过度, 剩于, 超过, 超额"
+  },
+  {
+    "text": "excited",
+    "meaning": "a. 兴奋的, 已励磁的, 已激发的, 激昂的, 激动的"
+  },
+  {
+    "text": "fair",
+    "meaning": "n. 展览会, 市集, 美好的事物"
+  },
+  {
+    "text": "payments",
+    "meaning": "n. 惩罚；薪资；支付；付款（payment的复数形式）"
+  },
+  {
+    "text": "in",
+    "meaning": "prep. 在...期间, 在...之内, 处于...之中, 从事于, 按照, 穿着"
+  },
+  {
+    "text": "faithfully",
+    "meaning": "adv. 忠实地, 诚心诚意地, 深信着地"
+  },
+  {
+    "text": "fall",
+    "meaning": "n. 落下, 瀑布, 采伐量, 下降, 落差, 降低, 堕落, 秋天"
+  },
+  {
+    "text": "false",
+    "meaning": "a. 错误的, 虚伪的, 假的, 不老实的"
+  },
+  {
+    "text": "family",
+    "meaning": "n. 家庭, 家人, 族"
+  },
+  {
+    "text": "famous",
+    "meaning": "a. 出名的, 极好的"
+  },
+  {
+    "text": "fan",
+    "meaning": "n. 风扇, 迷, 狂热者, 爱好者"
+  },
+  {
+    "text": "fantastic",
+    "meaning": "a. 奇妙的, 稀奇的, 空想的"
+  },
+  {
+    "text": "far",
+    "meaning": "a. 远的, 久远的, 遥远的"
+  },
+  {
+    "text": "fare",
+    "meaning": "n. 费用, 旅客, 食物"
+  },
+  {
+    "text": "fashion",
+    "meaning": "n. 流行, 风尚, 时样"
+  },
+  {
+    "text": "fast",
+    "meaning": "a. 快速的, 紧的"
+  },
+  {
+    "text": "fasten",
+    "meaning": "vt. 拴紧, 使固定, 系, 集中于, 强加于"
+  },
+  {
+    "text": "fault",
+    "meaning": "n. 过错, 故障, 毛病"
+  },
+  {
+    "text": "favourite",
+    "meaning": "n. 喜欢的事物"
+  },
+  {
+    "text": "fax",
+    "meaning": "n. 传真"
+  },
+  {
+    "text": "fear",
+    "meaning": "n. 恐怖, 害怕, 担心"
+  },
+  {
+    "text": "fee",
+    "meaning": "n. 费用, 小费, 封地, 所有权"
+  },
+  {
+    "text": "feedback",
+    "meaning": "n. 反馈, 反应"
+  },
+  {
+    "text": "feel",
+    "meaning": "vt. 感觉, 觉得, 触摸, 以为"
+  },
+  {
+    "text": "female",
+    "meaning": "n. 女性, 女人, 雌性动物"
+  },
+  {
+    "text": "ferry",
+    "meaning": "n. 渡船, 渡口"
+  },
+  {
+    "text": "festival",
+    "meaning": "a. 节日的, 喜庆的, 快乐的"
+  },
+  {
+    "text": "fetch",
+    "meaning": "n. 取得, 拿, 诡计, 魂"
+  },
+  {
+    "text": "few",
+    "meaning": "a. 很少的, 不多的, 少数的"
+  },
+  {
+    "text": "fiction",
+    "meaning": "n. 小说, 虚构故事"
+  },
+  {
+    "text": "field",
+    "meaning": "n. 领域, 田地, 场地, 战场, 场, 域"
+  },
+  {
+    "text": "fight",
+    "meaning": "n. 打架, 争吵, 斗志"
+  },
+  {
+    "text": "figure",
+    "meaning": "n. 数字, 价格, 图形, 形状"
+  },
+  {
+    "text": "file",
+    "meaning": "n. 档案, 公文箱, 文件夹, 文件, 卷宗, 锉刀"
+  },
+  {
+    "text": "Unicorn",
+    "meaning": "n. 似马的独角兽"
+  },
+  {
+    "text": "fixed",
+    "meaning": "a. 固定的, 不变的"
+  },
+  {
+    "text": "fixed-term",
+    "meaning": "定期的"
+  },
+  {
+    "text": "flag",
+    "meaning": "n. 标志, 旗标, 旗子, 信号旗, 菖蒲"
+  },
+  {
+    "text": "flat",
+    "meaning": "a. 平坦的, 单调的, 无力的, 浅的, 萧条的, 干脆的, 无聊的"
+  },
+  {
+    "text": "fleet",
+    "meaning": "n. 舰队, 港湾, 小河"
+  },
+  {
+    "text": "flexible",
+    "meaning": "a. 易曲的, 灵活的, 柔顺的, 能变形的, 可通融的"
+  },
+  {
+    "text": "flexibility",
+    "meaning": "n. 弹性, 适应性"
+  },
+  {
+    "text": "flight",
+    "meaning": "n. 飞行, 射程, 逃走, 飞跃, 飞机航程, 班机, 迁徙, 飞逝"
+  },
+  {
+    "text": "flip",
+    "meaning": "vt. 掷, 弹, 轻击, 空翻"
+  },
+  {
+    "text": "float",
+    "meaning": "n. 漂流物, 浮舟, 漂浮, 浮萍, 彩车"
+  },
+  {
+    "text": "flood",
+    "meaning": "n. 洪水, 大量之水, 涨潮"
+  },
+  {
+    "text": "floor",
+    "meaning": "n. 地板, 楼层, 底部, 底价"
+  },
+  {
+    "text": "floppy",
+    "meaning": "a. 叭嗒叭嗒响的, 松软的"
+  },
+  {
+    "text": "flotation",
+    "meaning": "[化] 浮; 浮游选矿"
+  },
+  {
+    "text": "flowchart",
+    "meaning": "n. 流程图, 作业图"
+  },
+  {
+    "text": "fluctuate",
+    "meaning": "vi. 变动, 起伏, 动摇"
+  },
+  {
+    "text": "fluctuation",
+    "meaning": "n. 变动, 波动, 动摇"
+  },
+  {
+    "text": "fly",
+    "meaning": "n. 苍蝇, 两翼昆虫, 飞行"
+  },
+  {
+    "text": "focus",
+    "meaning": "n. 焦点, 焦距"
+  },
+  {
+    "text": "fold",
+    "meaning": "n. 折层, 折, 羊栏, 折痕, 信徒"
+  },
+  {
+    "text": "follow",
+    "meaning": "vt. 跟随, 沿行, 遵循, 追求"
+  },
+  {
+    "text": "following",
+    "meaning": "n. 下列各项, 部下, 追随者"
+  },
+  {
+    "text": "changes",
+    "meaning": "n. 变化, 改变（change的复数）"
+  },
+  {
+    "text": "fond",
+    "meaning": "a. 喜欢的, 宠爱的, 温柔的"
+  },
+  {
+    "text": "food",
+    "meaning": "n. 食物, 养料"
+  },
+  {
+    "text": "for",
+    "meaning": "prep. 为, 因为, 至于"
+  },
+  {
+    "text": "forbid",
+    "meaning": "vt. 禁止, 不准, 妨碍"
+  },
+  {
+    "text": "force",
+    "meaning": "n. 力量, 武力, 势力, 影响力, 军队, 力, 效力"
+  },
+  {
+    "text": "forecast",
+    "meaning": "n. 预想, 预测, 预报"
+  },
+  {
+    "text": "foreign",
+    "meaning": "a. 外国的, 外交的, 外省的, 外来的, 不相关的"
+  },
+  {
+    "text": "foreigner",
+    "meaning": "n. 外国人, 外地人"
+  },
+  {
+    "text": "foreman",
+    "meaning": "n. 领班, 工头, 陪审长"
+  },
+  {
+    "text": "forget",
+    "meaning": "vt. 忘记, 忽略, 忘"
+  },
+  {
+    "text": "gate",
+    "meaning": "n. 门, 牌楼, 大门, 通道, 闸"
+  },
+  {
+    "text": "general",
+    "meaning": "n. 一般, 将军, 大体"
+  },
+  {
+    "text": "generous",
+    "meaning": "a. 慷慨的, 有雅量的, 大量的, 丰富的"
+  },
+  {
+    "text": "gentle",
+    "meaning": "a. 温和的, 文雅的"
+  },
+  {
+    "text": "gentleman",
+    "meaning": "n. 绅士, 先生"
+  },
+  {
+    "text": "genuine",
+    "meaning": "a. 真正的, 真实的, 诚恳的"
+  },
+  {
+    "text": "geography",
+    "meaning": "n. 地理学, 地理"
+  },
+  {
+    "text": "get",
+    "meaning": "vt. 得到, 获得, 变成, 使得, 收获, 接通, 抓住, 染上"
+  },
+  {
+    "text": "notes",
+    "meaning": "n. 票据；注释, 说明（note复数）"
+  },
+  {
+    "text": "gift",
+    "meaning": "n. 礼物, 赠予, 天才"
+  },
+  {
+    "text": "girl",
+    "meaning": "n. 女孩, 少女, 女佣"
+  },
+  {
+    "text": "give",
+    "meaning": "n. 弹性, 适应性"
+  },
+  {
+    "text": "graph",
+    "meaning": "n. 曲线图, 图表, 图形"
+  },
+  {
+    "text": "graphics",
+    "meaning": "n. 制图法, 制图学, 图解算法, 图形显示"
+  },
+  {
+    "text": "grateful",
+    "meaning": "a. 感谢的, 感激的, 令人快意的, 受欢迎的"
+  },
+  {
+    "text": "great",
+    "meaning": "a. 大的, 非常的, 主要的, 重大的, 崇高的, 伟大的"
+  },
+  {
+    "text": "green",
+    "meaning": "n. 绿色, 绿色颜料"
+  },
+  {
+    "text": "greet",
+    "meaning": "vt. 问候, 致敬, 欢迎, 映入眼帘"
+  },
+  {
+    "text": "grey",
+    "meaning": "n. 灰色"
+  },
+  {
+    "text": "gross",
+    "meaning": "n. 总数, 总量"
+  },
+  {
+    "text": "ground",
+    "meaning": "n. 土地, 战场, 场地, 地面, 范围"
+  },
+  {
+    "text": "group",
+    "meaning": "n. 团体, 组, 团, 群"
+  },
+  {
+    "text": "discussion",
+    "meaning": "n. 讨论"
+  },
+  {
+    "text": "grow",
+    "meaning": "vt. 种植, 使长满"
+  },
+  {
+    "text": "growth",
+    "meaning": "n. 生长, 栽培, 增长"
+  },
+  {
+    "text": "guarantee",
+    "meaning": "n. 担保, 抵押品, 保证书"
+  },
+  {
+    "text": "guard",
+    "meaning": "n. 守卫者, 警戒, 护卫队, 防护装置"
+  },
+  {
+    "text": "guess",
+    "meaning": "n. 猜测, 臆测"
+  },
+  {
+    "text": "guest",
+    "meaning": "n. 客人, 来宾, 旅客"
+  },
+  {
+    "text": "guest-house",
+    "meaning": "n. 高级寄宿舍, 宾馆, 招待所"
+  },
+  {
+    "text": "guide",
+    "meaning": "n. 引导者, 导游, 指南, 路标"
+  },
+  {
+    "text": "guilty",
+    "meaning": "a. 犯罪的, 有过失的, 自觉有错的, 心虚的"
+  },
+  {
+    "text": "gymnasium",
+    "meaning": "n. 健身房, 体育馆"
+  },
+  {
+    "text": "habit",
+    "meaning": "n. 习惯, 嗜好, 习性"
+  },
+  {
+    "text": "hair",
+    "meaning": "n. 头发, 毛发, 些微"
+  },
+  {
+    "text": "half",
+    "meaning": "n. 一半, 半场, 不完全"
+  },
+  {
+    "text": "hall",
+    "meaning": "n. 门厅, 走廊, 会堂"
+  },
+  {
+    "text": "hand",
+    "meaning": "n. 手, 爪, 指针, 掌握, 协助, 人手, 手艺, 手迹, 支配, 插手"
+  },
+  {
+    "text": "height",
+    "meaning": "n. 高度, 海拔, 高地, 顶点"
+  },
+  {
+    "text": "helpline",
+    "meaning": "n. 热线服务电话"
+  },
+  {
+    "text": "her",
+    "meaning": "pron. 她的, 她"
+  },
+  {
+    "text": "here",
+    "meaning": "adv. 在这里, 此时, 这里"
+  },
+  {
+    "text": "herself",
+    "meaning": "pron. 她自己, 她亲自"
+  },
+  {
+    "text": "ice",
+    "meaning": "n. 冰, 冰淇淋, 糖衣, 冷若冰霜, 矜持, 贿赂"
+  },
+  {
+    "text": "idea",
+    "meaning": "n. 主意, 办法, 理想, 思想, 概念, 意见"
+  },
+  {
+    "text": "identity",
+    "meaning": "n. 身份, 相同, 一致, 特性, 恒等式"
+  },
+  {
+    "text": "hide",
+    "meaning": "n. 兽皮, 迹象, 躲藏处"
+  },
+  {
+    "text": "high",
+    "meaning": "n. 高度, 高处"
+  },
+  {
+    "text": "highway",
+    "meaning": "n. 公路, 大道, 捷径"
+  },
+  {
+    "text": "hill",
+    "meaning": "n. 小山, 丘陵, 小土堆"
+  },
+  {
+    "text": "him",
+    "meaning": "pron. 他"
+  },
+  {
+    "text": "himself",
+    "meaning": "pron. 他自己, 他亲自"
+  },
+  {
+    "text": "hire",
+    "meaning": "n. 租金, 租用, 雇用"
+  },
+  {
+    "text": "his",
+    "meaning": "pron. 他的"
+  },
+  {
+    "text": "importance",
+    "meaning": "n. 重要, 重要性, 重要地位, 自大"
+  },
+  {
+    "text": "important",
+    "meaning": "a. 重要的, 有地位的, 大量的, 显要的, 自负的"
+  },
+  {
+    "text": "impossible",
+    "meaning": "a. 不可能的, 难以置信的, 令人无法忍受的"
+  },
+  {
+    "text": "impress",
+    "meaning": "n. 印象, 特征, 印记"
+  },
+  {
+    "text": "impression",
+    "meaning": "n. 印象, 意念, 盖印, 印记, 印数, 底色, 效果"
+  },
+  {
+    "text": "impressive",
+    "meaning": "a. 给人深刻印象的, 威严的"
+  },
+  {
+    "text": "improve",
+    "meaning": "vt. 改良, 提高...的价值, 改善, 利用"
+  },
+  {
+    "text": "incentive",
+    "meaning": "n. 动机"
+  },
+  {
+    "text": "inch",
+    "meaning": "n. 英寸, 身高, 小岛"
+  },
+  {
+    "text": "inconvenience",
+    "meaning": "n. 不便, 困难"
+  },
+  {
+    "text": "inconvenient",
+    "meaning": "a. 不便的, 有困难的"
+  },
+  {
+    "text": "incorrect",
+    "meaning": "a. 不正确的"
+  },
+  {
+    "text": "increase",
+    "meaning": "n. 增加, 增进, 利益"
+  },
+  {
+    "text": "indeed",
+    "meaning": "adv. 的确, 实在, 真正地, 甚至"
+  },
+  {
+    "text": "independent",
+    "meaning": "n. 独立自主者, 无党派者"
+  },
+  {
+    "text": "index",
+    "meaning": "n. 索引, 指针, 指数, 指标"
+  },
+  {
+    "text": "indicate",
+    "meaning": "vt. 显示, 象征, 指示, 指出"
+  },
+  {
+    "text": "indication",
+    "meaning": "n. 指示, 象征, 暗示"
+  },
+  {
+    "text": "individual",
+    "meaning": "n. 人, 个人, 个体"
+  },
+  {
+    "text": "indoor",
+    "meaning": "a. 户内的, 室内的"
+  },
+  {
+    "text": "indoors",
+    "meaning": "adv. 在户内"
+  },
+  {
+    "text": "industrial",
+    "meaning": "a. 工业的, 供工业用的, 工业高度发展的, 产业的"
+  },
+  {
+    "text": "industry",
+    "meaning": "n. 勤劳, 工业, 企业, 产业, 有组织的劳动"
+  },
+  {
+    "text": "inflation",
+    "meaning": "n. 胀大, 夸张, 通货膨胀"
+  },
+  {
+    "text": "influence",
+    "meaning": "n. 影响力, 权力, 势力"
+  },
+  {
+    "text": "other",
+    "meaning": "a. 其他的, 另外的, 从前的"
+  },
+  {
+    "text": "inform",
+    "meaning": "vt. 通知, 使了解, 使充满"
+  },
+  {
+    "text": "information",
+    "meaning": "n. 消息, 知识, 通知, 情报, 信息, 问讯处, 起诉"
+  },
+  {
+    "text": "informal",
+    "meaning": "a. 非正式的, 不拘礼的, 通俗的"
+  },
+  {
+    "text": "inhabitant",
+    "meaning": "n. 居民, 居住者"
+  },
+  {
+    "text": "in-house",
+    "meaning": "a. 内部的"
+  },
+  {
+    "text": "injure",
+    "meaning": "vt. 伤害, 损害, 使受冤屈"
+  },
+  {
+    "text": "injury",
+    "meaning": "n. 伤害, 侮辱"
+  },
+  {
+    "text": "ink",
+    "meaning": "n. 墨水, 墨汁"
+  },
+  {
+    "text": "innovation",
+    "meaning": "n. 改革, 创新"
+  },
+  {
+    "text": "innovative",
+    "meaning": "a. 革新的, 创新的, 富有革新精神的"
+  },
+  {
+    "text": "inquiry",
+    "meaning": "n. 质询, 探索, 调查, 询盘"
+  },
+  {
+    "text": "inside",
+    "meaning": "n. 内部, 内脏, 内幕"
+  },
+  {
+    "text": "insist",
+    "meaning": "v. 坚持, 坚决主张, 强调"
+  },
+  {
+    "text": "inspect",
+    "meaning": "vt. 检查, 检阅, 检验"
+  },
+  {
+    "text": "inspection",
+    "meaning": "n. 检验, 检查, 视察"
+  },
+  {
+    "text": "install",
+    "meaning": "vt. 安装, 安置, 使就职"
+  },
+  {
+    "text": "installation",
+    "meaning": "n. 安装, 装置, 就职"
+  },
+  {
+    "text": "instalment",
+    "meaning": "n. 就职, 装设, 分期付款"
+  },
+  {
+    "text": "jealous",
+    "meaning": "a. 嫉妒的, 羡慕的, 留心的, 戒备的"
+  },
+  {
+    "text": "jet",
+    "meaning": "n. 喷射流, 喷嘴, 煤玉"
+  },
+  {
+    "text": "job",
+    "meaning": "n. 工作, 零活, 职业, 事情"
+  },
+  {
+    "text": "join",
+    "meaning": "vi. 参加, 结合, 加入"
+  },
+  {
+    "text": "joint",
+    "meaning": "n. 连接处, 接合, 关节"
+  },
+  {
+    "text": "joke",
+    "meaning": "n. 笑话, 玩笑, 笑柄"
+  },
+  {
+    "text": "label",
+    "meaning": "n. 标签, 称号, 商标, 标志"
+  },
+  {
+    "text": "lab",
+    "meaning": "n. 实验室, 研究室"
+  },
+  {
+    "text": "laboratory",
+    "meaning": "n. 实验室, 研究室, 化工厂"
+  },
+  {
+    "text": "labour",
+    "meaning": "n. 劳动, 努力, 工作, 劳工, 分娩"
+  },
+  {
+    "text": "lack",
+    "meaning": "n. 缺乏, 无, 不足"
+  },
+  {
+    "text": "ladder",
+    "meaning": "n. 梯, 梯状物, 发迹的途径"
+  },
+  {
+    "text": "lady",
+    "meaning": "n. 淑女, 夫人, 女士, 贵妇"
+  },
+  {
+    "text": "lamp",
+    "meaning": "n. 灯"
+  },
+  {
+    "text": "landlord",
+    "meaning": "n. 房东, 地主"
+  },
+  {
+    "text": "keen",
+    "meaning": "a. 锋利的, 敏锐的, 强烈的, 敏捷的, 热心的, 渴望的"
+  },
+  {
+    "text": "keep",
+    "meaning": "n. 生计, 维持, 保持"
+  },
+  {
+    "text": "though",
+    "meaning": "adv. 然而, 可是"
+  },
+  {
+    "text": "technological",
+    "meaning": "a. 技术的"
+  },
+  {
+    "text": "key",
+    "meaning": "n. 钥匙, 键, 解答, 关键, 要害, 基调, 线索, 答案, 暗礁"
+  },
+  {
+    "text": "keyboard",
+    "meaning": "n. 键盘"
+  },
+  {
+    "text": "kg",
+    "meaning": "n. 千克, 公斤"
+  },
+  {
+    "text": "km",
+    "meaning": "[医] 千米, 公里"
+  },
+  {
+    "text": "kilometre",
+    "meaning": "n. 公里, 千米"
+  },
+  {
+    "text": "kph",
+    "meaning": "abbr. (=kilometers per hour) 千米/小时, 公里/小时; (=knots per hour) 节/小时"
+  },
+  {
+    "text": "kind",
+    "meaning": "n. 种类, 性质, 方式"
+  },
+  {
+    "text": "kiosk",
+    "meaning": "n. 亭, 凉亭, 报摊"
+  },
+  {
+    "text": "kitchen",
+    "meaning": "n. 厨房, 全套炊具"
+  },
+  {
+    "text": "leadership",
+    "meaning": "n. 领导能力, 领导阶层"
+  },
+  {
+    "text": "leading",
+    "meaning": "n. 领导, 指挥, 神示, 铅板"
+  },
+  {
+    "text": "leaflet",
+    "meaning": "n. 小叶, 传单"
+  },
+  {
+    "text": "learn",
+    "meaning": "vt. 学习；认识到；得知"
+  },
+  {
+    "text": "leave",
+    "meaning": "n. 许可, 告别, 请假, 休假"
+  },
+  {
+    "text": "from",
+    "meaning": "prep. 从, 来自, 根据"
+  },
+  {
+    "text": "lecture",
+    "meaning": "n. 演讲, 谴责, 讲稿"
+  },
+  {
+    "text": "left",
+    "meaning": "a. 左边的, 左倾的, 左侧的, 左派的"
+  },
+  {
+    "text": "legal",
+    "meaning": "a. 法律的, 法定的, 合法的"
+  },
+  {
+    "text": "leisure",
+    "meaning": "n. 空闲, 闲暇, 悠闲"
+  },
+  {
+    "text": "lend",
+    "meaning": "vt. 借, 贷款给, 增添, 提供, 出租"
+  },
+  {
+    "text": "length",
+    "meaning": "n. 长度, 长, 期间, 一段"
+  },
+  {
+    "text": "less",
+    "meaning": "n. 较少, 较小"
+  },
+  {
+    "text": "lesson",
+    "meaning": "n. 课, 课业, 教训"
+  },
+  {
+    "text": "let",
+    "meaning": "vt. 让, 假设, 出租, 排放, 妨碍"
+  },
+  {
+    "text": "letter",
+    "meaning": "n. 信, 字母, 证书, 字面意义, 铅字, 学问, 出租人"
+  },
+  {
+    "text": "off",
+    "meaning": "a. 关着的, 不再生效的, 处于...境况的, 休假的, 空闲的"
+  },
+  {
+    "text": "levelled",
+    "meaning": "vt. 使同等（level的过去式与过去分词形式）"
+  },
+  {
+    "text": "level",
+    "meaning": "n. 水平, 水准, 平地"
+  },
+  {
+    "text": "liberal",
+    "meaning": "n. 自由主义者"
+  },
+  {
+    "text": "library",
+    "meaning": "n. 图书馆, 藏书, 库"
+  },
+  {
+    "text": "licence",
+    "meaning": "n. 执照, 许可证, 特许"
+  },
+  {
+    "text": "lie",
+    "meaning": "n. 谎言, 假象, 位置"
+  },
+  {
+    "text": "life",
+    "meaning": "n. 生活, 生命, 人生, 世事, 生物, 寿命, 一生, 生命力, 灵魂, 无期徒刑"
+  },
+  {
+    "text": "lifestyle",
+    "meaning": "n. 生活方式"
+  },
+  {
+    "text": "lift",
+    "meaning": "n. 举起, 帮助, 昂扬, 电梯"
+  },
+  {
+    "text": "light",
+    "meaning": "n. 光, 光亮, 灯, 日光, 发光体, 光源, 杰出人物, 火花, 眼光"
+  },
+  {
+    "text": "likely",
+    "meaning": "a. 有可能的, 合适的, 前途有望的"
+  },
+  {
+    "text": "limit",
+    "meaning": "n. 界限, 边界, 限度, 极限, 限制"
+  },
+  {
+    "text": "love",
+    "meaning": "n. 爱, 恋爱, 爱情, 爱好, 性爱"
+  },
+  {
+    "text": "low",
+    "meaning": "n. 低点, 低价, 低, 牛叫声"
+  },
+  {
+    "text": "lower",
+    "meaning": "a. 低的, 下级的, 下层的"
+  },
+  {
+    "text": "loyal",
+    "meaning": "a. 忠诚的, 忠实的, 忠贞的"
+  },
+  {
+    "text": "loyalty",
+    "meaning": "n. 忠贞, 忠诚, 忠实"
+  },
+  {
+    "text": "luck",
+    "meaning": "n. 运气, 幸运, 好运, 侥幸"
+  },
+  {
+    "text": "lunchtime",
+    "meaning": "n. 午餐时间"
+  },
+  {
+    "text": "luxury",
+    "meaning": "n. 奢侈, 豪华"
+  },
+  {
+    "text": "married",
+    "meaning": "a. 已婚的, 婚姻的"
+  },
+  {
+    "text": "mass",
+    "meaning": "n. 块, 大多数, 质量, 大量, 群众, 弥撒"
+  },
+  {
+    "text": "mass-produce",
+    "meaning": "vt. 大量生产"
+  },
+  {
+    "text": "MA",
+    "meaning": "n. 妈"
+  },
+  {
+    "text": "machine",
+    "meaning": "n. 机器, 机械装置, 机构, 自动售货机, 机械般工作的人"
+  },
+  {
+    "text": "machinery",
+    "meaning": "n. 机器, 机械装置, 机构"
+  },
+  {
+    "text": "mad",
+    "meaning": "a. 疯狂的, 发疯的, 生气的, 愚蠢的, 狂欢的"
+  },
+  {
+    "text": "madam",
+    "meaning": "n. 女士, 夫人"
+  },
+  {
+    "text": "magazine",
+    "meaning": "n. 杂志, 仓库, 弹盒, 胶卷盒"
+  },
+  {
+    "text": "mail",
+    "meaning": "n. 邮件, 邮政, 邮递, 盔甲"
+  },
+  {
+    "text": "mailbox",
+    "meaning": "n. 邮筒, 邮箱"
+  },
+  {
+    "text": "mailing",
+    "meaning": "n. 邮寄, 投递, 邮件, 农场租金"
+  },
+  {
+    "text": "mailshot",
+    "meaning": "n. 邮寄广告"
+  },
+  {
+    "text": "main",
+    "meaning": "n. 主要部分, 干线, 体力, 力量, 主群组"
+  },
+  {
+    "text": "maintain",
+    "meaning": "vt. 维持, 维修, 保持, 坚持, 供养, 主张"
+  },
+  {
+    "text": "maintenance",
+    "meaning": "n. 维护, 保持, 维修, 生活费用, 坚持, 扶养"
+  },
+  {
+    "text": "major",
+    "meaning": "n. 主修课, 成年人, 陆军少校"
+  },
+  {
+    "text": "majority",
+    "meaning": "n. 多数, 大半"
+  },
+  {
+    "text": "make",
+    "meaning": "vt. 制造, 安排, 创造, 构成, 使得, 产生, 造成, 整理, 布置, 引起, 到达, 进行"
+  },
+  {
+    "text": "male",
+    "meaning": "n. 男人, 雄性动物"
+  },
+  {
+    "text": "man",
+    "meaning": "n. 男人, 人类, 人"
+  },
+  {
+    "text": "manage",
+    "meaning": "vi. 处理"
+  },
+  {
+    "text": "managerial",
+    "meaning": "a. 管理的"
+  },
+  {
+    "text": "managing",
+    "meaning": "a. 管理的, 节约的"
+  },
+  {
+    "text": "manner",
+    "meaning": "n. 样子, 礼貌, 风格"
+  },
+  {
+    "text": "margin",
+    "meaning": "n. 页边的空白, 边缘, 界限, 余裕, 差数, 差额, 保证金"
+  },
+  {
+    "text": "mark",
+    "meaning": "n. 标志, 分数, 马克, 痕迹, 斑点, 靶子, 刻度, 记号, 符号, 戳记, 标准, 起跑线"
+  },
+  {
+    "text": "market",
+    "meaning": "n. 市场, 交易, 集市, 推销地区, 行情, 市面, 销路"
+  },
+  {
+    "text": "machines",
+    "meaning": "n. 机器；机械（machine的复数）"
+  },
+  {
+    "text": "sell",
+    "meaning": "vt. 卖, 背叛, 销售, 出卖"
+  },
+  {
+    "text": "measure",
+    "meaning": "n. 尺寸, 量度器, 量度标准, 测量, 量具, 程度, 范围, 限度, 分寸, 措施, 方法"
+  },
+  {
+    "text": "mechanic",
+    "meaning": "n. 机械工, 技工"
+  },
+  {
+    "text": "media",
+    "meaning": "n. 媒体"
+  },
+  {
+    "text": "medicine",
+    "meaning": "n. 药, 医学, 内科"
+  },
+  {
+    "text": "medium",
+    "meaning": "n. 媒体, 方法, 媒介"
+  },
+  {
+    "text": "meet",
+    "meaning": "n. 会, 集会"
+  },
+  {
+    "text": "member",
+    "meaning": "n. 成员, 会员"
+  },
+  {
+    "text": "membership",
+    "meaning": "n. 会员的资格, 全体会员, 会员数目"
+  },
+  {
+    "text": "memo",
+    "meaning": "n. 备忘录"
+  },
+  {
+    "text": "memorandum",
+    "meaning": "n. 备忘录, 外交备忘录, 交易备忘录"
+  },
+  {
+    "text": "memory",
+    "meaning": "n. 记忆, 记忆力, 回忆, 纪念, 存储"
+  },
+  {
+    "text": "mend",
+    "meaning": "n. 改进, 修补, 好转"
+  },
+  {
+    "text": "mention",
+    "meaning": "n. 提到, 言及, 陈述"
+  },
+  {
+    "text": "menu",
+    "meaning": "n. 菜单, (功能)选择单"
+  },
+  {
+    "text": "merge",
+    "meaning": "vt. 使合并, 使消失, 吞没"
+  },
+  {
+    "text": "message",
+    "meaning": "n. 消息, 通讯, 讯息, 教训, 预言, 广告词"
+  },
+  {
+    "text": "metal",
+    "meaning": "n. 金属, 金属制品, 合金, 本质, 质料"
+  },
+  {
+    "text": "method",
+    "meaning": "n. 方法, 办法, 条理, 秩序"
+  },
+  {
+    "text": "metre",
+    "meaning": "n. 公尺, 格律, 韵律"
+  },
+  {
+    "text": "microphone",
+    "meaning": "n. 扩音器, 麦克风"
+  },
+  {
+    "text": "midday",
+    "meaning": "n. 正午, 中午"
+  },
+  {
+    "text": "middle",
+    "meaning": "n. 中央, 中间, 腰部"
+  },
+  {
+    "text": "middle-aged",
+    "meaning": "a. 中年的"
+  },
+  {
+    "text": "midnight",
+    "meaning": "n. 午夜, 子夜, 半夜"
+  },
+  {
+    "text": "might",
+    "meaning": "n. 力量, 权力"
+  },
+  {
+    "text": "millimetre",
+    "meaning": "n. 毫米"
+  },
+  {
+    "text": "mind",
+    "meaning": "n. 思想, 愿望, 智力, 记忆, 心理, 情绪, 理智, 主意, 心意"
+  },
+  {
+    "text": "mine",
+    "meaning": "n. 矿, 矿藏, 地雷"
+  },
+  {
+    "text": "mineral",
+    "meaning": "n. 矿物, 无机物, 苏打水"
+  },
+  {
+    "text": "min",
+    "meaning": "abbr. 部长（Minister）；部（Ministry）"
+  },
+  {
+    "text": "minimum",
+    "meaning": "a. 最小的, 最低的"
+  },
+  {
+    "text": "minor",
+    "meaning": "n. 未成年人, 副修科目"
+  },
+  {
+    "text": "minus",
+    "meaning": "n. 负号, 不足"
+  },
+  {
+    "text": "north",
+    "meaning": "n. 北方, 北"
+  },
+  {
+    "text": "name",
+    "meaning": "n. 名字, 名称, 姓名, 名义, 名誉, 文件名"
+  },
+  {
+    "text": "narrow",
+    "meaning": "n. 狭窄部分, 隘路"
+  },
+  {
+    "text": "national",
+    "meaning": "a. 国家的, 国立的, 全国性的, 民族的"
+  },
+  {
+    "text": "nationality",
+    "meaning": "n. 国籍, 国家, 民族性"
+  },
+  {
+    "text": "nationwide",
+    "meaning": "a. 全国性的"
+  },
+  {
+    "text": "natural",
+    "meaning": "n. 白痴"
+  },
+  {
+    "text": "nature",
+    "meaning": "n. 自然, 大自然, 本性, 性格, 性质"
+  },
+  {
+    "text": "NB",
+    "meaning": "注意, 留心"
+  },
+  {
+    "text": "NE",
+    "meaning": "a. 原姓...的, 原名...的"
+  },
+  {
+    "text": "NW",
+    "meaning": "[电] 十亿分之一瓦"
+  },
+  {
+    "text": "near",
+    "meaning": "a. 近的, 近亲的, 近似的"
+  },
+  {
+    "text": "neat",
+    "meaning": "a. 整洁的, 巧妙的, 匀称的, 简洁的"
+  },
+  {
+    "text": "necessary",
+    "meaning": "a. 必要的；必然的；必需的"
+  },
+  {
+    "text": "need",
+    "meaning": "n. 需要, 必须, 缺乏"
+  },
+  {
+    "text": "negative",
+    "meaning": "n. 否定, 否定语, 负数, 底片"
+  },
+  {
+    "text": "negotiable",
+    "meaning": "a. 可磋商的, 可转让的, 可通行的"
+  },
+  {
+    "text": "negotiate",
+    "meaning": "vi. 商议, 谈判, 交涉"
+  },
+  {
+    "text": "negotiation",
+    "meaning": "n. 谈判, 磋商, 交涉"
+  },
+  {
+    "text": "neighbour",
+    "meaning": "n. 邻居, 邻接的东西, 邻国, 邻座, 邻人, 世人"
+  },
+  {
+    "text": "neighbourhood",
+    "meaning": "n. 邻接, 周围, 附近一带, 邻近, 邻居关系, 地区, 街道, 街坊, 四邻"
+  },
+  {
+    "text": "neither",
+    "meaning": "adv. 皆不, 两个都不"
+  },
+  {
+    "text": "nervous",
+    "meaning": "a. 神经紧张的, 不安的, 神经的"
+  },
+  {
+    "text": "net",
+    "meaning": "n. 网, 网状物, 罗网, 净利, 净价"
+  },
+  {
+    "text": "year",
+    "meaning": "n. 年, 年度, 年龄"
+  },
+  {
+    "text": "network",
+    "meaning": "n. 网络, 广播网, 网状物"
+  },
+  {
+    "text": "never",
+    "meaning": "adv. 从不, 决不, 不曾"
+  },
+  {
+    "text": "new",
+    "meaning": "a. 新的, 陌生的, 最近的, 不熟悉的"
+  },
+  {
+    "text": "news",
+    "meaning": "n. 新闻, 消息, 报导"
+  },
+  {
+    "text": "newsagent",
+    "meaning": "n. 报刊经销商"
+  },
+  {
+    "text": "newsletter",
+    "meaning": "n. 时事通讯, 业务通讯, 时事传报"
+  },
+  {
+    "text": "newspaper",
+    "meaning": "n. 报纸"
+  },
+  {
+    "text": "next",
+    "meaning": "n. 下一个"
+  },
+  {
+    "text": "nice",
+    "meaning": "a. 美好的, 和蔼的, 正派的, 做得好的, 精密的, 细微的, 挑剔的, 谨慎的"
+  },
+  {
+    "text": "night",
+    "meaning": "n. 夜, 夜晚, 晚上, 黑暗, 夜晚的工作"
+  },
+  {
+    "text": "nil",
+    "meaning": "n. 无, 全无, 零"
+  },
+  {
+    "text": "no",
+    "meaning": "n. 不, 拒绝, 否决票"
+  },
+  {
+    "text": "nobody",
+    "meaning": "n. 小人物, 无名小卒"
+  },
+  {
+    "text": "noise",
+    "meaning": "n. 噪音, 杂音, 响声, 喧闹"
+  },
+  {
+    "text": "none",
+    "meaning": "adv. 一点也不, 毫不"
+  },
+  {
+    "text": "nor",
+    "meaning": "conj. 也不, 也没有"
+  },
+  {
+    "text": "normal",
+    "meaning": "n. 常态, 标准, 正常, 普通"
+  },
+  {
+    "text": "oneself",
+    "meaning": "pron. 自己, 亲自"
+  },
+  {
+    "text": "only",
+    "meaning": "a. 唯一的, 仅有的, 最佳的"
+  },
+  {
+    "text": "onto",
+    "meaning": "prep. 在...之上"
+  },
+  {
+    "text": "PA",
+    "meaning": "私人秘书, (露天)扩音系统"
+  },
+  {
+    "text": "operation",
+    "meaning": "n. 操作, 动作, 手术, 运算, 作用, 业务"
+  },
+  {
+    "text": "opinion",
+    "meaning": "n. 意见, 评价, 主张"
+  },
+  {
+    "text": "opportunity",
+    "meaning": "n. 机会, 时机"
+  },
+  {
+    "text": "oppose",
+    "meaning": "vt. 反对, 以...对抗, 抗争"
+  },
+  {
+    "text": "opposite",
+    "meaning": "a. 相对的, 相反的, 对面的"
+  },
+  {
+    "text": "option",
+    "meaning": "n. 选择权, 挑选, 选项"
+  },
+  {
+    "text": "or",
+    "meaning": "conj. 或, 或者"
+  },
+  {
+    "text": "order",
+    "meaning": "n. 次序, 规则, 命令"
+  },
+  {
+    "text": "ordinary",
+    "meaning": "a. 平常的, 普通的, 平凡的"
+  },
+  {
+    "text": "organisation",
+    "meaning": "n. 组织, 团体, 体制, 编制"
+  },
+  {
+    "text": "organise",
+    "meaning": "vt. 组织, 有机化, 给予生机"
+  },
+  {
+    "text": "original",
+    "meaning": "a. 最初的, 原始的, 有创意的"
+  },
+  {
+    "text": "originality",
+    "meaning": "n. 创意, 新奇, 独创能力, 原始"
+  },
+  {
+    "text": "ought",
+    "meaning": "aux. 应该, 大概"
+  },
+  {
+    "text": "ounce",
+    "meaning": "n. 盎司, 少量, 雪豹"
+  },
+  {
+    "text": "our",
+    "meaning": "pron. 我们的"
+  },
+  {
+    "text": "ours",
+    "meaning": "pron. 我们的"
+  },
+  {
+    "text": "ourselves",
+    "meaning": "pron. 我们自己"
+  },
+  {
+    "text": "out",
+    "meaning": "a. 外面的, 熄灭的, 结束的"
+  },
+  {
+    "text": "partner",
+    "meaning": "n. 合伙人, 股东, 伙伴, 伴侣"
+  },
+  {
+    "text": "party",
+    "meaning": "n. 宴会, 党, 政党, 团体, 当事人, 聚会"
+  },
+  {
+    "text": "pass",
+    "meaning": "n. 经过, 要隘, 途径, 通行, 护照, 及格"
+  },
+  {
+    "text": "outlet",
+    "meaning": "n. 出口, 发泄方法, 市场"
+  },
+  {
+    "text": "output",
+    "meaning": "n. 输出, 产品, 产量"
+  },
+  {
+    "text": "outside",
+    "meaning": "n. 外面, 外表, 外界"
+  },
+  {
+    "text": "oval",
+    "meaning": "n. 椭圆形"
+  },
+  {
+    "text": "over",
+    "meaning": "adv. 结束, 越过, 从头到尾"
+  },
+  {
+    "text": "overall",
+    "meaning": "a. 全部的, 全体的, 从头至尾的, 一切在内的"
+  },
+  {
+    "text": "overalls",
+    "meaning": "n. 工装裤"
+  },
+  {
+    "text": "overdraft",
+    "meaning": "n. 透支, 透支额, 气流, 过度通风"
+  },
+  {
+    "text": "overdrawn",
+    "meaning": "overdraw的过去分词"
+  },
+  {
+    "text": "overheads",
+    "meaning": "n. 企业的经常开支, 企业的日常管理费用"
+  },
+  {
+    "text": "overnight",
+    "meaning": "n. 前一天晚上, 一夜的逗留"
+  },
+  {
+    "text": "overseas",
+    "meaning": "a. 海外的, 国外的"
+  },
+  {
+    "text": "overtake",
+    "meaning": "vt. 赶上, 突然降临于, 压倒, 代替"
+  },
+  {
+    "text": "overtime",
+    "meaning": "n. 超时, 加班, 延长时间"
+  },
+  {
+    "text": "owe",
+    "meaning": "vt. 亏欠, 负...债, 归功于, 怀有, 应给予, 感恩"
+  },
+  {
+    "text": "own",
+    "meaning": "n. 自己的"
+  },
+  {
+    "text": "pension",
+    "meaning": "n. 养老金, 退休金, 津贴, 年金, 抚恤金, 膳宿学校, 膳宿费"
+  },
+  {
+    "text": "percentage",
+    "meaning": "n. 百分比, 比率, 部分, 可能性"
+  },
+  {
+    "text": "perfect",
+    "meaning": "n. 完成时"
+  },
+  {
+    "text": "perform",
+    "meaning": "vt. 进行, 履行, 完成, 执行, 表演"
+  },
+  {
+    "text": "performance",
+    "meaning": "n. 施行, 工作情况, 成绩, 行为, 表现, 演出"
+  },
+  {
+    "text": "perhaps",
+    "meaning": "adv. 也许, 大概"
+  },
+  {
+    "text": "period",
+    "meaning": "n. 时期, 节段, 节, 句点, 学时, 周期"
+  },
+  {
+    "text": "permanent",
+    "meaning": "a. 永久的, 不变的, 固定的, 持久的"
+  },
+  {
+    "text": "permission",
+    "meaning": "n. 许可, 允许"
+  },
+  {
+    "text": "permit",
+    "meaning": "n. 许可证, 许可, 执照, 通行证"
+  },
+  {
+    "text": "person",
+    "meaning": "n. 人, 人身, 人称"
+  },
+  {
+    "text": "personality",
+    "meaning": "n. 个性, 人格, (团体、地方、国家)特有特性, 名人"
+  },
+  {
+    "text": "personnel",
+    "meaning": "n. 人员, 人事部门, 人事科(处)"
+  },
+  {
+    "text": "persuade",
+    "meaning": "vt. 劝, 使相信, 恳求, 敦促, 说服"
+  },
+  {
+    "text": "petrol",
+    "meaning": "n. 汽油"
+  },
+  {
+    "text": "petty",
+    "meaning": "a. 琐碎的, 小规模的, 小气的, 委琐的"
+  },
+  {
+    "text": "pharmaceutical",
+    "meaning": "a. 药学的, 制药的, 药用的, 药物的, 药剂师的, 药师的"
+  },
+  {
+    "text": "pharmacy",
+    "meaning": "n. 药房, 配药学, 制药业"
+  },
+  {
+    "text": "phase",
+    "meaning": "n. 时期, 局面, 方面, 位相, 相, 阶段"
+  },
+  {
+    "text": "phone",
+    "meaning": "n. 电话, 受话器, 耳机"
+  },
+  {
+    "text": "photocopier",
+    "meaning": "n. 影印机, 摄影复制机"
+  },
+  {
+    "text": "photocopy",
+    "meaning": "n. 影印, 复印件"
+  },
+  {
+    "text": "photograph",
+    "meaning": "n. 相片, 照片, 逼真的描绘"
+  },
+  {
+    "text": "photography",
+    "meaning": "n. 摄影, 摄影术"
+  },
+  {
+    "text": "pick",
+    "meaning": "n. 精选, 选择, 掘, 精华, 牙签, 鹤嘴锄"
+  },
+  {
+    "text": "picture",
+    "meaning": "n. 图画, 照片, 景色, 美丽如画的人(或物), 化身, 生动的描述, 想像, 形象思维"
+  },
+  {
+    "text": "piece",
+    "meaning": "n. 块, 片, 篇, 碎片, 部分, 部件, 标准量"
+  },
+  {
+    "text": "pile",
+    "meaning": "n. 堆, 大堆, 大厦, 建筑群, 电池, 大量, 桥桩, 软毛, 痔疮"
+  },
+  {
+    "text": "pilot",
+    "meaning": "n. 飞行员, 领航员, 航船者, 导向器, 驾驶仪, 向导, 领导人"
+  },
+  {
+    "text": "pin",
+    "meaning": "n. 大头针, 针, 别针, 栓, 销子, 图钉, 插头, 管脚, 品(液量单位)"
+  },
+  {
+    "text": "pipe",
+    "meaning": "n. 管, 导管, 输送管, 管状器官, 声带, 尖细的声音, 烟斗, 笛, 管乐器"
+  },
+  {
+    "text": "pity",
+    "meaning": "n. 遗憾, 同情, 怜悯, 憾事, 可惜"
+  },
+  {
+    "text": "positive",
+    "meaning": "a. 肯定的, 积极的, 有把握的"
+  },
+  {
+    "text": "possibility",
+    "meaning": "n. 可能性, 可能的事"
+  },
+  {
+    "text": "possible",
+    "meaning": "a. 可能的, 潜在的, 合适的"
+  },
+  {
+    "text": "post",
+    "meaning": "n. 柱, 杆, 准星, 邮件, 邮政, 标竿, 职位, 岗位, 哨所, 兵营"
+  },
+  {
+    "text": "postage",
+    "meaning": "n. 邮资"
+  },
+  {
+    "text": "postcard",
+    "meaning": "n. 明信片"
+  },
+  {
+    "text": "postcode",
+    "meaning": "n. 邮政编码"
+  },
+  {
+    "text": "poster",
+    "meaning": "n. 海报, 招贴, 驿马"
+  },
+  {
+    "text": "postman",
+    "meaning": "n. 邮递员"
+  },
+  {
+    "text": "postpone",
+    "meaning": "vt. 延迟, 使延期, 缓办, 搁延"
+  },
+  {
+    "text": "potential",
+    "meaning": "n. 潜在性, 可能性, 潜力, 潜能, 势, 位"
+  },
+  {
+    "text": "pound",
+    "meaning": "n. 磅, 英镑, 重击, 鱼塘, 拘留所, 兽栏"
+  },
+  {
+    "text": "pour",
+    "meaning": "n. 流出, 倾泻, 骤雨"
+  },
+  {
+    "text": "power",
+    "meaning": "n. 力, 体力, 力量, 势力, 动力, 权力, 强国, 乘方, 强度, 幂, 功率"
+  },
+  {
+    "text": "PR",
+    "meaning": "与公众的关系, 公关"
+  },
+  {
+    "text": "practice",
+    "meaning": "n. 实践, 练习, 实行, 惯例, 习惯, 开业"
+  },
+  {
+    "text": "plenty",
+    "meaning": "n. 充分, 很多, 丰富"
+  },
+  {
+    "text": "practise",
+    "meaning": "v. 实践, 实行, 练习, 实习, 从事(职业)"
+  },
+  {
+    "text": "praise",
+    "meaning": "n. 赞美, 称赞, 崇拜"
+  },
+  {
+    "text": "precious",
+    "meaning": "a. 宝贵的, 珍贵的, 过于精致的, 珍爱的"
+  },
+  {
+    "text": "predict",
+    "meaning": "v. 预知, 预言, 预报"
+  },
+  {
+    "text": "prediction",
+    "meaning": "n. 预言, 预报"
+  },
+  {
+    "text": "prefer",
+    "meaning": "vt. 宁可, 较喜欢, 提出"
+  },
+  {
+    "text": "preference",
+    "meaning": "n. 偏爱, 优先, 喜爱物"
+  },
+  {
+    "text": "premises",
+    "meaning": "n. 房屋, 上述各点, 上述房屋"
+  },
+  {
+    "text": "preparation",
+    "meaning": "n. 准备, 预备, 预习"
+  },
+  {
+    "text": "prepare",
+    "meaning": "vt. 准备, 筹备, 使在思想上有准备, 制造, 调制"
+  },
+  {
+    "text": "prescription",
+    "meaning": "n. 处方, 命令, 指定"
+  },
+  {
+    "text": "present",
+    "meaning": "n. 现在, 礼品, 瞄准"
+  },
+  {
+    "text": "presentation",
+    "meaning": "n. 赠与, 描述, 介绍"
+  },
+  {
+    "text": "president",
+    "meaning": "n. 总统, 总裁, 董事长, (学院)院长, (大学)校长, 主管人, 主持人"
+  },
+  {
+    "text": "press",
+    "meaning": "n. 压, 揿, 按, 人群, 印刷机, 压力, 出版社, 记者, 报刊, 新闻舆论, 紧迫"
+  },
+  {
+    "text": "pretty",
+    "meaning": "a. 漂亮的, 优美的, 机灵的, 狡猾的, 恰当的"
+  },
+  {
+    "text": "prevent",
+    "meaning": "v. 预防, 防止, 阻止, 妨碍"
+  },
+  {
+    "text": "previous",
+    "meaning": "a. 早先的, 前面的, 过急的"
+  },
+  {
+    "text": "primary",
+    "meaning": "n. 最主要者, 原色"
+  },
+  {
+    "text": "prime",
+    "meaning": "n. 最佳部分, 初期, 全盛期"
+  },
+  {
+    "text": "principal",
+    "meaning": "n. 校长, 首长, 本金, 主犯, 资本, 委托人"
+  },
+  {
+    "text": "print",
+    "meaning": "n. 打印, 版, 印刷物, 痕迹, 印刷业, 印刷字体, 图片, 印花布, 印章"
+  },
+  {
+    "text": "printout",
+    "meaning": "n. 打印输出"
+  },
+  {
+    "text": "priority",
+    "meaning": "n. 优先权, 优先"
+  },
+  {
+    "text": "private",
+    "meaning": "a. 私人的, 秘密的, 私立的, 隐蔽的"
+  },
+  {
+    "text": "prize",
+    "meaning": "n. 奖赏, 奖金, 奖品, 战利品, 捕获"
+  },
+  {
+    "text": "probable",
+    "meaning": "a. 很可能的, 大概的, 可信的"
+  },
+  {
+    "text": "problem",
+    "meaning": "n. 问题, 难题"
+  },
+  {
+    "text": "procedure",
+    "meaning": "n. 程序, 过程, 手续"
+  },
+  {
+    "text": "purpose",
+    "meaning": "n. 目的, 意向, 决心, 用途, 效果, 论题"
+  },
+  {
+    "text": "put",
+    "meaning": "vt. 放, 摆, 安置, 移动, 发射, 投掷, 写上, 表达, 使从事, 使受到, 驱使, 赋予"
+  },
+  {
+    "text": "race",
+    "meaning": "n. 种族, 人种, 赛跑, 比赛, 急流, 人类, 同道, 姜根"
+  },
+  {
+    "text": "Finance",
+    "meaning": "n. 财政, 财务"
+  },
+  {
+    "text": "their",
+    "meaning": "pron. 他们的"
+  },
+  {
+    "text": "real",
+    "meaning": "a. 真的, 真实的, 实际的, 实在的, 不动(产)的, 实数的"
+  },
+  {
+    "text": "realise",
+    "meaning": "vt. 实现, 认识到, 体会到, 了解, 认清, 使显得逼真, 变卖财产为现钱"
+  },
+  {
+    "text": "receipt",
+    "meaning": "n. 收据, 收入, 收到"
+  },
+  {
+    "text": "qualification",
+    "meaning": "n. 资格, 条件, 限制"
+  },
+  {
+    "text": "qualify",
+    "meaning": "vi. 取得资格, 有资格"
+  },
+  {
+    "text": "quantity",
+    "meaning": "n. 量, 数量, 总量"
+  },
+  {
+    "text": "quarrel",
+    "meaning": "n. 吵架, 反目, 怨言, 方头凿"
+  },
+  {
+    "text": "quarter",
+    "meaning": "n. 四分之一, 一刻钟, 季度, 地区"
+  },
+  {
+    "text": "quay",
+    "meaning": "n. 码头, 驳岸"
+  },
+  {
+    "text": "query",
+    "meaning": "n. 疑问, 疑问号, 质问, 查询"
+  },
+  {
+    "text": "question",
+    "meaning": "n. 问题, 询问"
+  },
+  {
+    "text": "questionnaire",
+    "meaning": "n. 调查表, 问卷"
+  },
+  {
+    "text": "queue",
+    "meaning": "n. 辫子, 一队人, 队列"
+  },
+  {
+    "text": "quick",
+    "meaning": "a. 快的, 迅速的, 敏捷的, 灵敏的, 急速的"
+  },
+  {
+    "text": "quiet",
+    "meaning": "n. 安静, 闲适, 平静"
+  },
+  {
+    "text": "quite",
+    "meaning": "adv. 相当, 完全, 十分"
+  },
+  {
+    "text": "quiz",
+    "meaning": "n. 考查, 课堂测验, 恶作剧, 智力测验"
+  },
+  {
+    "text": "quotation",
+    "meaning": "n. 引用语, 语录, 牌价, 报价"
+  },
+  {
+    "text": "quote",
+    "meaning": "n. 引用"
+  },
+  {
+    "text": "printing",
+    "meaning": "n. 印刷, 印刷术, 印花"
+  },
+  {
+    "text": "reduce",
+    "meaning": "vt. 减少, 分解, 降低, 使衰退, 把...分解, 把...归纳"
+  },
+  {
+    "text": "reduction",
+    "meaning": "n. 减少, 缩影, 变化"
+  },
+  {
+    "text": "redundant",
+    "meaning": "a. 多余的, 过多的, 冗长的"
+  },
+  {
+    "text": "ref",
+    "meaning": "n. 裁判员"
+  },
+  {
+    "text": "refer",
+    "meaning": "vt. 提交, 归诸于, 把...提交, 使求助于"
+  },
+  {
+    "text": "reference",
+    "meaning": "n. 参考, 索引, 参照"
+  },
+  {
+    "text": "employer",
+    "meaning": "n. 雇主, 老板"
+  },
+  {
+    "text": "refrigerator",
+    "meaning": "n. 电冰箱, 冷藏库"
+  },
+  {
+    "text": "refund",
+    "meaning": "n. 偿还"
+  },
+  {
+    "text": "refurbish",
+    "meaning": "vt. 再磨光, 刷新"
+  },
+  {
+    "text": "refuse",
+    "meaning": "vt. 拒绝, 谢绝"
+  },
+  {
+    "text": "regional",
+    "meaning": "a. 地方的, 地域性的"
+  },
+  {
+    "text": "register",
+    "meaning": "n. 寄存器, 记录, 登记簿, 注册"
+  },
+  {
+    "text": "registration",
+    "meaning": "n. 登记, 挂号, 注册"
+  },
+  {
+    "text": "regret",
+    "meaning": "n. 遗憾, 后悔, 悔恨, 抱歉, 歉意"
+  },
+  {
+    "text": "regular",
+    "meaning": "a. 规则的, 常例的, 有秩序的, 整齐的, 等边的, 定期的, 经常的, 合格的, 常备军的"
+  },
+  {
+    "text": "regulations",
+    "meaning": "n. 章则；条例；规程（regulation的复数）"
+  },
+  {
+    "text": "reject",
+    "meaning": "n. 被拒之人, 被弃之物, 不合格品, 次品"
+  },
+  {
+    "text": "rejection",
+    "meaning": "n. 拒绝, 抛弃, 驳回, 被抛弃的东西, 呕出物"
+  },
+  {
+    "text": "relation",
+    "meaning": "n. 关系, 联系, 叙述, 故事, 家属, 亲戚"
+  },
+  {
+    "text": "relax",
+    "meaning": "vi. 放松, 松懈, 松弛, 变从容, 休息, 休养"
+  },
+  {
+    "text": "relevant",
+    "meaning": "a. 有关联的, 有关系的, 适当的, 相应的"
+  },
+  {
+    "text": "reliable",
+    "meaning": "a. 可靠的, 可信赖的"
+  },
+  {
+    "text": "reliability",
+    "meaning": "n. 信度, 可靠性"
+  },
+  {
+    "text": "relief",
+    "meaning": "n. 减轻, 解除, 救济, 安慰, 调剂, 浮雕, 换班, (地势的)起伏"
+  },
+  {
+    "text": "relocate",
+    "meaning": "vt. 重新安置, 再配置, 放在新地方"
+  },
+  {
+    "text": "relocation",
+    "meaning": "n. 再布置, 变换布置"
+  },
+  {
+    "text": "rely",
+    "meaning": "vi. 信赖, 依赖, 信任"
+  },
+  {
+    "text": "remain",
+    "meaning": "vi. 保持, 逗留, 剩余"
+  },
+  {
+    "text": "remember",
+    "meaning": "vt. 记得, 回忆起, 记住, 铭记, 纪念"
+  },
+  {
+    "text": "remind",
+    "meaning": "vt. 提醒, 使想起"
+  },
+  {
+    "text": "remove",
+    "meaning": "vt. 移动, 调动, 除去, 迁移, 开除, 移交"
+  },
+  {
+    "text": "renew",
+    "meaning": "vt. 使更新, 使恢复, 复兴, 修补, 补充, 继续, 重订, 重申, 续借"
+  },
+  {
+    "text": "rent",
+    "meaning": "n. 租金, 房租, 出租物, 裂缝, 破裂处, 分裂"
+  },
+  {
+    "text": "reorganisation",
+    "meaning": "n. 重组（等于reorganization）"
+  },
+  {
+    "text": "rep",
+    "meaning": "n. 棱纹平布, 浪荡子, 名声"
+  },
+  {
+    "text": "repair",
+    "meaning": "n. 修理, 补救, 修复"
+  },
+  {
+    "text": "repay",
+    "meaning": "v. 偿还, 报答, 报复"
+  },
+  {
+    "text": "repeat",
+    "meaning": "n. 重复, 反复"
+  },
+  {
+    "text": "replace",
+    "meaning": "vt. 代替, 替换, 放回, 归还"
+  },
+  {
+    "text": "reply",
+    "meaning": "n. 答复, 回答, 答辩"
+  },
+  {
+    "text": "report",
+    "meaning": "n. 报告, 报道, 传说, 案情报告, 爆炸声, 成绩单"
+  },
+  {
+    "text": "represent",
+    "meaning": "vt. 表现, 表示, 描绘, 讲述, 代表, 象征, 回忆, 再赠送, 再上演"
+  },
+  {
+    "text": "RSVP",
+    "meaning": "请赐复, 请答覆, 请答复"
+  },
+  {
+    "text": "rubber",
+    "meaning": "n. 橡皮, 橡胶, 做摩擦动作的人, 按摩师, 决胜盘"
+  },
+  {
+    "text": "rubbish",
+    "meaning": "n. 废物, 垃圾, 胡说"
+  },
+  {
+    "text": "ruin",
+    "meaning": "n. 毁灭, 推翻, 废墟"
+  },
+  {
+    "text": "rule",
+    "meaning": "n. 规则, 统治, 控制, 支配, 规律, 标准, 章程, 破折号, 铅线"
+  },
+  {
+    "text": "run",
+    "meaning": "n. 跑, 赛跑, 奔跑, 奔跑的路程, 趋向, 流出, 运转时间, 连续"
+  },
+  {
+    "text": "secure",
+    "meaning": "a. 无虑的, 安心的, 安全的, 可靠的, 保险的"
+  },
+  {
+    "text": "sad",
+    "meaning": "a. 忧愁的, 悲哀的"
+  },
+  {
+    "text": "SAE",
+    "meaning": "abbr. 美国汽车工程师学会（Society of Automotive Engineers）；回信用信封（Self-Addressed Envelope）"
+  },
+  {
+    "text": "safe",
+    "meaning": "n. 保险箱, 冷藏室"
+  },
+  {
+    "text": "safety",
+    "meaning": "n. 安全, 保险, 平安, 保安设备"
+  },
+  {
+    "text": "salary",
+    "meaning": "n. 薪水"
+  },
+  {
+    "text": "same",
+    "meaning": "a. 相同的, 同样的"
+  },
+  {
+    "text": "sample",
+    "meaning": "n. 样品, 范例, 样本"
+  },
+  {
+    "text": "satisfaction",
+    "meaning": "n. 满足, 满意, 快事, 赔偿, 赎罪, 报仇的机会"
+  },
+  {
+    "text": "satisfactory",
+    "meaning": "a. 满意的, 赎罪的"
+  },
+  {
+    "text": "satisfied",
+    "meaning": "a. 感到满意的"
+  },
+  {
+    "text": "save",
+    "meaning": "n. 救球"
+  },
+  {
+    "text": "say",
+    "meaning": "vt. 说, 讲, 念, 说明, 指明"
+  },
+  {
+    "text": "scale",
+    "meaning": "n. 刻度, 衡量, 比例, 比例尺, 数值范围, 等级, 规模, 天平, 秤, 鳞, 积垢"
+  },
+  {
+    "text": "schedule",
+    "meaning": "n. 时间表, 一览表, 计划表, 议事日程"
+  },
+  {
+    "text": "scheme",
+    "meaning": "n. 方案, 计划, 组合, 系统, 图解, 诡计, 阴谋"
+  },
+  {
+    "text": "school",
+    "meaning": "n. 学校, 鱼群, 门派, 学派"
+  },
+  {
+    "text": "science",
+    "meaning": "n. 科学, 学科, 学问, 自然科学"
+  },
+  {
+    "text": "scientific",
+    "meaning": "a. 科学的, 系统的, 符合科学规律的"
+  },
+  {
+    "text": "scissors",
+    "meaning": "pl. 剪刀"
+  },
+  {
+    "text": "screen",
+    "meaning": "n. 幕, 银幕, 屏风, 掩蔽物, 屏蔽, 筛子"
+  },
+  {
+    "text": "screw",
+    "meaning": "n. 螺旋, 螺杆, 螺钉, 螺旋桨, 吝啬鬼"
+  },
+  {
+    "text": "sea",
+    "meaning": "n. 海, 海洋, 海浪, 大量"
+  },
+  {
+    "text": "seal",
+    "meaning": "n. 印章, 封条, 海豹, 海豹皮, 火漆, 封蜡, 玺, 保证, 批准, 象征, 标志"
+  },
+  {
+    "text": "search",
+    "meaning": "n. 搜寻, 查究"
+  },
+  {
+    "text": "season",
+    "meaning": "n. 季节, 时节, 当令期, 时期"
+  },
+  {
+    "text": "seasonal",
+    "meaning": "a. 季节的, 依照季节的, 周期性的"
+  },
+  {
+    "text": "seat",
+    "meaning": "n. 座, 座位, 位子, 席位, 所在地"
+  },
+  {
+    "text": "seatbelt",
+    "meaning": "n. 座位安全带"
+  },
+  {
+    "text": "set",
+    "meaning": "n. 日落, 同伙, 组合, 集合, 装置"
+  },
+  {
+    "text": "settle",
+    "meaning": "n. 有背长椅"
+  },
+  {
+    "text": "several",
+    "meaning": "a. 几个的, 一些的, 各自的"
+  },
+  {
+    "text": "sex",
+    "meaning": "n. 性别, 性欲"
+  },
+  {
+    "text": "shake",
+    "meaning": "n. 摇动, 震动"
+  },
+  {
+    "text": "shall",
+    "meaning": "aux. 将"
+  },
+  {
+    "text": "shallow",
+    "meaning": "n. 水浅的地方, 浅滩"
+  },
+  {
+    "text": "shame",
+    "meaning": "n. 羞耻, 羞愧, 耻辱"
+  },
+  {
+    "text": "shape",
+    "meaning": "n. 形状, 形态, 外形, 形式, 身材"
+  },
+  {
+    "text": "share",
+    "meaning": "n. 部分, 参与, 一份, 参股, 份额"
+  },
+  {
+    "text": "shareholder",
+    "meaning": "n. 股东"
+  },
+  {
+    "text": "shares",
+    "meaning": "n. 股份（share的复数形式）"
+  },
+  {
+    "text": "sharp",
+    "meaning": "n. 半升音调, 利刃, 骗子"
+  },
+  {
+    "text": "she",
+    "meaning": "pron. 她"
+  },
+  {
+    "text": "sheet",
+    "meaning": "n. 床单, 张, 纸张, 印刷品, 裹尸布, 薄片"
+  },
+  {
+    "text": "shelf",
+    "meaning": "n. 架子, 搁板"
+  },
+  {
+    "text": "shift",
+    "meaning": "n. 变化, 移动, 轮班, 手段, 应急办法, 移位"
+  },
+  {
+    "text": "shine",
+    "meaning": "n. 光泽, 阳光"
+  },
+  {
+    "text": "ship",
+    "meaning": "n. 船, 舰"
+  },
+  {
+    "text": "shipping",
+    "meaning": "n. 装运, 航行, 船舶, 船舶吨数"
+  },
+  {
+    "text": "shock",
+    "meaning": "n. 震动, 冲突, 震惊, 冲击, 突击, 禾束堆, 休克, 长毛狗"
+  },
+  {
+    "text": "came",
+    "meaning": "come的过去式"
+  },
+  {
+    "text": "shop",
+    "meaning": "n. 商店, 工厂, 车间"
+  },
+  {
+    "text": "short",
+    "meaning": "a. 短的, 近的, 矮的, 短期的, 简短的, 少量的"
+  },
+  {
+    "text": "shortage",
+    "meaning": "n. 不足, 缺乏"
+  },
+  {
+    "text": "should",
+    "meaning": "aux. 应该, 将要"
+  },
+  {
+    "text": "shout",
+    "meaning": "n. 呼喊, 喊声"
+  },
+  {
+    "text": "show",
+    "meaning": "n. 显示, 表现, 展览, 卖弄, 炫耀, 外观, 演出, 洋相"
+  },
+  {
+    "text": "shower",
+    "meaning": "n. 阵雨, 淋浴, 一阵, 展出者, 显示者"
+  },
+  {
+    "text": "shut",
+    "meaning": "n. 关闭"
+  },
+  {
+    "text": "shy",
+    "meaning": "n. 惊跳, 惊避"
+  },
+  {
+    "text": "sick",
+    "meaning": "n. 病人"
+  },
+  {
+    "text": "side",
+    "meaning": "n. 旁边, 侧, 方面, 胁, 侧边, 血统"
+  },
+  {
+    "text": "sight",
+    "meaning": "n. 景观, 视力, 眼界, 阅读, 见解, 意见"
+  },
+  {
+    "text": "sightseeing",
+    "meaning": "n. 观光, 游览"
+  },
+  {
+    "text": "sign",
+    "meaning": "n. 符号, 招牌, 征兆, 正负号, 手势"
+  },
+  {
+    "text": "somebody",
+    "meaning": "n. 了不起的人, 大人物"
+  },
+  {
+    "text": "someone",
+    "meaning": "pron. 有人, 某人"
+  },
+  {
+    "text": "something",
+    "meaning": "pron. 某事, 某物"
+  },
+  {
+    "text": "sometimes",
+    "meaning": "adv. 有时, 时常, 往往"
+  },
+  {
+    "text": "somewhere",
+    "meaning": "adv. 到某处, 在某处"
+  },
+  {
+    "text": "soon",
+    "meaning": "adv. 不久, 早, 快, 宁可"
+  },
+  {
+    "text": "sorry",
+    "meaning": "a. 难过的, 悲哀的, 遗憾的"
+  },
+  {
+    "text": "sort",
+    "meaning": "n. 种类, 方式, 品质, 态度, 举止"
+  },
+  {
+    "text": "arrangements",
+    "meaning": "n. 安排；准备；整理（arrangement的复数）"
+  },
+  {
+    "text": "sound",
+    "meaning": "n. 声音, 语音, 吵闹, 声调, 听力范围, 探条, 海峡"
+  },
+  {
+    "text": "south",
+    "meaning": "n. 南方, 南"
+  },
+  {
+    "text": "souvenir",
+    "meaning": "n. 纪念品"
+  },
+  {
+    "text": "space",
+    "meaning": "n. 位置, 空间, 距离, 太空, 空白, 间隔, (期刊等的)篇幅"
+  },
+  {
+    "text": "spare",
+    "meaning": "n. 剩余, 备用品, 备件, 备用零件, 备用轮胎"
+  },
+  {
+    "text": "speak",
+    "meaning": "vi. 说, 说话, 演说, 发言"
+  },
+  {
+    "text": "special",
+    "meaning": "n. 专辑, 专车, 号外, 特别的东西, 负有特别任务的人员"
+  },
+  {
+    "text": "specialise",
+    "meaning": "vt. 特加指明, 列举, 使专门化, 限定...的范围"
+  },
+  {
+    "text": "specialist",
+    "meaning": "n. 专门医师, 专家"
+  },
+  {
+    "text": "speciality",
+    "meaning": "n. 专长, 擅长, 特种技能, 详细说明, 特性, 特产, 专业"
+  },
+  {
+    "text": "specifications",
+    "meaning": "n. 规格, 规范, 明细单, 说明书, 详细的计划书"
+  },
+  {
+    "text": "speech",
+    "meaning": "n. 演讲, 说话, 谈话, 言语, 引语, 民族语言"
+  },
+  {
+    "text": "speed",
+    "meaning": "n. 速率, 速度, 迅速"
+  },
+  {
+    "text": "spell",
+    "meaning": "n. 符咒, 魅力, 轮值, 轮班, 工作时间, 一次发作"
+  },
+  {
+    "text": "spend",
+    "meaning": "vt. 花费, 浪费, 度过, 消耗, 消磨"
+  },
+  {
+    "text": "spill",
+    "meaning": "n. 溢出, 溅出, 摔下, 溢出量, 木片, 小塞子"
+  },
+  {
+    "text": "spite",
+    "meaning": "n. 恶意, 怨恨, 使人烦恼的事物"
+  },
+  {
+    "text": "sponsor",
+    "meaning": "n. 保证人, 赞助者, 发起者, 倡议者, 教父"
+  },
+  {
+    "text": "spy",
+    "meaning": "n. 间谍, 侦探, 侦察"
+  },
+  {
+    "text": "square",
+    "meaning": "n. 正方形, 街区, 广场, 平方, 直角尺"
+  },
+  {
+    "text": "St",
+    "meaning": "[计] 段表, 状态, 系统测试, 直端连接器"
+  },
+  {
+    "text": "staff",
+    "meaning": "n. 全体人员, 工作班子, 棍棒, 杆, 拐杖, 支柱, 权杖"
+  },
+  {
+    "text": "stage",
+    "meaning": "n. 阶段, 舞台, 场所, 戏剧, 站, 驿站, 级, 层, 脚手架"
+  },
+  {
+    "text": "stairs",
+    "meaning": "n. 楼梯"
+  },
+  {
+    "text": "stamp",
+    "meaning": "n. 印, 邮票, 打印器, 戳子, 图章, 印花税票, 标志, 特征, 类型, 跺脚"
+  },
+  {
+    "text": "damaged",
+    "meaning": "a. 被损坏的"
+  },
+  {
+    "text": "story",
+    "meaning": "n. 故事, 小说, 传奇, 描述, 阅历, 经历, 层"
+  },
+  {
+    "text": "straight",
+    "meaning": "n. 直线, 直"
+  },
+  {
+    "text": "strange",
+    "meaning": "a. 奇怪的, 陌生的, 生疏的, 不熟悉的, 不可思议的, 外行的, 外地的, 异乡的"
+  },
+  {
+    "text": "stranger",
+    "meaning": "n. 陌生人, 门外汉"
+  },
+  {
+    "text": "strategy",
+    "meaning": "n. 战略, 策略"
+  },
+  {
+    "text": "street",
+    "meaning": "n. 街道, 马路, 街区"
+  },
+  {
+    "text": "strength",
+    "meaning": "n. 力量, 实力, 强度, 浓度, 人数, 抵抗力"
+  },
+  {
+    "text": "strengthen",
+    "meaning": "vt. 加强, 变坚固"
+  },
+  {
+    "text": "stress",
+    "meaning": "n. 压力, 紧迫, 强调, 重音, 重点, 应力"
+  },
+  {
+    "text": "strict",
+    "meaning": "a. 严厉的, 绝对的, 详尽的, 严格的, 精确的"
+  },
+  {
+    "text": "strike",
+    "meaning": "n. 罢工, 打击, 殴打"
+  },
+  {
+    "text": "suppose",
+    "meaning": "vt. 推想, 假设, 以为, 想像, 假定"
+  },
+  {
+    "text": "surcharge",
+    "meaning": "n. 装载过多, 超载, 追加罚款, 附加税"
+  },
+  {
+    "text": "sure",
+    "meaning": "a. 确信, 必然的, 必定的"
+  },
+  {
+    "text": "surname",
+    "meaning": "n. 姓, 别号, 绰号"
+  },
+  {
+    "text": "surplus",
+    "meaning": "n. 剩余, 过剩, 盈余"
+  },
+  {
+    "text": "surprise",
+    "meaning": "n. 惊奇, 奇袭, 诧异"
+  },
+  {
+    "text": "survey",
+    "meaning": "n. 纵览, 视察, 测量, 俯瞰, 调查"
+  },
+  {
+    "text": "sweep",
+    "meaning": "n. 扫除, 打扫, 肃清, 视野, 范围, 全胜"
+  },
+  {
+    "text": "swing",
+    "meaning": "n. 摇摆, 振幅, 音律, 节奏, 涨落, 秋千, 旋转, 行动自由"
+  },
+  {
+    "text": "switch",
+    "meaning": "n. 开关, 电闸, 转换, 软枝, 鞭子, 道岔"
+  },
+  {
+    "text": "system",
+    "meaning": "n. 系统, 体系, 制度, 方式, 秩序, 分类原则"
+  },
+  {
+    "text": "stupid",
+    "meaning": "a. 愚蠢的, 麻木的"
+  },
+  {
+    "text": "subsequently",
+    "meaning": "adv. 后来, 随后"
+  },
+  {
+    "text": "subsidiary",
+    "meaning": "n. 子公司, 附件, 辅助者"
+  },
+  {
+    "text": "subject",
+    "meaning": "n. 科目, 主题, 臣民, 主语, 题目, (事物的)经受者, 学科, 受治疗者, 原因, 理由"
+  },
+  {
+    "text": "subtract",
+    "meaning": "vt. 减去, 扣掉, 减少"
+  },
+  {
+    "text": "subway",
+    "meaning": "n. 地铁, 地道"
+  },
+  {
+    "text": "crossing",
+    "meaning": "n. 横越, 横渡, 交叉点, 渡口"
+  },
+  {
+    "text": "succeed",
+    "meaning": "vi. 成功, 继承, 继续"
+  },
+  {
+    "text": "success",
+    "meaning": "n. 成功, 成就, 胜利"
+  },
+  {
+    "text": "take",
+    "meaning": "vt. 拿, 取, 抓, 带领, 获得, 就座, 接受, 吃, 吸引, 采取, 乘, 需要, 花费"
+  },
+  {
+    "text": "Paris",
+    "meaning": "n. 巴黎"
+  },
+  {
+    "text": "takeover",
+    "meaning": "n. 接管, 接收"
+  },
+  {
+    "text": "takeovers",
+    "meaning": "n. 收购( takeover的复数形式 ); 接收; 接管; 强行接管"
+  },
+  {
+    "text": "companies",
+    "meaning": "n. 公司, 企业；公司财产；伙伴（company的复数形式）"
+  },
+  {
+    "text": "takings",
+    "meaning": "n. 捕获物, 收入, 进款, 利息"
+  },
+  {
+    "text": "talk",
+    "meaning": "n. 谈话, 交谈, 会谈, 讲话, 演讲, 空谈, 谣言, 方言, 语言"
+  },
+  {
+    "text": "tall",
+    "meaning": "a. 高的, 长的, 夸大的"
+  },
+  {
+    "text": "tap",
+    "meaning": "n. 轻打, 水龙头"
+  },
+  {
+    "text": "tape",
+    "meaning": "n. 带子, 录音带, 磁带, 窄带, 卷尺"
+  },
+  {
+    "text": "target",
+    "meaning": "n. 目标, 靶子, 指标"
+  },
+  {
+    "text": "task",
+    "meaning": "n. 工作, 任务, 作业, 困难的工作"
+  },
+  {
+    "text": "taste",
+    "meaning": "n. 味道, 品味, 味觉, 感受, 体验, 爱好, 审美, 少量"
+  },
+  {
+    "text": "tax",
+    "meaning": "n. 税, 税款, 重负, 会费"
+  },
+  {
+    "text": "taxation",
+    "meaning": "n. 课税, 征税, 抽税, 税款, 估定的税额"
+  },
+  {
+    "text": "taxi",
+    "meaning": "n. 出租车"
+  },
+  {
+    "text": "taxpayer",
+    "meaning": "n. 纳税人"
+  },
+  {
+    "text": "tea",
+    "meaning": "n. 茶, 茶叶"
+  },
+  {
+    "text": "teach",
+    "meaning": "vt. 教, 讲授, 教导, 教育"
+  },
+  {
+    "text": "team",
+    "meaning": "n. 队, 组"
+  },
+  {
+    "text": "tear",
+    "meaning": "n. 泪滴, 眼泪, 撕, 扯, 裂缝, 激怒, 飞奔"
+  },
+  {
+    "text": "technical",
+    "meaning": "a. 技术上的, 专门的, 工业的, 严格根据法律的"
+  },
+  {
+    "text": "technician",
+    "meaning": "n. 技师"
+  },
+  {
+    "text": "technique",
+    "meaning": "n. 技巧, 技术, 方法"
+  },
+  {
+    "text": "technology",
+    "meaning": "n. 技术, 工业技术, 术语"
+  },
+  {
+    "text": "tel",
+    "meaning": "abbr. 试验仪器清单（Test Equipment List）"
+  },
+  {
+    "text": "telecommunications",
+    "meaning": "n. 电信, 通讯, 电信学"
+  },
+  {
+    "text": "telegram",
+    "meaning": "n. 电报, 一封电报"
+  },
+  {
+    "text": "telegraph",
+    "meaning": "n. 电报, 电报机"
+  },
+  {
+    "text": "telephone",
+    "meaning": "n. 电话, 电话机"
+  },
+  {
+    "text": "television",
+    "meaning": "n. 电视"
+  },
+  {
+    "text": "telex",
+    "meaning": "n. 用户直通电报, 电传打字机"
+  },
+  {
+    "text": "tell",
+    "meaning": "vt. 告诉, 说, 吩咐, 断定, 知道"
+  },
+  {
+    "text": "temperature",
+    "meaning": "n. 温度, 发烧, 热度"
+  },
+  {
+    "text": "temporary",
+    "meaning": "a. 暂时的, 临时的"
+  },
+  {
+    "text": "tenant",
+    "meaning": "n. 承租人, 房客, 居住者"
+  },
+  {
+    "text": "terminal",
+    "meaning": "n. 终端机, 终点, 末端, 极限, 终点站"
+  },
+  {
+    "text": "terms",
+    "meaning": "n. 条件, 条款, 费用, 价钱, 关系, 地位, 交谊"
+  },
+  {
+    "text": "agreement",
+    "meaning": "n. 同意, 合约, 协议"
+  },
+  {
+    "text": "terrible",
+    "meaning": "a. 可怕的, 令人恐惧的, 极坏的"
+  },
+  {
+    "text": "tiny",
+    "meaning": "a. 很少的, 微小的"
+  },
+  {
+    "text": "tip",
+    "meaning": "n. 顶, 尖端, 梢, 末端, 倾斜, 垃圾场, 小费, 轻击, 指点, 秘密消息"
+  },
+  {
+    "text": "tired",
+    "meaning": "a. 疲累的, 疲乏的, 厌倦的"
+  },
+  {
+    "text": "title",
+    "meaning": "n. 头衔, 名称, 标题, 书名, 扉页, 权利, 资格, 冠军, 字幕"
+  },
+  {
+    "text": "to",
+    "meaning": "prep. 到, 向, 趋于"
+  },
+  {
+    "text": "today",
+    "meaning": "n. 今天, 当今, 现在"
+  },
+  {
+    "text": "together",
+    "meaning": "adv. 一起, 共同, 彼此"
+  },
+  {
+    "text": "toilet",
+    "meaning": "n. 厕所, 梳妆"
+  },
+  {
+    "text": "tomorrow",
+    "meaning": "n. 明天, 未来"
+  },
+  {
+    "text": "tonight",
+    "meaning": "n. 今晚, 今夜"
+  },
+  {
+    "text": "too",
+    "meaning": "adv. 也, 非常, 太"
+  },
+  {
+    "text": "tool",
+    "meaning": "n. 工具, 机床, 傀儡"
+  },
+  {
+    "text": "top",
+    "meaning": "n. 顶部, 顶端, 极点, 上面, 上部, 顶篷, 最高地位, 首位, 陀螺"
+  },
+  {
+    "text": "topic",
+    "meaning": "n. 主题, 论题, 话题"
+  },
+  {
+    "text": "total",
+    "meaning": "a. 全体的, 总的, 全然的"
+  },
+  {
+    "text": "touch",
+    "meaning": "n. 触觉, 碰, 触, 机灵, 轻触, 格调, 少许, 缺点, 弹力"
+  },
+  {
+    "text": "tour",
+    "meaning": "n. 旅游, 观光旅行, 任期"
+  },
+  {
+    "text": "leaving",
+    "meaning": "n. 离开；残余；渣滓"
+  },
+  {
+    "text": "turn",
+    "meaning": "n. 转弯, 转动, 旋转, 翻转, 一圈, 顺次, 改动, 变化, 性格, 特色, 形状, 转折"
+  },
+  {
+    "text": "conditioning",
+    "meaning": "n. 调节, 条件作用, 整修"
+  },
+  {
+    "text": "stuffy",
+    "meaning": "a. 闷热的, 窒息的, 乏味的, 固步自封的, 自以为是的"
+  },
+  {
+    "text": "turning",
+    "meaning": "n. 旋转, 转弯处, 车削工作"
+  },
+  {
+    "text": "translation",
+    "meaning": "n. 翻译, 译文, 转化, 调任, 平移, 转译"
+  },
+  {
+    "text": "travel",
+    "meaning": "n. 旅行, 游历, 行进"
+  },
+  {
+    "text": "expenses",
+    "meaning": "n. 开支, 经费, 费用"
+  },
+  {
+    "text": "trial",
+    "meaning": "n. 审判, 试验, 艰苦, 麻烦事, 考验"
+  },
+  {
+    "text": "trip",
+    "meaning": "n. 旅行, 绊倒, 摔倒, 失足, 差错, 旅程"
+  },
+  {
+    "text": "trouble",
+    "meaning": "n. 烦恼, 麻烦, 困难, 动乱, 故障"
+  },
+  {
+    "text": "truck",
+    "meaning": "n. 卡车, 货车, 对...进行交易, 来往, 实物工资, (供应市场的)蔬菜, 废物, 废话"
+  },
+  {
+    "text": "true",
+    "meaning": "a. 真实的, 正确的, 忠诚的, 可靠的, 纯粹的, 正式的"
+  },
+  {
+    "text": "trust",
+    "meaning": "n. 信任, 信赖, 相信, 受托, 职责, 信心, 托拉斯"
+  },
+  {
+    "text": "truth",
+    "meaning": "n. 事实, 实情"
+  },
+  {
+    "text": "try",
+    "meaning": "n. 尝试, 试验, 审理, 审判"
+  },
+  {
+    "text": "until",
+    "meaning": "prep. 直到, 在...以前"
+  },
+  {
+    "text": "up",
+    "meaning": "a. 向上的, 起床的, 涨的"
+  },
+  {
+    "text": "update",
+    "meaning": "vt. 更新, 使现代化"
+  },
+  {
+    "text": "upgrade",
+    "meaning": "n. 上坡, 升级, 上升"
+  },
+  {
+    "text": "upon",
+    "meaning": "prep. 在...之上, 迫近, 紧接着"
+  },
+  {
+    "text": "upstairs",
+    "meaning": "a. 楼上的"
+  },
+  {
+    "text": "upturn",
+    "meaning": "n. 情况好转, 向上趋势"
+  },
+  {
+    "text": "upward",
+    "meaning": "a. 向上的"
+  },
+  {
+    "text": "urgent",
+    "meaning": "a. 紧急的, 急迫的, 催逼的"
+  },
+  {
+    "text": "us",
+    "meaning": "pron. 我们"
+  },
+  {
+    "text": "use",
+    "meaning": "n. 使用, 习惯, 使用价值, 用法, 使用权"
+  },
+  {
+    "text": "used",
+    "meaning": "a. 使用过的, 二手的, 习惯的"
+  },
+  {
+    "text": "usual",
+    "meaning": "a. 平常的, 通常的"
+  },
+  {
+    "text": "wave",
+    "meaning": "n. 波, 波浪, 波动, 起伏, 高潮, 潮涌, 挥手致意, (气压)突变"
+  },
+  {
+    "text": "vacancy",
+    "meaning": "n. 空, 空白, 空缺, 空虚, 空闲"
+  },
+  {
+    "text": "vacation",
+    "meaning": "n. 假期, 休假"
+  },
+  {
+    "text": "valid",
+    "meaning": "a. 有确实根据的, 有法律效力的, 正当的, 正确的"
+  },
+  {
+    "text": "valuable",
+    "meaning": "a. 有价值的, 贵重的, 宝贵的, 可估价的"
+  },
+  {
+    "text": "value",
+    "meaning": "n. 价值, 价格, 购买力, 评价, 估价, 计算结果"
+  },
+  {
+    "text": "van",
+    "meaning": "n. 货车, 篷车, 先锋, 前驱, 前卫"
+  },
+  {
+    "text": "variety",
+    "meaning": "n. 多样, 种类, 变种, 杂耍"
+  },
+  {
+    "text": "various",
+    "meaning": "a. 不同的, 各种的, 多方面的, 许多的, 个别的, 杂色的"
+  },
+  {
+    "text": "vary",
+    "meaning": "vt. 改变, 使多样化"
+  },
+  {
+    "text": "vehicle",
+    "meaning": "n. 交通工具, 车辆, 传播媒介"
+  },
+  {
+    "text": "venture",
+    "meaning": "n. 冒险, 风险"
+  },
+  {
+    "text": "venue",
+    "meaning": "n. 犯罪地点, 审判地, 发生地点"
+  },
+  {
+    "text": "victory",
+    "meaning": "n. 胜利, 战胜, 克服"
+  },
+  {
+    "text": "recorder",
+    "meaning": "n. 记录员, 录音机"
+  },
+  {
+    "text": "videotape",
+    "meaning": "n. 录相磁带"
+  },
+  {
+    "text": "view",
+    "meaning": "n. 视野, 风景, 见解, 视力, 观看, 视图, 指望, 意图, 印象"
+  },
+  {
+    "text": "village",
+    "meaning": "n. 村庄"
+  },
+  {
+    "text": "virus",
+    "meaning": "n. 病毒, 滤过性病毒, 毒害"
+  },
+  {
+    "text": "visa",
+    "meaning": "n. 签证"
+  },
+  {
+    "text": "visit",
+    "meaning": "n. 拜访, 访问, 游览, 视察"
+  },
+  {
+    "text": "voice",
+    "meaning": "n. 声音, 嗓音, 嗓子, 愿望, 发言权, 表达, 喉舌, 语态"
+  },
+  {
+    "text": "volume",
+    "meaning": "n. 册, 卷, 体积, 容量, 大量, 许多, 份量, 音量"
+  },
+  {
+    "text": "vote",
+    "meaning": "n. 投票, 选举, 选票, 表决, 选举权, 得票数"
+  },
+  {
+    "text": "voyage",
+    "meaning": "n. 航行, 航海, 航程, 旅行, 航空"
+  },
+  {
+    "text": "wheel",
+    "meaning": "n. 轮子, 车轮, 轮, 方向盘, 旋转, 机构, 重要人物"
+  },
+  {
+    "text": "when",
+    "meaning": "conj. 当...的时候"
+  },
+  {
+    "text": "where",
+    "meaning": "adv. 在哪里"
+  },
+  {
+    "text": "whiteboard",
+    "meaning": "n. 白色书写板"
+  },
+  {
+    "text": "whole",
+    "meaning": "n. 全部, 全体, 整体, 完全之体系"
+  },
+  {
+    "text": "wholesale",
+    "meaning": "n. 批发"
+  },
+  {
+    "text": "wholesaler",
+    "meaning": "n. 批发商"
+  },
+  {
+    "text": "why",
+    "meaning": "adv. 为什么"
+  },
+  {
+    "text": "withdraw",
+    "meaning": "vt. 撤回, 取回, 撤消, 使撤退, 拉开, 移开"
+  },
+  {
+    "text": "within",
+    "meaning": "n. 内部, 里头"
+  },
+  {
+    "text": "without",
+    "meaning": "prep. 没有, 不, 在...之外"
+  },
+  {
+    "text": "witness",
+    "meaning": "n. 证人, 目击者, 证据, 证词"
+  },
+  {
+    "text": "woman",
+    "meaning": "n. 女人, 妇女, 女仆"
+  },
+  {
+    "text": "wonder",
+    "meaning": "n. 奇迹, 惊奇, 惊愕"
+  },
+  {
+    "text": "wood",
+    "meaning": "n. 木材, 木制品"
+  },
+  {
+    "text": "wooden",
+    "meaning": "a. 木制的, 呆笨的, 木然的"
+  },
+  {
+    "text": "wool",
+    "meaning": "n. 羊毛, 毛织物, 毛线, 绒线"
+  },
+  {
+    "text": "word",
+    "meaning": "n. 话, 消息, 词, 诺言, 命令"
+  },
+  {
+    "text": "work",
+    "meaning": "n. 工作, 劳动, 职业, 行为, 功, 作品, 成果, 产品, 工程"
+  },
+  {
+    "text": "workforce",
+    "meaning": "n. 劳动力；工人总数, 职工总数"
+  },
+  {
+    "text": "workman",
+    "meaning": "n. 工人, 工匠, 男工"
+  },
+  {
+    "text": "workplace",
+    "meaning": "n. 工作场所, 工厂, 车间"
+  },
+  {
+    "text": "workshop",
+    "meaning": "n. 工场, 车间, 研讨会"
+  },
+  {
+    "text": "workstation",
+    "meaning": "n. 工作站"
+  },
+  {
+    "text": "world",
+    "meaning": "n. 世界, 地球, 宇宙, 万物, 世人, 人间, 领域, 世事, 世故, 社会生活, 大量"
+  },
+  {
+    "text": "worldwide",
+    "meaning": "a. 全世界的"
+  },
+  {
+    "text": "worried",
+    "meaning": "a. 担心的, 闷闷不乐的"
+  },
+  {
+    "text": "worry",
+    "meaning": "n. 担心, 烦恼, 忧虑, 苦恼, 撕咬"
+  },
+  {
+    "text": "worth",
+    "meaning": "n. 价值, 财产"
+  },
+  {
+    "text": "would",
+    "meaning": "aux. 将, 愿意"
+  },
+  {
+    "text": "wrap",
+    "meaning": "n. 外套, 围巾, 包裹物, 限制, 约束, 秘密, 换行"
+  },
+  {
+    "text": "write",
+    "meaning": "vt. 书写, 著述, 写, 写满, 写信给"
+  },
+  {
+    "text": "wrong",
+    "meaning": "a. 错误的, 不正当的, 失常的"
+  },
+  {
+    "text": "Appendix",
+    "meaning": "n. 附录, 附加物, 阑尾"
+  },
+  {
+    "text": "candidates",
+    "meaning": "n. 报考者( candidate的复数形式 ); 申请求职者; 攻读学位者; 最后命运或结局如何已显然可见者"
+  },
+  {
+    "text": "Cardinal",
+    "meaning": "n. 红衣主教, 鲜红色"
+  },
+  {
+    "text": "Ordinal",
+    "meaning": "n. 序数"
+  },
+  {
+    "text": "Days",
+    "meaning": "n. 一生, 时期"
+  },
+  {
+    "text": "Seasons",
+    "meaning": "n. 季节, 四季"
+  },
+  {
+    "text": "Names",
+    "meaning": "n. 名字；名望（name的复数形式）"
+  },
+  {
+    "text": "Continents",
+    "meaning": "n. 洲, 大陆( continent的复数形式 ); 欧洲大陆（不包括英国和爱尔兰）"
+  },
+  {
+    "text": "Affixes",
+    "meaning": "n. [语] 词缀"
+  },
+  {
+    "text": "renaming",
+    "meaning": "v. 重命名（rename的ing形式）"
+  },
+  {
+    "text": "usually",
+    "meaning": "adv. 通常, 大抵"
+  },
+  {
+    "text": "denoting",
+    "meaning": "v. 为…的符号( denote的现在分词 ); 为…的名称; 指示; 指出"
+  }
+]
