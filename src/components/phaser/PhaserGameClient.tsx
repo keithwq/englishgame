@@ -19,11 +19,13 @@ import {
   computeCampaignProgress,
   findCampaignStage,
   getStageStoryLines,
+  getVictoryHeadline,
   resolveAgeTier,
   type CampaignStageDef,
 } from "@/game/campaign";
 import {
   getChapter1Cutscene,
+  getPetPassive,
   type CutsceneId,
   type NagWave,
   type StoryDialogueLine,
@@ -156,6 +158,7 @@ export default function PhaserGameClient({
   const activeStageIdRef = useRef<string>(initialStageId);
   const petSpeciesRef = useRef<string>(initialPetSpecies);
   const lastSpokenBeatKeyRef = useRef<string>("");
+  const lastBeatIdentityRef = useRef<string>("");
   const lastSpokenWaveIdRef = useRef<string>("");
   const zoneTimerRef = useRef<number | null>(null);
   const mapUnlockToastShownRef = useRef(false);
@@ -184,11 +187,13 @@ export default function PhaserGameClient({
   const [courses, setCourses] = useState<SwitchableCourse[]>(switchableCourses);
   const [currentAgeMode, setCurrentAgeMode] = useState(ageMode);
   const [petName, setPetName] = useState(initialPetName);
+  const [currentPetLevel, setCurrentPetLevel] = useState(petLevel);
   const petNameRef = useRef(initialPetName);
   const [petNameModalOpen, setPetNameModalOpen] = useState(false);
   const [petNamePromptDismissed, setPetNamePromptDismissed] = useState(false);
   const [petSpecies, setPetSpecies] = useState(initialPetSpecies);
   const [unlockedSpecies, setUnlockedSpecies] = useState<string[]>(initialUnlockedSpecies);
+  const [walkHintVisible, setWalkHintVisible] = useState(true);
 
   useEffect(() => {
     petNameRef.current = petName;
@@ -214,6 +219,8 @@ export default function PhaserGameClient({
 
   const [beeState, setBeeState] = useState<EncounterBeatPayload | null>(null);
   const [beeChargePct, setBeeChargePct] = useState(0);
+  const [beeRemainingMs, setBeeRemainingMs] = useState(0);
+  const [beeInGrace, setBeeInGrace] = useState(true);
   const [pickedTileIds, setPickedTileIds] = useState<number[]>([]);
   const [justInscribed, setJustInscribed] = useState<{
     beatIndex: number;
@@ -246,9 +253,17 @@ export default function PhaserGameClient({
     cleared: boolean;
     stars: number;
     coinsEarned: number;
+    xpEarned: number;
+    leveledUp?: boolean;
+    newLevel?: number;
+    hearts?: number;
+    maxHearts?: number;
+    mistakes?: number;
+    wrongCount?: number;
+    timeoutCount?: number;
     hitsCount: number;
     totalBeats: number;
-    wrongWords: { word: string; meaning: string }[];
+    wrongWords: { word: string; meaning: string; reason?: "wrong" | "timeout" }[];
     newlyCapturedSpirit?: CapturedSpiritSummary | null;
     capturedSpirit?: CapturedSpiritSummary | null;
   } | null>(null);
@@ -280,6 +295,7 @@ export default function PhaserGameClient({
     [activeAgeTier, clearedStars],
   );
   const overworldUnlocked = campaign.clearedCount > 0;
+  const activePetPassive = useMemo(() => getPetPassive(petSpecies), [petSpecies]);
   const resultStoryLines = useMemo(
     () =>
       resultModal
@@ -623,6 +639,12 @@ export default function PhaserGameClient({
   }
 
   useEffect(() => {
+    if (screenMode !== "playing" || sceneKey !== "world" || activeCutscene || !walkHintVisible) return;
+    const timer = window.setTimeout(() => setWalkHintVisible(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [screenMode, sceneKey, activeCutscene, walkHintVisible]);
+
+  useEffect(() => {
     const el = mountRef.current;
     if (!el) return;
 
@@ -712,8 +734,19 @@ export default function PhaserGameClient({
         }
         setBeeState(payload);
         setBeeChargePct(payload.chargePct);
+        setBeeRemainingMs(payload.remainingMs);
+        setBeeInGrace(payload.inGrace);
         setLiveBattleCoins(payload.liveCoins);
-        setPickedTileIds([]);
+        const beatIdentity = `${activeStageIdRef.current}:${payload.beatIndex}:${payload.beat.targetWord}`;
+        if (payload.resetPicked || beatIdentity !== lastBeatIdentityRef.current) {
+          lastBeatIdentityRef.current = beatIdentity;
+          setPickedTileIds([]);
+        } else {
+          const remainingCount = payload.beat.spellHoles.filter(
+            (idx) => !payload.autoFilledIndices.includes(idx),
+          ).length;
+          setPickedTileIds((prev) => prev.slice(0, remainingCount));
+        }
         prefetchVoice("en", payload.beat.en);
         const speakKey = `${activeStageIdRef.current}:${payload.beatIndex}`;
         if (lastSpokenBeatKeyRef.current !== speakKey) {
@@ -731,8 +764,10 @@ export default function PhaserGameClient({
       bridge.toReact.on("beat-inscribed", (payload) => {
         setJustInscribed(payload);
       }),
-      bridge.toReact.on("encounter-charge", ({ chargePct }) => {
+      bridge.toReact.on("encounter-charge", ({ chargePct, remainingMs, inGrace }) => {
         setBeeChargePct(chargePct);
+        setBeeRemainingMs(remainingMs);
+        setBeeInGrace(inGrace);
       }),
       bridge.toReact.on("nag-wave", (payload) => {
         setNagState(payload);
@@ -790,6 +825,10 @@ export default function PhaserGameClient({
         const stageDef = findCampaignStage(nodeKey);
         const courseNow = gameRef.current?.registry.get("courseCode") ?? courseCodeRef.current;
         let coinsEarned = res.cleared ? (stageDef?.coinReward ?? 50) : 0;
+        let xpEarned = res.cleared ? (stageDef?.kind === "boss" ? 45 + res.stars * 10 : 25 + res.stars * 8) : 8;
+        let effectiveStars = res.stars;
+        let leveledUp = false;
+        let newLevel: number | undefined;
         let newlyCapturedSpirit: CapturedSpiritSummary | null = null;
         let capturedSpirit: CapturedSpiritSummary | null = null;
         try {
@@ -802,13 +841,28 @@ export default function PhaserGameClient({
               score: res.score,
               stars: res.stars,
               cleared: res.cleared,
+              hearts: res.hearts,
+              maxHearts: res.maxHearts,
+              mistakes: res.mistakes,
               wordResults: res.wordResults,
             }),
           });
           const j = await r.json();
           if (j.ok) {
             coinsEarned = j.data.coinsEarned ?? coinsEarned;
+            xpEarned = j.data.xpEarned ?? xpEarned;
+            if (typeof j.data.stars === "number") effectiveStars = j.data.stars;
+            leveledUp = Boolean(j.data.leveledUp);
+            if (typeof j.data.newLevel === "number") newLevel = j.data.newLevel;
             if (typeof j.data.totalCoins === "number") setCoins(j.data.totalCoins);
+            if (typeof j.data.totalXp === "number") {
+              setStarlight(j.data.totalXp);
+            } else {
+              setStarlight((prev) => prev + xpEarned);
+            }
+            if (typeof j.data.pet?.level === "number") {
+              setCurrentPetLevel(j.data.pet.level);
+            }
             if (Array.isArray(j.data.unlockedSpecies)) {
               setUnlockedSpecies(j.data.unlockedSpecies);
             }
@@ -832,7 +886,7 @@ export default function PhaserGameClient({
         if (res.cleared) {
           setClearedStars((prev) => ({
             ...prev,
-            [nodeKey]: Math.max(prev[nodeKey] ?? 0, Math.max(1, res.stars)),
+            [nodeKey]: Math.max(prev[nodeKey] ?? 0, Math.max(1, effectiveStars)),
           }));
           const tierMetaNow = AGE_TIER_META[ageTierRef.current];
           if (nodeKey === tierMetaNow.firstStageKey && storyStageRef.current === "act1_intro") {
@@ -846,13 +900,21 @@ export default function PhaserGameClient({
           }
         }
 
-        setShowStoryReview(false);
+        setShowStoryReview(Boolean(res.cleared));
         setResultModal({
           kind: res.kind,
           stageId: nodeKey,
           cleared: res.cleared,
-          stars: res.stars,
+          stars: effectiveStars,
           coinsEarned,
+          xpEarned,
+          leveledUp,
+          newLevel,
+          hearts: res.hearts,
+          maxHearts: res.maxHearts,
+          mistakes: res.mistakes,
+          wrongCount: res.wrongCount,
+          timeoutCount: res.timeoutCount,
           hitsCount: res.hitsCount,
           totalBeats: res.totalBeats,
           wrongWords: res.wrongWords,
@@ -1339,10 +1401,10 @@ export default function PhaserGameClient({
               {sceneKey === "world" && (
                 <span className="text-[10px] font-bold text-[#B87B3A]">✎</span>
               )}
-              <span className="text-[11px] font-bold text-[#8B766A]">Lv.{petLevel}</span>
+              <span className="text-[11px] font-bold text-[#8B766A]">Lv.{currentPetLevel}</span>
             </button>
             <span className="text-[#E2D2B8]">|</span>
-            <span className="text-[#C46A10] tabular-nums" title="朗读凝聚的星光">
+            <span className="text-[#C46A10] tabular-nums" title="星光与学习经验">
               ✨ {starlight}
             </span>
             <span className="text-[#E2D2B8]">|</span>
@@ -1360,10 +1422,10 @@ export default function PhaserGameClient({
             <button
               type="button"
               onClick={cycleVoiceLanguage}
-              className="grid h-9 w-9 place-items-center rounded-full bg-[#FFFBF2]/92 text-[11px] font-black text-[#5B493F] border border-[#F0DFC4] backdrop-blur-md shadow-sm active:scale-95"
+              className="h-9 rounded-full bg-[#FFFBF2]/92 px-2.5 text-[11px] font-black text-[#5B493F] border border-[#F0DFC4] backdrop-blur-md shadow-sm active:scale-95"
               title="点击切换对话语言（中文 / 英文 / 中英双语）"
             >
-              {settings.voiceLang === "en" ? "EN" : settings.voiceLang === "bilingual" ? "双" : "中"}
+              {settings.voiceLang === "en" ? "EN" : settings.voiceLang === "bilingual" ? "双语" : "中文"}
             </button>
             <button
               type="button"
@@ -1564,73 +1626,148 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 3. 大世界底部紧凑导航坞（绘本暖卡，绝不溢出） */}
-      {screenMode === "playing" && sceneKey === "world" && !wardrobeOpen && !chapterDrawerOpen && !overworldOpen && !activeCutscene && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3 pb-safe">
-          <div className="pointer-events-auto flex w-full max-w-md items-center justify-around gap-0.5 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-1.5 py-1.5 text-[#2C221E] shadow-xl backdrop-blur-md">
-            {overworldUnlocked && (
+      {/* 3. 大世界手机端方向键 & 底部紧凑导航坞 */}
+      {screenMode === "playing" && sceneKey === "world" && !wardrobeOpen && !chapterDrawerOpen && !overworldOpen && !activeCutscene && !activeShardPrompt && (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 bottom-[76px] z-20 flex items-end justify-between px-3 pb-safe">
+            <div className="pointer-events-auto flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => {
-                  playSfx("pop");
-                  setOverworldOpen(true);
+                aria-label="向左走"
+                onPointerDown={() => {
+                  setWalkHintVisible(false);
+                  bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: -1, dy: 0 });
                 }}
-                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#EAF6EE] py-1 text-[#1E7A48] transition active:scale-95"
+                onPointerUp={() => bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: 0, dy: 0 })}
+                onPointerLeave={() => bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: 0, dy: 0 })}
+                onPointerCancel={() => bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: 0, dy: 0 })}
+                className="grid h-10 w-10 select-none place-items-center rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/90 text-sm font-black text-[#5B493F] shadow-md backdrop-blur-md active:scale-95"
               >
-                <span className="text-base leading-none">🗺️</span>
-                <span className="whitespace-nowrap text-[10px] font-extrabold">大地图</span>
+                ◀
               </button>
+              <button
+                type="button"
+                aria-label="向右走"
+                onPointerDown={() => {
+                  setWalkHintVisible(false);
+                  bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: 1, dy: 0 });
+                }}
+                onPointerUp={() => bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: 0, dy: 0 })}
+                onPointerLeave={() => bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: 0, dy: 0 })}
+                onPointerCancel={() => bridgeRef.current?.toPhaser.emit("set-move-dir", { dx: 0, dy: 0 })}
+                className="grid h-10 w-10 select-none place-items-center rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/90 text-sm font-black text-[#5B493F] shadow-md backdrop-blur-md active:scale-95"
+              >
+                ▶
+              </button>
+            </div>
+            {walkHintVisible && (
+              <div className="rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3 py-1 text-[11px] font-bold text-[#6E5D54] shadow-md backdrop-blur-md">
+                👆 点地面或按 ◀ ▶ 漫步 · 点击 ✨ 词印可拾取
+              </div>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                playSfx("pop");
-                setChapterDrawerOpen(true);
-              }}
-              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#EAF4FF] py-1 text-[#1E5B94] transition active:scale-95"
-            >
-              <span className="text-base leading-none">📜</span>
-              <span className="whitespace-nowrap text-[10px] font-extrabold">章节</span>
-            </button>
-            <Link
-              href="/collection"
-              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#5B493F] transition hover:bg-[#F3E9D8] active:scale-95"
-            >
-              <span className="text-base leading-none">📖</span>
-              <span className="whitespace-nowrap text-[10px] font-extrabold">图鉴</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                playSfx("pop");
-                setWardrobeOpen(true);
-              }}
-              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#FFF2D6] py-1 text-[#B86814] transition active:scale-95"
-            >
-              <span className="text-base leading-none">🎁</span>
-              <span className="whitespace-nowrap text-[10px] font-extrabold">换装</span>
-            </button>
-            <Link
-              href="/profile"
-              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#5B493F] transition hover:bg-[#F3E9D8] active:scale-95"
-            >
-              <span className="text-base leading-none">👤</span>
-              <span className="whitespace-nowrap text-[10px] font-extrabold">旅人志</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                playSfx("pop");
-                setSettingsOpen(true);
-              }}
-              className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#7A685E] transition hover:bg-[#F3E9D8] active:scale-95"
-              title="设置"
-            >
-              <span className="text-base leading-none">⚙</span>
-              <span className="whitespace-nowrap text-[10px] font-extrabold">设置</span>
-            </button>
           </div>
-        </div>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3 pb-safe">
+            {!overworldUnlocked ? (
+              <div className="pointer-events-auto flex w-full max-w-md items-center gap-2 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-2.5 py-2 text-[#2C221E] shadow-xl backdrop-blur-md">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("pop");
+                    const targetStage = campaign.currentStage;
+                    if (targetStage) {
+                      activeStageIdRef.current = targetStage.key;
+                      setActiveStageId(targetStage.key);
+                      bridgeRef.current?.toPhaser.emit("walk-to-target", {
+                        target: targetStage.npcAnchor,
+                      });
+                    }
+                  }}
+                  className="kid-btn-primary flex flex-1 items-center justify-center gap-1.5 py-2.5 text-xs font-black"
+                >
+                  <span>⚔️</span>
+                  <span className="truncate">
+                    出发挑战：{campaign.currentStage?.title ?? "第一关"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("pop");
+                    setSettingsOpen(true);
+                  }}
+                  className="flex shrink-0 items-center gap-1 rounded-xl bg-[#F3E9D8] px-3 py-2.5 text-xs font-extrabold text-[#5B493F] active:scale-95"
+                  title="设置"
+                >
+                  <span>⚙</span>
+                  <span>设置</span>
+                </button>
+              </div>
+            ) : (
+              <div className="pointer-events-auto flex w-full max-w-md items-center justify-around gap-0.5 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-1.5 py-1.5 text-[#2C221E] shadow-xl backdrop-blur-md">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("pop");
+                    setOverworldOpen(true);
+                  }}
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#EAF6EE] py-1 text-[#1E7A48] transition active:scale-95"
+                >
+                  <span className="text-base leading-none">🗺️</span>
+                  <span className="whitespace-nowrap text-[10px] font-extrabold">大地图</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("pop");
+                    setChapterDrawerOpen(true);
+                  }}
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#EAF4FF] py-1 text-[#1E5B94] transition active:scale-95"
+                >
+                  <span className="text-base leading-none">📜</span>
+                  <span className="whitespace-nowrap text-[10px] font-extrabold">章节</span>
+                </button>
+                <Link
+                  href="/collection"
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#5B493F] transition hover:bg-[#F3E9D8] active:scale-95"
+                >
+                  <span className="text-base leading-none">📖</span>
+                  <span className="whitespace-nowrap text-[10px] font-extrabold">图鉴</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("pop");
+                    setWardrobeOpen(true);
+                  }}
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl bg-[#FFF2D6] py-1 text-[#B86814] transition active:scale-95"
+                >
+                  <span className="text-base leading-none">🎁</span>
+                  <span className="whitespace-nowrap text-[10px] font-extrabold">换装</span>
+                </button>
+                <Link
+                  href="/profile"
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#5B493F] transition hover:bg-[#F3E9D8] active:scale-95"
+                >
+                  <span className="text-base leading-none">👤</span>
+                  <span className="whitespace-nowrap text-[10px] font-extrabold">旅人志</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("pop");
+                    setSettingsOpen(true);
+                  }}
+                  className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[#7A685E] transition hover:bg-[#F3E9D8] active:scale-95"
+                  title="设置"
+                >
+                  <span className="text-base leading-none">⚙</span>
+                  <span className="whitespace-nowrap text-[10px] font-extrabold">设置</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       {/* 3.5 画布内「星语章节卷轴」抽屉（绘本暖卡，精简无多余胶囊） */}
@@ -1747,45 +1884,63 @@ export default function PhaserGameClient({
       {/* 4. 玩法甲板①：顶部单行战况条 + 绘本护眼题卡 */}
       {screenMode === "playing" && sceneKey === "bee" && beeState && !resultModal && (
         <>
-          {/* 顶部单行极简战况条：仅保留血量与蓄力 */}
+          {/* 顶部单行极简战况条：血量、宠物被动与倒计时 */}
           <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3">
-            <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
-              <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
-                {Array.from({ length: beeState.maxHearts }).map((_, i) => (
-                  <span key={i} className={i < beeState.hearts ? "" : "opacity-25 grayscale"}>
-                    ❤️
+            <div className="mx-auto max-w-md space-y-1">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
+                <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
+                  {Array.from({ length: beeState.maxHearts }).map((_, i) => (
+                    <span key={i} className={i < beeState.hearts ? "" : "opacity-25 grayscale"}>
+                      ❤️
+                    </span>
+                  ))}
+                  {beeState.shield > 0 && (
+                    <span className="ml-1 text-xs font-black text-[#1E5B94]">
+                      🛡️{beeState.shield}
+                    </span>
+                  )}
+                  {beeState.combo >= 2 && (
+                    <span className="ml-1 text-xs font-black text-[#C46A10]">
+                      🔥{beeState.combo}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-black">
+                  <span
+                    className={`tabular-nums ${
+                      beeInGrace
+                        ? "text-[#1E5B94]"
+                        : beeChargePct >= 65
+                          ? "animate-pulse text-[#C93B2B]"
+                          : "text-[#8B766A]"
+                    }`}
+                  >
+                    {beeInGrace
+                      ? `📖 读题 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`
+                      : beeChargePct >= 65
+                        ? `⚡ 攻击 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`
+                        : `⏱ 蓄力 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`}
                   </span>
-                ))}
-                {beeState.shield > 0 && (
-                  <span className="ml-1 text-xs font-black text-[#1E5B94]">
-                    🛡️{beeState.shield}
-                  </span>
-                )}
-                {beeState.combo >= 2 && (
-                  <span className="ml-1 text-xs font-black text-[#C46A10]">
-                    🔥{beeState.combo}
-                  </span>
-                )}
+                  <div className="h-2.5 w-20 overflow-hidden rounded-full bg-[#EFE4D2]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-100 ${
+                        beeInGrace
+                          ? "bg-gradient-to-r from-[#7DD3FC] to-[#38BDF8]"
+                          : beeChargePct >= 65
+                            ? "bg-gradient-to-r from-[#FB923C] to-[#EF4444]"
+                            : "bg-gradient-to-r from-[#FBBF24] to-[#F59E0B]"
+                      }`}
+                      style={{ width: `${beeInGrace ? 0 : beeChargePct}%` }}
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-black">
-                <span
-                  className={`tabular-nums ${
-                    beeChargePct >= 65 ? "animate-pulse text-[#C93B2B]" : "text-[#8B766A]"
-                  }`}
-                >
-                  {beeChargePct >= 65 ? "⚡ 蓄力" : "蓄力"}
+              <div className="flex justify-end">
+                <span className="rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/88 px-2.5 py-0.5 text-[10px] font-extrabold text-[#6E5D54] shadow-xs backdrop-blur-sm">
+                  {speciesEmoji(petSpecies)} {activePetPassive.label}
                 </span>
-                <div className="h-2.5 w-24 overflow-hidden rounded-full bg-[#EFE4D2]">
-                  <div
-                    className={`h-full rounded-full transition-all duration-100 ${
-                      beeChargePct >= 65
-                        ? "bg-gradient-to-r from-[#FB923C] to-[#EF4444]"
-                        : "bg-gradient-to-r from-[#FBBF24] to-[#F59E0B]"
-                    }`}
-                    style={{ width: `${beeChargePct}%` }}
-                  />
-                </div>
               </div>
             </div>
           </div>
@@ -2474,7 +2629,7 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 8. 结算弹窗（无胶囊标题 · 零框套框 · 失败不显示 +0 金币 · 突出错词与核心行动） */}
+      {/* 8. 结算弹窗（星级与标题对齐 · 星级说明 · 双奖励 · 伙伴被动对比 · 默认展开原文） */}
       {resultModal && (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/72 p-4 backdrop-blur-xs">
           <div className="kid-card animate-pop max-h-[84vh] w-full max-w-sm overflow-y-auto rounded-[28px] p-5 text-center">
@@ -2486,18 +2641,39 @@ export default function PhaserGameClient({
                   ))}
                 </div>
                 <h2 className="font-game-display mt-2 text-[22px] font-black text-[#2C221E]">
-                  {resultModal.kind === "rebuttal"
-                    ? "⚡ 逻辑击破，辩论完胜！"
-                    : resultModal.kind === "nag"
-                      ? `${ageProfile.name} · 终战胜利！`
-                      : ageProfile.victoryHeadline}
+                  {getVictoryHeadline(activeAgeTier, resultModal.stars, resultModal.kind)}
                 </h2>
-                {resultModal.coinsEarned > 0 && (
-                  <div className="mt-1 inline-flex items-center gap-1 text-sm font-extrabold text-[#C46A10]">
-                    <CoinIcon className="h-4 w-4" />
-                    <span>+{resultModal.coinsEarned} 金币</span>
-                  </div>
-                )}
+                <p className="mt-1 text-[11px] font-bold text-[#7A685E]">
+                  {resultModal.stars >= 3
+                    ? "满心零失误 · 达成 3 星满分！"
+                    : typeof resultModal.hearts === "number"
+                      ? `剩余 ${resultModal.hearts}/${resultModal.maxHearts ?? 3} 心${
+                          (resultModal.timeoutCount ?? 0) > 0
+                            ? `（超时 ${resultModal.timeoutCount} 次）`
+                            : (resultModal.wrongCount ?? 0) > 0
+                              ? `（失误 ${resultModal.wrongCount} 次）`
+                              : ""
+                        } · 保住 ≥2 心可得 2 星，满心零失误 3 星`
+                      : "保住 ≥2 心可得 2 星，满心零失误 3 星"}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                  {resultModal.coinsEarned > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF2D6] px-2.5 py-0.5 text-xs font-extrabold text-[#C46A10]">
+                      <CoinIcon className="h-3.5 w-3.5" />
+                      <span>+{resultModal.coinsEarned} 金币</span>
+                    </span>
+                  )}
+                  {resultModal.xpEarned > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF4FF] px-2.5 py-0.5 text-xs font-extrabold text-[#1E5B94]">
+                      <span>✨ +{resultModal.xpEarned} 星光经验</span>
+                    </span>
+                  )}
+                  {resultModal.leveledUp && resultModal.newLevel && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EE] px-2.5 py-0.5 text-xs font-black text-[#1E7A48]">
+                      <span>🎉 升级 Lv.{resultModal.newLevel}</span>
+                    </span>
+                  )}
+                </div>
               </div>
             ) : (
               <div>
@@ -2517,15 +2693,22 @@ export default function PhaserGameClient({
                       : "先歇口气，再来反击！"
                     : "就差一点点，再来一局！"}
                 </h2>
-                {!resultModal.cleared && resultModal.wrongWords.length > 0 && (
-                  <p className="mt-1 text-xs font-bold text-[#7A685E]">
-                    记住这招弱点就能赢
-                  </p>
+                <p className="mt-1 text-xs font-bold text-[#7A685E]">
+                  {resultModal.wrongWords.some((w) => w.reason !== "timeout")
+                    ? "记住这几个卡壳词就能赢"
+                    : (resultModal.timeoutCount ?? 0) > 0
+                      ? "本局是被蓄力超时击倒，读快一点就能赢！"
+                      : "再试一次，稳稳拿下这一关！"}
+                </p>
+                {resultModal.xpEarned > 0 && (
+                  <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#EAF4FF] px-2.5 py-0.5 text-xs font-extrabold text-[#1E5B94]">
+                    <span>✨ +{resultModal.xpEarned} 星光经验</span>
+                  </div>
                 )}
               </div>
             )}
 
-            {/* 仅在失利时展示弱点词闪卡（通关时保持纯庆功，不再插错词练习） */}
+            {/* 仅在失利时展示未真正攻克的错词/超时词闪卡 */}
             {!resultModal.cleared && resultModal.wrongWords.length > 0 && (
               <div className="mt-4 space-y-2 border-t border-[#EFE3D0] pt-4 text-left">
                 <div className="flex flex-wrap justify-center gap-2">
@@ -2542,13 +2725,18 @@ export default function PhaserGameClient({
                       <span className="text-sm font-bold text-[#7A685E]">
                         {w.meaning.split(/[；;]/)[0]?.trim() || w.meaning}
                       </span>
+                      {w.reason === "timeout" && (
+                        <span className="rounded bg-[#FFF2D6] px-1.5 py-0.5 text-[10px] font-black text-[#B86814]">
+                          ⏱ 超时
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* 通关收获：新语灵 / 折叠故事朗读（默认收起，拒绝一屏7块） */}
+            {/* 通关收获：新语灵 + 被动对比 / 默认展开本关英文原文 */}
             {resultModal.cleared &&
               (resultModal.newlyCapturedSpirit || resultModal.capturedSpirit) &&
               (() => {
@@ -2556,40 +2744,51 @@ export default function PhaserGameClient({
                   resultModal.newlyCapturedSpirit ?? resultModal.capturedSpirit!;
                 const isNew = Boolean(resultModal.newlyCapturedSpirit);
                 const isActive = petSpecies === spirit.key;
+                const spiritPassive = getPetPassive(spirit.key);
                 return (
-                  <div className="mt-4 flex items-center gap-3 border-t border-[#EFE3D0] pt-4 text-left">
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#F0DFC4] bg-[#FFF2D6] p-1">
-                      {spirit.artImage ? (
-                        <img
-                          src={withBasePath(spirit.artImage)}
-                          alt={spirit.name}
-                          className="h-full w-full object-contain"
-                        />
+                  <div className="mt-4 space-y-2 border-t border-[#EFE3D0] pt-4 text-left">
+                    <div className="flex items-center gap-3">
+                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#F0DFC4] bg-[#FFF2D6] p-1">
+                        {spirit.artImage ? (
+                          <img
+                            src={withBasePath(spirit.artImage)}
+                            alt={spirit.name}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <span className="text-2xl">{spirit.emoji}</span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-extrabold text-[#C46A10]">
+                          {isNew ? "✨ 收编新伙伴" : "🐾 伙伴羁绊"}
+                        </div>
+                        <div className="truncate text-sm font-black text-[#2C221E]">
+                          {spirit.name}
+                        </div>
+                        <div className="truncate text-[11px] font-bold text-[#1E7A48]">
+                          ⚡ {spiritPassive.label}
+                        </div>
+                      </div>
+                      {isActive ? (
+                        <span className="shrink-0 text-xs font-extrabold text-[#1E7A48]">
+                          ✓ 出战中
+                        </span>
                       ) : (
-                        <span className="text-2xl">{spirit.emoji}</span>
+                        <button
+                          type="button"
+                          disabled={deployingSpirit}
+                          onClick={() => handleDeployCapturedSpirit(spirit)}
+                          className="kid-btn-secondary shrink-0 px-3 py-1.5 text-xs font-black disabled:opacity-50"
+                        >
+                          {deployingSpirit ? "切换中…" : "派遣出战"}
+                        </button>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-extrabold text-[#C46A10]">
-                        {isNew ? "✨ 收编新伙伴" : "🐾 伙伴羁绊"}
+                    {!isActive && (
+                      <div className="rounded-xl bg-[#FAF3E8] px-3 py-1.5 text-[11px] font-bold text-[#7A685E]">
+                        当前出战：{petSpeciesDef(petSpecies).name}（{activePetPassive.label}）
                       </div>
-                      <div className="truncate text-sm font-black text-[#2C221E]">
-                        {spirit.name}
-                      </div>
-                    </div>
-                    {isActive ? (
-                      <span className="shrink-0 text-xs font-extrabold text-[#1E7A48]">
-                        ✓ 出战中
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={deployingSpirit}
-                        onClick={() => handleDeployCapturedSpirit(spirit)}
-                        className="kid-btn-secondary shrink-0 px-3 py-1.5 text-xs font-black disabled:opacity-50"
-                      >
-                        {deployingSpirit ? "切换中…" : "派遣出战"}
-                      </button>
                     )}
                   </div>
                 );
@@ -2651,17 +2850,24 @@ export default function PhaserGameClient({
                       </button>
                     </div>
                     {resultStoryLines.map((b, idx) => (
-                      <div
+                      <button
                         key={idx}
-                        className={`rounded-xl px-3 py-2 text-xs transition ${
+                        type="button"
+                        onClick={() => speak(b.en, "en-US")}
+                        className={`block w-full rounded-xl px-3 py-2 text-left text-xs transition ${
                           activeLineIdx === idx
                             ? "bg-[#FFF2D6] ring-1 ring-[#F3B352]"
-                            : "bg-[#F7EFE2]"
+                            : "bg-[#F7EFE2] hover:bg-[#EFE4D2]"
                         }`}
                       >
                         <div className="font-extrabold text-[#2C221E]">{b.en}</div>
-                        <div className="mt-0.5 font-medium text-[#7A685E]">{b.zh}</div>
-                      </div>
+                        <div className="mt-0.5 flex items-center justify-between gap-2 font-medium text-[#7A685E]">
+                          <span>{b.zh}</span>
+                          <span className="shrink-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-black text-[#B86814]">
+                            {b.targetWord} · {b.meaning}
+                          </span>
+                        </div>
+                      </button>
                     ))}
                   </div>
                 )}

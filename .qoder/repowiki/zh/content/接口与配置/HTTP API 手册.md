@@ -19,9 +19,9 @@
 
 登录。提交关卡结果和单词作答，写入复习、星级、奖励、BOSS 卡、语灵等。
 
-请求关键字段：`nodeKey`、`courseCode`、`score(0–100)`、`stars(0–3)`、`cleared`、可选 `wordResults(≤50)`。
+请求关键字段：`nodeKey`、`courseCode`、`score(0–100)`、`stars(0–3)`、`cleared`、可选 `hearts`、`maxHearts`、`mistakes`、`wordResults(≤50)`。服务端经 `computeAuthoritativeBattleSettlement` 校验实际星级与分数。
 
-主要返回：`cleared`、`coinsEarned`、`xpEarned`、`totalCoins`、`newStreak`、`newBadges`、`weakWords`、`pet`、`newlyCapturedSpirit`、`unlockedSpecies`。
+主要返回：`cleared`、`stars`、`score`、`coinsEarned`、`xpEarned`、`petXpEarned`、`totalCoins`、`totalXp`、`leveledUp`、`newLevel`、`newStreak`、`newBadges`、`weakWords`、`pet`、`newlyCapturedSpirit`、`unlockedSpecies`。
 
 详见[游戏运行链路](../架构与模块/游戏运行链路.md)。
 

@@ -47,7 +47,7 @@ export class BeeEncounterScene extends Phaser.Scene {
   private clue: string | null = null;
   private autoFilledIndices: number[] = [];
 
-  private wrongWords: { word: string; meaning: string }[] = [];
+  private wrongWords: { word: string; meaning: string; reason: "wrong" | "timeout" }[] = [];
   private wordResults: {
     word: string;
     meaning: string;
@@ -57,6 +57,9 @@ export class BeeEncounterScene extends Phaser.Scene {
   }[] = [];
   private beatStartedAt = 0;
   private beatHadMistake = false;
+  private beatHadWrongAnswer = false;
+  private wrongCount = 0;
+  private timeoutCount = 0;
   private graceRemainingMs = 0;
   private paused = false;
   private inscribeTimer: Phaser.Time.TimerEvent | null = null;
@@ -118,7 +121,10 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.wordResults = [];
     this.beatStartedAt = this.time.now;
     this.beatHadMistake = false;
-    this.graceRemainingMs = 3200;
+    this.beatHadWrongAnswer = false;
+    this.wrongCount = 0;
+    this.timeoutCount = 0;
+    this.graceRemainingMs = 4000;
     this.paused = false;
     this.inscribeTimer = null;
     this.locked = false;
@@ -322,12 +328,25 @@ export class BeeEncounterScene extends Phaser.Scene {
     }
 
     if (this.paused || this.locked || this.finished) return;
-    if (this.graceRemainingMs > 0) {
-      this.graceRemainingMs = Math.max(0, this.graceRemainingMs - Math.min(delta, 100));
-      return;
-    }
     const beat = this.beats[this.beatIdx];
     if (!beat) return;
+    const bridge = this.registry.get("bridge") as GameBridge;
+
+    if (this.graceRemainingMs > 0) {
+      const step = Math.min(delta, 100);
+      this.graceRemainingMs = Math.max(0, this.graceRemainingMs - step);
+      this.chargeEmitAcc += step;
+      this.redrawChargeRing(0);
+      if (this.chargeEmitAcc >= 150 || this.graceRemainingMs === 0) {
+        this.chargeEmitAcc = 0;
+        bridge.toReact.emit("encounter-charge", {
+          chargePct: 0,
+          remainingMs: this.currentRemainingMs(),
+          inGrace: this.graceRemainingMs > 0,
+        });
+      }
+      return;
+    }
 
     // 切后台时限制单帧 delta，防止回到页面瞬间被秒杀
     const dt = Math.min(delta, 100) * this.chargeSpeedMult;
@@ -337,17 +356,24 @@ export class BeeEncounterScene extends Phaser.Scene {
     const pct = Math.min(100, Math.round((this.chargeElapsedMs / Math.max(1, beat.chargeMs)) * 100));
     this.redrawChargeRing(pct);
 
-    const bridge = this.registry.get("bridge") as GameBridge;
     if (this.chargeElapsedMs >= beat.chargeMs) {
       this.chargeEmitAcc = 0;
-      bridge.toReact.emit("encounter-charge", { chargePct: 100 });
+      bridge.toReact.emit("encounter-charge", {
+        chargePct: 100,
+        remainingMs: 0,
+        inGrace: false,
+      });
       this.handleBeeDiveAttack(bridge);
       return;
     }
 
     if (this.chargeEmitAcc >= 100) {
       this.chargeEmitAcc = 0;
-      bridge.toReact.emit("encounter-charge", { chargePct: pct });
+      bridge.toReact.emit("encounter-charge", {
+        chargePct: pct,
+        remainingMs: this.currentRemainingMs(),
+        inGrace: false,
+      });
     }
   }
 
@@ -357,14 +383,23 @@ export class BeeEncounterScene extends Phaser.Scene {
     return Math.min(100, Math.round((this.chargeElapsedMs / Math.max(1, beat.chargeMs)) * 100));
   }
 
+  private currentRemainingMs(): number {
+    const beat = this.beats[this.beatIdx];
+    if (!beat) return 0;
+    const remainCharge = Math.max(0, beat.chargeMs - this.chargeElapsedMs);
+    return Math.max(0, Math.round(remainCharge / Math.max(0.1, this.chargeSpeedMult)));
+  }
+
   private redrawChargeRing(pct: number) {
     if (!this.chargeRing || !this.beeImg) return;
     this.chargeRing.clear();
-    if (pct < 25) return;
-    const danger = pct >= 65;
-    const color = danger ? 0xf43f5e : 0xfbbf24;
-    const alpha = danger ? 0.55 + Math.sin(this.time.now * 0.012) * 0.25 : 0.32;
-    this.chargeRing.lineStyle(danger ? 4 : 2.5, color, Math.max(0.15, alpha));
+    this.chargeRing.lineStyle(2.5, 0x0f172a, 0.35);
+    this.chargeRing.strokeCircle(this.beeImg.x, this.beeImg.y, 62);
+    if (pct <= 0) return;
+    const danger = pct >= 75;
+    const color = danger ? 0xf43f5e : pct >= 50 ? 0xfbbf24 : 0x38bdf8;
+    const alpha = danger ? 0.65 + Math.sin(this.time.now * 0.012) * 0.25 : 0.72;
+    this.chargeRing.lineStyle(danger ? 4.5 : 3.5, color, Math.max(0.25, alpha));
     this.chargeRing.beginPath();
     this.chargeRing.arc(
       this.beeImg.x,
@@ -424,13 +459,14 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.beeBubbleBg.lineBetween(tailX + 6, by + bh, this.beeImg.x - 6, by + bh + 9);
   }
 
-  private emitCurrentBeat(bridge: GameBridge) {
+  private emitCurrentBeat(bridge: GameBridge, resetPicked = true) {
     const beat = this.beats[this.beatIdx];
     if (!beat) return;
     if (!this.beatStartedAt) this.beatStartedAt = this.time.now;
     this.setBeeBubble(this.voiceLang === "en" ? beat.beeBubbleEn : beat.beeBubble);
     this.redrawMoodBar(this.beatIdx / Math.max(1, this.beats.length));
     const chargePct = this.currentChargePct();
+    const remainingMs = this.currentRemainingMs();
     this.redrawChargeRing(chargePct);
     bridge.toReact.emit("encounter-beat", {
       beatIndex: this.beatIdx,
@@ -443,17 +479,32 @@ export class BeeEncounterScene extends Phaser.Scene {
       hintsLeft: this.hintsLeft,
       liveCoins: this.liveCoins,
       chargePct,
+      remainingMs,
+      inGrace: this.graceRemainingMs > 0,
+      resetPicked,
       eliminatedWords: [...this.eliminatedWords],
       clue: this.clue,
       autoFilledIndices: [...this.autoFilledIndices],
     });
   }
 
-  private recordWrongWord(beat: BeeStoryBeat) {
+  private recordWrongWord(beat: BeeStoryBeat, reason: "wrong" | "timeout") {
     this.beatHadMistake = true;
-    if (!this.wrongWords.some((w) => w.word === beat.targetWord)) {
-      this.wrongWords.push({ word: beat.targetWord, meaning: beat.meaning });
+    const existing = this.wrongWords.find(
+      (w) => w.word.toLowerCase() === beat.targetWord.toLowerCase(),
+    );
+    if (existing) {
+      if (reason === "wrong") existing.reason = "wrong";
+      return;
     }
+    this.wrongWords.push({ word: beat.targetWord, meaning: beat.meaning, reason });
+  }
+
+  private clearTimeoutOnlyWord(beat: BeeStoryBeat) {
+    this.wrongWords = this.wrongWords.filter(
+      (w) =>
+        !(w.word.toLowerCase() === beat.targetWord.toLowerCase() && w.reason === "timeout"),
+    );
   }
 
   private recordBeatResult(beat: BeeStoryBeat, correct: boolean) {
@@ -526,8 +577,9 @@ export class BeeEncounterScene extends Phaser.Scene {
     if (!beat) return;
 
     this.locked = true;
+    this.timeoutCount += 1;
     this.mistakes += 1;
-    this.recordWrongWord(beat);
+    this.recordWrongWord(beat, "timeout");
     this.chargeElapsedMs = 0;
     this.redrawChargeRing(0);
 
@@ -558,10 +610,11 @@ export class BeeEncounterScene extends Phaser.Scene {
       onComplete: () => {
         if (this.beeImg) this.beeImg.x = originX;
         if (this.finished) return;
+        this.graceRemainingMs = 2000;
         this.clue = this.formatHintClue(beat);
         bridge.toReact.emit("speak-text", { text: beat.en, lang: "en-US" });
         this.locked = false;
-        this.emitCurrentBeat(bridge);
+        this.emitCurrentBeat(bridge, false);
       },
     });
   }
@@ -583,7 +636,7 @@ export class BeeEncounterScene extends Phaser.Scene {
       this.clue = `💡 ${beat.phonetic} · 已排除 1 个干扰词`;
       bridge.toReact.emit("play-sfx", { name: "hint" });
       bridge.toReact.emit("speak-text", { text: beat.en, lang: "en-US" });
-      this.emitCurrentBeat(bridge);
+      this.emitCurrentBeat(bridge, false);
       return;
     }
 
@@ -594,7 +647,7 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.clue = `💡 已点亮 1 枚音符符文 · ${beat.phonetic}`;
     bridge.toReact.emit("play-sfx", { name: "hint" });
     bridge.toReact.emit("speak-text", { text: beat.targetWord, lang: "en-US" });
-    this.emitCurrentBeat(bridge);
+    this.emitCurrentBeat(bridge, false);
   }
 
   private handleOrbLaunch(bridge: GameBridge, pickedWord: string) {
@@ -656,8 +709,10 @@ export class BeeEncounterScene extends Phaser.Scene {
         this.time.delayedCall(400, () => trail.destroy());
 
         if (!isCorrect) {
+          this.wrongCount += 1;
           this.mistakes += 1;
-          this.recordWrongWord(beat);
+          this.beatHadWrongAnswer = true;
+          this.recordWrongWord(beat, "wrong");
           if (beat.mode === "cast" && !this.eliminatedWords.includes(pickedWord)) {
             this.eliminatedWords.push(pickedWord);
           }
@@ -687,12 +742,15 @@ export class BeeEncounterScene extends Phaser.Scene {
           this.clue = this.formatHintClue(beat);
           bridge.toReact.emit("speak-text", { text: beat.en, lang: "en-US" });
           this.locked = false;
-          this.emitCurrentBeat(bridge);
+          this.emitCurrentBeat(bridge, true);
           return;
         }
 
-        // 命中正中！
-        this.recordBeatResult(beat, !this.beatHadMistake);
+        // 命中正中！若本拍从未选错（仅曾因读题超时），清除误记的超时弱点词
+        if (!this.beatHadWrongAnswer) {
+          this.clearTimeoutOnlyWord(beat);
+        }
+        this.recordBeatResult(beat, !this.beatHadWrongAnswer);
         this.combo += 1;
         const hitCoins = 8 + (this.combo >= 3 ? 4 : 0);
         this.liveCoins += hitCoins;
@@ -816,6 +874,7 @@ export class BeeEncounterScene extends Phaser.Scene {
         this.chargeElapsedMs = 0;
         this.beatStartedAt = this.time.now;
         this.beatHadMistake = false;
+        this.beatHadWrongAnswer = false;
         this.redrawChargeRing(0);
         this.redrawMoodBar(this.beatIdx / Math.max(1, this.beats.length));
 
@@ -838,10 +897,10 @@ export class BeeEncounterScene extends Phaser.Scene {
     if (this.beatIdx >= this.beats.length) {
       this.concludeVictory(bridge);
     } else {
-      this.graceRemainingMs = 1500;
+      this.graceRemainingMs = 2500;
       this.beatStartedAt = this.time.now;
       this.locked = false;
-      this.emitCurrentBeat(bridge);
+      this.emitCurrentBeat(bridge, true);
     }
   }
 
@@ -895,6 +954,10 @@ export class BeeEncounterScene extends Phaser.Scene {
       stars,
       score,
       mistakes: this.mistakes,
+      hearts: this.hearts,
+      maxHearts: this.maxHearts,
+      wrongCount: this.wrongCount,
+      timeoutCount: this.timeoutCount,
       hitsCount: this.beatIdx,
       totalBeats: this.beats.length,
       wrongWords: this.wrongWords,
@@ -920,6 +983,10 @@ export class BeeEncounterScene extends Phaser.Scene {
         stars: 0,
         score,
         mistakes: this.mistakes,
+        hearts: this.hearts,
+        maxHearts: this.maxHearts,
+        wrongCount: this.wrongCount,
+        timeoutCount: this.timeoutCount,
         hitsCount: this.beatIdx,
         totalBeats: this.beats.length,
         wrongWords: this.wrongWords,

@@ -4,13 +4,16 @@ import {
   buildBossStageWaves,
   CAMPAIGN_BOSSES,
   CAMPAIGN_STAGES,
+  computeAuthoritativeBattleSettlement,
   computeCampaignProgress,
+  findCampaignStage,
   getAgeDifficultyProfile,
   getCampaignStagesForTier,
   getRebuttalStageRounds,
   getStageBriefing,
   getStageStoryLines,
   getStoryStageBeats,
+  getVictoryHeadline,
   resolveAgeTier,
   toBossWaveBand,
   toLevelCode,
@@ -250,4 +253,66 @@ test("全部 11 门课程均正确映射词阶、分龄档位与 BOSS 波次难�
   const ieltsWords = buildBossStageWaves("ch1_nag_bridge", "ielts", "youth").map((w) => w.correctWord);
   assert.deepEqual(fceWords, highWords);
   assert.deepEqual(ieltsWords, highWords);
+});
+
+test("胜利标题随星级区分，1星/2星不显示满分且服务端权威结算防虚报", () => {
+  for (const tier of ["fairytale", "campus", "youth", "global"] as const) {
+    for (const kind of ["bee", "nag", "rebuttal"] as const) {
+      const s1 = getVictoryHeadline(tier, 1, kind);
+      const s2 = getVictoryHeadline(tier, 2, kind);
+      const s3 = getVictoryHeadline(tier, 3, kind);
+      assert.ok(!s1.includes("满分"), `${tier}/${kind} 1星不应出现满分: ${s1}`);
+      assert.ok(!s2.includes("满分"), `${tier}/${kind} 2星不应出现满分: ${s2}`);
+      assert.ok(s3.length > 0);
+    }
+  }
+  assert.equal(getVictoryHeadline("campus", 3, "bee"), "循环打破，满分通关！");
+  assert.equal(getVictoryHeadline("campus", 1, "bee"), "踩点冲线，险胜过关！");
+
+  const stage = findCampaignStage("ch1_cp_clocktower")!;
+  const forged = computeAuthoritativeBattleSettlement({
+    stage,
+    cleared: true,
+    clientStars: 3,
+    clientScore: 100,
+    hearts: 1,
+    maxHearts: 3,
+    mistakes: 2,
+    wordResults: [
+      { word: "alarm", correct: true },
+      { word: "homework", correct: true },
+      { word: "backpack", correct: true },
+      { word: "speed", correct: true },
+      { word: "seat", correct: true },
+    ],
+  });
+  assert.equal(forged.stars, 1);
+  assert.equal(forged.score, 84);
+
+  const partial = computeAuthoritativeBattleSettlement({
+    stage,
+    cleared: true,
+    clientStars: 3,
+    clientScore: 100,
+    wordResults: [
+      { word: "alarm", correct: true },
+      { word: "homework", correct: false },
+    ],
+  });
+  assert.equal(partial.stars, 1);
+});
+
+test("ch1_cp_clocktower KET 档语法目标与干扰项贴合实际题面", () => {
+  const ketBrief = getStageBriefing("ch1_cp_clocktower", "ket", "campus");
+  assert.ok(!ketBrief.grammarFocus.includes("notwithstanding"));
+  assert.ok(ketBrief.grammarFocus.includes("yet"));
+
+  const middleBrief = getStageBriefing("ch1_cp_clocktower", "middle", "campus");
+  assert.ok(middleBrief.grammarFocus.includes("despite"));
+
+  const ketBeats = getStoryStageBeats("ch1_cp_clocktower", "ket", "campus", "Lumi");
+  const allOrbs = ketBeats.flatMap((b) => b.orbs);
+  for (const banned of ["sugar", "scarf", "stamp", "sandwich", "spoon", "sheep"]) {
+    assert.equal(allOrbs.includes(banned), false, `KET 档不应出现不搭边干扰项 ${banned}`);
+  }
 });

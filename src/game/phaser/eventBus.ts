@@ -52,6 +52,9 @@ export type EncounterBeatPayload = {
   hintsLeft: number;
   liveCoins: number;
   chargePct: number;
+  remainingMs: number;
+  inGrace: boolean;
+  resetPicked: boolean;
   eliminatedWords: string[];
   clue: string | null;
   autoFilledIndices: number[];
@@ -62,7 +65,7 @@ export type PhaserToReactEvents = {
   "open-wardrobe": undefined;
   "world-pickup": { coins: number; word: string; meaning?: string };
   "encounter-beat": EncounterBeatPayload;
-  "encounter-charge": { chargePct: number };
+  "encounter-charge": { chargePct: number; remainingMs: number; inGrace: boolean };
   "beat-inscribed": {
     beatIndex: number;
     total: number;
@@ -90,9 +93,13 @@ export type PhaserToReactEvents = {
     stars: number;
     score: number;
     mistakes: number;
+    hearts?: number;
+    maxHearts?: number;
+    wrongCount?: number;
+    timeoutCount?: number;
     hitsCount: number;
     totalBeats: number;
-    wrongWords: { word: string; meaning: string }[];
+    wrongWords: { word: string; meaning: string; reason?: "wrong" | "timeout" }[];
     wordResults: {
       word: string;
       meaning: string;
@@ -162,6 +169,7 @@ export type ReactToPhaserEvents = {
   "cutscene-active": { active: boolean };
   "set-title-mode": { active: boolean };
   "update-settings": { animLevel?: "full" | "reduced"; voiceLang?: VoiceLanguage };
+  "set-move-dir": { dx: number; dy: number };
 };
 
 type Listener<T> = (payload: T) => void;

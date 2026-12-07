@@ -368,6 +368,7 @@ export type CampaignStageDef = {
   learningGoal: string;
   challengePoint: string;
   grammarFocus: string;
+  grammarFocusByLevel?: Partial<Record<LevelCode, string>>;
   grammarCount: number;
   beats?: BeatRaw[];
   bossWaves?: Record<"basic" | "advanced", WaveRaw[]>;
@@ -505,10 +506,10 @@ const CP_CLOCKTOWER_BEATS: BeatRaw[] = [
     beeBubble: "滴滴滴！赖床鬼，太阳都晒屁股啦，还不醒醒？",
     beeBubbleEn: "Beep beep! Sleepyhead, the sun is already up—why aren't you awake?!",
     narrationEn: "Morning rush: Loud ringing by your bed when you still want rest.",
-    chargeMs: 12000,
+    chargeMs: 18000,
     levels: {
       primary: { en: "The clock rings five times beside the bed.", zh: "闹钟在床边响了整整五声。", cue: "日常 · 放在床头用来看时间的钟", targetWord: "clock", phonetic: "/klɒk/", meaning: "时钟", distractors: ["bread", "shoe", "plate"] },
-      ket: { en: "My loud alarm rings five times, yet the blanket holds me.", zh: "吵闹的闹钟响了五遍，可被子把我死死封印在床上。", cue: "早八 · 每天清晨叫醒你的提醒铃", targetWord: "alarm", phonetic: "/əˈlɑːm/", meaning: "闹钟", distractors: ["scarf", "sugar", "stamp"] },
+      ket: { en: "My loud alarm rings five times, yet the blanket holds me.", zh: "吵闹的闹钟响了五遍，可被子把我死死封印在床上。", cue: "早八闹剧 · 床头连响五声仍困在被窝，结合英文句意补全", targetWord: "alarm", phonetic: "/əˈlɑːm/", meaning: "闹钟", distractors: ["album", "pillow", "window"] },
       middle: { en: "Despite five loud alarms, gravity on my pillow felt ten times stronger.", zh: "尽管闹钟响了五轮，枕头上的重力依然强了十倍。", cue: "介词 · 尽管有各种阻拦，依然……", targetWord: "despite", phonetic: "/dɪˈspaɪt/", meaning: "尽管", distractors: ["besides", "between", "through"] },
       high: { en: "Notwithstanding repeated alarms, slumber proved overwhelmingly tempting.", zh: "尽管闹钟接连响起，困意却依然极具诱惑力。", cue: "状态 · 差点让你迟到的睡意", targetWord: "slumber", phonetic: "/ˈslʌmbə(r)/", meaning: "睡眠", distractors: ["thunder", "timber", "chamber"] },
     },
@@ -517,10 +518,10 @@ const CP_CLOCKTOWER_BEATS: BeatRaw[] = [
     beeBubble: "哈哈，你书桌乱成一团，大橘猫都快把你的本子压扁啦！",
     beeBubbleEn: "Haha, your desk is a mess—that orange cat is squashing your study pages!",
     narrationEn: "School desk: Saving your study pages before heading out.",
-    chargeMs: 12000,
+    chargeMs: 18000,
     levels: {
       primary: { en: "{pet} finds my English book under the chair.", zh: "{pet}在椅子底下找到了我的英语书。", cue: "文具 · 用来读书学习的一本本子", targetWord: "book", phonetic: "/bʊk/", meaning: "书", distractors: ["milk", "tree", "star"] },
-      ket: { en: "Even worse, the orange cat sits right on my homework!", zh: "更离谱的是，大橘猫正一屁股坐在我的作业上！", cue: "学生党 · 老师每天都要检查的家庭任务", targetWord: "homework", phonetic: "/ˈhəʊmwɜːk/", meaning: "家庭作业", distractors: ["housework", "network", "sandwich"] },
+      ket: { en: "Even worse, the orange cat sits right on my homework!", zh: "更离谱的是，大橘猫正一屁股坐在我的作业上！", cue: "早八书桌 · 大橘猫一屁股坐上了什么？分辨 -work 形近词", targetWord: "homework", phonetic: "/ˈhəʊmwɜːk/", meaning: "家庭作业", distractors: ["housework", "network", "firework"] },
       middle: { en: "I managed to rescue my messy notebook from the cat's paws.", zh: "我好不容易从猫爪下抢回了自己凌乱的笔记本。", cue: "动词 · 把处于危险中的东西救回来", targetWord: "rescue", phonetic: "/ˈreskjuː/", meaning: "营救", distractors: ["refuse", "repeat", "reduce"] },
       high: { en: "I salvaged my crumpled assignment seconds before departure.", zh: "我在出发前几秒抢救回了皱巴巴的作业。", cue: "名词 · 老师布置的书面作业任务", targetWord: "assignment", phonetic: "/əˈsaɪnmənt/", meaning: "作业；任务", distractors: ["amusement", "apartment", "agreement"] },
     },
@@ -529,10 +530,10 @@ const CP_CLOCKTOWER_BEATS: BeatRaw[] = [
     beeBubble: "时间不等人咯！再磨蹭一秒你可就赶不上早八啦！",
     beeBubbleEn: "Time waits for nobody! Stall one more second and you'll miss morning class!",
     narrationEn: "Departure: Grabbing your school bag and rushing out the door.",
-    chargeMs: 13500,
+    chargeMs: 22000,
     levels: {
       primary: { en: "I put on my coat and run outside.", zh: "我穿上外套冲出了家门。", cue: "方位 · 走出屋子来到门外", targetWord: "outside", phonetic: "/ˌaʊtˈsaɪd/", meaning: "外面", distractors: ["bedroom", "kitchen", "morning"] },
-      ket: { en: "I grab my backpack and dash into the cool street.", zh: "我一把抓起书包，冲进了微凉的街道。", cue: "装备 · 背在双肩上的大书包", targetWord: "backpack", phonetic: "/ˈbækpæk/", meaning: "双肩包", distractors: ["pancake", "notebook", "football"] },
+      ket: { en: "I grab my backpack and dash into the cool street.", zh: "我一把抓起书包，冲进了微凉的街道。", cue: "匆忙出门 · 一把抓起随身装备冲向街道，按空位补全拼写", targetWord: "backpack", phonetic: "/ˈbækpæk/", meaning: "双肩包", distractors: ["suitcase", "raincoat", "postcard"] },
       middle: { en: "I grabbed my bag and dashed out before round two of nagging began.", zh: "趁第二轮唠叨还没开始，我抓起书包夺门而出。", cue: "动词 · 火急火燎地猛冲出去", targetWord: "dash", phonetic: "/dæʃ/", meaning: "猛冲", distractors: ["wash", "wish", "push"] },
       high: { en: "Slinging my satchel over one shoulder, I sprinted down the lane.", zh: "我单肩甩上背包，沿着小巷全力冲刺。", cue: "动词 · 短距离全速奔跑", targetWord: "sprint", phonetic: "/sprɪnt/", meaning: "全速冲刺", distractors: ["stroll", "shrink", "sketch"] },
     },
@@ -541,10 +542,10 @@ const CP_CLOCKTOWER_BEATS: BeatRaw[] = [
     beeBubble: "只剩六十秒打铃！就凭这速度，追得上我的秒针吗？",
     beeBubbleEn: "Sixty seconds left! At that slow pace, can you really outrun my clock hands?",
     narrationEn: "Countdown: Moving faster as the tower chime draws near.",
-    chargeMs: 14000,
+    chargeMs: 22000,
     levels: {
       primary: { en: "We run fast and watch the big tower.", zh: "我们飞快地跑着，望向高大的钟楼。", cue: "动作 · 抬起双眼注视着钟表", targetWord: "watch", phonetic: "/wɒtʃ/", meaning: "看；手表", distractors: ["sleep", "paint", "smile"] },
-      ket: { en: "{pet} cheers me on as we speed past the corner.", zh: "{pet}大声给我加油，我们飞速掠过街角。", cue: "速度 · 像风一样提高前行速度", targetWord: "speed", phonetic: "/spiːd/", meaning: "速度；加速", distractors: ["spoon", "sheep", "stamp"] },
+      ket: { en: "{pet} cheers me on as we speed past the corner.", zh: "{pet}大声给我加油，我们飞速掠过街角。", cue: "冲刺拐角 · 伙伴为你助威，看英文语境补全动作词拼写", targetWord: "speed", phonetic: "/spiːd/", meaning: "速度；加速", distractors: ["speak", "sleep", "spend"] },
       middle: { en: "With {pet} cheering beside me, we accelerated smoothly past the gate.", zh: "在{pet}的助威声中，我们丝滑加速冲过了大门。", cue: "动词 · 不断提升速度往前赶", targetWord: "accelerate", phonetic: "/əkˈseləreɪt/", meaning: "加速", distractors: ["celebrate", "appreciate", "concentrate"] },
       high: { en: "Refusing to concede defeat, we surged through the crowded plaza.", zh: "绝不认输的我们奋力穿过拥挤的广场。", cue: "动词 · 像潮水般猛然向前涌去", targetWord: "surge", phonetic: "/sɜːdʒ/", meaning: "猛冲；涌动", distractors: ["merge", "pause", "yield"] },
     },
@@ -553,10 +554,10 @@ const CP_CLOCKTOWER_BEATS: BeatRaw[] = [
     beeBubble: "叮当！最后半秒，看你能不能踩着铃声冲进教室！",
     beeBubbleEn: "Ding-dong! Half a second left—let's see if you make it in time!",
     narrationEn: "Arrival: Reaching the classroom right as class begins.",
-    chargeMs: 13000,
+    chargeMs: 20000,
     levels: {
       primary: { en: "I reach the classroom before the bell.", zh: "我在铃声响起前跑进了教室。", cue: "声音 · 提醒上下课的铃声", targetWord: "bell", phonetic: "/bel/", meaning: "铃声", distractors: ["ball", "doll", "hill"] },
-      ket: { en: "I slide into my seat one second before the bell rings.", zh: "就在打铃前一秒，我滑进了自己的座位。", cue: "教室 · 课桌前供学生坐的位置", targetWord: "seat", phonetic: "/siːt/", meaning: "座位", distractors: ["heat", "meat", "neat"] },
+      ket: { en: "I slide into my seat one second before the bell rings.", zh: "就在打铃前一秒，我滑进了自己的座位。", cue: "踩点进班 · 打铃前一秒滑进教室里的位置，补全拼写", targetWord: "seat", phonetic: "/siːt/", meaning: "座位", distractors: ["heat", "meat", "neat"] },
       middle: { en: "I crossed the threshold half a second before the final chime echoed.", zh: "在钟声回荡前的最后半秒，我精准跨进了门槛。", cue: "名词 · 踏进教室大门的那道门槛", targetWord: "threshold", phonetic: "/ˈθreʃhəʊld/", meaning: "门槛", distractors: ["blackboard", "cupboard", "playground"] },
       high: { en: "I arrived with sheer precision just as the chimes resonated.", zh: "就在钟声回响的刹那，我分秒不差地抵达了。", cue: "名词 · 分毫不差的精确度", targetWord: "precision", phonetic: "/prɪˈsɪʒn/", meaning: "精确", distractors: ["collision", "confusion", "occasion"] },
     },
@@ -832,7 +833,13 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
     coinReward: 50,
     learningGoal: "掌握校园早八、作业抢救与冲刺动作用词，流畅衔接时间先后句式",
     challengePoint: "敌方蓄力节拍更快，需要分辨形近校园词汇（homework/housework 等）",
-    grammarFocus: "让步状语（despite / notwithstanding）· 时间介词 before 引导从句",
+    grammarFocus: "转折与让步表达（yet / despite）· 时间状语从句（as / before）",
+    grammarFocusByLevel: {
+      primary: "一般现在时日常叙述 · 介词短语（beside / under / before）",
+      ket: "并列转折连词（yet）· 时间状语从句（as / before）",
+      middle: "让步介词 despite · 时间从句 before 引导动作先后",
+      high: "高级让步介词 notwithstanding · 分词短语作状语",
+    },
     grammarCount: 2,
     beats: CP_CLOCKTOWER_BEATS,
   },
@@ -1153,6 +1160,8 @@ export function getStageBriefing(
 ): StageBriefing {
   const stage = findCampaignStage(stageKey) ?? CAMPAIGN_STAGES[0];
   const profile = getAgeDifficultyProfile(ageTier);
+  const resolvedGrammarFocus =
+    stage.grammarFocusByLevel?.[toLevelCode(courseCode)] ?? stage.grammarFocus;
   if (stage.kind === "boss") {
     const tierKey = toBossWaveBand(courseCode);
     const waveCount = stage.bossWaves?.[tierKey]?.length ?? 6;
@@ -1161,7 +1170,7 @@ export function getStageBriefing(
       grammarCount: stage.grammarCount,
       learningGoal: stage.learningGoal,
       challengePoint: stage.challengePoint,
-      grammarFocus: stage.grammarFocus,
+      grammarFocus: resolvedGrammarFocus,
       difficultyLabel: profile.difficultyLabel,
       modeSummary: `${waveCount} 波高速弹幕反击`,
     };
@@ -1174,7 +1183,7 @@ export function getStageBriefing(
       grammarCount: stage.grammarCount,
       learningGoal: stage.learningGoal,
       challengePoint: stage.challengePoint,
-      grammarFocus: stage.grammarFocus,
+      grammarFocus: resolvedGrammarFocus,
       difficultyLabel: profile.difficultyLabel,
       modeSummary: `${roundCount} 轮逻辑反驳 · 语境辨析`,
     };
@@ -1188,9 +1197,115 @@ export function getStageBriefing(
     grammarCount: stage.grammarCount,
     learningGoal: stage.learningGoal,
     challengePoint: stage.challengePoint,
-    grammarFocus: stage.grammarFocus,
+    grammarFocus: resolvedGrammarFocus,
     difficultyLabel: profile.difficultyLabel,
     modeSummary: `${castCount} 识词 + ${spellCount} 拼词`,
+  };
+}
+
+export function getVictoryHeadline(
+  ageTier: AgeTier,
+  stars: number,
+  kind: "bee" | "nag" | "rebuttal",
+): string {
+  const profile = AGE_TIER_META[ageTier];
+  if (stars >= 3) {
+    if (kind === "rebuttal") return "⚡ 逻辑击破，满分完胜！";
+    if (kind === "nag") return `${profile.name} · 满星终战胜利！`;
+    return profile.victoryHeadline;
+  }
+  if (stars === 2) {
+    if (kind === "rebuttal") return "⚡ 反驳成立，顺利过关！";
+    if (kind === "nag") return `${profile.name} · 终战通关！`;
+    switch (ageTier) {
+      case "fairytale":
+        return "书页归位，继续加油！";
+      case "campus":
+        return "循环打破，顺利通关！";
+      case "youth":
+        return "证据成立，顺利过关！";
+      case "global":
+        return "交涉成功，顺利通关！";
+    }
+  }
+  if (kind === "rebuttal") return "⚡ 惊险过关，还能更稳！";
+  if (kind === "nag") return `${profile.name} · 惊险过关！`;
+  switch (ageTier) {
+    case "fairytale":
+      return "成功过关，再练会更稳！";
+    case "campus":
+      return "踩点冲线，险胜过关！";
+    case "youth":
+      return "勉强结案，再磨更稳！";
+    case "global":
+      return "惊险过关，还能更从容！";
+  }
+}
+
+export function computeAuthoritativeBattleSettlement(input: {
+  stage: CampaignStageDef;
+  cleared: boolean;
+  clientStars: number;
+  clientScore: number;
+  wordResults?: { word: string; correct: boolean }[];
+  hearts?: number;
+  maxHearts?: number;
+  mistakes?: number;
+}): {
+  cleared: boolean;
+  stars: number;
+  score: number;
+  effectiveMistakes: number;
+} {
+  const failedFromWords = input.wordResults
+    ? input.wordResults.filter((w) => !w.correct).length
+    : 0;
+  const effectiveMistakes = Math.max(input.mistakes ?? 0, failedFromWords);
+
+  if (!input.cleared) {
+    return {
+      cleared: false,
+      stars: 0,
+      score: Math.max(0, Math.min(60, Math.round(input.clientScore))),
+      effectiveMistakes,
+    };
+  }
+
+  const expectedBeats =
+    input.stage.kind === "boss"
+      ? 6
+      : input.stage.kind === "rebuttal"
+        ? (input.stage.rebuttalRounds?.length ?? 5)
+        : (input.stage.beats?.length ?? 5);
+
+  let maxAllowedStars = 3;
+  if (typeof input.hearts === "number") {
+    const maxHearts = input.maxHearts ?? 3;
+    maxAllowedStars =
+      input.hearts === maxHearts && effectiveMistakes === 0
+        ? 3
+        : input.hearts >= 2
+          ? 2
+          : 1;
+  } else if (effectiveMistakes > 0) {
+    maxAllowedStars = effectiveMistakes === 1 ? 2 : 1;
+  }
+
+  if (input.wordResults && input.wordResults.length > 0 && input.wordResults.length < expectedBeats) {
+    maxAllowedStars = 1;
+  }
+
+  const stars = Math.max(1, Math.min(3, input.clientStars, maxAllowedStars));
+  const score = Math.max(
+    60,
+    Math.min(100, Math.round(Math.min(input.clientScore, 100 - effectiveMistakes * 8))),
+  );
+
+  return {
+    cleared: true,
+    stars,
+    score,
+    effectiveMistakes,
   };
 }
 

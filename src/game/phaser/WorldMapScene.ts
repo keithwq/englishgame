@@ -61,7 +61,7 @@ export class WorldMapScene extends Phaser.Scene {
   private guidePill?: Phaser.GameObjects.Container;
   private guidePillBg?: Phaser.GameObjects.Graphics;
   private guideText?: Phaser.GameObjects.Text;
-  private signpostTexts: Phaser.GameObjects.Text[] = [];
+  private signpostItems: { pole: Phaser.GameObjects.Graphics; label: Phaser.GameObjects.Text }[] = [];
   private firefliesEmitter?: Phaser.GameObjects.Particles.ParticleEmitter;
   private shards: WorldShard[] = [];
   private unsubList: (() => void)[] = [];
@@ -100,6 +100,7 @@ export class WorldMapScene extends Phaser.Scene {
     D: Phaser.Input.Keyboard.Key;
   };
   private keyStepCooldownMs = 0;
+  private virtualMoveDir = { dx: 0, dy: 0 };
 
   // 镜头拖拽 / 点击地面寻路状态
   private pointerDownPos: { x: number; y: number } | null = null;
@@ -124,6 +125,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.shards = [];
     this.bgTiles = [];
     this.keyStepCooldownMs = 0;
+    this.virtualMoveDir = { dx: 0, dy: 0 };
 
     const bridge = this.registry.get("bridge") as GameBridge;
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
@@ -155,7 +157,7 @@ export class WorldMapScene extends Phaser.Scene {
     this.animLevel = (this.registry.get("animLevel") as AnimLevel | undefined) ?? "full";
     this.attractTime = 0;
     this.lastZoneLabel = tierMeta.zoneSignposts[1];
-    this.signpostTexts = [];
+    this.signpostItems = [];
 
     const w = this.scale.width;
     const h = this.scale.height;
@@ -367,14 +369,29 @@ export class WorldMapScene extends Phaser.Scene {
       }),
       bridge.toPhaser.on("cutscene-active", ({ active }) => {
         this.cutsceneActive = active;
+        if (active) {
+          this.virtualMoveDir = { dx: 0, dy: 0 };
+        }
+        this.syncStageVisibility(false);
         if (!active && !this.titleMode && this.pet) {
           this.cameras.main.startFollow(this.pet.container, true, 0.08, 0.08);
         }
+      }),
+      bridge.toPhaser.on("set-move-dir", ({ dx, dy }) => {
+        this.virtualMoveDir = { dx, dy };
       }),
       bridge.toPhaser.on("play-celebration", () => {
         this.playCelebrationFireworks();
       }),
     );
+
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!this.scene || !this.sys.isActive()) return;
+        this.refreshSignpostLabels();
+        this.syncStageVisibility(false);
+      });
+    }
 
     const onResize = (gs: Phaser.Structs.Size) => {
       const nw = gs.width;
@@ -465,6 +482,17 @@ export class WorldMapScene extends Phaser.Scene {
     g.strokeRoundedRect(-width / 2, -height / 2, width, height, height / 2);
   }
 
+  private drawSignpostPole(pole: Phaser.GameObjects.Graphics, label: Phaser.GameObjects.Text) {
+    const sw = Math.max(96, Math.ceil(Math.max(label.displayWidth, label.getBounds().width)) + 28);
+    pole.clear();
+    pole.fillStyle(0x475569, 0.85);
+    pole.fillRoundedRect(-3, 0, 6, 48, 3);
+    pole.fillStyle(0xfffbf2, 0.94);
+    pole.lineStyle(1.5, 0xf0b44c, 0.95);
+    pole.fillRoundedRect(-sw / 2, -20, sw, 26, 10);
+    pole.strokeRoundedRect(-sw / 2, -20, sw, 26, 10);
+  }
+
   private buildZoneSignposts() {
     const labels = AGE_TIER_META[this.ageTier].zoneSignposts;
     ZONE_RATIOS.forEach((post, idx) => {
@@ -474,24 +502,19 @@ export class WorldMapScene extends Phaser.Scene {
       g.setDepth(6);
 
       const label = this.add
-        .text(0, -8, `${post.icon} ${labels[idx] ?? ""}`, {
+        .text(0, -7, `${post.icon} ${labels[idx] ?? ""}`, {
           fontFamily: getGameFontFamily(),
           fontSize: "11px",
           fontStyle: "bold",
           color: "#2c221e",
+          padding: { left: 8, right: 8, top: 4, bottom: 4 },
           resolution: getDpr(),
         })
         .setOrigin(0.5);
-      this.signpostTexts.push(label);
 
-      const sw = Math.max(88, Math.ceil(Math.max(label.width, label.getBounds().width)) + 22);
       const pole = this.add.graphics();
-      pole.fillStyle(0x475569, 0.85);
-      pole.fillRoundedRect(-3, 0, 6, 48, 3);
-      pole.fillStyle(0xfffbf2, 0.94);
-      pole.lineStyle(1.5, 0xf0b44c, 0.95);
-      pole.fillRoundedRect(-sw / 2, -20, sw, 24, 10);
-      pole.strokeRoundedRect(-sw / 2, -20, sw, 24, 10);
+      this.drawSignpostPole(pole, label);
+      this.signpostItems.push({ pole, label });
 
       g.add([pole, label]);
     });
@@ -499,10 +522,11 @@ export class WorldMapScene extends Phaser.Scene {
 
   private refreshSignpostLabels() {
     const labels = AGE_TIER_META[this.ageTier].zoneSignposts;
-    this.signpostTexts.forEach((txt, idx) => {
+    this.signpostItems.forEach(({ pole, label }, idx) => {
       const post = ZONE_RATIOS[idx];
       if (post && labels[idx]) {
-        txt.setText(`${post.icon} ${labels[idx]}`);
+        label.setText(`${post.icon} ${labels[idx]}`);
+        this.drawSignpostPole(pole, label);
       }
     });
   }
@@ -585,6 +609,10 @@ export class WorldMapScene extends Phaser.Scene {
       this.beeLabel.setText(
         `${zone.kind === "boss" ? "⚔" : zone.kind === "rebuttal" ? "⚖" : "!"} ${zone.title.slice(0, 8)}`,
       );
+      if (this.beeBadgeBg) {
+        const bw = Math.max(104, Math.ceil(Math.max(this.beeLabel.displayWidth, this.beeLabel.getBounds().width)) + 28);
+        this.redrawPillGraphics(this.beeBadgeBg, bw, 30, 0xfbbf24);
+      }
     }
 
     // 轻微染色区分不同探索章节氛围
@@ -618,8 +646,8 @@ export class WorldMapScene extends Phaser.Scene {
 
   private handleKeyboardMovement(bridge: GameBridge, delta: number) {
     if (this.cutsceneActive || this.busyTransition || this.shardPromptOpen || !this.pet) return;
-    let dx = 0;
-    let dy = 0;
+    let dx = this.virtualMoveDir.dx;
+    let dy = this.virtualMoveDir.dy;
     if (this.cursors?.left.isDown || this.wasdKeys?.A.isDown) dx -= 1;
     if (this.cursors?.right.isDown || this.wasdKeys?.D.isDown) dx += 1;
     if (this.cursors?.up.isDown || this.wasdKeys?.W.isDown) dy -= 1;
@@ -876,13 +904,13 @@ export class WorldMapScene extends Phaser.Scene {
       c.setDepth(16);
       const img = this.add.image(0, 0, "fx_shard");
       const label = this.add
-        .text(0, 20, item.word, {
+        .text(0, 22, `✨ 词印 · ${item.word}`, {
           fontFamily: getGameFontFamily(),
           fontSize: "11px",
           fontStyle: "bold",
           color: "#fef08a",
-          backgroundColor: "rgba(15, 23, 42, 0.72)",
-          padding: { x: 5, y: 2 },
+          backgroundColor: "rgba(15, 23, 42, 0.78)",
+          padding: { left: 6, right: 6, top: 3, bottom: 3 },
           resolution: getDpr(),
         })
         .setOrigin(0.5);
@@ -1042,22 +1070,22 @@ export class WorldMapScene extends Phaser.Scene {
       const beeTitle = `${prefix} ${this.activeZoneEnemyName.slice(0, 7)}`;
       this.beeLabel.setText(beeTitle);
       if (this.beeBadgeBg) {
-        const bw = Math.max(88, Math.ceil(Math.max(this.beeLabel.width, this.beeLabel.getBounds().width)) + 26);
-        this.redrawPillGraphics(this.beeBadgeBg, bw, 28, 0xfbbf24);
+        const bw = Math.max(104, Math.ceil(Math.max(this.beeLabel.displayWidth, this.beeLabel.getBounds().width)) + 28);
+        this.redrawPillGraphics(this.beeBadgeBg, bw, 30, 0xfbbf24);
       }
     }
     if (this.nagLabel) {
       const nagTitle = `⚔ ${(bossStageDef?.enemyName ?? "终极 BOSS").slice(0, 7)}`;
       this.nagLabel.setText(nagTitle);
       if (this.nagBadgeBg) {
-        const nw = Math.max(88, Math.ceil(Math.max(this.nagLabel.width, this.nagLabel.getBounds().width)) + 26);
-        this.redrawPillGraphics(this.nagBadgeBg, nw, 28, 0xfb7185);
+        const nw = Math.max(104, Math.ceil(Math.max(this.nagLabel.displayWidth, this.nagLabel.getBounds().width)) + 28);
+        this.redrawPillGraphics(this.nagBadgeBg, nw, 30, 0xfb7185);
       }
     }
     this.beePageProp?.setVisible(!this.titleMode && this.ageTier === "fairytale" && this.storyStage === "act1_intro");
     this.portalGroup?.setVisible(!this.titleMode && this.overworldUnlocked);
 
-    const showShards = !this.titleMode;
+    const showShards = !this.titleMode && !this.cutsceneActive;
     for (const s of this.shards) {
       if (!s.collected) s.container.setVisible(showShards);
     }
@@ -1096,12 +1124,13 @@ export class WorldMapScene extends Phaser.Scene {
         fontSize: "12px",
         fontStyle: "bold",
         color: "#2c221e",
+        padding: { left: 8, right: 8, top: 4, bottom: 4 },
         resolution: getDpr(),
       })
       .setOrigin(0.5);
     this.guideText = txt;
 
-    const gw = Math.max(104, Math.ceil(Math.max(txt.width, txt.getBounds().width)) + 26);
+    const gw = Math.max(108, Math.ceil(Math.max(txt.displayWidth, txt.getBounds().width)) + 28);
     this.redrawPillGraphics(bg, gw, 34, 0xf0b44c);
 
     c.add([bg, txt]);
@@ -1147,7 +1176,7 @@ export class WorldMapScene extends Phaser.Scene {
             ? `← ${this.activeZoneEnemyName.slice(0, 6)}`
             : "← 挑战 BOSS";
       this.guideText.setText(nextLabel);
-      const gw = Math.max(104, Math.ceil(Math.max(this.guideText.width, this.guideText.getBounds().width)) + 26);
+      const gw = Math.max(108, Math.ceil(Math.max(this.guideText.displayWidth, this.guideText.getBounds().width)) + 28);
       if (this.guidePillBg) {
         this.redrawPillGraphics(this.guidePillBg, gw, 34, 0xf0b44c);
       }
@@ -1320,6 +1349,7 @@ export class WorldMapScene extends Phaser.Scene {
 
   private enterBattleScene(sceneKey: "BeeEncounterScene" | "NagBubbleScene" | "RebuttalDuelScene") {
     this.busyTransition = true;
+    this.virtualMoveDir = { dx: 0, dy: 0 };
     this.cameras.main.zoomTo(1.14, 260);
     this.cameras.main.fadeOut(260, 14, 15, 38);
     this.time.delayedCall(270, () => {
@@ -1354,13 +1384,14 @@ export class WorldMapScene extends Phaser.Scene {
         fontSize: "12px",
         fontStyle: "bold",
         color: "#2c221e",
+        padding: { left: 8, right: 8, top: 4, bottom: 4 },
         resolution: getDpr(),
       })
       .setOrigin(0.5);
 
-    const bw = Math.max(88, Math.ceil(Math.max(txt.width, txt.getBounds().width)) + 26);
+    const bw = Math.max(104, Math.ceil(Math.max(txt.displayWidth, txt.getBounds().width)) + 28);
     const pill = this.add.graphics();
-    this.redrawPillGraphics(pill, bw, 28, color);
+    this.redrawPillGraphics(pill, bw, 30, color);
 
     if (label === "__RIGHT_NPC__") {
       this.beeLabel = txt;

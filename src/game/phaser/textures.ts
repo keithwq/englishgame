@@ -740,14 +740,15 @@ export function spawnComicBubble(
       fontStyle: "bold",
       color: textColor,
       align: "center",
+      padding: { left: 8, right: 8, top: 4, bottom: 4 },
       wordWrap: { width: 150 },
       resolution: getDpr(),
     })
     .setOrigin(0.5);
 
   const bounds = label.getBounds();
-  const bw = Math.max(70, Math.ceil(bounds.width) + 22);
-  const bh = Math.max(30, Math.ceil(bounds.height) + 14);
+  const bw = Math.max(76, Math.ceil(Math.max(label.displayWidth, bounds.width)) + 20);
+  const bh = Math.max(32, Math.ceil(Math.max(label.displayHeight, bounds.height)) + 12);
 
   const bg = scene.add.graphics();
   bg.fillStyle(fillColor, 0.96);

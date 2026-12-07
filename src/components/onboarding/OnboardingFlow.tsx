@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   DEFAULT_EQUIPPED_COSMETICS,
   PET_CATALOG,
   STARTER_SPECIES_KEYS,
   type PetSpeciesKey,
 } from "@/game/content/cosmetics";
+import { AGE_TIER_META, resolveAgeTier } from "@/game/campaign";
 import {
   PLACEMENT_QUESTIONS,
   adventureMetaFor,
@@ -90,6 +90,19 @@ const CHRONICLE_TRACK_META: Record<CourseCodeKey, { title: string; band: string;
   ielts: { title: "✈️ 环球实战", band: "雅思核心", hint: "机场答辩 · 跨国谈判桌" },
 };
 
+type CourseTabKey = "school" | "exam" | "textbook";
+
+const COURSE_TABS: { key: CourseTabKey; label: string; codes: CourseCodeKey[] }[] = [
+  { key: "school", label: "校内分龄", codes: ["toddler", "primary", "transition", "middle", "high"] },
+  { key: "exam", label: "国际考级", codes: ["ket", "pet", "fce", "ielts"] },
+  { key: "textbook", label: "经典教材", codes: ["oxford", "nce"] },
+];
+
+function courseTabForCode(code: string): CourseTabKey {
+  const found = COURSE_TABS.find((t) => t.codes.includes(code as CourseCodeKey));
+  return found?.key ?? "exam";
+}
+
 export default function OnboardingFlow({
   courses,
   initialSpecies = "fox",
@@ -103,7 +116,6 @@ export default function OnboardingFlow({
   initialPlayerName?: string;
   initialMode?: "full" | "placement";
 }) {
-  const router = useRouter();
   const starterPets = PET_CATALOG.filter((p) => STARTER_SPECIES_KEYS.includes(p.key));
   const defaultSpecies: PetSpeciesKey = STARTER_SPECIES_KEYS.includes(initialSpecies as PetSpeciesKey)
     ? (initialSpecies as PetSpeciesKey)
@@ -125,10 +137,12 @@ export default function OnboardingFlow({
   useEffect(() => {
     if (step !== "prologue") return;
     const slide = PROLOGUE_SLIDES[slideIdx];
-    if (slide) {
+    if (!slide) return;
+    const timer = window.setTimeout(() => {
       speakDialogue("narrator", { zh: slide.text, en: slide.enText }, { langOverride: voiceLang });
-    }
+    }, 90);
     return () => {
+      window.clearTimeout(timer);
       stopSpeaking();
     };
   }, [step, slideIdx, voiceLang]);
@@ -137,10 +151,6 @@ export default function OnboardingFlow({
     playSfx("pop");
     saveGameSettings({ voiceLang: nextLang, voiceEnabled: true });
     setVoiceLang(nextLang);
-    const slide = PROLOGUE_SLIDES[slideIdx];
-    if (slide) {
-      speakDialogue("narrator", { zh: slide.text, en: slide.enText }, { langOverride: nextLang });
-    }
   }
 
   function enterSetupStep() {
@@ -152,21 +162,19 @@ export default function OnboardingFlow({
   function advancePrologue() {
     playSfx("pop");
     if (slideIdx + 1 < PROLOGUE_SLIDES.length) {
-      const nextIdx = slideIdx + 1;
-      setSlideIdx(nextIdx);
-      const nextSlide = PROLOGUE_SLIDES[nextIdx];
-      speakDialogue("narrator", { zh: nextSlide.text, en: nextSlide.enText }, { langOverride: voiceLang });
+      setSlideIdx((prev) => prev + 1);
     } else {
       enterSetupStep();
     }
   }
 
+  const defaultSelectedCode =
+    courses.find((c) => c.code === "ket")?.code ?? courses[0]?.code ?? "ket";
   const [quizActive, setQuizActive] = useState(initialMode === "placement");
   const [quizIdx, setQuizIdx] = useState(0);
   const [answers, setAnswers] = useState<number[]>(Array(PLACEMENT_QUESTIONS.length).fill(-1));
-  const [selectedCode, setSelectedCode] = useState<string>(
-    courses.find((c) => c.code === "ket")?.code ?? courses[0]?.code ?? "ket",
-  );
+  const [selectedCode, setSelectedCode] = useState<string>(defaultSelectedCode);
+  const [courseTab, setCourseTab] = useState<CourseTabKey>(() => courseTabForCode(defaultSelectedCode));
   const [recommendation, setRecommendation] = useState<ReturnType<typeof recommendCourseCode> | null>(
     null,
   );
@@ -178,6 +186,11 @@ export default function OnboardingFlow({
   const matchedCode = (matchedCourse?.code ?? selectedCode) as CourseCodeKey;
   const matchedMeta = adventureMetaFor(matchedCode);
   const matchedTrack = CHRONICLE_TRACK_META[matchedCode];
+  const matchedTier = resolveAgeTier(matchedCode, "auto");
+  const matchedTierProfile = AGE_TIER_META[matchedTier];
+  const activeTabDef = COURSE_TABS.find((t) => t.key === courseTab) ?? COURSE_TABS[0];
+  const visibleCourses = courses.filter((c) => activeTabDef.codes.includes(c.code as CourseCodeKey));
+  const displayCourses = visibleCourses.length > 0 ? visibleCourses : courses;
 
   if (step === "prologue") {
     const slide = PROLOGUE_SLIDES[slideIdx];
@@ -204,10 +217,11 @@ export default function OnboardingFlow({
                 const next = order[(order.indexOf(voiceLang) + 1) % order.length];
                 changePrologueVoiceLang(next);
               }}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/92 text-[11px] font-black text-[#5B493F] shadow-xs active:scale-95"
-              title="切换旁白语言（中文 / 英文 / 中英双语）"
+              aria-label="切换旁白配音语言（中文 / 英文 / 中英双语）"
+              title="切换旁白配音语言（中文 / 英文 / 中英双语）"
+              className="h-8 shrink-0 whitespace-nowrap rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/92 px-2.5 text-[11px] font-black text-[#5B493F] shadow-xs active:scale-95"
             >
-              {voiceLang === "en" ? "EN" : voiceLang === "bilingual" ? "双" : "中"}
+              {voiceLang === "en" ? "英文配音" : voiceLang === "bilingual" ? "双语配音" : "中文配音"}
             </button>
             <button
               type="button"
@@ -326,6 +340,7 @@ export default function OnboardingFlow({
       setRecommendation(rec);
       if (courses.some((c) => c.code === rec.courseCode)) {
         setSelectedCode(rec.courseCode);
+        setCourseTab(courseTabForCode(rec.courseCode));
       }
       setQuizActive(false);
     }
@@ -340,6 +355,10 @@ export default function OnboardingFlow({
     setSubmitting(true);
     setError("");
     playSfx("gameStart");
+    stopSpeaking();
+    const resetTimer = window.setTimeout(() => {
+      setSubmitting(false);
+    }, 8000);
     try {
       const normalizedPetName =
         initialMode === "placement" ? undefined : normalizeEnglishPetName(petName);
@@ -355,13 +374,17 @@ export default function OnboardingFlow({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
+        window.clearTimeout(resetTimer);
         setError(json.error || "保存失败");
         setSubmitting(false);
         return;
       }
-      router.push(initialMode === "placement" ? "/play?enter=play" : "/play?enter=new_chapter");
-      router.refresh();
+      const targetUrl = withBasePath(
+        initialMode === "placement" ? "/play?enter=play" : "/play?enter=new_chapter",
+      );
+      window.location.assign(targetUrl);
     } catch {
+      window.clearTimeout(resetTimer);
       setError("网络错误，请重试");
       setSubmitting(false);
     }
@@ -547,32 +570,63 @@ export default function OnboardingFlow({
             )}
 
             {/* 编年史难度与剧本档位选择 */}
-            <div className="border-t border-[#EFE3D0] pt-3">
-              <div className="mb-2 flex items-center justify-between">
+            <div className="space-y-2.5 border-t border-[#EFE3D0] pt-3">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-black text-[#2C221E]">
-                  {recommendation ? `推荐剧本：${recommendation.levelLabel}` : "选择冒险难度"}
+                  {recommendation ? `推荐剧本：${recommendation.levelLabel}` : "选择冒险难度与课程"}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuizIdx(0);
-                    setAnswers(Array(PLACEMENT_QUESTIONS.length).fill(-1));
-                    setQuizActive(true);
-                  }}
-                  className="rounded-xl bg-[#EAF4FF] px-2.5 py-1 text-[11px] font-extrabold text-[#1E5B94]"
-                >
-                  ✨ 帮我选难度
-                </button>
               </div>
-              <div
-                className={`grid grid-cols-2 gap-2 overflow-y-auto pr-0.5 ${
-                  initialMode === "placement" ? "max-h-[54vh]" : "max-h-56"
-                }`}
+
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx("pop");
+                  setQuizIdx(0);
+                  setAnswers(Array(PLACEMENT_QUESTIONS.length).fill(-1));
+                  setQuizActive(true);
+                }}
+                className="flex w-full items-center justify-between gap-2 rounded-2xl border border-[#BFE0FA] bg-[#EAF4FF] px-3 py-2 text-left transition hover:bg-[#DCEEFF] active:scale-[0.99]"
               >
-                {courses.map((c) => {
+                <span className="text-xs font-extrabold text-[#1E5B94]">
+                  {recommendation
+                    ? `✨ 已为你推荐「${recommendation.levelLabel}」`
+                    : "✨ 不确定选哪门？30 秒趣味测一测 · 帮我选难度"}
+                </span>
+                <span className="shrink-0 rounded-xl bg-white px-2 py-0.5 text-[11px] font-black text-[#1E5B94]">
+                  {recommendation ? "重新测试" : "去测一下 →"}
+                </span>
+              </button>
+
+              <div className="flex gap-1.5 rounded-xl bg-[#F3E9D8] p-1">
+                {COURSE_TABS.map((tab) => {
+                  const isTabActive = courseTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => {
+                        playSfx("pop");
+                        setCourseTab(tab.key);
+                      }}
+                      className={`flex-1 rounded-lg py-1.5 text-[11px] font-black transition ${
+                        isTabActive
+                          ? "bg-white text-[#2C221E] shadow-xs"
+                          : "text-[#7A685E] hover:text-[#2C221E]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {displayCourses.map((c) => {
                   const meta = adventureMetaFor(c.code);
                   const track = CHRONICLE_TRACK_META[c.code as CourseCodeKey];
                   const active = selectedCode === c.code;
+                  const tier = resolveAgeTier(c.code, "auto");
+                  const tierLabel = AGE_TIER_META[tier].name;
                   return (
                     <button
                       key={c.id}
@@ -594,12 +648,22 @@ export default function OnboardingFlow({
                           {track?.band ?? meta.badge}
                         </span>
                       </div>
-                      <div className="mt-0.5 truncate text-[10px] font-medium text-[#8B766A]">
-                        {track?.hint ?? meta.recommendedFor}
+                      <div className="mt-0.5 flex items-center justify-between gap-1 text-[10px]">
+                        <span className="truncate font-medium text-[#8B766A]">
+                          {track?.hint ?? meta.recommendedFor}
+                        </span>
+                        <span className="shrink-0 rounded bg-[#F5ECD9] px-1 py-0.5 text-[9px] font-extrabold text-[#7A5B32]">
+                          {tierLabel}
+                        </span>
                       </div>
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="rounded-xl bg-[#FAF3E8] px-3 py-1.5 text-[11px] font-bold text-[#6E5D54]">
+                将开启：<span className="font-black text-[#B86814]">{matchedTierProfile.name}</span> ·{" "}
+                {matchedTierProfile.chapterTitle}
               </div>
             </div>
           </div>

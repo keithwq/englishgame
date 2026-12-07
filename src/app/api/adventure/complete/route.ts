@@ -4,7 +4,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { fail, ok, readJson } from "@/lib/api";
 import { awardCoins, awardXp, ensurePet, evaluateBadges, gainPetExp, updateStreak } from "@/lib/gamification";
 import { capturedSpiritForStage, parseUnlockedSpecies } from "@/game/content/cosmetics";
-import { CAMPAIGN_BOSSES, findCampaignStage } from "@/game/campaign";
+import {
+  CAMPAIGN_BOSSES,
+  computeAuthoritativeBattleSettlement,
+  findCampaignStage,
+} from "@/game/campaign";
 import { recordAdventureWordResults } from "@/lib/memory-sync";
 import { getUserWeakWords } from "@/lib/weak-words";
 
@@ -22,6 +26,9 @@ const schema = z.object({
   score: z.number().int().min(0).max(100),
   stars: z.number().int().min(0).max(3),
   cleared: z.boolean(),
+  hearts: z.number().int().min(0).max(5).optional(),
+  maxHearts: z.number().int().min(1).max(5).optional(),
+  mistakes: z.number().int().min(0).max(50).optional(),
   wordResults: z.array(wordResultSchema).max(50).optional(),
 });
 
@@ -34,9 +41,21 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "参数错误");
 
-  const { nodeKey, courseCode, score, stars, cleared, wordResults } = parsed.data;
+  const { nodeKey, courseCode, score, stars, cleared, hearts, maxHearts, mistakes, wordResults } =
+    parsed.data;
   const stage = findCampaignStage(nodeKey);
   if (!stage) return fail("战役关卡不存在", 404);
+
+  const settlement = computeAuthoritativeBattleSettlement({
+    stage,
+    cleared,
+    clientStars: stars,
+    clientScore: score,
+    wordResults,
+    hearts,
+    maxHearts,
+    mistakes,
+  });
 
   const recordedWords = await recordAdventureWordResults(user.id, courseCode, wordResults ?? []);
 
@@ -46,19 +65,24 @@ export async function POST(req: Request) {
   });
   const weakCourseId = courseRow?.id ?? user.activeCourseId ?? "";
 
-  if (!cleared) {
+  if (!settlement.cleared) {
     const xpGain = 8;
+    const petXpGain = 6;
     const [xpRes, pet, weakWords] = await Promise.all([
       awardXp(user.id, xpGain),
-      gainPetExp(user.id, 6, 0),
+      gainPetExp(user.id, petXpGain, 0),
       getUserWeakWords(user.id, weakCourseId, 6),
     ]);
     await evaluateBadges(user.id);
     return ok({
       cleared: false,
+      stars: 0,
+      score: settlement.score,
       coinsEarned: 0,
       xpEarned: xpGain,
+      petXpEarned: petXpGain,
       totalCoins: user.coins,
+      totalXp: xpRes.newXp,
       leveledUp: xpRes.leveledUp,
       newLevel: xpRes.newLevel,
       firstBossCollect: false,
@@ -72,13 +96,14 @@ export async function POST(req: Request) {
     where: { userId_nodeKey_courseCode: { userId: user.id, nodeKey, courseCode } },
   });
   const isFirstClear = !existingNode || existingNode.stars === 0;
-  const effectiveStars = Math.max(1, Math.min(3, stars));
+  const effectiveStars = settlement.stars;
+  const effectiveScore = settlement.score;
 
   await prisma.userNodeProgress.upsert({
     where: { userId_nodeKey_courseCode: { userId: user.id, nodeKey, courseCode } },
     update: {
       stars: Math.max(existingNode?.stars ?? 0, effectiveStars),
-      bestScore: Math.max(existingNode?.bestScore ?? 0, score),
+      bestScore: Math.max(existingNode?.bestScore ?? 0, effectiveScore),
       clearedAt: existingNode?.clearedAt ?? new Date(),
     },
     create: {
@@ -86,7 +111,7 @@ export async function POST(req: Request) {
       nodeKey,
       courseCode,
       stars: effectiveStars,
-      bestScore: score,
+      bestScore: effectiveScore,
       clearedAt: new Date(),
     },
   });
@@ -104,7 +129,7 @@ export async function POST(req: Request) {
           userId: user.id,
           bossKey: stage.bossKey,
           defeats: 1,
-          bestScore: score,
+          bestScore: effectiveScore,
         },
       });
     } else {
@@ -112,7 +137,7 @@ export async function POST(req: Request) {
         where: { id: existingBoss.id },
         data: {
           defeats: { increment: 1 },
-          bestScore: Math.max(existingBoss.bestScore, score),
+          bestScore: Math.max(existingBoss.bestScore, effectiveScore),
         },
       });
     }
@@ -168,9 +193,12 @@ export async function POST(req: Request) {
     cleared: true,
     isFirstClear,
     stars: effectiveStars,
+    score: effectiveScore,
     coinsEarned,
     xpEarned,
+    petXpEarned,
     totalCoins: latestUser?.coins ?? user.coins + coinsEarned,
+    totalXp: xpRes.newXp,
     leveledUp: xpRes.leveledUp,
     newLevel: xpRes.newLevel,
     newStreak,

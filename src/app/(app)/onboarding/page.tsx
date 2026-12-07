@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { ensurePet } from "@/lib/gamification";
@@ -17,6 +18,10 @@ export default async function OnboardingPage({
       select: { id: true, code: true, title: true, description: true },
     }),
   ]);
+
+  if (user.onboardingVersion >= 2 && mode !== "placement" && mode !== "new_game") {
+    redirect("/play");
+  }
 
   return (
     <OnboardingFlow
