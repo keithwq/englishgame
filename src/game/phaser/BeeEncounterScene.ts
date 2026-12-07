@@ -1,6 +1,7 @@
 import type { VoiceLanguage } from "@/lib/gameSettings";
 import * as Phaser from "phaser";
 import {
+  AGE_TIER_META,
   CAMPAIGN_STAGES,
   findCampaignStage,
   getAgeDifficultyProfile,
@@ -8,9 +9,10 @@ import {
   type AgeTier,
   type EnemyReactionLine,
 } from "../campaign";
+import { DAILY_TRIAL_NODE_KEY } from "../dailyTrial";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import { getPetPassive, type BeeStoryBeat } from "../phaserData";
-import type { GameBridge } from "./eventBus";
+import { computeGracePct, getPetHurtBubble, getPetPassive, type BeeStoryBeat } from "../phaserData";
+import { applyStartScenePayload, type GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
 import {
   ensureGameTextures,
@@ -61,6 +63,7 @@ export class BeeEncounterScene extends Phaser.Scene {
   private wrongCount = 0;
   private timeoutCount = 0;
   private graceRemainingMs = 0;
+  private graceTotalMs = 4000;
   private paused = false;
   private inscribeTimer: Phaser.Time.TimerEvent | null = null;
   private locked = false;
@@ -71,6 +74,7 @@ export class BeeEncounterScene extends Phaser.Scene {
   private baseCenterY = 0;
   private animLevel: "full" | "reduced" = "full";
   private voiceLang: VoiceLanguage = "zh";
+  private ageTier: AgeTier = "campus";
   private enemySpeaker: "bee" | "nag" = "bee";
   private enemyHitLines: EnemyReactionLine[] = CAMPAIGN_STAGES[0].enemyHitLines;
   private enemyMissLine: EnemyReactionLine = CAMPAIGN_STAGES[0].enemyMissLine;
@@ -90,20 +94,28 @@ export class BeeEncounterScene extends Phaser.Scene {
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
     const courseCode = (this.registry.get("courseCode") as string) ?? "ket";
     const ageTier = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
+    this.ageTier = ageTier;
     const petName = (this.registry.get("petName") as string) ?? "Lumi";
     const petSpecies = (this.registry.get("petSpecies") as string) ?? "fox";
     const stageId = (this.registry.get("stageId") as string | undefined) ?? "ch1_bee_meadow";
-    const stage = findCampaignStage(stageId);
+    const customBeats = this.registry.get("customBeats") as BeeStoryBeat[] | null | undefined;
+    const isDailyTrial =
+      stageId === DAILY_TRIAL_NODE_KEY && Array.isArray(customBeats) && customBeats.length > 0;
+    const stage = findCampaignStage(
+      isDailyTrial ? AGE_TIER_META[ageTier].firstStageKey : stageId,
+    );
     const passive = getPetPassive(petSpecies);
     const ageDiff = getAgeDifficultyProfile(ageTier);
 
     const resolvedStage = stage ?? CAMPAIGN_STAGES[0];
-    this.stageId = resolvedStage.key;
+    this.stageId = isDailyTrial ? DAILY_TRIAL_NODE_KEY : resolvedStage.key;
     this.enemySpeaker = resolvedStage.enemySpeaker;
     this.enemyHitLines = resolvedStage.enemyHitLines;
     this.enemyMissLine = resolvedStage.enemyMissLine;
     this.enemyVictoryLine = resolvedStage.enemyVictoryLine;
-    this.beats = getStoryStageBeats(this.stageId, courseCode, ageTier, petName);
+    this.beats = isDailyTrial
+      ? customBeats
+      : getStoryStageBeats(this.stageId, courseCode, ageTier, petName);
     this.beatIdx = 0;
     this.mistakes = 0;
     this.hearts = this.maxHearts;
@@ -125,6 +137,7 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.wrongCount = 0;
     this.timeoutCount = 0;
     this.graceRemainingMs = 4000;
+    this.graceTotalMs = 4000;
     this.paused = false;
     this.inscribeTimer = null;
     this.locked = false;
@@ -185,7 +198,10 @@ export class BeeEncounterScene extends Phaser.Scene {
 
     this.chargeRing = this.add.graphics();
 
-    const enemyTex = stage?.enemyTexture ?? "monster_bee";
+    const enemyTex =
+      resolvedStage.enemyTexture && this.textures.exists(resolvedStage.enemyTexture)
+        ? resolvedStage.enemyTexture
+        : "monster_bee";
     const beeImg = this.add.image(beeX, beeY, enemyTex);
     beeImg.setScale(128 / Math.max(1, beeImg.height));
     if (enemyTex === "monster_bee") beeImg.setFlipX(true);
@@ -252,16 +268,12 @@ export class BeeEncounterScene extends Phaser.Scene {
       bridge.toPhaser.on("set-paused", ({ paused }) => {
         this.paused = paused;
       }),
-      bridge.toPhaser.on("start-scene", ({ scene, stageId: nextStageId, ageTier: nextAgeTier, courseCode: nextCourse, petName: nextName, weakWords }) => {
-        if (nextStageId) this.registry.set("stageId", nextStageId);
-        if (nextAgeTier) this.registry.set("ageTier", nextAgeTier);
-        if (nextCourse) this.registry.set("courseCode", nextCourse);
-        if (nextName) this.registry.set("petName", nextName);
-        if (weakWords) this.registry.set("weakWords", weakWords);
-        if (scene === "bee") this.scene.restart();
-        if (scene === "nag") this.scene.start("NagBubbleScene");
-        if (scene === "rebuttal") this.scene.start("RebuttalDuelScene");
-        if (scene === "world") this.scene.start("WorldMapScene");
+      bridge.toPhaser.on("start-scene", (payload) => {
+        applyStartScenePayload(this.registry, payload);
+        if (payload.scene === "bee") this.scene.restart();
+        if (payload.scene === "nag") this.scene.start("NagBubbleScene");
+        if (payload.scene === "rebuttal") this.scene.start("RebuttalDuelScene");
+        if (payload.scene === "world") this.scene.start("WorldMapScene");
       }),
       bridge.toPhaser.on("update-weak-words", ({ weakWords }) => {
         this.registry.set("weakWords", weakWords);
@@ -337,12 +349,14 @@ export class BeeEncounterScene extends Phaser.Scene {
       this.graceRemainingMs = Math.max(0, this.graceRemainingMs - step);
       this.chargeEmitAcc += step;
       this.redrawChargeRing(0);
-      if (this.chargeEmitAcc >= 150 || this.graceRemainingMs === 0) {
+      if (this.chargeEmitAcc >= 120 || this.graceRemainingMs === 0) {
         this.chargeEmitAcc = 0;
+        const inGrace = this.graceRemainingMs > 0;
         bridge.toReact.emit("encounter-charge", {
           chargePct: 0,
-          remainingMs: this.currentRemainingMs(),
-          inGrace: this.graceRemainingMs > 0,
+          remainingMs: inGrace ? Math.ceil(this.graceRemainingMs) : this.currentRemainingMs(),
+          inGrace,
+          gracePct: computeGracePct(this.graceRemainingMs, this.graceTotalMs),
         });
       }
       return;
@@ -362,6 +376,7 @@ export class BeeEncounterScene extends Phaser.Scene {
         chargePct: 100,
         remainingMs: 0,
         inGrace: false,
+        gracePct: 0,
       });
       this.handleBeeDiveAttack(bridge);
       return;
@@ -373,6 +388,7 @@ export class BeeEncounterScene extends Phaser.Scene {
         chargePct: pct,
         remainingMs: this.currentRemainingMs(),
         inGrace: false,
+        gracePct: 0,
       });
     }
   }
@@ -465,8 +481,10 @@ export class BeeEncounterScene extends Phaser.Scene {
     if (!this.beatStartedAt) this.beatStartedAt = this.time.now;
     this.setBeeBubble(this.voiceLang === "en" ? beat.beeBubbleEn : beat.beeBubble);
     this.redrawMoodBar(this.beatIdx / Math.max(1, this.beats.length));
+    const inGrace = this.graceRemainingMs > 0;
     const chargePct = this.currentChargePct();
-    const remainingMs = this.currentRemainingMs();
+    const remainingMs = inGrace ? Math.ceil(this.graceRemainingMs) : this.currentRemainingMs();
+    const gracePct = computeGracePct(this.graceRemainingMs, this.graceTotalMs);
     this.redrawChargeRing(chargePct);
     bridge.toReact.emit("encounter-beat", {
       beatIndex: this.beatIdx,
@@ -480,7 +498,8 @@ export class BeeEncounterScene extends Phaser.Scene {
       liveCoins: this.liveCoins,
       chargePct,
       remainingMs,
-      inGrace: this.graceRemainingMs > 0,
+      inGrace,
+      gracePct,
       resetPicked,
       eliminatedWords: [...this.eliminatedWords],
       clue: this.clue,
@@ -555,11 +574,17 @@ export class BeeEncounterScene extends Phaser.Scene {
     bridge.toReact.emit("play-sfx", { name: "foxHurt" });
     if (this.pet) {
       const ht = this.pet.getHeadTopWorld();
-      spawnComicBubble(this, ht.x, ht.y, "呜哇！被蛰到了！", {
-        borderColor: 0xf43f5e,
-        textColor: "#881337",
-        duration: 1100,
-      });
+      spawnComicBubble(
+        this,
+        ht.x,
+        ht.y,
+        getPetHurtBubble(this.ageTier, this.voiceLang, "story"),
+        {
+          borderColor: 0xf43f5e,
+          textColor: "#881337",
+          duration: 1100,
+        },
+      );
     }
     if (this.beeImg) {
       spawnComicBubble(this, this.beeImg.x - 24, this.beeImg.y - 62, beeTaunt, {
@@ -611,6 +636,7 @@ export class BeeEncounterScene extends Phaser.Scene {
         if (this.beeImg) this.beeImg.x = originX;
         if (this.finished) return;
         this.graceRemainingMs = 2000;
+        this.graceTotalMs = 2000;
         this.clue = this.formatHintClue(beat);
         bridge.toReact.emit("speak-text", { text: beat.en, lang: "en-US" });
         this.locked = false;
@@ -648,6 +674,13 @@ export class BeeEncounterScene extends Phaser.Scene {
     bridge.toReact.emit("play-sfx", { name: "hint" });
     bridge.toReact.emit("speak-text", { text: beat.targetWord, lang: "en-US" });
     this.emitCurrentBeat(bridge, false);
+    if (this.autoFilledIndices.length >= beat.spellHoles.length) {
+      this.time.delayedCall(220, () => {
+        if (!this.locked && !this.finished) {
+          this.handleOrbLaunch(bridge, beat.targetWord);
+        }
+      });
+    }
   }
 
   private handleOrbLaunch(bridge: GameBridge, pickedWord: string) {
@@ -881,7 +914,7 @@ export class BeeEncounterScene extends Phaser.Scene {
         if (this.inscribeTimer) {
           this.inscribeTimer.remove(false);
         }
-        this.inscribeTimer = this.time.delayedCall(1300, () => {
+        this.inscribeTimer = this.time.delayedCall(1050, () => {
           this.proceedAfterInscribe(bridge);
         });
       },
@@ -898,6 +931,7 @@ export class BeeEncounterScene extends Phaser.Scene {
       this.concludeVictory(bridge);
     } else {
       this.graceRemainingMs = 2500;
+      this.graceTotalMs = 2500;
       this.beatStartedAt = this.time.now;
       this.locked = false;
       this.emitCurrentBeat(bridge, true);

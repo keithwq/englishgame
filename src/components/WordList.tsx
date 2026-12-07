@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { speak } from "@/lib/tts";
+import { dedupeWordsByText } from "@/lib/wordDedupe";
 
 type W = {
   id: string;
@@ -30,7 +31,7 @@ export default function WordList({
       .then((r) => r.json())
       .then((j) => {
         if (!active) return;
-        setWords(j.data?.words ?? []);
+        setWords(dedupeWordsByText(j.data?.words ?? []));
         setLoadedKey(requestKey);
       })
       .catch(() => {

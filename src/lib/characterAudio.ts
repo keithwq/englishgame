@@ -1,6 +1,7 @@
 import { getGameSettings, type VoiceLanguage } from "./gameSettings";
 import {
   getVoiceAudioUrl,
+  langForSpeaker,
   playNeuralAudio,
   playVoiceSequence,
   stopSpeaking,
@@ -101,7 +102,10 @@ export function pickCharacterLine(
 
 function playCharacterClip(speaker: VoiceSpeakerKey, text: string, interrupt: boolean) {
   const url = getVoiceAudioUrl(speaker, text);
-  playNeuralAudio(url, { interrupt });
+  playNeuralAudio(url, {
+    interrupt,
+    fallback: { text, lang: langForSpeaker(speaker) },
+  });
 }
 
 export function speakDialogue(
@@ -278,6 +282,7 @@ export function speakEnglishThenReaction(
   const enUrl = getVoiceAudioUrl("en", cleanEn);
   playNeuralAudio(enUrl, {
     interrupt: false,
+    fallback: { text: cleanEn, lang: "en-US" },
     onEnd: triggerReaction,
     onError: triggerReaction,
   });

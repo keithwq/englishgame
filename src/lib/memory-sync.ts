@@ -23,6 +23,10 @@ export type AggregatedWordAttempt = {
   elapsedMs?: number;
 };
 
+export function resolveNextEverWrong(prevEverWrong: boolean, correct: boolean): boolean {
+  return correct ? false : Boolean(prevEverWrong || true);
+}
+
 /** 将单局同一单词的多次作答折叠为一条 FSRS 复习记录（有任意一次失误即判为错词） */
 export function aggregateWordAttempts(
   attempts: WordAttemptInput[],
@@ -165,7 +169,7 @@ export async function recordAdventureWordResults(
           lastReview: scalar.lastReview,
           card: newCard as unknown as object,
           wrongCount: { increment: item.correct ? 0 : 1 },
-          everWrong: item.correct ? undefined : true,
+          everWrong: resolveNextEverWrong(Boolean(prev?.everWrong), item.correct),
         },
         create: {
           userId,

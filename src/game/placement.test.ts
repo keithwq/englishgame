@@ -5,6 +5,7 @@ import {
   COURSE_ADVENTURE_META,
   PLACEMENT_QUESTIONS,
   adventureMetaFor,
+  placementStageTitle,
   recommendCourseCode,
   shortLevelLabel,
 } from "./placement";
@@ -65,4 +66,14 @@ test("shortLevelLabel 为全部 11 门课程提供规范短标签而不截断英
     assert.equal(shortLevelLabel(code), expected[code]);
   }
   assert.equal(shortLevelLabel("unknown_code"), "UNKN");
+});
+
+test("定级第 6 题文案准确指代单词且各难度档位标题递增", () => {
+  const q6 = PLACEMENT_QUESTIONS[5];
+  assert.ok(q6.prompt.includes("这个词"));
+  assert.equal(q6.prompt.includes("这句话"), false);
+  assert.equal(placementStageTitle(1), "热身小问");
+  assert.equal(placementStageTitle(2), "进阶小测");
+  assert.equal(placementStageTitle(3), "语境挑战");
+  assert.equal(placementStageTitle(4), "高阶挑战");
 });

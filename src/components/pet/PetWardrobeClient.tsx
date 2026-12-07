@@ -186,8 +186,8 @@ export default function PetWardrobeClient({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-game-display text-xl font-black text-[#FFF3D6]">语灵空间与衣橱</h1>
-          <p className="text-xs font-bold text-amber-100/75">
+          <h1 className="hero-title-light font-game-display text-xl font-black text-[#FFF8E7]">语灵空间与衣橱</h1>
+          <p className="hero-subtitle-light text-xs font-bold text-amber-100/90">
             换装会实时带进庭院与每场战斗
           </p>
         </div>

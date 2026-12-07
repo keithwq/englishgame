@@ -11,12 +11,11 @@ import {
 } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
 import {
-  EXTRA_AMBIENT_SHARDS,
-  getCourtyardShardWords,
+  selectCourtyardShards,
   type CameraFocusTarget,
   type StoryStage,
 } from "../phaserData";
-import type { GameBridge } from "./eventBus";
+import { applyStartScenePayload, type GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
 import {
   ensureGameTextures,
@@ -255,15 +254,11 @@ export class WorldMapScene extends Phaser.Scene {
       bridge.toPhaser.on("update-pet-name", ({ petName }) => {
         this.registry.set("petName", petName);
       }),
-      bridge.toPhaser.on("start-scene", ({ scene, stageId: nextStageId, ageTier: nextAgeTier, courseCode: nextCourse, petName: nextName, weakWords }) => {
-        if (nextStageId) this.registry.set("stageId", nextStageId);
-        if (nextAgeTier) this.registry.set("ageTier", nextAgeTier);
-        if (nextCourse) this.registry.set("courseCode", nextCourse);
-        if (nextName) this.registry.set("petName", nextName);
-        if (weakWords) this.registry.set("weakWords", weakWords);
-        if (scene === "bee") this.enterBattleScene("BeeEncounterScene");
-        if (scene === "nag") this.enterBattleScene("NagBubbleScene");
-        if (scene === "rebuttal") this.enterBattleScene("RebuttalDuelScene");
+      bridge.toPhaser.on("start-scene", (payload) => {
+        applyStartScenePayload(this.registry, payload);
+        if (payload.scene === "bee") this.enterBattleScene("BeeEncounterScene");
+        if (payload.scene === "nag") this.enterBattleScene("NagBubbleScene");
+        if (payload.scene === "rebuttal") this.enterBattleScene("RebuttalDuelScene");
       }),
       bridge.toPhaser.on("set-campaign-state", ({ currentStageKey, currentStageTitle, currentAnchor, clearedCount, totalCount, ageTier, overworldUnlocked }) => {
         this.ageTier = ageTier;
@@ -303,6 +298,12 @@ export class WorldMapScene extends Phaser.Scene {
         if (!shard || shard.collected) return;
         if (success) {
           shard.collected = true;
+          const prevCollected =
+            (this.registry.get("collectedShardWords") as string[] | undefined) ?? [];
+          const normalized = shard.word.trim().toLowerCase();
+          if (normalized && !prevCollected.includes(normalized)) {
+            this.registry.set("collectedShardWords", [...prevCollected, normalized]);
+          }
           const sx = shard.container.x;
           const sy = shard.container.y;
           shard.container.destroy();
@@ -887,8 +888,9 @@ export class WorldMapScene extends Phaser.Scene {
     beeX: number,
     courseCode: string,
   ) {
-    const baseShards = getCourtyardShardWords(courseCode);
-    const shardWords = [...baseShards, ...EXTRA_AMBIENT_SHARDS];
+    const collectedWords =
+      (this.registry.get("collectedShardWords") as string[] | undefined) ?? [];
+    const shardWords = selectCourtyardShards(courseCode, collectedWords, 6);
     const startX = Math.round(foxStartX + 160);
     const endX = Math.max(startX + 360, beeX - 90);
     const count = shardWords.length;
@@ -902,9 +904,11 @@ export class WorldMapScene extends Phaser.Scene {
 
       const c = this.add.container(sx, sy);
       c.setDepth(16);
+      const hitGlow = this.add.circle(0, 0, 26, 0xfde047, 0.14);
+      hitGlow.setStrokeStyle(1.5, 0xfde047, 0.36);
       const img = this.add.image(0, 0, "fx_shard");
       const label = this.add
-        .text(0, 22, `✨ 词印 · ${item.word}`, {
+        .text(0, 24, `✨ 词印 · ${item.word}`, {
           fontFamily: getGameFontFamily(),
           fontSize: "11px",
           fontStyle: "bold",
@@ -915,9 +919,17 @@ export class WorldMapScene extends Phaser.Scene {
         })
         .setOrigin(0.5);
 
-      c.add([img, label]);
-      c.setSize(68, 72);
-      c.setInteractive(new Phaser.Geom.Rectangle(-34, -32, 68, 72), Phaser.Geom.Rectangle.Contains);
+      const hitW = Math.max(
+        108,
+        Math.ceil(Math.max(label.displayWidth, label.getBounds().width)) + 28,
+      );
+      const hitH = 92;
+      c.add([hitGlow, img, label]);
+      c.setSize(hitW, hitH);
+      c.setInteractive(
+        new Phaser.Geom.Rectangle(-hitW / 2, -40, hitW, hitH),
+        Phaser.Geom.Rectangle.Contains,
+      );
       if (c.input) c.input.cursor = "pointer";
 
       this.tweens.add({

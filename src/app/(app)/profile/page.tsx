@@ -3,10 +3,13 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { BADGE_DEFS, ensureActiveCourse, ensurePet } from "@/lib/gamification";
 import { parseEquippedCosmetics, petSpeciesDef } from "@/game/content/cosmetics";
+import { dedupeInscribedWords } from "@/lib/wordDedupe";
 import { adventureMetaFor } from "@/game/placement";
 import {
   AGE_TIER_META,
   computeCampaignProgress,
+  countOtherCourseClears,
+  getClearedStarsForCourse,
   resolveAgeTier,
   type AgeModePref,
 } from "@/game/campaign";
@@ -23,7 +26,7 @@ export default async function ProfilePage() {
       prisma.badge.findMany({ where: { userId: user.id }, select: { code: true } }),
       prisma.userNodeProgress.findMany({
         where: { userId: user.id, stars: { gt: 0 } },
-        select: { nodeKey: true, stars: true },
+        select: { nodeKey: true, courseCode: true, stars: true },
       }),
       prisma.userWordProgress.findMany({
         where: { userId: user.id, reps: { gt: 0 } },
@@ -44,10 +47,8 @@ export default async function ProfilePage() {
   const ageTier = resolveAgeTier(courseCode, user.ageMode);
   const weakWords = course ? await getUserWeakWords(user.id, course.id, 6) : [];
 
-  const clearedStars: Record<string, number> = {};
-  for (const row of clearedNodes) {
-    clearedStars[row.nodeKey] = Math.max(clearedStars[row.nodeKey] ?? 0, row.stars);
-  }
+  const clearedStars = getClearedStarsForCourse(clearedNodes, courseCode);
+  const otherCourseClears = countOtherCourseClears(clearedNodes, courseCode);
   const campaign = computeCampaignProgress(ageTier, clearedStars);
   const campaignPct =
     campaign.totalCount > 0 ? Math.round((campaign.clearedCount / campaign.totalCount) * 100) : 0;
@@ -63,12 +64,14 @@ export default async function ProfilePage() {
     unlocked: unlockedIds.has(c.id),
   }));
 
-  const inscribedWords = inscribedRows.map((r) => ({
-    word: r.word.text,
-    meaning: r.word.meaning,
-    phonetic: r.word.phonetic,
-    everWrong: r.everWrong,
-  }));
+  const inscribedWords = dedupeInscribedWords(
+    inscribedRows.map((r) => ({
+      word: r.word.text,
+      meaning: r.word.meaning,
+      phonetic: r.word.phonetic,
+      everWrong: r.everWrong,
+    })),
+  );
 
   return (
     <div className="space-y-4">
@@ -118,6 +121,11 @@ export default async function ProfilePage() {
               {campaign.currentStage ? campaign.currentStage.title : "本线主线已通关"}
             </span>
           </div>
+          {otherCourseClears > 0 && (
+            <div className="mt-1 text-[11px] font-bold text-[#B86814]">
+              当前课程独立计算进度 · 其他课程已通关 {otherCourseClears} 关
+            </div>
+          )}
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#EFE4D2]">
             <div
               className="h-full bg-gradient-to-r from-[#FFB84D] to-[#2BB673] transition-all"
@@ -137,6 +145,11 @@ export default async function ProfilePage() {
       <ProfileChronicleClient
         inscribedWords={inscribedWords}
         weakWordCount={weakWords.length}
+        weakWords={weakWords.map((w) => ({
+          word: w.word,
+          meaning: w.meaning,
+          phonetic: w.phonetic,
+        }))}
         isGuest={isGuest}
         ageMode={(user.ageMode as AgeModePref) ?? "auto"}
         courses={switchableCourses}

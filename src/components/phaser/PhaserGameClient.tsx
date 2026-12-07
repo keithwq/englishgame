@@ -21,11 +21,20 @@ import {
   getStageStoryLines,
   getVictoryHeadline,
   resolveAgeTier,
+  type BeeStoryBeat,
   type CampaignStageDef,
 } from "@/game/campaign";
+import { DAILY_TRIAL_NODE_KEY } from "@/game/dailyTrial";
+import {
+  buildSubmittedSpellWord,
+  getSpellSlotSizing,
+  reconcileSpellSelection,
+} from "@/game/spellHint";
 import {
   getChapter1Cutscene,
   getPetPassive,
+  resolveStoryStage,
+  shouldShowStoryLineZh,
   type CutsceneId,
   type NagWave,
   type StoryDialogueLine,
@@ -60,6 +69,7 @@ import { isSfxMuted, playSfx, type SfxName } from "@/lib/sfx";
 import { prefetchVoice, speak, speakStoryQueue, stopSpeaking } from "@/lib/tts";
 import type { SwitchableCourse } from "@/components/game/CourseSwitcherModal";
 import { CoinIcon, StarIcon } from "@/components/game/GameIcons";
+import SafeArtImage from "@/components/game/SafeArtImage";
 import TitleScreenOverlay, { SystemSettingsModal } from "./TitleScreenOverlay";
 import WorldOverworldOverlay from "./WorldOverworldOverlay";
 import ShardReadAloudModal, { type ShardResolveMethod } from "./ShardReadAloudModal";
@@ -92,6 +102,39 @@ function cleanNarrationPrefix(text: string): string {
     .replace(/^Lost Page,\s*Line\s*\d+[：:]\s*/i, "");
 }
 
+function todayShardStorageKey(): string {
+  return `lexipet_collected_shards_${new Date().toISOString().slice(0, 10)}`;
+}
+
+function readCollectedShardWords(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(todayShardStorageKey());
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((w): w is string => typeof w === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordCollectedShardWord(word: string): string[] {
+  const prev = readCollectedShardWords();
+  const clean = word.trim().toLowerCase();
+  if (!clean) return prev;
+  const next = prev.includes(clean) ? prev : [...prev, clean];
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(todayShardStorageKey(), JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  }
+  return next;
+}
+
 export default function PhaserGameClient({
   courseId,
   courseCode,
@@ -116,6 +159,9 @@ export default function PhaserGameClient({
   initialSceneMode = "world",
   initialStageId = "ch1_bee_meadow",
   initialClearedStars = {},
+  clearedStarsByCourse,
+  initialRevengeMode = false,
+  initialStartTrial = false,
 }: {
   courseId: string;
   courseCode: string;
@@ -140,6 +186,9 @@ export default function PhaserGameClient({
   initialSceneMode?: ActiveSceneKey;
   initialStageId?: string;
   initialClearedStars?: Record<string, number>;
+  clearedStarsByCourse?: Record<string, Record<string, number>>;
+  initialRevengeMode?: boolean;
+  initialStartTrial?: boolean;
 }) {
   const resolvedEnterMode: "title" | "play" | "new_chapter" =
     enterMode ?? (startDirectly || initialSceneMode !== "world" ? "play" : "title");
@@ -162,6 +211,9 @@ export default function PhaserGameClient({
   const lastSpokenWaveIdRef = useRef<string>("");
   const zoneTimerRef = useRef<number | null>(null);
   const mapUnlockToastShownRef = useRef(false);
+  const trialLoadingRef = useRef(false);
+  const initialTrialLaunchedRef = useRef(false);
+  const launchDailyTrialRef = useRef<(() => Promise<void>) | null>(null);
 
   const [screenMode, setScreenMode] = useState<"title" | "chapter_card" | "playing">(
     resolvedEnterMode === "new_chapter"
@@ -172,7 +224,9 @@ export default function PhaserGameClient({
   );
   const [sceneKey, setSceneKey] = useState<ActiveSceneKey>(initialSceneMode);
   const [storyStage, setStoryStage] = useState<StoryStage>(initialStoryStage);
-  const [clearedStars, setClearedStars] = useState<Record<string, number>>(initialClearedStars);
+  const [clearedStarsMap, setClearedStarsMap] = useState<Record<string, Record<string, number>>>(
+    () => clearedStarsByCourse ?? { [courseCode]: initialClearedStars },
+  );
   const [activeStageId, setActiveStageId] = useState<string>(initialStageId);
   const [chapterDrawerOpen, setChapterDrawerOpen] = useState(false);
   const [overworldOpen, setOverworldOpen] = useState(false);
@@ -184,6 +238,10 @@ export default function PhaserGameClient({
 
   const [currentCourseId, setCurrentCourseId] = useState(courseId);
   const [currentCourseCode, setCurrentCourseCode] = useState(courseCode);
+  const clearedStars = useMemo(
+    () => clearedStarsMap[currentCourseCode] ?? {},
+    [clearedStarsMap, currentCourseCode],
+  );
   const [courses, setCourses] = useState<SwitchableCourse[]>(switchableCourses);
   const [currentAgeMode, setCurrentAgeMode] = useState(ageMode);
   const [petName, setPetName] = useState(initialPetName);
@@ -221,6 +279,7 @@ export default function PhaserGameClient({
   const [beeChargePct, setBeeChargePct] = useState(0);
   const [beeRemainingMs, setBeeRemainingMs] = useState(0);
   const [beeInGrace, setBeeInGrace] = useState(true);
+  const [beeGracePct, setBeeGracePct] = useState(100);
   const [pickedTileIds, setPickedTileIds] = useState<number[]>([]);
   const [justInscribed, setJustInscribed] = useState<{
     beatIndex: number;
@@ -232,6 +291,10 @@ export default function PhaserGameClient({
     phonetic: string;
   } | null>(null);
   const [showStoryReview, setShowStoryReview] = useState(false);
+  const [trialLoading, setTrialLoading] = useState(false);
+  const [trialStoryLines, setTrialStoryLines] = useState<
+    { en: string; zh: string; targetWord: string; phonetic: string; meaning: string }[]
+  >([]);
 
   const [nagState, setNagState] = useState<{
     waveIndex: number;
@@ -240,6 +303,7 @@ export default function PhaserGameClient({
     patiencePct: number;
     hearts: number;
     maxHearts: number;
+    shield?: number;
   } | null>(null);
 
   const [rebuttalState, setRebuttalState] = useState<RebuttalRoundPayload | null>(null);
@@ -269,6 +333,7 @@ export default function PhaserGameClient({
   } | null>(null);
   const [deployingSpirit, setDeployingSpirit] = useState(false);
   const [ttsMode, setTtsMode] = useState<"bilingual" | "en">("bilingual");
+  const [peekedStoryLines, setPeekedStoryLines] = useState<number[]>([]);
   const [playingStory, setPlayingStory] = useState(false);
   const [activeLineIdx, setActiveLineIdx] = useState(-1);
 
@@ -296,13 +361,30 @@ export default function PhaserGameClient({
   );
   const overworldUnlocked = campaign.clearedCount > 0;
   const activePetPassive = useMemo(() => getPetPassive(petSpecies), [petSpecies]);
-  const resultStoryLines = useMemo(
-    () =>
-      resultModal
-        ? getStageStoryLines(resultModal.stageId, currentCourseCode, petName)
-        : [],
-    [resultModal, currentCourseCode, petName],
-  );
+  const spellWordLen = beeState?.beat.targetWord.length ?? 0;
+  const spellSlotSizing = useMemo(() => getSpellSlotSizing(spellWordLen), [spellWordLen]);
+  const compactSpellRow = spellWordLen >= 10;
+  const resultStoryLines = useMemo(() => {
+    if (!resultModal) return [];
+    if (resultModal.stageId === DAILY_TRIAL_NODE_KEY) return trialStoryLines;
+    return getStageStoryLines(resultModal.stageId, currentCourseCode, petName);
+  }, [resultModal, trialStoryLines, currentCourseCode, petName]);
+  const spellSelection = useMemo(() => {
+    if (!beeState || beeState.beat.mode !== "spell") {
+      return {
+        remainingHoles: [] as number[],
+        autoFilledTileIds: [] as number[],
+        sanitizedPickedTileIds: [] as number[],
+      };
+    }
+    return reconcileSpellSelection({
+      targetWord: beeState.beat.targetWord,
+      spellHoles: beeState.beat.spellHoles,
+      spellTiles: beeState.beat.spellTiles,
+      autoFilledIndices: beeState.autoFilledIndices,
+      pickedTileIds,
+    });
+  }, [beeState, pickedTileIds]);
 
   const needsEnglishPetName =
     screenMode === "playing" &&
@@ -668,12 +750,18 @@ export default function PhaserGameClient({
           setLiveBattleCoins(0);
           setPickedTileIds([]);
           setBeeChargePct(0);
+          setBeeGracePct(100);
           setActiveShardPrompt(null);
 
           const stageNow = storyStageRef.current;
           bridge.toPhaser.emit("set-story-stage", { stage: stageNow });
 
-          if (pendingCutsceneRef.current && resolvedEnterMode !== "new_chapter") {
+          if (initialStartTrial && !initialTrialLaunchedRef.current) {
+            initialTrialLaunchedRef.current = true;
+            window.setTimeout(() => {
+              void launchDailyTrialRef.current?.();
+            }, 60);
+          } else if (pendingCutsceneRef.current && resolvedEnterMode !== "new_chapter") {
             const nextCut = pendingCutsceneRef.current;
             pendingCutsceneRef.current = null;
             window.setTimeout(() => {
@@ -736,16 +824,22 @@ export default function PhaserGameClient({
         setBeeChargePct(payload.chargePct);
         setBeeRemainingMs(payload.remainingMs);
         setBeeInGrace(payload.inGrace);
+        setBeeGracePct(payload.gracePct);
         setLiveBattleCoins(payload.liveCoins);
         const beatIdentity = `${activeStageIdRef.current}:${payload.beatIndex}:${payload.beat.targetWord}`;
         if (payload.resetPicked || beatIdentity !== lastBeatIdentityRef.current) {
           lastBeatIdentityRef.current = beatIdentity;
           setPickedTileIds([]);
         } else {
-          const remainingCount = payload.beat.spellHoles.filter(
-            (idx) => !payload.autoFilledIndices.includes(idx),
-          ).length;
-          setPickedTileIds((prev) => prev.slice(0, remainingCount));
+          setPickedTileIds((prev) =>
+            reconcileSpellSelection({
+              targetWord: payload.beat.targetWord,
+              spellHoles: payload.beat.spellHoles,
+              spellTiles: payload.beat.spellTiles,
+              autoFilledIndices: payload.autoFilledIndices,
+              pickedTileIds: prev,
+            }).sanitizedPickedTileIds,
+          );
         }
         prefetchVoice("en", payload.beat.en);
         const speakKey = `${activeStageIdRef.current}:${payload.beatIndex}`;
@@ -764,10 +858,11 @@ export default function PhaserGameClient({
       bridge.toReact.on("beat-inscribed", (payload) => {
         setJustInscribed(payload);
       }),
-      bridge.toReact.on("encounter-charge", ({ chargePct, remainingMs, inGrace }) => {
+      bridge.toReact.on("encounter-charge", ({ chargePct, remainingMs, inGrace, gracePct }) => {
         setBeeChargePct(chargePct);
         setBeeRemainingMs(remainingMs);
         setBeeInGrace(inGrace);
+        setBeeGracePct(gracePct);
       }),
       bridge.toReact.on("nag-wave", (payload) => {
         setNagState(payload);
@@ -883,10 +978,14 @@ export default function PhaserGameClient({
         }
         setLiveBattleCoins(0);
 
-        if (res.cleared) {
-          setClearedStars((prev) => ({
+        if (res.cleared && nodeKey !== DAILY_TRIAL_NODE_KEY) {
+          const courseKey = String(courseNow);
+          setClearedStarsMap((prev) => ({
             ...prev,
-            [nodeKey]: Math.max(prev[nodeKey] ?? 0, Math.max(1, effectiveStars)),
+            [courseKey]: {
+              ...(prev[courseKey] ?? {}),
+              [nodeKey]: Math.max(prev[courseKey]?.[nodeKey] ?? 0, Math.max(1, effectiveStars)),
+            },
           }));
           const tierMetaNow = AGE_TIER_META[ageTierRef.current];
           if (nodeKey === tierMetaNow.firstStageKey && storyStageRef.current === "act1_intro") {
@@ -901,6 +1000,7 @@ export default function PhaserGameClient({
         }
 
         setShowStoryReview(Boolean(res.cleared));
+        setPeekedStoryLines([]);
         setResultModal({
           kind: res.kind,
           stageId: nodeKey,
@@ -945,6 +1045,8 @@ export default function PhaserGameClient({
       currentAnchor: campaign.currentStage?.npcAnchor ?? null,
       clearedCount: campaign.clearedCount,
       totalCount: campaign.totalCount,
+      collectedShardWords: readCollectedShardWords(),
+      revengeMode: initialRevengeMode,
     });
     gameRef.current = game;
 
@@ -1099,6 +1201,7 @@ export default function PhaserGameClient({
     setRebuttalVerdict(null);
     setJustInscribed(null);
     setBeeChargePct(0);
+    setBeeGracePct(100);
     setLiveBattleCoins(0);
     setPickedTileIds([]);
     setBattlePaused(false);
@@ -1122,6 +1225,7 @@ export default function PhaserGameClient({
       courseCode: currentCourseCode,
       petName,
       weakWords,
+      revengeMode: false,
     });
   }
 
@@ -1170,14 +1274,79 @@ export default function PhaserGameClient({
       courseCode: currentCourseCode,
       petName,
       weakWords,
+      revengeMode: true,
     });
   }
+
+  async function launchDailyTrial() {
+    if (trialLoadingRef.current) return;
+    trialLoadingRef.current = true;
+    setTrialLoading(true);
+    try {
+      const r = await fetch(
+        `/api/trial/words?courseCode=${encodeURIComponent(courseCodeRef.current)}&seed=${Date.now()}`,
+      );
+      const j = await r.json();
+      const beats: BeeStoryBeat[] = Array.isArray(j.data?.beats) ? j.data.beats : [];
+      if (!r.ok || !j.ok || beats.length === 0) {
+        showToast(j.error || "每日词灵试炼加载失败");
+        return;
+      }
+      setTrialStoryLines(
+        beats.map((b) => ({
+          en: b.en,
+          zh: b.zh,
+          targetWord: b.targetWord,
+          phonetic: b.phonetic,
+          meaning: b.meaning,
+        })),
+      );
+      setOverworldOpen(false);
+      setChapterDrawerOpen(false);
+      setResultModal(null);
+      setBeeState(null);
+      setNagState(null);
+      setRebuttalState(null);
+      setRebuttalVerdict(null);
+      setJustInscribed(null);
+      setBeeChargePct(0);
+      setBeeGracePct(100);
+      setLiveBattleCoins(0);
+      setPickedTileIds([]);
+      setBattlePaused(false);
+      activeStageIdRef.current = DAILY_TRIAL_NODE_KEY;
+      setActiveStageId(DAILY_TRIAL_NODE_KEY);
+      playSfx("gameStart");
+      bridgeRef.current?.toPhaser.emit("start-scene", {
+        scene: "bee",
+        stageId: DAILY_TRIAL_NODE_KEY,
+        ageTier: ageTierRef.current,
+        courseCode: courseCodeRef.current,
+        petName: petNameRef.current,
+        weakWords: weakWordsRef.current,
+        revengeMode: false,
+        customBeats: beats,
+        trialTitle: typeof j.data?.courseTitle === "string" ? j.data.courseTitle : "每日词灵试炼",
+      });
+    } catch {
+      showToast("网络开小差，试炼加载失败");
+    } finally {
+      trialLoadingRef.current = false;
+      setTrialLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    launchDailyTrialRef.current = launchDailyTrial;
+  });
 
   async function handleShardReadSuccess(method: ShardResolveMethod = "voice") {
     const prompt = activeShardPrompt;
     if (!prompt) return;
     const starlightReward = 5;
     const coinReward = 3;
+    const nextCollected = recordCollectedShardWord(prompt.word);
+    gameRef.current?.registry.set("collectedShardWords", nextCollected);
     setActiveShardPrompt(null);
     setStarlight((prev) => prev + starlightReward);
     setCoins((prev) => prev + coinReward);
@@ -1229,22 +1398,21 @@ export default function PhaserGameClient({
 
   function handlePickSpellTile(tileId: number) {
     if (!beeState || beeState.beat.mode !== "spell") return;
-    if (pickedTileIds.includes(tileId)) return;
-    const remainingHoles = beeState.beat.spellHoles.filter(
-      (idx) => !beeState.autoFilledIndices.includes(idx),
-    );
+    if (pickedTileIds.includes(tileId) || spellSelection.autoFilledTileIds.includes(tileId)) return;
+    const { remainingHoles } = spellSelection;
     if (pickedTileIds.length >= remainingHoles.length) return;
     const nextPicked = [...pickedTileIds, tileId];
     setPickedTileIds(nextPicked);
     playSfx("pop");
 
     if (nextPicked.length === remainingHoles.length) {
-      const chars = beeState.beat.targetWord.split("");
-      remainingHoles.forEach((holeIdx, k) => {
-        const tile = beeState.beat.spellTiles.find((t) => t.id === nextPicked[k]);
-        if (tile) chars[holeIdx] = tile.ch;
-      });
-      bridgeRef.current?.toPhaser.emit("launch-orb", { word: chars.join("") });
+      const word = buildSubmittedSpellWord(
+        beeState.beat.targetWord,
+        remainingHoles,
+        beeState.beat.spellTiles,
+        nextPicked,
+      );
+      bridgeRef.current?.toPhaser.emit("launch-orb", { word });
     }
   }
 
@@ -1321,6 +1489,12 @@ export default function PhaserGameClient({
             setCourses((prev) =>
               prev.map((c) => (c.id === nextId ? { ...c, unlocked: true } : c)),
             );
+            const nextCleared = clearedStarsMap[nextCode] ?? {};
+            const nextTier = resolveAgeTier(nextCode, currentAgeMode);
+            const nextStory = resolveStoryStage(Object.keys(nextCleared), nextTier);
+            storyStageRef.current = nextStory;
+            setStoryStage(nextStory);
+            bridgeRef.current?.toPhaser.emit("set-story-stage", { stage: nextStory });
             if (typeof nextCoins === "number") setCoins(nextCoins);
             router.refresh();
           }}
@@ -1553,10 +1727,20 @@ export default function PhaserGameClient({
               >
                 <div className="flex items-start gap-3">
                   {line.portrait ? (
-                    <img
+                    <SafeArtImage
                       src={withBasePath(line.portrait)}
                       alt={line.name}
                       className="h-14 w-14 shrink-0 rounded-2xl border border-[#E8D8BE] bg-[#F5ECDE] object-contain p-1"
+                      fallbackEmoji={
+                        line.speaker === "fox"
+                          ? "🦊"
+                          : line.speaker === "bee"
+                            ? "🕵️"
+                            : line.speaker === "nag"
+                              ? "⚖️"
+                              : "📖"
+                      }
+                      fallbackClassName="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#E8D8BE] bg-[#F5ECDE] text-2xl"
                     />
                   ) : (
                     <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#D4E6F7] bg-[#EAF4FF] text-2xl">
@@ -1799,6 +1983,25 @@ export default function PhaserGameClient({
               </button>
             </div>
 
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#C3DFF7] bg-[#F2F8FF] px-3.5 py-2.5">
+              <div className="min-w-0">
+                <div className="text-xs font-black text-[#1E5B94]">
+                  ✨ 每日词灵试炼（全词库动态抽题）
+                </div>
+                <div className="truncate text-[11px] font-medium text-[#4F6D8A]">
+                  结合 FSRS 到期词与本课程全词库随机组卷
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={trialLoading}
+                onClick={() => void launchDailyTrial()}
+                className="shrink-0 rounded-xl bg-[#1E5B94] px-3.5 py-1.5 text-xs font-black text-white shadow-xs active:scale-95 disabled:opacity-50"
+              >
+                {trialLoading ? "组卷中…" : "开练"}
+              </button>
+            </div>
+
             {weakWords.length > 0 && (
               <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#F5C5BC] bg-[#FFF0ED] px-3.5 py-2.5">
                 <div className="min-w-0">
@@ -1823,6 +2026,7 @@ export default function PhaserGameClient({
                       courseCode: currentCourseCode,
                       petName: petNameRef.current,
                       weakWords,
+                      revengeMode: true,
                     });
                   }}
                   className="shrink-0 rounded-xl bg-[#E14B3C] px-3.5 py-1.5 text-xs font-black text-white shadow-xs active:scale-95"
@@ -1889,11 +2093,21 @@ export default function PhaserGameClient({
             <div className="mx-auto max-w-md space-y-1">
               <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
                 <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
-                  {Array.from({ length: beeState.maxHearts }).map((_, i) => (
-                    <span key={i} className={i < beeState.hearts ? "" : "opacity-25 grayscale"}>
-                      ❤️
-                    </span>
-                  ))}
+                  <div
+                    className="flex items-center gap-1"
+                    role="img"
+                    aria-label={`剩余 ${beeState.hearts}/${beeState.maxHearts} 颗心`}
+                  >
+                    {Array.from({ length: beeState.maxHearts }).map((_, i) => (
+                      <span
+                        key={i}
+                        aria-hidden="true"
+                        className={i < beeState.hearts ? "" : "opacity-25 grayscale"}
+                      >
+                        ❤️
+                      </span>
+                    ))}
+                  </div>
                   {beeState.shield > 0 && (
                     <span className="ml-1 text-xs font-black text-[#1E5B94]">
                       🛡️{beeState.shield}
@@ -1931,7 +2145,7 @@ export default function PhaserGameClient({
                             ? "bg-gradient-to-r from-[#FB923C] to-[#EF4444]"
                             : "bg-gradient-to-r from-[#FBBF24] to-[#F59E0B]"
                       }`}
-                      style={{ width: `${beeInGrace ? 0 : beeChargePct}%` }}
+                      style={{ width: `${beeInGrace ? beeGracePct : beeChargePct}%` }}
                     />
                   </div>
                 </div>
@@ -1947,7 +2161,9 @@ export default function PhaserGameClient({
 
           <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
             <div
-              className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5"
+              className={`kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5 ${
+                justInscribed ? "cursor-pointer" : ""
+              }`}
               onClick={() => {
                 if (justInscribed) {
                   bridgeRef.current?.toPhaser.emit("advance-beat");
@@ -2031,7 +2247,7 @@ export default function PhaserGameClient({
                 </p>
                 {justInscribed ? (
                   <p className="mt-1.5 text-[13px] font-extrabold text-[#1E7A48]">
-                    ✦ 命中！
+                    ✦ 命中！点击卡片立即下一题 ▸
                   </p>
                 ) : (
                   <p className="mt-1.5 text-[13px] font-bold text-[#7A685E]">
@@ -2079,7 +2295,7 @@ export default function PhaserGameClient({
                 </div>
               ) : (
                 <div className="mt-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <div className={spellSlotSizing.rowClass}>
                     {beeState.beat.targetWord.split("").map((ch, idx) => {
                       const holes = beeState.beat.spellHoles;
                       const autoFilled = beeState.autoFilledIndices;
@@ -2090,7 +2306,7 @@ export default function PhaserGameClient({
                         return (
                           <span
                             key={idx}
-                            className="grid h-9 w-8 place-items-center rounded-xl border border-[#86EFAC] bg-[#DCFCE7] text-base font-black text-[#166534]"
+                            className={`grid ${spellSlotSizing.slotClass} place-items-center border border-[#86EFAC] bg-[#DCFCE7] font-black text-[#166534]`}
                           >
                             {ch}
                           </span>
@@ -2100,7 +2316,7 @@ export default function PhaserGameClient({
                         return (
                           <span
                             key={idx}
-                            className="grid h-9 w-8 place-items-center rounded-xl bg-[#F3E9D8] text-base font-black text-[#2C221E]"
+                            className={`grid ${spellSlotSizing.slotClass} place-items-center bg-[#F3E9D8] font-black text-[#2C221E]`}
                           >
                             {ch}
                           </span>
@@ -2110,7 +2326,7 @@ export default function PhaserGameClient({
                         return (
                           <span
                             key={idx}
-                            className="grid h-9 w-8 place-items-center rounded-xl border border-[#86EFAC] bg-[#DCFCE7] text-base font-black text-[#166534]"
+                            className={`grid ${spellSlotSizing.slotClass} place-items-center border border-[#86EFAC] bg-[#DCFCE7] font-black text-[#166534]`}
                           >
                             {ch}
                           </span>
@@ -2125,7 +2341,7 @@ export default function PhaserGameClient({
                       return (
                         <span
                           key={idx}
-                          className={`grid h-9 w-8 place-items-center rounded-xl text-base font-black transition ${
+                          className={`grid ${spellSlotSizing.slotClass} place-items-center font-black transition ${
                             pickedChar
                               ? "bg-[#FFB84D] text-white"
                               : "border-2 border-dashed border-[#EE9E38] bg-[#FFF2D6] text-[#C4640C]"
@@ -2135,7 +2351,7 @@ export default function PhaserGameClient({
                         </span>
                       );
                     })}
-                    {!justInscribed && pickedTileIds.length > 0 && (
+                    {!compactSpellRow && !justInscribed && pickedTileIds.length > 0 && (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -2152,26 +2368,44 @@ export default function PhaserGameClient({
 
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     {beeState.beat.spellTiles.map((tile) => {
-                      const used = pickedTileIds.includes(tile.id);
+                      const isAutoFilled = spellSelection.autoFilledTileIds.includes(tile.id);
+                      const isPicked = pickedTileIds.includes(tile.id);
+                      const used = isPicked || isAutoFilled;
                       return (
                         <button
                           key={tile.id}
                           type="button"
                           disabled={used || Boolean(justInscribed)}
+                          data-auto-filled={isAutoFilled ? "true" : undefined}
                           onClick={(e) => {
                             e.stopPropagation();
                             handlePickSpellTile(tile.id);
                           }}
                           className={`h-11 min-w-[44px] px-3 text-lg font-black transition ${
-                            used || justInscribed
-                              ? "rounded-[18px] border-2 border-[#EDE2D0] bg-[#F5EFE5] text-[#C0B2A6]"
-                              : "kid-option-btn"
+                            isAutoFilled
+                              ? "cursor-not-allowed rounded-[18px] border-2 border-[#86EFAC] bg-[#EAF6EE] text-[#1E7A48]/55"
+                              : isPicked || justInscribed
+                                ? "rounded-[18px] border-2 border-[#EDE2D0] bg-[#F5EFE5] text-[#C0B2A6]"
+                                : "kid-option-btn"
                           }`}
                         >
                           {tile.ch}
                         </button>
                       );
                     })}
+                    {compactSpellRow && !justInscribed && pickedTileIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playSfx("pop");
+                          setPickedTileIds((prev) => prev.slice(0, -1));
+                        }}
+                        className="ml-1 rounded-xl bg-[#EFE4D2] px-2.5 py-1.5 text-xs font-extrabold text-[#5B493F] hover:bg-[#E5D5BC]"
+                      >
+                        ⌫
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -2186,11 +2420,26 @@ export default function PhaserGameClient({
           <div className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 text-xs font-black">
               <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
-                {Array.from({ length: nagState.maxHearts }).map((_, i) => (
-                  <span key={i} className={i < nagState.hearts ? "" : "opacity-25 grayscale"}>
-                    ❤️
+                <div
+                  className="flex items-center gap-1"
+                  role="img"
+                  aria-label={`剩余 ${nagState.hearts}/${nagState.maxHearts} 颗心`}
+                >
+                  {Array.from({ length: nagState.maxHearts }).map((_, i) => (
+                    <span
+                      key={i}
+                      aria-hidden="true"
+                      className={i < nagState.hearts ? "" : "opacity-25 grayscale"}
+                    >
+                      ❤️
+                    </span>
+                  ))}
+                </div>
+                {(nagState.shield ?? 0) > 0 && (
+                  <span className="ml-1 text-xs font-black text-[#1E5B94]">
+                    🛡️{nagState.shield}
                   </span>
-                ))}
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
                 <span className="shrink-0 whitespace-nowrap text-[#8B766A] tabular-nums">
@@ -2246,11 +2495,21 @@ export default function PhaserGameClient({
           <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3">
             <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#C7D2FE] bg-[#FFFBF2]/95 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
               <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
-                {Array.from({ length: rebuttalState.maxHearts }).map((_, i) => (
-                  <span key={i} className={i < rebuttalState.hearts ? "" : "opacity-25 grayscale"}>
-                    ❤️
-                  </span>
-                ))}
+                <div
+                  className="flex items-center gap-1"
+                  role="img"
+                  aria-label={`剩余 ${rebuttalState.hearts}/${rebuttalState.maxHearts} 颗心`}
+                >
+                  {Array.from({ length: rebuttalState.maxHearts }).map((_, i) => (
+                    <span
+                      key={i}
+                      aria-hidden="true"
+                      className={i < rebuttalState.hearts ? "" : "opacity-25 grayscale"}
+                    >
+                      ❤️
+                    </span>
+                  ))}
+                </div>
                 {rebuttalState.shield > 0 && (
                   <span className="ml-1 text-xs font-black text-[#1E5B94]">
                     🛡️{rebuttalState.shield}
@@ -2631,9 +2890,15 @@ export default function PhaserGameClient({
 
       {/* 8. 结算弹窗（星级与标题对齐 · 星级说明 · 双奖励 · 伙伴被动对比 · 默认展开原文） */}
       {resultModal && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/72 p-4 backdrop-blur-xs">
-          <div className="kid-card animate-pop max-h-[84vh] w-full max-w-sm overflow-y-auto rounded-[28px] p-5 text-center">
-            {resultModal.cleared ? (
+        <div
+          className="absolute inset-0 z-40 flex items-center justify-center bg-black/72 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="战斗结算"
+        >
+          <div className="kid-card animate-pop flex max-h-[84vh] w-full max-w-sm flex-col overflow-hidden rounded-[28px] text-center">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-4">
+              {resultModal.cleared ? (
               <div>
                 <div className="flex justify-center gap-2">
                   {[1, 2, 3].map((n) => (
@@ -2641,7 +2906,9 @@ export default function PhaserGameClient({
                   ))}
                 </div>
                 <h2 className="font-game-display mt-2 text-[22px] font-black text-[#2C221E]">
-                  {getVictoryHeadline(activeAgeTier, resultModal.stars, resultModal.kind)}
+                  {resultModal.stageId === DAILY_TRIAL_NODE_KEY
+                    ? "✨ 每日词灵试炼达成！"
+                    : getVictoryHeadline(activeAgeTier, resultModal.stars, resultModal.kind)}
                 </h2>
                 <p className="mt-1 text-[11px] font-bold text-[#7A685E]">
                   {resultModal.stars >= 3
@@ -2750,10 +3017,12 @@ export default function PhaserGameClient({
                     <div className="flex items-center gap-3">
                       <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#F0DFC4] bg-[#FFF2D6] p-1">
                         {spirit.artImage ? (
-                          <img
+                          <SafeArtImage
                             src={withBasePath(spirit.artImage)}
                             alt={spirit.name}
                             className="h-full w-full object-contain"
+                            fallbackEmoji={spirit.emoji}
+                            fallbackClassName="grid h-full w-full place-items-center text-2xl"
                           />
                         ) : (
                           <span className="text-2xl">{spirit.emoji}</span>
@@ -2826,8 +3095,10 @@ export default function PhaserGameClient({
                     <div className="flex justify-end gap-1.5">
                       <button
                         type="button"
+                        aria-pressed={ttsMode === "bilingual"}
                         onClick={() => {
                           setTtsMode("bilingual");
+                          setPeekedStoryLines([]);
                           if (playingStory) startStoryPlayback("bilingual");
                         }}
                         className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${
@@ -2838,8 +3109,10 @@ export default function PhaserGameClient({
                       </button>
                       <button
                         type="button"
+                        aria-pressed={ttsMode === "en"}
                         onClick={() => {
                           setTtsMode("en");
+                          setPeekedStoryLines([]);
                           if (playingStory) startStoryPlayback("en");
                         }}
                         className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${
@@ -2849,32 +3122,62 @@ export default function PhaserGameClient({
                         英文
                       </button>
                     </div>
-                    {resultStoryLines.map((b, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => speak(b.en, "en-US")}
-                        className={`block w-full rounded-xl px-3 py-2 text-left text-xs transition ${
-                          activeLineIdx === idx
-                            ? "bg-[#FFF2D6] ring-1 ring-[#F3B352]"
-                            : "bg-[#F7EFE2] hover:bg-[#EFE4D2]"
-                        }`}
-                      >
-                        <div className="font-extrabold text-[#2C221E]">{b.en}</div>
-                        <div className="mt-0.5 flex items-center justify-between gap-2 font-medium text-[#7A685E]">
-                          <span>{b.zh}</span>
-                          <span className="shrink-0 rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-black text-[#B86814]">
-                            {b.targetWord} · {b.meaning}
-                          </span>
+                    {resultStoryLines.map((b, idx) => {
+                      const peeked = peekedStoryLines.includes(idx);
+                      const showZh = shouldShowStoryLineZh(ttsMode, peeked);
+                      return (
+                        <div
+                          key={idx}
+                          className={`rounded-xl px-3 py-2 text-left text-xs transition ${
+                            activeLineIdx === idx
+                              ? "bg-[#FFF2D6] ring-1 ring-[#F3B352]"
+                              : "bg-[#F7EFE2] hover:bg-[#EFE4D2]"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => speak(b.en, "en-US")}
+                            className="block w-full text-left font-extrabold text-[#2C221E]"
+                          >
+                            {b.en}
+                          </button>
+                          <div className="mt-1 flex items-center justify-between gap-2 font-medium text-[#7A685E]">
+                            {showZh ? (
+                              <span>{b.zh}</span>
+                            ) : (
+                              <span className="text-[11px] text-[#9A8578]">纯英阅读中</span>
+                            )}
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <span className="rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-black text-[#B86814]">
+                                {showZh ? `${b.targetWord} · ${b.meaning}` : b.targetWord}
+                              </span>
+                              {ttsMode === "en" && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPeekedStoryLines((prev) =>
+                                      prev.includes(idx)
+                                        ? prev.filter((i) => i !== idx)
+                                        : [...prev, idx],
+                                    )
+                                  }
+                                  className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-black text-[#1E5B94] hover:bg-white"
+                                >
+                                  {peeked ? "收起译文" : "译"}
+                                </button>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
             )}
+            </div>
 
-            <div className="mt-5 flex gap-2.5">
+            <div className="flex shrink-0 gap-2.5 border-t border-[#EFE3D0] bg-[#FFFBF2] px-5 py-3.5">
               {!resultModal.cleared ? (
                 <>
                   <button
@@ -2888,6 +3191,10 @@ export default function PhaserGameClient({
                     type="button"
                     onClick={() => {
                       stopStoryPlayback();
+                      if (resultModal.stageId === DAILY_TRIAL_NODE_KEY) {
+                        void launchDailyTrial();
+                        return;
+                      }
                       const target = resultModal.kind;
                       const stageToRetry = resultModal.stageId;
                       setResultModal(null);
@@ -2897,6 +3204,7 @@ export default function PhaserGameClient({
                       setRebuttalVerdict(null);
                       setJustInscribed(null);
                       setBeeChargePct(0);
+                      setBeeGracePct(100);
                       setLiveBattleCoins(0);
                       setPickedTileIds([]);
                       bridgeRef.current?.toPhaser.emit("start-scene", {
@@ -2911,6 +3219,27 @@ export default function PhaserGameClient({
                     className="kid-btn-primary flex-1 py-3 text-sm font-black"
                   >
                     再来一局
+                  </button>
+                </>
+              ) : resultModal.stageId === DAILY_TRIAL_NODE_KEY ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={returnToWorld}
+                    className="kid-btn-secondary px-4 py-3 text-xs font-black"
+                  >
+                    回庭院
+                  </button>
+                  <button
+                    type="button"
+                    disabled={trialLoading}
+                    onClick={() => {
+                      stopStoryPlayback();
+                      void launchDailyTrial();
+                    }}
+                    className="kid-btn-primary flex-1 py-3 text-sm font-black disabled:opacity-50"
+                  >
+                    {trialLoading ? "组卷中…" : "🎲 再来一轮新词"}
                   </button>
                 </>
               ) : campaign.currentStage && campaign.currentStage.key !== resultModal.stageId ? (
@@ -2966,6 +3295,7 @@ export default function PhaserGameClient({
                       setRebuttalVerdict(null);
                       setJustInscribed(null);
                       setBeeChargePct(0);
+                      setBeeGracePct(100);
                       setLiveBattleCoins(0);
                       setPickedTileIds([]);
                       bridgeRef.current?.toPhaser.emit("start-scene", {
@@ -3056,6 +3386,7 @@ export default function PhaserGameClient({
           onEnterLocalMap={handleEnterLocalMapZone}
           onDirectBattle={launchStage}
           onStartRevenge={launchRevengeBattle}
+          onStartDailyTrial={() => void launchDailyTrial()}
         />
       )}
       {/* 11. 庭院搜集单词跟读挑战弹窗 */}

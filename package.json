@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/game/scheduler.test.ts src/game/content/cosmetics.test.ts src/game/placement.test.ts src/game/campaign.test.ts src/game/phaserData.test.ts src/lib/memory-sync.test.ts src/lib/speechMatch.test.ts src/lib/petName.test.ts",
+    "test": "tsx --test src/game/scheduler.test.ts src/game/content/cosmetics.test.ts src/game/placement.test.ts src/game/campaign.test.ts src/game/dailyTrial.test.ts src/game/phaserData.test.ts src/game/spellHint.test.ts src/game/assets.test.ts src/lib/memory-sync.test.ts src/lib/speechMatch.test.ts src/lib/petName.test.ts src/lib/tts.test.ts src/lib/wordDedupe.test.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:sync": "tsx prisma/sync-courses.ts",
     "db:push": "prisma db push --accept-data-loss",

@@ -1,5 +1,7 @@
 // 纯领域层：Phaser 3 垂直切片关卡波次、故事分镜与装扮视觉映射（无 React / Phaser / Prisma 依赖）
 
+import type { VoiceLanguage } from "@/lib/gameSettings";
+import { resolvePetArtImage } from "./content/cosmetics";
 import {
   AGE_TIER_META,
   buildBossStageWaves,
@@ -35,12 +37,140 @@ export type PetPassive = {
   chargeSpeedMult: number;
 };
 
+/** 结算弹窗与图鉴阅读弹窗：英文模式下隐藏中文，除非用户手动点开单句对照 */
+export function shouldShowStoryLineZh(mode: "bilingual" | "en", peeked = false): boolean {
+  return mode === "bilingual" || peeked;
+}
+
+/** 计算读题保护期剩余百分比（0..100） */
+export function computeGracePct(remainingMs: number, totalMs: number): number {
+  if (totalMs <= 0 || remainingMs <= 0) return 0;
+  return Math.min(100, Math.round((remainingMs / totalMs) * 100));
+}
+
+/** 按分龄世界观与战斗题材生成语灵受击反馈短语 */
+export function getPetHurtBubble(
+  ageTier: AgeTier,
+  voiceLang: VoiceLanguage = "zh",
+  kind: "story" | "boss" = "story",
+): string {
+  if (voiceLang === "en") {
+    switch (ageTier) {
+      case "fairytale":
+        return kind === "boss" ? "Whoa, too loud!" : "Ouch! Got stung!";
+      case "campus":
+        return "Defense shaken!";
+      case "youth":
+        return "Testimony shaken!";
+      case "global":
+        return "Argument countered!";
+    }
+  }
+  switch (ageTier) {
+    case "fairytale":
+      return kind === "boss" ? "呜哇！好吵呀！" : "呜哇！被蛰到了！";
+    case "campus":
+      return "防线松动！";
+    case "youth":
+      return "证词动摇！";
+    case "global":
+      return "论点被击穿！";
+  }
+}
+
+export type BubbleRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+/** 气泡坐标按画布安全边距 clamp，并与现有气泡做 AABB 防重叠避让 */
+export function clampBubblePosition(params: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  viewWidth: number;
+  viewHeight: number;
+  marginX?: number;
+  minY?: number;
+  maxY?: number;
+  scrollX?: number;
+  existingRects?: BubbleRect[];
+}): { x: number; y: number; tailOffsetX: number } {
+  const {
+    x,
+    y,
+    width,
+    height,
+    viewWidth,
+    viewHeight,
+    marginX = 12,
+    minY = 64,
+    maxY = Math.max(80, viewHeight * 0.56),
+    scrollX = 0,
+    existingRects = [],
+  } = params;
+
+  const minCx = scrollX + marginX + width / 2;
+  const maxCx = scrollX + viewWidth - marginX - width / 2;
+  const clampedX =
+    minCx <= maxCx
+      ? Math.min(Math.max(x, minCx), maxCx)
+      : scrollX + viewWidth / 2;
+
+  const maxTail = Math.max(0, width / 2 - 14);
+  const tailOffsetX = Math.min(Math.max(x - clampedX, -maxTail), maxTail);
+
+  const lowY = minY + height / 2;
+  const highY = Math.max(lowY, maxY - height / 2);
+  let candidateY = Math.min(Math.max(y, lowY), highY);
+
+  const overlaps = (cy: number) =>
+    existingRects.some(
+      (r) =>
+        Math.abs(clampedX - r.x) < (width + r.width) / 2 + 6 &&
+        Math.abs(cy - r.y) < (height + r.height) / 2 + 4,
+    );
+
+  if (overlaps(candidateY)) {
+    const step = height + 8;
+    let placed = false;
+    for (let k = 1; k <= 4; k++) {
+      const upY = candidateY - step * k;
+      if (upY >= lowY && !overlaps(upY)) {
+        candidateY = upY;
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      for (let k = 1; k <= 3; k++) {
+        const downY = candidateY + step * k;
+        if (downY <= highY && !overlaps(downY)) {
+          candidateY = downY;
+          break;
+        }
+      }
+    }
+  }
+
+  return { x: clampedX, y: candidateY, tailOffsetX };
+}
+
 export function getPetPassive(species: string): PetPassive {
   switch (species) {
     case "dragon":
       return { label: "炽焰守护 · 开局护盾", extraHints: 0, startShield: 1, chargeSpeedMult: 1 };
     case "cat":
       return { label: "夜行敏捷 · 敌速-20%", extraHints: 0, startShield: 0, chargeSpeedMult: 0.8 };
+    case "owl":
+      return { label: "学识之瞳 · 提示+2 · 敌速-10%", extraHints: 2, startShield: 0, chargeSpeedMult: 0.9 };
+    case "unicorn":
+      return { label: "虹光治愈 · 1盾 + 提示+1", extraHints: 1, startShield: 1, chargeSpeedMult: 1 };
+    case "celestial":
+      return { label: "星辉共鸣 · 1盾 · 提示+1 · 敌速-15%", extraHints: 1, startShield: 1, chargeSpeedMult: 0.85 };
     case "bee_spirit":
       return { label: "蜜罐洞察 · 提示+1 · 缓速10%", extraHints: 1, startShield: 0, chargeSpeedMult: 0.9 };
     case "nag_spirit":
@@ -148,6 +278,36 @@ export const ALL_COURTYARD_SHARD_WORDS: CourtyardShardWord[] = [
 
 export function getCourtyardShardWords(courseCode: string): CourtyardShardWord[] {
   return COURTYARD_SHARD_BANK[toLevelCode(courseCode)];
+}
+
+/** 从词印池按当日未拾取词轮换选取，回庭院不再重复刷新已拾取词 */
+export function selectCourtyardShards(
+  courseCode: string,
+  collectedWords: string[] = [],
+  count = 6,
+): CourtyardShardWord[] {
+  const seenWords = new Set<string>();
+  const pool: CourtyardShardWord[] = [];
+  for (const item of [
+    ...getCourtyardShardWords(courseCode),
+    ...EXTRA_AMBIENT_SHARDS,
+    ...ALL_COURTYARD_SHARD_WORDS,
+  ]) {
+    const key = item.word.trim().toLowerCase();
+    if (!key || seenWords.has(key)) continue;
+    seenWords.add(key);
+    pool.push(item);
+  }
+
+  const collectedSet = new Set(
+    collectedWords.map((w) => w.trim().toLowerCase()).filter(Boolean),
+  );
+  const uncollected = pool.filter((item) => !collectedSet.has(item.word.toLowerCase()));
+  if (uncollected.length >= count) {
+    return uncollected.slice(0, count);
+  }
+  const remainder = pool.filter((item) => collectedSet.has(item.word.toLowerCase()));
+  return [...uncollected, ...remainder].slice(0, count);
 }
 
 function hashSeed(input: string): number {
@@ -396,14 +556,7 @@ export function getChapter1Cutscene(
   petSpecies = "fox",
 ): StoryDialogueLine[] {
   const tier = normalizeCutsceneTier(ageMode);
-  const petPortrait =
-    petSpecies === "dragon"
-      ? "/game-art/v9/pet-dragon.png"
-      : petSpecies === "cat"
-        ? "/game-art/v9/pet-cat.svg"
-        : petSpecies === "fox"
-          ? "/game-art/v9/pet-fox.png"
-          : undefined;
+  const petPortrait = resolvePetArtImage(petSpecies);
 
   if (tier === "campus") {
     if (id === "intro") {

@@ -51,6 +51,15 @@ body {
   letter-spacing: 0.03em;
 }
 
+.hero-title-light {
+  color: #fff8e7;
+  text-shadow: 0 2px 10px rgba(8, 6, 24, 0.55);
+}
+
+.hero-subtitle-light {
+  color: rgba(254, 243, 199, 0.88);
+}
+
 /* ===== 绘本护眼暖奶油卡面 & 触控按钮（Route A） ===== */
 .kid-card {
   background: #fffbf2;

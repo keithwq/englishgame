@@ -6,6 +6,7 @@ import { adventureMetaFor } from "@/game/placement";
 import {
   CAMPAIGN_BOSSES,
   CAMPAIGN_STAGES,
+  getClearedStarsForCourse,
   getStageStoryLines,
   resolveAgeTier,
 } from "@/game/campaign";
@@ -23,7 +24,7 @@ export default async function CollectionPage({
     ensureActiveCourse(user.id),
     prisma.userNodeProgress.findMany({
       where: { userId: user.id, stars: { gt: 0 } },
-      select: { nodeKey: true },
+      select: { nodeKey: true, courseCode: true, stars: true },
     }),
     prisma.userBossCard.findMany({
       where: { userId: user.id },
@@ -34,20 +35,28 @@ export default async function CollectionPage({
   const course = activeCourse ?? courses[0];
   const courseCode = course?.code ?? "ket";
   const activeTier = resolveAgeTier(courseCode, user.ageMode);
-  const unlockedNodeSet = new Set(nodeRows.map((r) => r.nodeKey));
+  const currentCourseCleared = getClearedStarsForCourse(nodeRows, courseCode);
+  const unlockedNodeSet = new Set(Object.keys(currentCourseCleared));
+  const otherCourseUnlockedSet = new Set(
+    nodeRows.filter((r) => r.courseCode !== courseCode).map((r) => r.nodeKey),
+  );
   const bossByKey = new Map(bossRows.map((b) => [b.bossKey, b.defeats]));
 
   const works: CodexWorkItem[] = CAMPAIGN_STAGES.filter(
     (s) => s.kind === "story" || s.kind === "rebuttal",
-  ).map((st) => ({
-    nodeKey: st.key,
-    ageTiers: st.ageTiers,
-    exclusivityTag: st.exclusivityTag,
-    title: st.title,
-    chapterTag: st.chapterTag,
-    unlocked: unlockedNodeSet.has(st.key),
-    lines: getStageStoryLines(st.key, courseCode, pet.name),
-  }));
+  ).map((st) => {
+    const unlocked = unlockedNodeSet.has(st.key);
+    return {
+      nodeKey: st.key,
+      ageTiers: st.ageTiers,
+      exclusivityTag: st.exclusivityTag,
+      title: st.title,
+      chapterTag: st.chapterTag,
+      unlocked,
+      unlockedInOtherCourse: !unlocked && otherCourseUnlockedSet.has(st.key),
+      lines: getStageStoryLines(st.key, courseCode, pet.name),
+    };
+  });
 
   const bossCards: CodexBossItem[] = Object.values(CAMPAIGN_BOSSES).map((boss) => {
     const defeats = bossByKey.get(boss.key) ?? 0;

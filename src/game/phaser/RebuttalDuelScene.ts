@@ -10,7 +10,7 @@ import {
 } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
 import { getPetPassive } from "../phaserData";
-import type { GameBridge } from "./eventBus";
+import { applyStartScenePayload, type GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
 import {
   ensureGameTextures,
@@ -39,6 +39,7 @@ export class RebuttalDuelScene extends Phaser.Scene {
   private shield = 0;
   private combo = 0;
   private hintsLeft = 1;
+  private chargeSpeedMult = 1;
   private liveCoins = 0;
   private elapsedMs = 0;
   private timerEmitAcc = 0;
@@ -108,6 +109,7 @@ export class RebuttalDuelScene extends Phaser.Scene {
     this.shield = passive.startShield;
     this.combo = 0;
     this.hintsLeft = 1 + passive.extraHints;
+    this.chargeSpeedMult = passive.chargeSpeedMult;
     this.liveCoins = 0;
     this.elapsedMs = 0;
     this.timerEmitAcc = 0;
@@ -219,16 +221,12 @@ export class RebuttalDuelScene extends Phaser.Scene {
       bridge.toPhaser.on("set-paused", ({ paused }) => {
         this.paused = paused;
       }),
-      bridge.toPhaser.on("start-scene", ({ scene, stageId: nextStageId, ageTier: nextAgeTier, courseCode: nextCourse, petName: nextName, weakWords }) => {
-        if (nextStageId) this.registry.set("stageId", nextStageId);
-        if (nextAgeTier) this.registry.set("ageTier", nextAgeTier);
-        if (nextCourse) this.registry.set("courseCode", nextCourse);
-        if (nextName) this.registry.set("petName", nextName);
-        if (weakWords) this.registry.set("weakWords", weakWords);
-        if (scene === "rebuttal") this.scene.restart();
-        if (scene === "bee") this.scene.start("BeeEncounterScene");
-        if (scene === "nag") this.scene.start("NagBubbleScene");
-        if (scene === "world") this.scene.start("WorldMapScene");
+      bridge.toPhaser.on("start-scene", (payload) => {
+        applyStartScenePayload(this.registry, payload);
+        if (payload.scene === "rebuttal") this.scene.restart();
+        if (payload.scene === "bee") this.scene.start("BeeEncounterScene");
+        if (payload.scene === "nag") this.scene.start("NagBubbleScene");
+        if (payload.scene === "world") this.scene.start("WorldMapScene");
       }),
       bridge.toPhaser.on("return-to-map", () => {
         this.scene.start("WorldMapScene");
@@ -297,7 +295,7 @@ export class RebuttalDuelScene extends Phaser.Scene {
     const round = this.rounds[this.roundIdx];
     if (!round) return;
 
-    this.elapsedMs += delta;
+    this.elapsedMs += Math.min(delta, 100) * this.chargeSpeedMult;
     this.timerEmitAcc += delta;
     const pct = Math.max(0, Math.min(100, Math.round((1 - this.elapsedMs / round.timeLimitMs) * 100)));
     this.drawTimerRing(1 - this.elapsedMs / round.timeLimitMs);
@@ -356,7 +354,10 @@ export class RebuttalDuelScene extends Phaser.Scene {
     const bounds = this.bubbleText.getBounds();
     const bw = Math.min(230, Math.max(120, Math.ceil(bounds.width) + 24));
     const bh = Math.max(42, Math.ceil(bounds.height) + 18);
-    const cx = Math.min(this.scale.width - bw / 2 - 12, this.opponentImg.x - 16);
+    const cx = Math.max(
+      bw / 2 + 12,
+      Math.min(this.scale.width - bw / 2 - 12, this.opponentImg.x - 16),
+    );
     const cy = Math.max(96, this.opponentImg.y - 118);
 
     this.bubbleText.setPosition(cx, cy);

@@ -32,7 +32,7 @@ export default async function PetPage() {
     {
       key: "shield",
       name: "开局护盾",
-      desc: passive.startShield > 0 ? `开局自带 ${passive.startShield} 层星光护盾` : "炽焰小龙专属开局护盾",
+      desc: passive.startShield > 0 ? `开局自带 ${passive.startShield} 层星光护盾` : "护盾型语灵专属（如星鳞萌龙、严师书灵、云朵独角兽等）",
       icon: "🛡️",
     },
     {

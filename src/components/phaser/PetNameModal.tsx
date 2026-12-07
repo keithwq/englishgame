@@ -11,6 +11,7 @@ import {
   normalizeEnglishPetName,
 } from "@/lib/petName";
 import { playSfx } from "@/lib/sfx";
+import SafeArtImage from "@/components/game/SafeArtImage";
 
 function PetNameModalCard({
   initialName,
@@ -90,10 +91,12 @@ function PetNameModalCard({
 
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-[#F0DFC4] bg-[#FFF2D6]">
           {def.artImage ? (
-            <img
+            <SafeArtImage
               src={withBasePath(def.artImage)}
               alt={def.name}
               className="h-12 w-12 object-contain"
+              fallbackEmoji={def.emoji}
+              fallbackClassName="grid h-12 w-12 place-items-center text-4xl leading-none"
             />
           ) : (
             <span className="text-4xl leading-none">{def.emoji}</span>

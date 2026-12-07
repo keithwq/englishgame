@@ -54,6 +54,7 @@ export type EncounterBeatPayload = {
   chargePct: number;
   remainingMs: number;
   inGrace: boolean;
+  gracePct: number;
   resetPicked: boolean;
   eliminatedWords: string[];
   clue: string | null;
@@ -65,7 +66,7 @@ export type PhaserToReactEvents = {
   "open-wardrobe": undefined;
   "world-pickup": { coins: number; word: string; meaning?: string };
   "encounter-beat": EncounterBeatPayload;
-  "encounter-charge": { chargePct: number; remainingMs: number; inGrace: boolean };
+  "encounter-charge": { chargePct: number; remainingMs: number; inGrace: boolean; gracePct: number };
   "beat-inscribed": {
     beatIndex: number;
     total: number;
@@ -82,6 +83,7 @@ export type PhaserToReactEvents = {
     patiencePct: number;
     hearts: number;
     maxHearts: number;
+    shield?: number;
   };
   "rebuttal-round": RebuttalRoundPayload;
   "rebuttal-timer": { timePct: number };
@@ -142,6 +144,9 @@ export type ReactToPhaserEvents = {
     courseCode?: string;
     petName?: string;
     weakWords?: WeakWordSeed[];
+    revengeMode?: boolean;
+    customBeats?: BeeStoryBeat[];
+    trialTitle?: string;
   };
   "set-campaign-state": {
     currentStageKey: string | null;
@@ -201,6 +206,23 @@ class TypedBus<Events extends Record<string, unknown>> {
   clear() {
     this.map.clear();
   }
+}
+
+export function applyStartScenePayload(
+  registry: { set(key: string, value: unknown): unknown },
+  payload: ReactToPhaserEvents["start-scene"],
+) {
+  if (payload.stageId) registry.set("stageId", payload.stageId);
+  if (payload.ageTier) registry.set("ageTier", payload.ageTier);
+  if (payload.courseCode) registry.set("courseCode", payload.courseCode);
+  if (payload.petName) registry.set("petName", payload.petName);
+  if (payload.weakWords) registry.set("weakWords", payload.weakWords);
+  registry.set("revengeMode", Boolean(payload.revengeMode));
+  registry.set(
+    "customBeats",
+    payload.customBeats && payload.customBeats.length > 0 ? payload.customBeats : null,
+  );
+  registry.set("trialTitle", payload.trialTitle ?? null);
 }
 
 export class GameBridge {

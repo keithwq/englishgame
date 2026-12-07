@@ -2,9 +2,11 @@
 
 [返回 Wiki 首页](../主页.md)
 
+> 基线更新（2026-12-07）：新增 `GET /api/trial/words` 全词库每日试炼接口，并在 `POST /api/adventure/complete` 支持 `nodeKey = "daily_trial"` 权威结算分支。
+
 ## 通用约定
 
-- 路由位于 `src/app/api/**/route.ts`，当前共 24 个 Route Handler 文件。
+- 路由位于 `src/app/api/**/route.ts`，当前共 25 个 Route Handler 文件。
 - 除注册、登录、游客和 `/api/auth/me` 的“未登录返回 user:null”外，业务接口通常要求登录；未登录返回 HTTP 401 和 `{ ok:false, error }`。
 - 成功响应为 `{ ok:true, data }`，失败为 `{ ok:false, error }`；部分 TTS/ASR 直接返回音频或使用非统一错误 JSON。
 - 写接口主要接受 JSON；ASR 使用 `multipart/form-data`；TTS 使用 GET query。
@@ -19,9 +21,13 @@
 
 登录。提交关卡结果和单词作答，写入复习、星级、奖励、BOSS 卡、语灵等。
 
-请求关键字段：`nodeKey`、`courseCode`、`score(0–100)`、`stars(0–3)`、`cleared`、可选 `hearts`、`maxHearts`、`mistakes`、`wordResults(≤50)`。服务端经 `computeAuthoritativeBattleSettlement` 校验实际星级与分数。
+请求关键字段：`nodeKey`、`courseCode`、`score(0–100)`、`stars(0–3)`、`cleared`、可选 `hearts`、`maxHearts`、`mistakes`、`wordResults(≤50)`。常规战役关经 `computeAuthoritativeBattleSettlement` 校验；当 `nodeKey === "daily_trial"` 时改由 `computeTrialSettlement` 权威校验并仅写回 FSRS 与试炼金币/XP，不写入 `UserNodeProgress` 或 `UserBossCard`（返回 `isDailyTrial: true`）。
 
-主要返回：`cleared`、`stars`、`score`、`coinsEarned`、`xpEarned`、`petXpEarned`、`totalCoins`、`totalXp`、`leveledUp`、`newLevel`、`newStreak`、`newBadges`、`weakWords`、`pet`、`newlyCapturedSpirit`、`unlockedSpecies`。
+主要返回：`cleared`、`stars`、`score`、`coinsEarned`、`xpEarned`、`petXpEarned`、`totalCoins`、`totalXp`、`leveledUp`、`newLevel`、`newStreak`、`newBadges`、`weakWords`、`pet`、`newlyCapturedSpirit`、`unlockedSpecies`、`isDailyTrial`。
+
+### `GET /api/trial/words`
+
+登录。查询参数：`courseCode`（须已解锁或 VIP，否则回落当前激活课程）、`limit`（4–10，默认 6）、`seed`。从当前课程 `Word` 全量数据（无 250–300 上限）+ FSRS 进度抽选 `beats` 返回，含 `courseTotalWords`、`reviewedCount`、`dueCount`。
 
 详见[游戏运行链路](../架构与模块/游戏运行链路.md)。
 

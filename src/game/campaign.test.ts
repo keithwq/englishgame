@@ -6,14 +6,17 @@ import {
   CAMPAIGN_STAGES,
   computeAuthoritativeBattleSettlement,
   computeCampaignProgress,
+  countOtherCourseClears,
   findCampaignStage,
   getAgeDifficultyProfile,
   getCampaignStagesForTier,
+  getClearedStarsForCourse,
   getRebuttalStageRounds,
   getStageBriefing,
   getStageStoryLines,
   getStoryStageBeats,
   getVictoryHeadline,
+  groupClearedStarsByCourse,
   resolveAgeTier,
   toBossWaveBand,
   toLevelCode,
@@ -315,4 +318,52 @@ test("ch1_cp_clocktower KET 档语法目标与干扰项贴合实际题面", () =
   for (const banned of ["sugar", "scarf", "stamp", "sandwich", "spoon", "sheep"]) {
     assert.equal(allOrbs.includes(banned), false, `KET 档不应出现不搭边干扰项 ${banned}`);
   }
+});
+
+test("多课程切换下的主线通关记录按 courseCode 严格隔离且统计跨课通关数", () => {
+  const rows = [
+    { nodeKey: "ch1_yt_crime_scene", courseCode: "high", stars: 2 },
+    { nodeKey: "ch1_yt_crime_scene", courseCode: "high", stars: 3 },
+    { nodeKey: "ch2_yt_rebuttal", courseCode: "high", stars: 2 },
+    { nodeKey: "ch1_cp_clocktower", courseCode: "ket", stars: 1 },
+  ];
+
+  const grouped = groupClearedStarsByCourse(rows);
+  assert.deepEqual(grouped.high, { ch1_yt_crime_scene: 3, ch2_yt_rebuttal: 2 });
+  assert.deepEqual(grouped.ket, { ch1_cp_clocktower: 1 });
+  assert.equal(grouped.middle, undefined);
+
+  assert.deepEqual(getClearedStarsForCourse(rows, "high"), {
+    ch1_yt_crime_scene: 3,
+    ch2_yt_rebuttal: 2,
+  });
+  assert.deepEqual(getClearedStarsForCourse(rows, "middle"), {});
+
+  assert.equal(countOtherCourseClears(rows, "high"), 1);
+  assert.equal(countOtherCourseClears(rows, "ket"), 2);
+  assert.equal(countOtherCourseClears(rows, "middle"), 3);
+});
+
+test("buildBossStageWaves 支持特训模式下注入最多 6 个薄弱词波次并保持去重", () => {
+  const weakSeeds = [
+    { word: "alpha", meaning: "阿尔法", distractors: ["beta", "gamma", "delta"] },
+    { word: "bravo", meaning: "喝彩", distractors: ["charlie", "echo", "foxtrot"] },
+    { word: "cipher", meaning: "密码", distractors: ["clue", "lock", "key"] },
+    { word: "diligent", meaning: "勤奋的", distractors: ["lazy", "calm", "bold"] },
+    { word: "epilogue", meaning: "尾声", distractors: ["prologue", "index", "draft"] },
+    { word: "Alpha", meaning: "重复忽略", distractors: ["x", "y", "z"] },
+  ];
+
+  const defaultWaves = buildBossStageWaves("ch1_nag_bridge", "high", "youth", weakSeeds);
+  assert.equal(defaultWaves.filter((w) => w.id.startsWith("weak_")).length, 3);
+
+  const revengeWaves = buildBossStageWaves("ch1_nag_bridge", "high", "youth", weakSeeds, {
+    maxWeakWaves: 6,
+  });
+  assert.equal(revengeWaves.length, 6);
+  assert.equal(revengeWaves.filter((w) => w.id.startsWith("weak_")).length, 5);
+  assert.deepEqual(
+    revengeWaves.slice(0, 5).map((w) => w.correctWord),
+    ["alpha", "bravo", "cipher", "diligent", "epilogue"],
+  );
 });

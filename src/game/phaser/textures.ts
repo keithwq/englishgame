@@ -1,5 +1,8 @@
 import { withBasePath } from "@/lib/basePath";
 import * as Phaser from "phaser";
+import { clampBubblePosition, type BubbleRect } from "../phaserData";
+
+const activeBubbleRects = new WeakMap<Phaser.Scene, Set<BubbleRect>>();
 
 const PET_PNG_PRELOADS: [string, string][] = [
   ["pet_dragon", "/game-art/v9/pet-dragon.png"],
@@ -729,10 +732,6 @@ export function spawnComicBubble(
     scrollFactor = 1,
   } = opts;
 
-  const container = scene.add.container(x, y);
-  container.setDepth(depth);
-  container.setScrollFactor(scrollFactor);
-
   const label = scene.add
     .text(0, 0, text, {
       fontFamily: getGameFontFamily(),
@@ -750,18 +749,45 @@ export function spawnComicBubble(
   const bw = Math.max(76, Math.ceil(Math.max(label.displayWidth, bounds.width)) + 20);
   const bh = Math.max(32, Math.ceil(Math.max(label.displayHeight, bounds.height)) + 12);
 
+  let rectSet = activeBubbleRects.get(scene);
+  if (!rectSet) {
+    rectSet = new Set<BubbleRect>();
+    activeBubbleRects.set(scene, rectSet);
+  }
+  const pos = clampBubblePosition({
+    x,
+    y,
+    width: bw,
+    height: bh,
+    viewWidth: scene.scale.width || 420,
+    viewHeight: scene.scale.height || 720,
+    scrollX: scrollFactor === 0 ? 0 : scene.cameras.main.scrollX,
+    existingRects: Array.from(rectSet),
+  });
+
+  const rect: BubbleRect = { x: pos.x, y: pos.y, width: bw, height: bh };
+  rectSet.add(rect);
+
+  const container = scene.add.container(pos.x, pos.y);
+  container.setDepth(depth);
+  container.setScrollFactor(scrollFactor);
+  container.once("destroy", () => {
+    rectSet?.delete(rect);
+  });
+
   const bg = scene.add.graphics();
   bg.fillStyle(fillColor, 0.96);
   bg.lineStyle(2.5, borderColor, 1);
   bg.fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 13);
   bg.strokeRoundedRect(-bw / 2, -bh / 2, bw, bh, 13);
 
-  // 小尾巴尖朝下
+  // 小尾巴尖朝向原始触发点
+  const tx = pos.tailOffsetX;
   bg.fillStyle(fillColor, 0.96);
-  bg.fillTriangle(-6, bh / 2 - 2, 6, bh / 2 - 2, 0, bh / 2 + 8);
+  bg.fillTriangle(tx - 6, bh / 2 - 2, tx + 6, bh / 2 - 2, tx, bh / 2 + 8);
   bg.lineStyle(2, borderColor, 1);
-  bg.lineBetween(-6, bh / 2, 0, bh / 2 + 8);
-  bg.lineBetween(6, bh / 2, 0, bh / 2 + 8);
+  bg.lineBetween(tx - 6, bh / 2, tx, bh / 2 + 8);
+  bg.lineBetween(tx + 6, bh / 2, tx, bh / 2 + 8);
 
   container.add([bg, label]);
   container.setScale(0.4);
@@ -771,7 +797,7 @@ export function spawnComicBubble(
     targets: container,
     scale: 1,
     alpha: 1,
-    y: y - 10,
+    y: pos.y - 10,
     duration: 180,
     ease: "Back.easeOut",
   });

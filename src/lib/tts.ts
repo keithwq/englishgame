@@ -16,10 +16,21 @@ let activeAudio: HTMLAudioElement | null = null;
 let playbackSeq = 0;
 const prefetchedUrls = new Set<string>();
 
+export function langForSpeaker(speaker: VoiceSpeakerKey): string {
+  return speaker === "en" || speaker.endsWith("_en") ? "en-US" : "zh-CN";
+}
+
+type TtsFallback = {
+  text: string;
+  lang: string;
+};
+
 type PendingAutoplay = {
   url: string;
   seq: number;
   onEnd?: () => void;
+  onError?: () => void;
+  fallback?: TtsFallback;
 };
 
 let pendingAutoplay: PendingAutoplay | null = null;
@@ -45,6 +56,8 @@ function queueAutoplayReplay(entry: PendingAutoplay) {
     playNeuralAudio(cur.url, {
       interrupt: false,
       onEnd: cur.onEnd,
+      onError: cur.onError,
+      fallback: cur.fallback,
     });
   };
 
@@ -73,9 +86,13 @@ export function prefetchVoice(speaker: VoiceSpeakerKey, text: string) {
   const url = getVoiceAudioUrl(speaker, clean);
   if (url.includes("/audio/voices/") || prefetchedUrls.has(url)) return;
   prefetchedUrls.add(url);
-  void fetch(url).catch(() => {
-    prefetchedUrls.delete(url);
-  });
+  void fetch(url)
+    .then((res) => {
+      if (!res.ok) prefetchedUrls.delete(url);
+    })
+    .catch(() => {
+      prefetchedUrls.delete(url);
+    });
 }
 
 export function stopSpeaking() {
@@ -162,6 +179,7 @@ export function playNeuralAudio(
     interrupt?: boolean;
     onEnd?: () => void;
     onError?: () => void;
+    fallback?: TtsFallback;
   } = {},
 ): () => void {
   if (typeof window === "undefined") {
@@ -169,7 +187,7 @@ export function playNeuralAudio(
     return () => {};
   }
 
-  const { interrupt = true, onEnd, onError } = opts;
+  const { interrupt = true, onEnd, onError, fallback } = opts;
   if (interrupt) {
     stopSpeaking();
   } else {
@@ -179,10 +197,31 @@ export function playNeuralAudio(
   let cancelled = false;
   let currentEl: HTMLAudioElement | null = null;
 
+  const handleFinalFailure = () => {
+    if (cancelled || mySeq !== playbackSeq) return;
+    if (fallback?.text.trim()) {
+      speakWithBrowserFallback(fallback.text, fallback.lang, {
+        onDone: () => {
+          if (!cancelled && mySeq === playbackSeq) {
+            (onError ?? onEnd)?.();
+          }
+        },
+      });
+      return;
+    }
+    onError?.();
+  };
+
   const attemptPlay = (attempt: number) => {
     if (cancelled || mySeq !== playbackSeq) return;
     let settled = false;
-    const audio = new Audio(url);
+    let audio: HTMLAudioElement;
+    try {
+      audio = new Audio(url);
+    } catch {
+      handleFinalFailure();
+      return;
+    }
     audio.preload = "auto";
     currentEl = audio;
     activeAudio = audio;
@@ -213,31 +252,42 @@ export function playNeuralAudio(
         window.setTimeout(() => attemptPlay(1), 160);
         return;
       }
-      onError?.();
+      handleFinalFailure();
     };
 
-    void audio.play().catch((err: unknown) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      if (cancelled || mySeq !== playbackSeq) return;
-      const errName =
-        err && typeof err === "object" && "name" in err
-          ? String((err as { name?: unknown }).name)
-          : "";
-      if (errName === "AbortError") {
-        return;
+    try {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        void playPromise.catch((err: unknown) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (cancelled || mySeq !== playbackSeq) return;
+          const errName =
+            err && typeof err === "object" && "name" in err
+              ? String((err as { name?: unknown }).name)
+              : "";
+          if (errName === "AbortError") {
+            return;
+          }
+          if (errName === "NotAllowedError") {
+            queueAutoplayReplay({ url, seq: mySeq, onEnd, onError, fallback });
+            return;
+          }
+          if (attempt === 0 && url.includes("/api/tts")) {
+            window.setTimeout(() => attemptPlay(1), 160);
+            return;
+          }
+          handleFinalFailure();
+        });
       }
-      if (errName === "NotAllowedError") {
-        queueAutoplayReplay({ url, seq: mySeq, onEnd });
-        return;
+    } catch {
+      if (!settled) {
+        settled = true;
+        cleanup();
+        handleFinalFailure();
       }
-      if (attempt === 0 && url.includes("/api/tts")) {
-        window.setTimeout(() => attemptPlay(1), 160);
-        return;
-      }
-      onError?.();
-    });
+    }
   };
 
   attemptPlay(0);
@@ -268,6 +318,7 @@ export function speak(text: string, lang = "en-US") {
 
   playNeuralAudio(url, {
     interrupt: true,
+    fallback: { text: clean, lang },
   });
 }
 
@@ -326,6 +377,7 @@ export function playVoiceSequence(
     const url = getVoiceAudioUrl(seg.speaker, seg.text);
     stopCurrent = playNeuralAudio(url, {
       interrupt: false,
+      fallback: { text: seg.text, lang: langForSpeaker(seg.speaker) },
       onEnd: advance,
       onError: advance,
     });
@@ -376,6 +428,7 @@ export function speakStoryQueue(
     const url = getVoiceAudioUrl(speaker, text);
     playNeuralAudio(url, {
       interrupt: false,
+      fallback: { text, lang: langForSpeaker(speaker) },
       onEnd: () => {
         if (!cancelled) onDone();
       },

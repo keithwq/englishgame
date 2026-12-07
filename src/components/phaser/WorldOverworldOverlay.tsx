@@ -12,6 +12,7 @@ import { capturedSpiritForStage, petSpeciesDef } from "@/game/content/cosmetics"
 import type { WeakWordSeed } from "@/game/phaserData";
 import { withBasePath } from "@/lib/basePath";
 import { LockIcon, StarIcon, SwordIcon } from "@/components/game/GameIcons";
+import SafeArtImage from "@/components/game/SafeArtImage";
 
 const TIER_MAP_BG: Record<AgeTier, string> = {
   fairytale: "/game-art/v9/map-fairytale.svg",
@@ -45,6 +46,7 @@ export default function WorldOverworldOverlay({
   onEnterLocalMap,
   onDirectBattle,
   onStartRevenge,
+  onStartDailyTrial,
 }: {
   campaign: CampaignProgressSummary;
   activeAgeTier: AgeTier;
@@ -56,6 +58,7 @@ export default function WorldOverworldOverlay({
   onEnterLocalMap: (stage: CampaignStageDef) => void;
   onDirectBattle: (stage: CampaignStageDef) => void;
   onStartRevenge: () => void;
+  onStartDailyTrial: () => void;
 }) {
   const defaultStageKey =
     campaign.currentStage?.key ?? campaign.stages[0]?.stage.key ?? "ch1_bee_meadow";
@@ -214,6 +217,15 @@ export default function WorldOverworldOverlay({
             );
           })}
 
+          {/* 每日词灵试炼全词库入口 */}
+          <button
+            type="button"
+            onClick={onStartDailyTrial}
+            className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-indigo-600/90 px-3 py-1.5 text-[11px] font-black text-white shadow-lg active:scale-95"
+          >
+            <span>✨ 每日词灵试炼</span>
+          </button>
+
           {/* 错词复仇裂隙快捷节点 */}
           {weakWords.length > 0 && (
             <button
@@ -272,10 +284,12 @@ export default function WorldOverworldOverlay({
               <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#EFE3D0] pt-2.5">
                 <div className="flex min-w-0 items-center gap-2">
                   {selectedSpirit.artImage ? (
-                    <img
+                    <SafeArtImage
                       src={withBasePath(selectedSpirit.artImage)}
                       alt={selectedSpirit.name}
                       className="h-8 w-8 shrink-0 object-contain"
+                      fallbackEmoji={selectedSpirit.emoji}
+                      fallbackClassName="grid h-8 w-8 shrink-0 place-items-center text-xl"
                     />
                   ) : (
                     <span className="text-xl">{selectedSpirit.emoji}</span>

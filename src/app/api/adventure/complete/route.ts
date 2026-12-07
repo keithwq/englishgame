@@ -9,6 +9,7 @@ import {
   computeAuthoritativeBattleSettlement,
   findCampaignStage,
 } from "@/game/campaign";
+import { computeTrialSettlement, DAILY_TRIAL_NODE_KEY } from "@/game/dailyTrial";
 import { recordAdventureWordResults } from "@/lib/memory-sync";
 import { getUserWeakWords } from "@/lib/weak-words";
 
@@ -43,6 +44,88 @@ export async function POST(req: Request) {
 
   const { nodeKey, courseCode, score, stars, cleared, hearts, maxHearts, mistakes, wordResults } =
     parsed.data;
+
+  const courseRow = await prisma.course.findFirst({
+    where: { code: courseCode },
+    select: { id: true },
+  });
+  const weakCourseId = courseRow?.id ?? user.activeCourseId ?? "";
+
+  if (nodeKey === DAILY_TRIAL_NODE_KEY) {
+    const trial = computeTrialSettlement({
+      cleared,
+      clientStars: stars,
+      clientScore: score,
+      wordResults,
+      hearts,
+      maxHearts,
+      mistakes,
+      totalBeats: Math.max(4, wordResults?.length ?? 6),
+    });
+    const recordedWords = await recordAdventureWordResults(user.id, courseCode, wordResults ?? []);
+
+    if (!trial.cleared) {
+      const [xpRes, pet, weakWords] = await Promise.all([
+        awardXp(user.id, trial.xpEarned),
+        gainPetExp(user.id, trial.petXpEarned, 0),
+        getUserWeakWords(user.id, weakCourseId, 6),
+      ]);
+      await evaluateBadges(user.id);
+      return ok({
+        isDailyTrial: true,
+        cleared: false,
+        stars: 0,
+        score: trial.score,
+        coinsEarned: 0,
+        xpEarned: trial.xpEarned,
+        petXpEarned: trial.petXpEarned,
+        totalCoins: user.coins,
+        totalXp: xpRes.newXp,
+        leveledUp: xpRes.leveledUp,
+        newLevel: xpRes.newLevel,
+        firstBossCollect: false,
+        recordedWords,
+        weakWords,
+        pet,
+      });
+    }
+
+    const [xpRes] = await Promise.all([
+      awardXp(user.id, trial.xpEarned),
+      awardCoins(user.id, trial.coinsEarned),
+    ]);
+    const [newStreak, newBadges, latestUser, weakWords] = await Promise.all([
+      updateStreak(user.id),
+      evaluateBadges(user.id),
+      prisma.user.findUnique({ where: { id: user.id }, select: { coins: true } }),
+      getUserWeakWords(user.id, weakCourseId, 6),
+    ]);
+    const pet = await gainPetExp(user.id, trial.petXpEarned, 4);
+
+    return ok({
+      isDailyTrial: true,
+      cleared: true,
+      isFirstClear: false,
+      stars: trial.stars,
+      score: trial.score,
+      coinsEarned: trial.coinsEarned,
+      xpEarned: trial.xpEarned,
+      petXpEarned: trial.petXpEarned,
+      totalCoins: latestUser?.coins ?? user.coins + trial.coinsEarned,
+      totalXp: xpRes.newXp,
+      leveledUp: xpRes.leveledUp,
+      newLevel: xpRes.newLevel,
+      newStreak,
+      newBadges,
+      firstBossCollect: false,
+      newlyCapturedSpirit: null,
+      capturedSpirit: null,
+      recordedWords,
+      weakWords,
+      pet,
+    });
+  }
+
   const stage = findCampaignStage(nodeKey);
   if (!stage) return fail("战役关卡不存在", 404);
 
@@ -58,12 +141,6 @@ export async function POST(req: Request) {
   });
 
   const recordedWords = await recordAdventureWordResults(user.id, courseCode, wordResults ?? []);
-
-  const courseRow = await prisma.course.findFirst({
-    where: { code: courseCode },
-    select: { id: true },
-  });
-  const weakCourseId = courseRow?.id ?? user.activeCourseId ?? "";
 
   if (!settlement.cleared) {
     const xpGain = 8;

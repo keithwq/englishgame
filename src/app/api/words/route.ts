@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { fail, ok } from "@/lib/api";
+import { dedupeWordsByText } from "@/lib/wordDedupe";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -36,7 +37,7 @@ export async function GET(req: Request) {
         state: p.state,
       },
     }));
-    return ok({ words: list });
+    return ok({ words: dedupeWordsByText(list) });
   }
 
   const words = await prisma.word.findMany({
@@ -62,5 +63,5 @@ export async function GET(req: Request) {
     };
   });
 
-  return ok({ words: list });
+  return ok({ words: dedupeWordsByText(list) });
 }

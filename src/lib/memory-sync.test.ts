@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aggregateWordAttempts } from "./memory-sync";
+import { aggregateWordAttempts, resolveNextEverWrong } from "./memory-sync";
 
 test("aggregateWordAttempts 折叠同一单词的多次作答，任意一次失误即判错", () => {
   const res = aggregateWordAttempts([
@@ -19,4 +19,11 @@ test("aggregateWordAttempts 折叠同一单词的多次作答，任意一次失�
   assert.equal(res[1].word, "golden");
   assert.equal(res[1].correct, true);
   assert.equal(res[1].elapsedMs, 1800);
+});
+
+test("resolveNextEverWrong 在特训答对时消除当前待收服标记，答错时保持标红", () => {
+  assert.equal(resolveNextEverWrong(true, false), true);
+  assert.equal(resolveNextEverWrong(false, false), true);
+  assert.equal(resolveNextEverWrong(true, true), false);
+  assert.equal(resolveNextEverWrong(false, true), false);
 });

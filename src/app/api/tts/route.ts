@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import { formatTtsErrorSummary, withRetry } from "@/lib/ttsRetry";
 
 const execFileAsync = promisify(execFile);
 const PYTHON_BIN = process.env.TTS_PYTHON_BIN || "python";
@@ -30,7 +31,7 @@ const VOICE_PROFILES: Record<string, VoiceProfile> = {
 const CACHE_DIR = path.join(process.cwd(), ".cache", "tts");
 const inflight = new Map<string, Promise<Buffer>>();
 
-async function synthesizeEdgeTts(text: string, profile: VoiceProfile, outPath: string): Promise<Buffer> {
+async function runEdgeTtsOnce(text: string, profile: VoiceProfile, outPath: string): Promise<Buffer> {
   await mkdir(CACHE_DIR, { recursive: true });
   const tmpPath = `${outPath}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp.mp3`;
 
@@ -66,6 +67,27 @@ async function synthesizeEdgeTts(text: string, profile: VoiceProfile, outPath: s
   }
 }
 
+async function synthesizeEdgeTts(
+  text: string,
+  profile: VoiceProfile,
+  outPath: string,
+  speaker: string,
+): Promise<Buffer> {
+  return withRetry(() => runEdgeTtsOnce(text, profile, outPath), {
+    maxRetries: 1,
+    delayMs: 300,
+    onRetry: (attempt, err) => {
+      console.warn("[api/tts] retrying synthesis", {
+        speaker,
+        voice: profile.voice,
+        textLength: text.length,
+        attempt,
+        error: formatTtsErrorSummary(err),
+      });
+    },
+  });
+}
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const rawText = (searchParams.get("text") ?? "").trim();
@@ -96,7 +118,7 @@ export async function GET(req: Request) {
 
     let pending = inflight.get(key);
     if (!pending) {
-      pending = synthesizeEdgeTts(rawText, profile, cachePath).finally(() => {
+      pending = synthesizeEdgeTts(rawText, profile, cachePath, speaker).finally(() => {
         inflight.delete(key);
       });
       inflight.set(key, pending);
@@ -111,8 +133,14 @@ export async function GET(req: Request) {
       },
     });
   } catch (err) {
+    console.error("[api/tts] synthesis failed", {
+      speaker,
+      voice: profile.voice,
+      textLength: rawText.length,
+      error: formatTtsErrorSummary(err),
+    });
     return Response.json(
-      { ok: false, error: err instanceof Error ? err.message : "TTS synthesis failed" },
+      { ok: false, error: "TTS synthesis failed" },
       { status: 500 },
     );
   }

@@ -14,10 +14,11 @@ import {
   type EquippedCosmetics,
   type PetSpeciesDef,
 } from "@/game/content/cosmetics";
-import { getPetPassive } from "@/game/phaserData";
+import { getPetPassive, shouldShowStoryLineZh } from "@/game/phaserData";
 import { speak, speakStoryQueue, stopSpeaking } from "@/lib/tts";
 import { withBasePath } from "@/lib/basePath";
 import PetAvatar from "@/components/game/PetAvatar";
+import SafeArtImage from "@/components/game/SafeArtImage";
 import { CheckIcon, LockIcon, SparkleIcon, SwordIcon } from "@/components/game/GameIcons";
 
 export type CodexWorkItem = {
@@ -27,6 +28,7 @@ export type CodexWorkItem = {
   title: string;
   chapterTag: string;
   unlocked: boolean;
+  unlockedInOtherCourse?: boolean;
   lines: StageStoryLine[];
 };
 
@@ -76,6 +78,7 @@ export default function CodexClient({
     return works.find((w) => w.nodeKey === initialOpenNodeKey && w.unlocked) ?? null;
   });
   const [ttsMode, setTtsMode] = useState<"bilingual" | "en">("bilingual");
+  const [peekedLines, setPeekedLines] = useState<number[]>([]);
   const [playing, setPlaying] = useState(false);
   const [activeLineIdx, setActiveLineIdx] = useState(-1);
   const stopRef = useRef<(() => void) | null>(null);
@@ -151,8 +154,8 @@ export default function CodexClient({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-game-display text-xl font-black text-[#FFF3D6]">星语图鉴馆</h1>
-        <p className="text-xs font-bold text-amber-100/75">
+        <h1 className="hero-title-light font-game-display text-xl font-black text-[#FFF8E7]">星语图鉴馆</h1>
+        <p className="hero-subtitle-light text-xs font-bold text-amber-100/90">
           收编羁绊语灵、重温冒险篇章与辩论手帐 · {courseBadge}
         </p>
       </div>
@@ -234,10 +237,12 @@ export default function CodexClient({
                       {isOwned ? (
                         <PetAvatar species={sp.key} cosmetics={petCosmetics} />
                       ) : sp.artImage ? (
-                        <img
+                        <SafeArtImage
                           src={withBasePath(sp.artImage)}
                           alt="未收编语灵"
                           className="h-full w-full object-contain opacity-25 grayscale"
+                          fallbackEmoji={sp.emoji}
+                          fallbackClassName="grid h-full w-full place-items-center text-3xl opacity-30 grayscale"
                         />
                       ) : (
                         <span className="text-3xl opacity-30 grayscale">{sp.emoji}</span>
@@ -421,7 +426,11 @@ export default function CodexClient({
                       {w.unlocked ? w.title : "???（未解锁）"}
                     </h3>
                     <p className="mt-0.5 truncate text-xs font-medium text-[#7A685E]">
-                      {w.unlocked ? w.lines[0]?.en : "推进庭院冒险即可收录"}
+                      {w.unlocked
+                        ? w.lines[0]?.en
+                        : w.unlockedInOtherCourse
+                          ? "已在其他课程通关 · 本课程通关可解锁"
+                          : "推进庭院冒险即可收录"}
                     </p>
                   </div>
 
@@ -430,6 +439,7 @@ export default function CodexClient({
                       type="button"
                       onClick={() => {
                         stopPlayback();
+                        setPeekedLines([]);
                         setOpenWork(w);
                       }}
                       className="kid-btn-primary shrink-0 px-3.5 py-2 text-xs font-black"
@@ -464,11 +474,15 @@ export default function CodexClient({
             >
               <div className="flex items-start gap-3.5">
                 <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl border border-[#EFE3D0] bg-[#FFF5DF] p-1.5">
-                  <img
+                  <SafeArtImage
                     src={withBasePath(boss.image)}
                     alt={boss.name}
                     className={`h-full w-full object-contain ${
                       !defeated ? "opacity-25 grayscale" : ""
+                    }`}
+                    fallbackEmoji="👑"
+                    fallbackClassName={`grid h-full w-full place-items-center text-3xl ${
+                      !defeated ? "opacity-30 grayscale" : ""
                     }`}
                   />
                 </div>
@@ -554,8 +568,10 @@ export default function CodexClient({
               <div className="flex gap-1.5">
                 <button
                   type="button"
+                  aria-pressed={ttsMode === "bilingual"}
                   onClick={() => {
                     setTtsMode("bilingual");
+                    setPeekedLines([]);
                     if (playing) playLines(openWork.lines, "bilingual");
                   }}
                   className={`rounded-xl px-3 py-1 text-xs font-black ${
@@ -566,8 +582,10 @@ export default function CodexClient({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={ttsMode === "en"}
                   onClick={() => {
                     setTtsMode("en");
+                    setPeekedLines([]);
                     if (playing) playLines(openWork.lines, "en");
                   }}
                   className={`rounded-xl px-3 py-1 text-xs font-black ${
@@ -589,28 +607,49 @@ export default function CodexClient({
             </div>
 
             <div className="mt-3 space-y-2">
-              {openWork.lines.map((ln, idx) => (
-                <div
-                  key={idx}
-                  className={`rounded-2xl border p-3 transition ${
-                    activeLineIdx === idx
-                      ? "border-[#F3B352] bg-[#FFF2D6]"
-                      : "border-[#EADAC0] bg-white"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-extrabold text-[#2C221E]">{ln.en}</p>
-                    <button
-                      type="button"
-                      onClick={() => speak(ln.en, "en-US")}
-                      className="shrink-0 rounded-xl bg-[#EAF4FF] px-2 py-0.5 text-xs font-bold text-[#1E5B94]"
-                    >
-                      🔊
-                    </button>
+              {openWork.lines.map((ln, idx) => {
+                const peeked = peekedLines.includes(idx);
+                const showZh = shouldShowStoryLineZh(ttsMode, peeked);
+                return (
+                  <div
+                    key={idx}
+                    className={`rounded-2xl border p-3 transition ${
+                      activeLineIdx === idx
+                        ? "border-[#F3B352] bg-[#FFF2D6]"
+                        : "border-[#EADAC0] bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-extrabold text-[#2C221E]">{ln.en}</p>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {ttsMode === "en" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPeekedLines((prev) =>
+                                prev.includes(idx)
+                                  ? prev.filter((i) => i !== idx)
+                                  : [...prev, idx],
+                              )
+                            }
+                            className="rounded-xl bg-[#F3E9D8] px-2 py-0.5 text-[11px] font-black text-[#5B493F]"
+                          >
+                            {peeked ? "收起" : "译"}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => speak(ln.en, "en-US")}
+                          className="rounded-xl bg-[#EAF4FF] px-2 py-0.5 text-xs font-bold text-[#1E5B94]"
+                        >
+                          🔊
+                        </button>
+                      </div>
+                    </div>
+                    {showZh && <p className="mt-1 text-xs font-medium text-[#7A685E]">{ln.zh}</p>}
                   </div>
-                  <p className="mt-1 text-xs font-medium text-[#7A685E]">{ln.zh}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CAMPAIGN_STAGES } from "../campaign";
@@ -9,8 +11,10 @@ import {
   STARTER_COSMETIC_KEYS,
   STARTER_SPECIES_KEYS,
   capturedSpiritForStage,
+  getPetHeadAnchorOffsetY,
   parseEquippedCosmetics,
   parseUnlockedSpecies,
+  resolvePetArtImage,
   rollBlindBox,
 } from "./cosmetics";
 
@@ -77,4 +81,36 @@ test("全部 15 个战役关卡均有对应可收编语灵且可用 capturedSpir
     assert.ok(sp.artImage && sp.captureHint);
   }
   assert.equal(capturedSpiritForStage("unknown_stage"), undefined);
+});
+
+test("PET_CATALOG 全部 21 种语灵均有有效立绘资源且 8 个新物种不回退 fox", () => {
+  assert.equal(PET_CATALOG.length, 21);
+  for (const pet of PET_CATALOG) {
+    assert.ok(pet.artImage, `${pet.key} 应配置 artImage`);
+    const resolved = resolvePetArtImage(pet.key);
+    assert.equal(resolved, pet.artImage);
+    if (pet.key !== "fox") {
+      assert.notEqual(resolved, "/game-art/v9/pet-fox.png", `${pet.key} 不应回退为默认狐狸立绘`);
+    }
+    const assetPath = path.join(process.cwd(), "public", resolved.replace(/^\//, ""));
+    assert.equal(fs.existsSync(assetPath), true, `缺少立绘文件: ${assetPath}`);
+  }
+
+  const expectedNewSpirits: Record<string, string> = {
+    hallway_cat_spirit: "/game-art/v9/boss-cat.svg",
+    proctor_spirit: "/game-art/v9/boss-teacher.svg",
+    witness_spirit: "/game-art/v9/boss-principal.svg",
+    advocate_spirit: "/game-art/v9/boss-examiner.svg",
+    airport_spirit: "/game-art/v9/pet-owl.png",
+    seminar_spirit: "/game-art/v9/boss-principal.svg",
+    diplomat_spirit: "/game-art/v9/boss-teacher.svg",
+    summit_spirit: "/game-art/v9/boss-examiner.svg",
+  };
+  for (const [species, expectedArt] of Object.entries(expectedNewSpirits)) {
+    assert.equal(resolvePetArtImage(species), expectedArt);
+  }
+
+  assert.equal(resolvePetArtImage("unknown_species"), "/game-art/v9/pet-fox.png");
+  assert.ok(getPetHeadAnchorOffsetY("witness_spirit") > 0);
+  assert.equal(getPetHeadAnchorOffsetY("fox"), 0);
 });

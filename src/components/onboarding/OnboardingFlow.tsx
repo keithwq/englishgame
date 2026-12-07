@@ -11,6 +11,7 @@ import { AGE_TIER_META, resolveAgeTier } from "@/game/campaign";
 import {
   PLACEMENT_QUESTIONS,
   adventureMetaFor,
+  placementStageTitle,
   recommendCourseCode,
   type CourseCodeKey,
 } from "@/game/placement";
@@ -434,7 +435,10 @@ export default function OnboardingFlow({
         {quizActive ? (
           <div className="kid-card space-y-3 rounded-[28px] p-5">
             <div className="flex items-center justify-between text-xs font-extrabold text-[#B86814]">
-              <span>热身小问 · {PLACEMENT_QUESTIONS[quizIdx].hint}</span>
+              <span>
+                {placementStageTitle(PLACEMENT_QUESTIONS[quizIdx].tier)} ·{" "}
+                {PLACEMENT_QUESTIONS[quizIdx].hint}
+              </span>
               <span>{quizIdx + 1}/{PLACEMENT_QUESTIONS.length}</span>
             </div>
             <h2 className="text-base font-black text-[#2C221E]">
@@ -621,12 +625,16 @@ export default function OnboardingFlow({
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                {displayCourses.map((c) => {
+                {displayCourses.map((c, idx) => {
                   const meta = adventureMetaFor(c.code);
                   const track = CHRONICLE_TRACK_META[c.code as CourseCodeKey];
                   const active = selectedCode === c.code;
                   const tier = resolveAgeTier(c.code, "auto");
                   const tierLabel = AGE_TIER_META[tier].name;
+                  const spanLastOdd =
+                    displayCourses.length % 2 === 1 && idx === displayCourses.length - 1
+                      ? "col-span-2"
+                      : "";
                   return (
                     <button
                       key={c.id}
@@ -636,7 +644,7 @@ export default function OnboardingFlow({
                         setRecommendation(null);
                         setSelectedCode(c.code);
                       }}
-                      className={`rounded-2xl border-2 px-2.5 py-2 text-left text-xs transition ${
+                      className={`rounded-2xl border-2 px-2.5 py-2 text-left text-xs transition ${spanLastOdd} ${
                         active
                           ? "border-[#F3B352] bg-[#FFF2D6] font-black text-[#2C221E]"
                           : "border-[#EADAC0] bg-white font-bold text-[#5B493F] hover:bg-[#FAF3E8]"

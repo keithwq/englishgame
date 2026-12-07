@@ -7,6 +7,7 @@ import {
   AGE_TIER_META,
   computeCampaignProgress,
   findCampaignStage,
+  groupClearedStarsByCourse,
   resolveAgeTier,
 } from "@/game/campaign";
 import { resolveStoryStage } from "@/game/phaserData";
@@ -37,7 +38,7 @@ export default async function PlayGamePage({
           userId: user.id,
           stars: { gt: 0 },
         },
-        select: { nodeKey: true, stars: true },
+        select: { nodeKey: true, courseCode: true, stars: true },
       }),
     ]);
 
@@ -51,10 +52,8 @@ export default async function PlayGamePage({
     unlocked: unlockedIds.has(c.id),
   }));
 
-  const initialClearedStars: Record<string, number> = {};
-  for (const row of clearedNodes) {
-    initialClearedStars[row.nodeKey] = Math.max(initialClearedStars[row.nodeKey] ?? 0, row.stars);
-  }
+  const clearedStarsByCourse = groupClearedStarsByCourse(clearedNodes);
+  const initialClearedStars = clearedStarsByCourse[courseCode] ?? {};
 
   const ageTier = resolveAgeTier(courseCode, user.ageMode);
   const tierMeta = AGE_TIER_META[ageTier];
@@ -85,6 +84,7 @@ export default async function PlayGamePage({
     enter === "new_chapter" && initialSceneMode === "world"
       ? "new_chapter"
       : enter === "play" ||
+          enter === "trial" ||
           initialSceneMode !== "world" ||
           Object.keys(initialClearedStars).length === 0
         ? "play"
@@ -117,6 +117,9 @@ export default async function PlayGamePage({
       initialSceneMode={initialSceneMode}
       initialStageId={initialStageId}
       initialClearedStars={initialClearedStars}
+      clearedStarsByCourse={clearedStarsByCourse}
+      initialRevengeMode={enter === "revenge"}
+      initialStartTrial={enter === "trial"}
     />
   );
 }

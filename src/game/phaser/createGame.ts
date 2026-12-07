@@ -29,6 +29,8 @@ export function createPhaserGame(params: {
   currentAnchor?: "bee" | "nag" | null;
   clearedCount?: number;
   totalCount?: number;
+  collectedShardWords?: string[];
+  revengeMode?: boolean;
 }): Phaser.Game {
   const scenes =
     params.initialScene === "nag"
@@ -87,6 +89,8 @@ export function createPhaserGame(params: {
   game.registry.set("currentAnchor", params.currentAnchor ?? "bee");
   game.registry.set("clearedCount", params.clearedCount ?? 0);
   game.registry.set("totalCount", params.totalCount ?? 4);
+  game.registry.set("collectedShardWords", params.collectedShardWords ?? []);
+  game.registry.set("revengeMode", Boolean(params.revengeMode));
 
   return game;
 }

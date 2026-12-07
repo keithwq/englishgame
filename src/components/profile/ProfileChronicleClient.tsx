@@ -19,6 +19,7 @@ export type InscribedWordItem = {
 export default function ProfileChronicleClient({
   inscribedWords,
   weakWordCount,
+  weakWords = [],
   isGuest,
   ageMode,
   courses,
@@ -30,6 +31,7 @@ export default function ProfileChronicleClient({
 }: {
   inscribedWords: InscribedWordItem[];
   weakWordCount: number;
+  weakWords?: { word: string; meaning: string; phonetic?: string }[];
   isGuest: boolean;
   ageMode: AgeModePref;
   courses: SwitchableCourse[];
@@ -43,6 +45,48 @@ export default function ProfileChronicleClient({
 
   return (
     <div className="space-y-4">
+      {/* 待收服词灵 / 薄弱词特训 */}
+      {weakWordCount > 0 && (
+        <div className="kid-card rounded-[24px] border-[#F5C5BC] bg-[#FFF8F6] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-game-display text-base font-black text-[#C23B2B]">
+                🔥 待收服词灵 · 薄弱词特训（{weakWordCount}）
+              </h2>
+              <p className="text-xs font-medium text-[#7A685E]">
+                在错词特训战中答对即可消错收服，闭环清除“待收服”标记
+              </p>
+            </div>
+          </div>
+
+          {weakWords.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {weakWords.map((w) => (
+                <button
+                  key={w.word}
+                  type="button"
+                  onClick={() => speak(w.word, "en-US")}
+                  className="inline-flex items-center gap-1.5 rounded-2xl border border-[#F5C5BC] bg-white px-3 py-1.5 text-xs font-bold text-[#C23B2B] transition active:scale-95"
+                >
+                  <span>🔊</span>
+                  <span className="font-black">{w.word}</span>
+                  <span className="text-[#7A685E]">
+                    · {w.meaning.split(/[；;]/)[0]?.trim() || w.meaning}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <Link
+            href="/play?enter=revenge"
+            className="kid-btn-primary mt-3 flex w-full items-center justify-center gap-2 py-2.5 text-xs font-black"
+          >
+            <span>⚔️ 立即特训这 {weakWordCount} 个弱词</span>
+          </Link>
+        </div>
+      )}
+
       {/* 本章留下的星语词印 */}
       <div className="kid-card rounded-[24px] p-4">
         <div className="flex items-center justify-between gap-2">
@@ -56,14 +100,22 @@ export default function ProfileChronicleClient({
                 : "你还没有在这一章收集到星语"}
             </p>
           </div>
-          {weakWordCount > 0 && (
+          <div className="flex shrink-0 items-center gap-1.5">
             <Link
-              href="/play?enter=revenge"
-              className="shrink-0 rounded-xl bg-[#FEECE9] px-3 py-1.5 text-xs font-black text-[#C23B2B] active:scale-95"
+              href="/play?enter=trial"
+              className="shrink-0 rounded-xl bg-[#EAF4FF] px-2.5 py-1.5 text-xs font-black text-[#1E5B94] active:scale-95"
             >
-              🔥 去挑战 ({weakWordCount})
+              ✨ 每日词灵试炼
             </Link>
-          )}
+            {weakWordCount > 0 && (
+              <Link
+                href="/play?enter=revenge"
+                className="shrink-0 rounded-xl bg-[#FEECE9] px-3 py-1.5 text-xs font-black text-[#C23B2B] active:scale-95"
+              >
+                🔥 去挑战 ({weakWordCount})
+              </Link>
+            )}
+          </div>
         </div>
 
         {inscribedWords.length > 0 ? (
@@ -121,7 +173,7 @@ export default function ProfileChronicleClient({
             coins={coins}
             isVip={isVip}
           />
-          <ProfileTabs hideLogout />
+          <ProfileTabs hideLogout courseId={activeCourseId} weakWordCount={weakWordCount} />
         </div>
       </details>
 

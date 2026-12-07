@@ -308,6 +308,28 @@ export function petSpeciesDef(species: string): PetSpeciesDef {
   return PET_CATALOG.find((p) => p.key === species) ?? PET_CATALOG[0];
 }
 
+const DEFAULT_PET_ART_IMAGE = "/game-art/v9/pet-fox.png";
+
+/** 以 PET_CATALOG 为单一数据源解析物种立绘路径 */
+export function resolvePetArtImage(species: string): string {
+  const matched = PET_CATALOG.find((p) => p.key === species);
+  return matched?.artImage || PET_CATALOG[0]?.artImage || DEFAULT_PET_ART_IMAGE;
+}
+
+const HEAD_ANCHOR_OFFSET_Y: Partial<Record<PetSpeciesKey, number>> = {
+  witness_spirit: 3,
+  seminar_spirit: 3,
+  advocate_spirit: 3,
+  summit_spirit: 3,
+  hallway_cat_spirit: 3,
+  airport_spirit: 1,
+};
+
+/** 校准不同物种立绘在 SVG 100x100 坐标系下的头饰垂直挂点偏移 */
+export function getPetHeadAnchorOffsetY(species: string): number {
+  return HEAD_ANCHOR_OFFSET_Y[species as PetSpeciesKey] ?? 0;
+}
+
 export function capturedSpiritForStage(stageKey: string): PetSpeciesDef | undefined {
   return PET_CATALOG.find((p) => p.tier === "captured" && p.captureStageKey === stageKey);
 }

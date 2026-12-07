@@ -9,8 +9,8 @@ import {
   type EnemyReactionLine,
 } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import type { NagWave, WeakWordSeed } from "../phaserData";
-import type { GameBridge } from "./eventBus";
+import { getPetHurtBubble, getPetPassive, type NagWave, type WeakWordSeed } from "../phaserData";
+import { applyStartScenePayload, type GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
 import {
   ensureGameTextures,
@@ -39,6 +39,8 @@ export class NagBubbleScene extends Phaser.Scene {
   private waveIdx = 0;
   private hearts = 3;
   private readonly maxHearts = 3;
+  private shield = 0;
+  private chargeSpeedMult = 1;
   private hits = 0;
   private wrongWords: { word: string; meaning: string }[] = [];
   private wordResults: {
@@ -59,6 +61,7 @@ export class NagBubbleScene extends Phaser.Scene {
   private baseCenterY = 0;
   private animLevel: "full" | "reduced" = "full";
   private voiceLang: VoiceLanguage = "zh";
+  private ageTier: AgeTier = "campus";
   private enemyHitLines: EnemyReactionLine[] = [];
   private enemyVictoryLine: EnemyReactionLine = {
     zh: "呜呜，书页还你，我先撤啦！",
@@ -79,6 +82,7 @@ export class NagBubbleScene extends Phaser.Scene {
     const cosmetics = (this.registry.get("cosmetics") as EquippedCosmetics) ?? {};
     const courseCode = (this.registry.get("courseCode") as string) ?? "ket";
     const ageTier = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
+    this.ageTier = ageTier;
     const fallbackBossKey = AGE_TIER_META[ageTier].bossStageKey;
     const stageId = (this.registry.get("stageId") as string | undefined) ?? fallbackBossKey;
     const petSpecies = (this.registry.get("petSpecies") as string) ?? "fox";
@@ -86,12 +90,18 @@ export class NagBubbleScene extends Phaser.Scene {
 
     const resolvedStage =
       findCampaignStage(stageId) ?? findCampaignStage(fallbackBossKey) ?? CAMPAIGN_STAGES[2];
+    const passive = getPetPassive(petSpecies);
+    const revengeMode = Boolean(this.registry.get("revengeMode"));
     this.stageId = stageId;
     this.enemyHitLines = resolvedStage.enemyHitLines;
     this.enemyVictoryLine = resolvedStage.enemyVictoryLine;
-    this.waves = buildBossStageWaves(stageId, courseCode, ageTier, weakWords);
+    this.waves = buildBossStageWaves(stageId, courseCode, ageTier, weakWords, {
+      maxWeakWaves: revengeMode ? 6 : 3,
+    });
     this.waveIdx = 0;
     this.hearts = this.maxHearts;
+    this.shield = passive.startShield;
+    this.chargeSpeedMult = passive.chargeSpeedMult;
     this.hits = 0;
     this.wrongWords = [];
     this.wordResults = [];
@@ -186,16 +196,12 @@ export class NagBubbleScene extends Phaser.Scene {
         this.paused = paused;
         this.physics.world.isPaused = paused;
       }),
-      bridge.toPhaser.on("start-scene", ({ scene, stageId: nextStageId, ageTier: nextAgeTier, courseCode: nextCourse, petName: nextName, weakWords: nextWeak }) => {
-        if (nextStageId) this.registry.set("stageId", nextStageId);
-        if (nextAgeTier) this.registry.set("ageTier", nextAgeTier);
-        if (nextCourse) this.registry.set("courseCode", nextCourse);
-        if (nextName) this.registry.set("petName", nextName);
-        if (nextWeak) this.registry.set("weakWords", nextWeak);
-        if (scene === "nag") this.scene.restart();
-        if (scene === "bee") this.scene.start("BeeEncounterScene");
-        if (scene === "rebuttal") this.scene.start("RebuttalDuelScene");
-        if (scene === "world") this.scene.start("WorldMapScene");
+      bridge.toPhaser.on("start-scene", (payload) => {
+        applyStartScenePayload(this.registry, payload);
+        if (payload.scene === "nag") this.scene.restart();
+        if (payload.scene === "bee") this.scene.start("BeeEncounterScene");
+        if (payload.scene === "rebuttal") this.scene.start("RebuttalDuelScene");
+        if (payload.scene === "world") this.scene.start("WorldMapScene");
       }),
       bridge.toPhaser.on("update-weak-words", ({ weakWords: nextWeak }) => {
         this.registry.set("weakWords", nextWeak);
@@ -311,7 +317,7 @@ export class NagBubbleScene extends Phaser.Scene {
     this.physics.world.enable(c);
     const body = c.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    body.setVelocityX(-wave.speed);
+    body.setVelocityX(-wave.speed * this.chargeSpeedMult);
 
     const bubbleState: ActiveBubble = {
       container: c,
@@ -338,6 +344,7 @@ export class NagBubbleScene extends Phaser.Scene {
       patiencePct: this.patiencePct(),
       hearts: this.hearts,
       maxHearts: this.maxHearts,
+      shield: this.shield,
     });
   }
 
@@ -488,7 +495,6 @@ export class NagBubbleScene extends Phaser.Scene {
   }
 
   private handleBubbleHitPet(bridge: GameBridge, wave: NagWave) {
-    this.hearts = Math.max(0, this.hearts - 1);
     this.wrongWords.push({ word: wave.correctWord, meaning: wave.meaningHint });
     this.wordResults.push({
       word: wave.correctWord,
@@ -498,14 +504,38 @@ export class NagBubbleScene extends Phaser.Scene {
     });
     this.waveIdx += 1;
 
+    if (this.shield > 0) {
+      this.shield -= 1;
+      if (this.pet) {
+        const ht = this.pet.getHeadTopWorld();
+        spawnComicBubble(this, ht.x, ht.y, "星光护盾挡住了！", {
+          borderColor: 0x38bdf8,
+          textColor: "#0c4a6e",
+          duration: 1100,
+        });
+      }
+      this.cameras.main.shake(100, 0.005);
+      bridge.toReact.emit("play-sfx", { name: "shield" });
+      this.time.delayedCall(580, () => this.spawnNextWave(bridge));
+      return;
+    }
+
+    this.hearts = Math.max(0, this.hearts - 1);
+
     this.pet?.playHurtAnim();
     if (this.pet) {
       const ht = this.pet.getHeadTopWorld();
-      spawnComicBubble(this, ht.x, ht.y, "呜哇！好吵呀！", {
-        borderColor: 0xf43f5e,
-        textColor: "#881337",
-        duration: 1100,
-      });
+      spawnComicBubble(
+        this,
+        ht.x,
+        ht.y,
+        getPetHurtBubble(this.ageTier, this.voiceLang, "boss"),
+        {
+          borderColor: 0xf43f5e,
+          textColor: "#881337",
+          duration: 1100,
+        },
+      );
     }
     this.cameras.main.shake(180, 0.012);
     this.cameras.main.flash(220, 244, 63, 94);

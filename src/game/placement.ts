@@ -76,12 +76,25 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
     id: "q6",
     tier: 4,
     weight: 4,
-    prompt: "古碑上刻着 \"preserve\"，这句话最接近的意思是？",
+    prompt: "古碑上刻着 \"preserve\"，这个词最接近的意思是？",
     hint: "高中进阶词汇",
     options: ["破坏与丢弃", "保护与保存", "假装没看见", "匆忙逃跑"],
     answer: 1,
   },
 ];
+
+export function placementStageTitle(tier: 1 | 2 | 3 | 4): string {
+  switch (tier) {
+    case 1:
+      return "热身小问";
+    case 2:
+      return "进阶小测";
+    case 3:
+      return "语境挑战";
+    case 4:
+      return "高阶挑战";
+  }
+}
 
 export type PlacementRecommendation = {
   courseCode: CourseCodeKey;

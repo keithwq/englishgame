@@ -1,12 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import WordList from "@/components/WordList";
 
 type Tab = "words" | "wrong" | "favorite" | "import" | "backup";
 
-export default function ProfileTabs({ hideLogout = false }: { hideLogout?: boolean } = {}) {
+export default function ProfileTabs({
+  hideLogout = false,
+  courseId,
+  weakWordCount = 0,
+}: { hideLogout?: boolean; courseId?: string; weakWordCount?: number } = {}) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("words");
 
@@ -36,8 +41,25 @@ export default function ProfileTabs({ hideLogout = false }: { hideLogout?: boole
         ))}
       </div>
 
+      {tab === "wrong" && weakWordCount > 0 && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#F5C5BC] bg-[#FFF0ED] px-3.5 py-2.5">
+          <span className="text-xs font-bold text-[#8B534B]">
+            当前有 {weakWordCount} 个薄弱词待消错
+          </span>
+          <Link
+            href="/play?enter=revenge"
+            className="shrink-0 rounded-xl bg-[#E14B3C] px-3 py-1.5 text-xs font-black text-white active:scale-95"
+          >
+            ⚔️ 立即特训这 {weakWordCount} 个弱词 →
+          </Link>
+        </div>
+      )}
+
       {(tab === "words" || tab === "wrong" || tab === "favorite") && (
-        <WordList filter={tab === "words" ? "all" : tab} />
+        <WordList
+          filter={tab === "words" ? "all" : tab}
+          courseId={tab === "words" ? courseId : undefined}
+        />
       )}
 
       {tab === "import" && <ImportPanel />}

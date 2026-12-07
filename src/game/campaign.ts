@@ -1458,6 +1458,7 @@ export function buildBossStageWaves(
   courseCode: string,
   ageTier: AgeTier,
   weakWords?: WeakWordSeed[],
+  opts?: { maxWeakWaves?: number },
 ): NagWave[] {
   const stage = findCampaignStage(stageKey);
   const bank = stage?.bossWaves ?? NAG_BRIDGE_WAVES;
@@ -1478,8 +1479,9 @@ export function buildBossStageWaves(
 
   const seen = new Set<string>();
   const weakWaves: NagWave[] = [];
+  const weakCap = Math.max(1, Math.min(6, opts?.maxWeakWaves ?? 3));
 
-  for (let i = 0; i < weakWords.length && weakWaves.length < 3; i++) {
+  for (let i = 0; i < weakWords.length && weakWaves.length < weakCap; i++) {
     const w = weakWords[i];
     const cleanWord = w.word.trim();
     const key = cleanWord.toLowerCase();
@@ -1601,4 +1603,46 @@ export function getStageStoryLines(
       meaning: picked.meaning,
     };
   });
+}
+
+export type NodeProgressRowLike = {
+  nodeKey: string;
+  courseCode: string;
+  stars: number;
+};
+
+/** 按 courseCode 聚合各课程已通关节点星级，确保切换课程时主线进度互不污染 */
+export function groupClearedStarsByCourse(
+  rows: NodeProgressRowLike[],
+): Record<string, Record<string, number>> {
+  const byCourse: Record<string, Record<string, number>> = {};
+  for (const row of rows) {
+    if (!row.courseCode || !row.nodeKey || row.stars <= 0) continue;
+    if (!byCourse[row.courseCode]) byCourse[row.courseCode] = {};
+    byCourse[row.courseCode][row.nodeKey] = Math.max(
+      byCourse[row.courseCode][row.nodeKey] ?? 0,
+      row.stars,
+    );
+  }
+  return byCourse;
+}
+
+export function getClearedStarsForCourse(
+  rows: NodeProgressRowLike[],
+  courseCode: string,
+): Record<string, number> {
+  return groupClearedStarsByCourse(rows)[courseCode] ?? {};
+}
+
+export function countOtherCourseClears(
+  rows: NodeProgressRowLike[],
+  activeCourseCode: string,
+): number {
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (row.courseCode && row.courseCode !== activeCourseCode && row.stars > 0) {
+      seen.add(`${row.courseCode}:${row.nodeKey}`);
+    }
+  }
+  return seen.size;
 }

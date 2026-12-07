@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
   <!-- 学院西装考官 -->
   <path d="M56 178 C60 132, 74 122, 100 122 C126 122, 140 132, 144 178 Z" fill="#4f46e5" stroke="#1e1b4b" stroke-width="4" />
   <path d="M84 122 L100 156 L116 122 Z" fill="#ffffff" />

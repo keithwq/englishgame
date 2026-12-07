@@ -1,21 +1,11 @@
-import type { EquippedCosmetics } from "@/game/content/cosmetics";
+import {
+  getPetHeadAnchorOffsetY,
+  petSpeciesDef,
+  resolvePetArtImage,
+  type EquippedCosmetics,
+} from "@/game/content/cosmetics";
 import { withBasePath } from "@/lib/basePath";
-
-const SPECIES_ART: Record<string, string> = {
-  fox: "/game-art/v9/pet-fox.png",
-  dragon: "/game-art/v9/pet-dragon.png",
-  cat: "/game-art/v9/pet-cat.svg",
-  owl: "/game-art/v9/pet-owl.png",
-  unicorn: "/game-art/v9/pet-unicorn.png",
-  celestial: "/game-art/v9/pet-celestial.svg",
-  bee_spirit: "/game-art/monster-hastewasp.png",
-  nag_spirit: "/game-art/monster-confusling.png",
-  firefly_spirit: "/game-art/v9/spirit-firefly.svg",
-  clock_spirit: "/game-art/v9/spirit-clock.svg",
-  cipher_spirit: "/game-art/v9/spirit-cipher.svg",
-  riddle_spirit: "/game-art/v9/spirit-riddle.svg",
-  tribunal_spirit: "/game-art/v9/spirit-tribunal.svg",
-};
+import SafeArtImage from "@/components/game/SafeArtImage";
 
 export default function PetAvatar({
   species = "fox",
@@ -30,7 +20,9 @@ export default function PetAvatar({
   const neck = cosmetics?.neck ?? null;
   const hand = cosmetics?.hand ?? null;
   const aura = cosmetics?.aura ?? null;
-  const src = withBasePath(SPECIES_ART[species] ?? SPECIES_ART.fox);
+  const speciesInfo = petSpeciesDef(species);
+  const src = withBasePath(resolvePetArtImage(species));
+  const headOffsetY = getPetHeadAnchorOffsetY(species);
 
   return (
     <div className={`relative select-none ${className}`}>
@@ -39,14 +31,16 @@ export default function PetAvatar({
 
       {/* 语灵高精立绘 */}
       <div className="relative z-10 h-full w-full">
-        <img
+        <SafeArtImage
           src={src}
-          alt="语灵"
+          alt={speciesInfo.name}
           width={512}
           height={512}
           decoding="async"
           draggable={false}
           className="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_6px_10px_rgba(30,41,59,0.22)]"
+          fallbackEmoji={speciesInfo.emoji}
+          fallbackClassName="grid h-full w-full place-items-center text-5xl"
         />
       </div>
 
@@ -57,7 +51,7 @@ export default function PetAvatar({
         aria-hidden
       >
         {neck && <NeckLayer kind={neck} />}
-        {head && <HeadLayer kind={head} />}
+        {head && <HeadLayer kind={head} offsetY={headOffsetY} />}
         {hand && <HandLayer kind={hand} />}
       </svg>
     </div>
@@ -106,63 +100,68 @@ function AuraLayer({ kind }: { kind: string }) {
   return null;
 }
 
-function HeadLayer({ kind }: { kind: string }) {
-  if (kind === "head_straw_hat") {
-    return (
-      <g transform="translate(50 20)">
-        <ellipse cx="0" cy="4" rx="22" ry="5.5" fill="#fcd34d" stroke="#b45309" strokeWidth="1.6" />
-        <path d="M-12 3 C-11 -9, 11 -9, 12 3 Z" fill="#fde68a" stroke="#b45309" strokeWidth="1.6" />
-        <path d="M-11 0.5 Q0 2.5 11 0.5" fill="none" stroke="#ef4444" strokeWidth="2.4" />
-      </g>
-    );
-  }
-  if (kind === "head_beret") {
-    return (
-      <g transform="translate(50 20) rotate(-8)">
-        <ellipse cx="0" cy="1" rx="16" ry="7.5" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.5" />
-        <path d="M0 -7 L1 -10" stroke="#fde047" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="7" cy="1" r="2" fill="#fbbf24" />
-      </g>
-    );
-  }
-  if (kind === "head_wizard") {
-    return (
-      <g transform="translate(50 20)">
-        <ellipse cx="0" cy="4" rx="21" ry="5" fill="#4c1d95" stroke="#c4b5fd" strokeWidth="1.5" />
-        <path d="M-13 3 L-2 -18 L13 3 Z" fill="#5b21b6" stroke="#c4b5fd" strokeWidth="1.5" strokeLinejoin="round" />
-        <path d="M-10 1 Q0 3 10 1" fill="none" stroke="#fbbf24" strokeWidth="2.2" />
-        <text x="-3" y="-4" fontSize="7" fill="#fde047">★</text>
-      </g>
-    );
-  }
-  if (kind === "head_bunny") {
-    return (
-      <g transform="translate(50 20)">
-        <path d="M-13 4 Q0 -2 13 4" fill="none" stroke="#f472b6" strokeWidth="3" strokeLinecap="round" />
-        <ellipse cx="-8" cy="-8" rx="4.2" ry="12" transform="rotate(-10 -8 -8)" fill="#fff1f2" stroke="#f472b6" strokeWidth="1.5" />
-        <ellipse cx="8" cy="-8" rx="4.2" ry="12" transform="rotate(10 8 -8)" fill="#fff1f2" stroke="#f472b6" strokeWidth="1.5" />
-        <ellipse cx="-8" cy="-8" rx="2" ry="7" transform="rotate(-10 -8 -8)" fill="#fda4af" />
-        <ellipse cx="8" cy="-8" rx="2" ry="7" transform="rotate(10 8 -8)" fill="#fda4af" />
-      </g>
-    );
-  }
-  if (kind === "head_crown") {
-    return (
-      <g transform="translate(50 19)">
-        <path
-          d="M-13 4 L-15 -8 L-6 -2 L0 -12 L6 -2 L15 -8 L13 4 Z"
-          fill="#fbbf24"
-          stroke="#92400e"
-          strokeWidth="1.6"
-          strokeLinejoin="round"
-        />
-        <circle cx="0" cy="-2" r="2.2" fill="#38bdf8" />
-        <circle cx="-8" cy="0" r="1.6" fill="#f43f5e" />
-        <circle cx="8" cy="0" r="1.6" fill="#34d399" />
-      </g>
-    );
-  }
-  return null;
+function HeadLayer({ kind, offsetY = 0 }: { kind: string; offsetY?: number }) {
+  const content = (() => {
+    if (kind === "head_straw_hat") {
+      return (
+        <g transform="translate(50 20)">
+          <ellipse cx="0" cy="4" rx="22" ry="5.5" fill="#fcd34d" stroke="#b45309" strokeWidth="1.6" />
+          <path d="M-12 3 C-11 -9, 11 -9, 12 3 Z" fill="#fde68a" stroke="#b45309" strokeWidth="1.6" />
+          <path d="M-11 0.5 Q0 2.5 11 0.5" fill="none" stroke="#ef4444" strokeWidth="2.4" />
+        </g>
+      );
+    }
+    if (kind === "head_beret") {
+      return (
+        <g transform="translate(50 20) rotate(-8)">
+          <ellipse cx="0" cy="1" rx="16" ry="7.5" fill="#312e81" stroke="#a5b4fc" strokeWidth="1.5" />
+          <path d="M0 -7 L1 -10" stroke="#fde047" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="7" cy="1" r="2" fill="#fbbf24" />
+        </g>
+      );
+    }
+    if (kind === "head_wizard") {
+      return (
+        <g transform="translate(50 20)">
+          <ellipse cx="0" cy="4" rx="21" ry="5" fill="#4c1d95" stroke="#c4b5fd" strokeWidth="1.5" />
+          <path d="M-13 3 L-2 -18 L13 3 Z" fill="#5b21b6" stroke="#c4b5fd" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M-10 1 Q0 3 10 1" fill="none" stroke="#fbbf24" strokeWidth="2.2" />
+          <text x="-3" y="-4" fontSize="7" fill="#fde047">★</text>
+        </g>
+      );
+    }
+    if (kind === "head_bunny") {
+      return (
+        <g transform="translate(50 20)">
+          <path d="M-13 4 Q0 -2 13 4" fill="none" stroke="#f472b6" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="-8" cy="-8" rx="4.2" ry="12" transform="rotate(-10 -8 -8)" fill="#fff1f2" stroke="#f472b6" strokeWidth="1.5" />
+          <ellipse cx="8" cy="-8" rx="4.2" ry="12" transform="rotate(10 8 -8)" fill="#fff1f2" stroke="#f472b6" strokeWidth="1.5" />
+          <ellipse cx="-8" cy="-8" rx="2" ry="7" transform="rotate(-10 -8 -8)" fill="#fda4af" />
+          <ellipse cx="8" cy="-8" rx="2" ry="7" transform="rotate(10 8 -8)" fill="#fda4af" />
+        </g>
+      );
+    }
+    if (kind === "head_crown") {
+      return (
+        <g transform="translate(50 19)">
+          <path
+            d="M-13 4 L-15 -8 L-6 -2 L0 -12 L6 -2 L15 -8 L13 4 Z"
+            fill="#fbbf24"
+            stroke="#92400e"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <circle cx="0" cy="-2" r="2.2" fill="#38bdf8" />
+          <circle cx="-8" cy="0" r="1.6" fill="#f43f5e" />
+          <circle cx="8" cy="0" r="1.6" fill="#34d399" />
+        </g>
+      );
+    }
+    return null;
+  })();
+
+  if (!content) return null;
+  return offsetY ? <g transform={`translate(0 ${offsetY})`}>{content}</g> : content;
 }
 
 function NeckLayer({ kind }: { kind: string }) {
