@@ -1,0 +1,46 @@
+{
+  "exclude": [
+    ".qoder/**",
+    ".codegraph/**",
+    "docs/**",
+    "data/**",
+    "public/**",
+    "src/generated/**",
+    "package-lock.json",
+    "*.pdf",
+    "*-parsed.json",
+    "tmp-*"
+  ],
+  "rules": [
+    {
+      "path": "src/app/api/**/*.ts",
+      "merge_system_rule": true,
+      "rule": "#### EnglishGame API 路由规范\n- **鉴权与响应契约**：除非是公开登录/注册/游客入口（`/api/auth/*`），否则必须先调用 `getCurrentUser()` 校验登录态；统一通过 `@/lib/api` 的 `ok()` / `fail()` 返回，请求体必须使用 `readJson()` + `zod` 校验。\n- **服务端可信边界**：严禁无校验直接信任客户端上报的金币、XP、星级、课程解锁或装扮奖励；关卡结算必须校验 `nodeKey` 存在于 `CAMPAIGN_STAGES`（禁止写回已废弃的旧 `Stage` / `StageProgress` 表）。\n- **写操作一致性**：涉及金币扣减与资产解锁/盲盒保底、单词进度与 `ReviewLog` 同步的多步写入，检查是否存在并发竞争或部分写入风险。\n- **路径与敏感信息**：不得在响应或日志中泄露 JWT 密钥、密码哈希、数据库路径或 `.env` 内容。"
+    },
+    {
+      "path": "src/game/phaser/**/*.ts",
+      "merge_system_rule": true,
+      "rule": "#### EnglishGame Phaser 引擎边界规范\n- **事件桥契约**：React 与 Phaser 的跨层消息必须经 `src/game/phaser/eventBus.ts` 声明类型；检查事件监听、定时器、动画与语音播放在场景 `shutdown`/`destroy` 时是否完整清理，避免内存泄漏或重复触发。\n- **分层隔离**：Phaser 场景不得直接导入 Prisma 或访问数据库，也不得假设固定 250-300 词库上限。\n- **性能与交互**：检查 `update()` 高频循环中是否存在不必要的对象分配或重复创建纹理/监听器。"
+    },
+    {
+      "path": "src/components/phaser/**/*.tsx",
+      "merge_system_rule": true,
+      "rule": "#### EnglishGame Phaser UI 桥接规范\n- **SSR 隔离**：Phaser 必须仅在客户端通过 `dynamic(..., { ssr: false })` 加载，防止服务端渲染访问 `window`/`document`/`Audio`。\n- **生命周期与音频清理**：组件卸载、切场景或关弹窗时必须清理 `GameBridge` 监听并停止 TTS 语音播放，避免悬空回调与叠音。\n- **结算一致性**：调用 `/api/adventure/complete` 等结算接口时，注意错误态提示与 `router.refresh()` 同步，避免“界面显示通关但刷新丢失”的假存档状态。"
+    },
+    {
+      "path": "src/game/**/*.ts",
+      "merge_system_rule": true,
+      "rule": "#### EnglishGame 纯游戏领域层规范\n- **纯函数边界**：`src/game/`（除 `phaser/`）应保持无 Prisma / Next.js Server / DOM 副作用，便于 `tsx --test` 独立单测。\n- **主线与词库不变量**：主线关卡必须由 `CAMPAIGN_STAGES` 与 `UserNodeProgress` 驱动；课程词库规模以真实考纲/JSON 数据源为准，禁止套用固定 250-300 词上限（`frequency` 仅用于排序）。\n- **分龄隔离**：4 档分龄（`fairytale`/`campus`/`youth`/`global`）题库、剧情和 BOSS 参数不得互相串档。"
+    },
+    {
+      "path": "src/lib/**/*.ts",
+      "merge_system_rule": true,
+      "rule": "#### EnglishGame 核心服务库规范\n- **FSRS 与学习记录兼容**：`fsrs.ts` 与 `memory-sync.ts` 读写 `UserWordProgress.card` JSON 时，必须确保旧数据中的日期字符串能被正确反序列化恢复（`reviveCard`），同一词多次作答聚合规则不能回归。\n- **鉴权与子路径**：`auth.ts` 必须保持 `httpOnly` Cookie 安全属性；前端/API 路径拼装需兼容 `withBasePath`。\n- **语音与子进程安全**：调用 Python（Edge TTS / faster-whisper）时必须严格校验参数与路径，防止命令注入、临时文件泄漏或僵死子进程。"
+    },
+    {
+      "path": "prisma/**/*.{ts,prisma}",
+      "merge_system_rule": true,
+      "rule": "#### EnglishGame 数据模型与词库脚本规范\n- **双数据库兼容**：`schema.prisma` 与脚本需同时兼容本地 SQLite 与生产 Docker 的 PostgreSQL。\n- **保护用户数据**：`sync-courses.ts` 必须保持非破坏性同步，严禁误删用户学习记录（`UserWordProgress`、`ReviewLog`、`UserNodeProgress`）；破坏性重建逻辑仅允许保留在 `seed.ts`。\n- **词库规模约束**：课程词数必须来自真实数据源，禁止硬编码 250-300 词上限。"
+    }
+  ]
+}

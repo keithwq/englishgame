@@ -45,6 +45,7 @@ yarn-error.log*
 .agents/
 .claude/
 .windsurf/
+.codegraph/
 skills-lock.json
 
 # vercel

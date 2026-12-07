@@ -11,7 +11,15 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:sync": "tsx prisma/sync-courses.ts",
     "db:push": "prisma db push --accept-data-loss",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "graph:init": "codegraph init",
+    "graph:sync": "codegraph sync",
+    "graph:status": "codegraph status",
+    "graph:map": "node scripts/export-codegraph-map.mjs",
+    "review:preview": "ocr delegate preview",
+    "review:diff": "ocr review",
+    "review:scan": "ocr scan --path src",
+    "review:viewer": "ocr viewer"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
