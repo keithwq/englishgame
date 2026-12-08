@@ -4,6 +4,7 @@ import {
   buildDailyTrialBeats,
   computeTrialSettlement,
   DAILY_TRIAL_NODE_KEY,
+  isHighExamTier,
   selectTrialWordSeeds,
   type TrialWordCandidate,
 } from "./dailyTrial";
@@ -180,4 +181,111 @@ test("computeTrialSettlement 权威校验星级并安全返回试炼结算数值
   assert.equal(failed.stars, 0);
   assert.equal(failed.coinsEarned, 0);
   assert.equal(failed.xpEarned, 8);
+});
+
+test("M3-1: youth/global 试炼自动注入同义替换（paraphrase）与听音直拼（dictation），低龄保持 standard", () => {
+  assert.equal(isHighExamTier("youth"), true);
+  assert.equal(isHighExamTier("global"), true);
+  assert.equal(isHighExamTier("campus"), false);
+  assert.equal(isHighExamTier("fairytale"), false);
+
+  const seeds = [
+    {
+      word: "mitigate",
+      meaning: "v. 减轻；缓和",
+      phonetic: "/ˈmɪtɪɡeɪt/",
+      example: "New policies aim to mitigate the impact of climate change.",
+      isReview: false,
+    },
+    {
+      word: "discrepancy",
+      meaning: "n. 差异；矛盾",
+      phonetic: "/dɪˈskrepənsi/",
+      example: "Auditors found a sharp discrepancy between the two reports.",
+      isReview: true,
+    },
+    {
+      word: "substantial",
+      meaning: "adj. 大量的；实质性的",
+      phonetic: "/səbˈstænʃl/",
+      example: "There is substantial evidence supporting the hypothesis.",
+      isReview: false,
+    },
+    {
+      word: "evidence",
+      meaning: "n. 证据；证明",
+      phonetic: "/ˈevɪdəns/",
+      example: "The witness presented clear evidence in court.",
+      isReview: false,
+    },
+    {
+      word: "consensus",
+      meaning: "n. 共识；一致意见",
+      phonetic: "/kənˈsensəs/",
+      example: "Researchers reached a broad consensus after the seminar.",
+      isReview: false,
+    },
+    {
+      word: "resilient",
+      meaning: "adj. 有韧性的；能迅速恢复的",
+      phonetic: "/rɪˈzɪliənt/",
+      example: "Local ecosystems proved remarkably resilient after the storm.",
+      isReview: false,
+    },
+  ];
+  const pool = ["alleviate", "fragment", "nominal", "plausible", "volatile", "coherent", "scrutiny"];
+
+  for (const ageTier of ["youth", "global"] as const) {
+    const beats = buildDailyTrialBeats({
+      courseCode: ageTier === "global" ? "ielts" : "high",
+      ageTier,
+      petName: "Lumi",
+      seeds,
+      distractorPool: pool,
+      seed: 42,
+    });
+    const paraphraseBeats = beats.filter((b) => b.challengeType === "paraphrase");
+    const dictationBeats = beats.filter((b) => b.challengeType === "dictation");
+
+    assert.ok(paraphraseBeats.length >= 2, `${ageTier} 应包含至少 2 道同义替换/搭配题`);
+    assert.ok(dictationBeats.length >= 2, `${ageTier} 应包含至少 2 道听音直拼题`);
+
+    for (const pb of paraphraseBeats) {
+      assert.equal(pb.mode, "cast");
+      assert.ok(pb.paraphrasePrompt && pb.paraphrasePrompt.length >= 8, "paraphrasePrompt 不能为空");
+      assert.ok(pb.collocationTag && pb.collocationTag.length > 0, "collocationTag 不能为空");
+      assert.equal(
+        pb.paraphrasePrompt.toLowerCase().includes(pb.targetWord.toLowerCase()),
+        false,
+        "paraphrasePrompt 不应直接泄露目标词",
+      );
+    }
+
+    for (const db of dictationBeats) {
+      assert.equal(db.mode, "spell");
+      assert.ok(db.spellHoles.length >= 2);
+      assert.ok(db.spellTiles.length >= db.spellHoles.length);
+    }
+  }
+
+  // campus / fairytale 保持 standard，toddler 保持全程 cast 无压
+  const campusBeats = buildDailyTrialBeats({
+    courseCode: "ket",
+    ageTier: "campus",
+    petName: "Lumi",
+    seeds,
+    distractorPool: pool,
+    seed: 42,
+  });
+  assert.ok(campusBeats.every((b) => (b.challengeType ?? "standard") === "standard"));
+
+  const toddlerBeats = buildDailyTrialBeats({
+    courseCode: "toddler",
+    ageTier: "fairytale",
+    petName: "Lumi",
+    seeds,
+    distractorPool: pool,
+    seed: 42,
+  });
+  assert.ok(toddlerBeats.every((b) => b.mode === "cast" && (b.challengeType ?? "standard") === "standard"));
 });

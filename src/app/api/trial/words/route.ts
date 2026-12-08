@@ -7,6 +7,7 @@ import {
   buildDailyTrialBeats,
   DAILY_TRIAL_NODE_KEY,
   selectTrialWordSeeds,
+  type TrialFocusMode,
 } from "@/game/dailyTrial";
 
 export async function GET(req: Request) {
@@ -15,6 +16,9 @@ export async function GET(req: Request) {
 
   const sp = new URL(req.url).searchParams;
   const requestedCourseCode = sp.get("courseCode")?.trim();
+  const rawMode = sp.get("mode")?.trim();
+  const focusMode: TrialFocusMode =
+    rawMode === "paraphrase" || rawMode === "dictation" ? rawMode : "mixed";
   const rawSeed = Number(sp.get("seed"));
   const seed = Number.isFinite(rawSeed) && rawSeed > 0 ? Math.floor(rawSeed) : Date.now();
   const rawLimit = sp.get("limit");
@@ -29,7 +33,7 @@ export async function GET(req: Request) {
   let targetCourse = activeCourse ?? courses[0];
   if (requestedCourseCode) {
     const matched = courses.find((c) => c.code === requestedCourseCode);
-    if (matched && (user.membershipTier === "vip" || unlockedIds.has(matched.id))) {
+    if (matched && (user.isVip || unlockedIds.has(matched.id))) {
       targetCourse = matched;
     }
   }
@@ -79,6 +83,7 @@ export async function GET(req: Request) {
     seeds,
     distractorPool: distractorPool.length > 0 ? distractorPool : allWords.map((w) => w.text),
     seed,
+    focusMode,
   });
 
   const dueCount = progressRows.filter((p) => p.due <= now || p.everWrong).length;

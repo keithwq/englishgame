@@ -2,13 +2,250 @@ import {
   buildSpellTiles,
   computeSpellHoles,
   deterministicOrder,
+  isNoPressureCourse,
   type AgeTier,
   type BeeBeatMode,
+  type BeeChallengeType,
   type BeeStoryBeat,
 } from "./campaign";
 import { orderWords, type ProgressLite } from "./scheduler";
 
 export const DAILY_TRIAL_NODE_KEY = "daily_trial";
+export type TrialFocusMode = "mixed" | "paraphrase" | "dictation";
+
+export function isHighExamTier(ageTier: AgeTier): boolean {
+  return ageTier === "youth" || ageTier === "global";
+}
+
+const HIGH_EXAM_PARAPHRASE_BANK: Record<string, { prompt: string; tag: string }> = {
+  mitigate: {
+    prompt: "make something harmful, unpleasant, or severe less intense",
+    tag: "同义替换 · Paraphrase",
+  },
+  discrepancy: {
+    prompt: "an unexpected difference between two figures, facts, or accounts",
+    tag: "同义替换 · Paraphrase",
+  },
+  substantial: {
+    prompt: "large in amount, value, or importance; considerable",
+    tag: "同义替换 · Paraphrase",
+  },
+  evidence: {
+    prompt: "facts or signs that prove a claim or hypothesis is true",
+    tag: "同义替换 · Paraphrase",
+  },
+  consensus: {
+    prompt: "general agreement reached among a group of people",
+    tag: "同义替换 · Paraphrase",
+  },
+  resilient: {
+    prompt: "able to recover quickly from difficulties or shocks",
+    tag: "同义替换 · Paraphrase",
+  },
+  alleviate: {
+    prompt: "reduce pain, pressure, or difficulty; ease the burden",
+    tag: "同义替换 · Paraphrase",
+  },
+  scrutiny: {
+    prompt: "careful, critical observation or close examination",
+    tag: "同义替换 · Paraphrase",
+  },
+  plausible: {
+    prompt: "seeming reasonable, believable, or probable",
+    tag: "同义替换 · Paraphrase",
+  },
+  volatile: {
+    prompt: "liable to change rapidly and unpredictably",
+    tag: "同义替换 · Paraphrase",
+  },
+  coherent: {
+    prompt: "logical, consistent, and clearly connected as a whole",
+    tag: "同义替换 · Paraphrase",
+  },
+  ambiguous: {
+    prompt: "open to more than one interpretation; unclear in meaning",
+    tag: "同义替换 · Paraphrase",
+  },
+  inevitable: {
+    prompt: "certain to happen; impossible to avoid or prevent",
+    tag: "同义替换 · Paraphrase",
+  },
+  advocate: {
+    prompt: "publicly recommend or support a policy or course of action",
+    tag: "同义替换 · Paraphrase",
+  },
+  allocate: {
+    prompt: "distribute resources or duties for a specific purpose",
+    tag: "同义替换 · Paraphrase",
+  },
+  contradict: {
+    prompt: "assert the opposite of a statement; conflict with prior facts",
+    tag: "同义替换 · Paraphrase",
+  },
+  diminish: {
+    prompt: "become or make smaller, weaker, or less important",
+    tag: "同义替换 · Paraphrase",
+  },
+  enhance: {
+    prompt: "improve the quality, value, or effectiveness of something",
+    tag: "同义替换 · Paraphrase",
+  },
+  facilitate: {
+    prompt: "make an action or process easier to carry out",
+    tag: "同义替换 · Paraphrase",
+  },
+  fluctuate: {
+    prompt: "rise and fall irregularly in number, level, or amount",
+    tag: "同义替换 · Paraphrase",
+  },
+  hypothesis: {
+    prompt: "a proposed explanation made as a starting point for investigation",
+    tag: "同义替换 · Paraphrase",
+  },
+  implement: {
+    prompt: "put a decision, plan, or agreement into practical effect",
+    tag: "同义替换 · Paraphrase",
+  },
+  incentive: {
+    prompt: "a factor or reward that motivates someone to take action",
+    tag: "同义替换 · Paraphrase",
+  },
+  justify: {
+    prompt: "show or prove a claim or decision to be right and reasonable",
+    tag: "同义替换 · Paraphrase",
+  },
+  perceive: {
+    prompt: "become aware of or interpret something in a particular way",
+    tag: "同义替换 · Paraphrase",
+  },
+  preliminary: {
+    prompt: "coming before a main event or action as preparation",
+    tag: "同义替换 · Paraphrase",
+  },
+  prohibit: {
+    prompt: "formally forbid something by law, rule, or authority",
+    tag: "同义替换 · Paraphrase",
+  },
+  reinforce: {
+    prompt: "strengthen an existing idea, structure, or tendency",
+    tag: "同义替换 · Paraphrase",
+  },
+  reluctant: {
+    prompt: "unwilling and hesitant to do something",
+    tag: "同义替换 · Paraphrase",
+  },
+  sufficient: {
+    prompt: "enough to meet the needs of a situation; adequate",
+    tag: "同义替换 · Paraphrase",
+  },
+  sustain: {
+    prompt: "maintain or support something over an extended period",
+    tag: "同义替换 · Paraphrase",
+  },
+  verify: {
+    prompt: "check or demonstrate that something is true and accurate",
+    tag: "同义替换 · Paraphrase",
+  },
+  viable: {
+    prompt: "capable of working successfully; feasible in practice",
+    tag: "同义替换 · Paraphrase",
+  },
+  abandon: {
+    prompt: "give up completely or stop supporting a plan",
+    tag: "同义替换 · Paraphrase",
+  },
+  accelerate: {
+    prompt: "increase in speed, rate, or pace of development",
+    tag: "同义替换 · Paraphrase",
+  },
+  adequate: {
+    prompt: "satisfactory or acceptable in quality or quantity",
+    tag: "同义替换 · Paraphrase",
+  },
+  comprehensive: {
+    prompt: "including or dealing with all or nearly all elements",
+    tag: "同义替换 · Paraphrase",
+  },
+  crucial: {
+    prompt: "of decisive importance to the success or failure of something",
+    tag: "同义替换 · Paraphrase",
+  },
+  eliminate: {
+    prompt: "completely remove or get rid of an unwanted factor",
+    tag: "同义替换 · Paraphrase",
+  },
+  equivalent: {
+    prompt: "equal in value, amount, function, or meaning",
+    tag: "同义替换 · Paraphrase",
+  },
+  explicit: {
+    prompt: "stated clearly and in detail, leaving no room for doubt",
+    tag: "同义替换 · Paraphrase",
+  },
+  fundamental: {
+    prompt: "forming a necessary base or core; of central importance",
+    tag: "同义替换 · Paraphrase",
+  },
+  inevitably: {
+    prompt: "as is certain to happen; unavoidably",
+    tag: "同义替换 · Paraphrase",
+  },
+  interpret: {
+    prompt: "explain or understand the meaning of information or data",
+    tag: "同义替换 · Paraphrase",
+  },
+  relevant: {
+    prompt: "closely connected or appropriate to the matter being discussed",
+    tag: "同义替换 · Paraphrase",
+  },
+  significant: {
+    prompt: "sufficiently great or important to be worthy of attention",
+    tag: "同义替换 · Paraphrase",
+  },
+  transparent: {
+    prompt: "easy to perceive or verify; open and free from deceit",
+    tag: "同义替换 · Paraphrase",
+  },
+  widespread: {
+    prompt: "found or distributed over a large area or number of people",
+    tag: "同义替换 · Paraphrase",
+  },
+};
+
+function inferPosEnglishLabel(meaning: string): string {
+  const m = meaning.trim();
+  if (/^(v\.|vt\.|vi\.)/i.test(m)) return "verb expression";
+  if (/^adj\./i.test(m)) return "adjective modifier";
+  if (/^adv\./i.test(m)) return "adverbial expression";
+  if (/^n\./i.test(m)) return "noun concept";
+  if (/^(prep\.|conj\.)/i.test(m)) return "linking expression";
+  return "academic term";
+}
+
+function buildParaphrasePrompt(item: TrialWordSeed): { prompt: string; tag: string } {
+  const cleanWord = item.word.trim();
+  const key = cleanWord.toLowerCase();
+  const curated = HIGH_EXAM_PARAPHRASE_BANK[key];
+  if (curated) return curated;
+
+  if (item.example) {
+    const escaped = cleanWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const masked = item.example.replace(new RegExp(`\\b${escaped}\\b`, "gi"), "_____").trim();
+    if (masked.includes("_____") && !masked.toLowerCase().includes(key)) {
+      return {
+        prompt: `Complete the collocation: "${masked}"`,
+        tag: "固定搭配 · Collocation",
+      };
+    }
+  }
+
+  const posEn = inferPosEnglishLabel(item.meaning);
+  const firstLetter = cleanWord[0]?.toUpperCase() ?? "A";
+  return {
+    prompt: `Select the precise ${posEn} (${cleanWord.length} letters, starts with "${firstLetter}") matching the context`,
+    tag: "语境辨析 · Paraphrase",
+  };
+}
 
 export type TrialWordCandidate = {
   id: string;
@@ -207,9 +444,13 @@ export function buildDailyTrialBeats(params: {
   seeds: TrialWordSeed[];
   distractorPool: string[];
   seed?: number;
+  focusMode?: TrialFocusMode;
 }): BeeStoryBeat[] {
   const { courseCode, ageTier, petName, seeds, distractorPool } = params;
   const seed = Math.abs(Math.floor(params.seed ?? 1));
+  const noPressure = isNoPressureCourse(courseCode);
+  const highExam = !noPressure && isHighExamTier(ageTier);
+  const focusMode: TrialFocusMode = params.focusMode ?? "mixed";
   const pool = [...distractorPool, ...FALLBACK_TRIAL_DISTRACTORS];
   const castMinCount = Math.min(2, Math.floor(seeds.length / 2));
 
@@ -217,7 +458,21 @@ export function buildDailyTrialBeats(params: {
     const cleanWord = item.word.trim();
     const key = cleanWord.toLowerCase();
     const canSpell = /^[A-Za-z]{3,14}$/.test(cleanWord);
-    const mode: BeeBeatMode = canSpell && idx >= castMinCount ? "spell" : "cast";
+    let mode: BeeBeatMode;
+    if (noPressure) {
+      mode = "cast";
+    } else if (highExam && focusMode === "paraphrase") {
+      mode = "cast";
+    } else if (highExam && focusMode === "dictation") {
+      mode = canSpell ? "spell" : "cast";
+    } else {
+      mode = canSpell && idx >= castMinCount ? "spell" : "cast";
+    }
+
+    let challengeType: BeeChallengeType = "standard";
+    if (highExam) {
+      challengeType = mode === "spell" ? "dictation" : "paraphrase";
+    }
 
     const distractors: string[] = [];
     for (let i = 0; i < pool.length && distractors.length < 3; i++) {
@@ -246,20 +501,48 @@ export function buildDailyTrialBeats(params: {
         ? buildSpellTiles(cleanWord, spellHoles, seed + idx * 7 + courseCode.length)
         : [];
     const prompts = tierTrialPrompts(ageTier, petName, item.meaning, idx, item.isReview);
+    const paraphraseInfo =
+      challengeType === "paraphrase" ? buildParaphrasePrompt(item) : undefined;
     const sentenceEn =
       item.example && item.example.toLowerCase().includes(key)
         ? item.example
         : `Remember "${cleanWord}" (${item.meaning.split(/[；;]/)[0]?.trim() || item.meaning}).`;
     const sentenceZh = `「${cleanWord}」表示：${item.meaning}`;
 
+    let beeBubble = prompts.beeBubble;
+    let beeBubbleEn = prompts.beeBubbleEn;
+    if (challengeType === "dictation") {
+      beeBubble = "听英音直拼：仔细聆听读音并拼出目标词！";
+      beeBubbleEn = "Dictation drill: listen carefully and spell the exact word!";
+    } else if (challengeType === "paraphrase") {
+      beeBubble = "同义替换校验：找出精准匹配的学术表达！";
+      beeBubbleEn = "Paraphrase match: pinpoint the exact equivalent term!";
+    }
+
+    let chargeMs = 12000;
+    if (ageTier === "fairytale") {
+      chargeMs = 13500;
+    } else if (challengeType === "dictation") {
+      chargeMs = 15000;
+    }
+
     return {
       beatIndex: idx,
       mode,
-      beeBubble: prompts.beeBubble,
-      beeBubbleEn: prompts.beeBubbleEn,
-      cue: prompts.cue,
-      cueEn: prompts.cueEn,
-      chargeMs: ageTier === "fairytale" ? 13500 : 12000,
+      challengeType,
+      paraphrasePrompt: paraphraseInfo?.prompt,
+      collocationTag: paraphraseInfo?.tag,
+      beeBubble,
+      beeBubbleEn,
+      cue:
+        challengeType === "dictation"
+          ? `【听音直拼】${item.meaning.split(/[；;]/)[0]?.trim() || item.meaning}`
+          : prompts.cue,
+      cueEn:
+        challengeType === "dictation"
+          ? `Listen to the British pronunciation and spell the word.`
+          : paraphraseInfo?.prompt ?? prompts.cueEn,
+      chargeMs,
       en: sentenceEn,
       zh: sentenceZh,
       targetWord: cleanWord,

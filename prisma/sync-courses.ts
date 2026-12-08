@@ -25,6 +25,7 @@ type NormalizedWord = {
   phonetic: string | null;
   example: string | null;
   exampleMeaning: string | null;
+  topic: string | null;
   frequency: number;
 };
 
@@ -39,6 +40,7 @@ function loadSourceWords(c: (typeof SEED_COURSES)[number]): NormalizedWord[] {
     phonetic: w.phonetic?.trim() ? w.phonetic.trim() : null,
     example: w.example?.trim() ? w.example.trim() : null,
     exampleMeaning: w.exampleMeaning?.trim() ? w.exampleMeaning.trim() : null,
+    topic: w.topic?.trim() ? w.topic.trim() : null,
     frequency: w.frequency ?? i + 1,
   }));
 }
@@ -106,6 +108,7 @@ async function main() {
         phonetic: true,
         example: true,
         exampleMeaning: true,
+        topic: true,
         frequency: true,
       },
     });
@@ -125,6 +128,7 @@ async function main() {
         phonetic: string | null;
         example: string | null;
         exampleMeaning: string | null;
+        topic: string | null;
         frequency: number;
       };
     }[] = [];
@@ -156,6 +160,7 @@ async function main() {
           nextExampleMeaning = existing.exampleMeaning ?? null;
         }
 
+        const nextTopic = w.topic ?? existing.topic ?? null;
         const nextFrequency = w.frequency;
 
         const changed =
@@ -163,6 +168,7 @@ async function main() {
           nextPhonetic !== existing.phonetic ||
           nextExample !== existing.example ||
           nextExampleMeaning !== existing.exampleMeaning ||
+          nextTopic !== existing.topic ||
           nextFrequency !== existing.frequency;
 
         if (changed) {
@@ -173,6 +179,7 @@ async function main() {
               phonetic: nextPhonetic,
               example: nextExample,
               exampleMeaning: nextExampleMeaning,
+              topic: nextTopic,
               frequency: nextFrequency,
             },
           });
@@ -207,6 +214,7 @@ async function main() {
               phonetic: w.phonetic,
               example: w.example,
               exampleMeaning: w.exampleMeaning,
+              topic: w.topic,
               frequency: w.frequency,
             },
           }),
@@ -241,15 +249,16 @@ async function main() {
       );
     }
 
-    const [totalWords, withPhonetic, withExample, withExampleMeaning] = await Promise.all([
+    const [totalWords, withPhonetic, withExample, withExampleMeaning, withTopic] = await Promise.all([
       prisma.word.count({ where: { courseId: course.id } }),
       prisma.word.count({ where: { courseId: course.id, phonetic: { not: null } } }),
       prisma.word.count({ where: { courseId: course.id, example: { not: null } } }),
       prisma.word.count({ where: { courseId: course.id, exampleMeaning: { not: null } } }),
+      prisma.word.count({ where: { courseId: course.id, topic: { not: null } } }),
     ]);
 
     console.log(
-      `✓ ${c.code.padEnd(11)} | 总词=${String(totalWords).padStart(5)} | 音标=${String(withPhonetic).padStart(5)} | 例句=${String(withExample).padStart(5)} | 中译=${String(withExampleMeaning).padStart(4)} | 更新=${updateQueue.length} 新增=${createQueue.length} 语法+${newGrammar.length}`,
+      `✓ ${c.code.padEnd(11)} | 总词=${String(totalWords).padStart(5)} | 音标=${String(withPhonetic).padStart(5)} | 例句=${String(withExample).padStart(5)} | 中译=${String(withExampleMeaning).padStart(4)} | 专题=${String(withTopic).padStart(5)} | 更新=${updateQueue.length} 新增=${createQueue.length} 语法+${newGrammar.length}`,
     );
   }
 

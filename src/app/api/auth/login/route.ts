@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { createSession, verifyPassword } from "@/lib/auth";
 import { ensurePet } from "@/lib/gamification";
 import { fail, ok, readJson } from "@/lib/api";
+import { authLoginLimiter, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
 const schema = z.object({
   email: z.string().email(),
@@ -10,6 +11,11 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  const rl = authLoginLimiter.check(`ip:${getClientIp(req)}`);
+  if (!rl.allowed) {
+    return rateLimitResponse(rl, "登录尝试过于频繁，请稍后再试");
+  }
+
   const body = await readJson<z.infer<typeof schema>>(req);
   if (!body) return fail("请求体无效");
   const parsed = schema.safeParse(body);

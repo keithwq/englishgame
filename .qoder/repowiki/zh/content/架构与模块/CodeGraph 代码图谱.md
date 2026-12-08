@@ -4,32 +4,32 @@
 
 > 本页由开源项目 [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) 构建的本地知识图谱（`.codegraph/codegraph.db`）经 [scripts/export-codegraph-map.mjs](file://scripts/export-codegraph-map.mjs) 自动统计生成。
 >
-> 图谱快照基线：`ff60d55ea191d08823b1b9c62f58da1ee087c53a`（2026-12-07 导出）。索引文件位于本地 `.codegraph/`（已在 `.gitignore` 忽略，不提交入库）。
+> 图谱快照基线：`6c59a9beebe278ca4bca075e4d07a62322d27327`（2026-12-08 导出）。索引文件位于本地 `.codegraph/`（已在 `.gitignore` 忽略，不提交入库）。
 
 ## 1. 图谱总览
 
 | 指标 | 当前数值 | 说明 |
 |---|---|---|
-| 索引文件数 | **137** | `typescript`: 91 · `tsx`: 35 · `python`: 7 · `javascript`: 3 · `yaml`: 1 |
-| 符号节点数 | **2313** | `property`: 744 · `import`: 527 · `function`: 394 · `constant`: 221 · `file`: 136 · `type_alias`: 125 · `method`: 106 · `variable`: 43 · `class`: 9 · `route`: 8 |
-| 关系边数 | **5647** | `contains`: 2169 · `calls`: 1957 · `imports`: 890 · `references`: 628 · `instantiates`: 3 |
-| 本地索引大小 | **6.93 MB** | SQLite + FTS5 全文检索（100% 本地） |
+| 索引文件数 | **173** | `typescript`: 116 · `tsx`: 43 · `python`: 8 · `javascript`: 5 · `yaml`: 1 |
+| 符号节点数 | **2818** | `property`: 852 · `import`: 679 · `function`: 515 · `constant`: 261 · `file`: 172 · `type_alias`: 145 · `method`: 114 · `variable`: 57 · `route`: 12 · `class`: 11 |
+| 关系边数 | **7001** | `contains`: 2634 · `calls`: 2501 · `imports`: 1117 · `references`: 739 · `instantiates`: 10 |
+| 本地索引大小 | **8.68 MB** | SQLite + FTS5 全文检索（100% 本地） |
 | 排除目录 | `.qoder/`、`docs/`、`public/` | 见 [codegraph.json](file://codegraph.json) 及 `.gitignore` |
 
 ### 分层规模分布
 
 | 架构层 | 目录 | 文件数 | 符号数（不含 file/import） |
 |---|---|---:|---:|
-| Core Libs | `src/lib` | 27 | 308 |
-| API Routes | `src/app/api` | 25 | 77 |
-| React Components | `src/components` | 18 | 136 |
-| Prisma & Seeds | `prisma` | 14 | 66 |
-| Game Domain | `src/game` | 13 | 332 |
-| App Pages | `src/app/(pages)` | 11 | 25 |
-| Scripts | `scripts` | 8 | 123 |
-| Phaser Engine | `src/game/phaser` | 8 | 401 |
-| Phaser UI Bridge | `src/components/phaser` | 6 | 72 |
-| Config & Root | `.` | 4 | 4 |
+| Core Libs | `src/lib` | 40 | 435 |
+| API Routes | `src/app/api` | 31 | 86 |
+| React Components | `src/components` | 21 | 150 |
+| App Pages | `src/app/(pages)` | 16 | 37 |
+| Game Domain | `src/game` | 16 | 399 |
+| Prisma & Seeds | `prisma` | 14 | 68 |
+| Scripts | `scripts` | 13 | 188 |
+| Phaser Engine | `src/game/phaser` | 8 | 419 |
+| Phaser UI Bridge | `src/components/phaser` | 6 | 74 |
+| Config & Root | `.` | 5 | 5 |
 | Game Content | `src/game/content` | 3 | 106 |
 
 ## 2. 分层依赖地图（基于已解析 import 边）
@@ -38,37 +38,41 @@
 
 ```mermaid
 flowchart LR
-    APP["App Pages (11 files · 25 symbols)"]
-    API["API Routes (25 files · 77 symbols)"]
-    PHASER_UI["Phaser UI Bridge (6 files · 72 symbols)"]
-    UI["React Components (18 files · 136 symbols)"]
-    PHASER["Phaser Engine (8 files · 401 symbols)"]
+    APP["App Pages (16 files · 37 symbols)"]
+    API["API Routes (31 files · 86 symbols)"]
+    PHASER_UI["Phaser UI Bridge (6 files · 74 symbols)"]
+    UI["React Components (21 files · 150 symbols)"]
+    PHASER["Phaser Engine (8 files · 419 symbols)"]
     CONTENT["Game Content (3 files · 106 symbols)"]
-    DOMAIN["Game Domain (13 files · 332 symbols)"]
-    LIB["Core Libs (27 files · 308 symbols)"]
-    API -->|92| LIB
-    APP -->|23| LIB
-    PHASER_UI -->|18| LIB
-    UI -->|16| LIB
-    PHASER -->|15| DOMAIN
-    APP -->|10| UI
-    PHASER_UI -->|10| DOMAIN
+    DOMAIN["Game Domain (16 files · 399 symbols)"]
+    LIB["Core Libs (40 files · 435 symbols)"]
+    SCRIPTS["Scripts (13 files · 188 symbols)"]
+    API -->|125| LIB
+    APP -->|32| LIB
+    UI -->|24| LIB
+    PHASER_UI -->|20| LIB
+    PHASER -->|16| DOMAIN
+    APP -->|15| UI
+    PHASER_UI -->|13| DOMAIN
     PHASER -->|9| LIB
+    API -->|9| DOMAIN
     PHASER_UI -->|8| UI
     API -->|7| CONTENT
     PHASER -->|7| CONTENT
-    UI -->|7| DOMAIN
     APP -->|7| DOMAIN
+    UI -->|7| DOMAIN
     UI -->|5| CONTENT
     PHASER_UI -->|4| CONTENT
     APP -->|4| CONTENT
-    API -->|4| DOMAIN
+    SCRIPTS -->|3| LIB
     LIB -->|2| DOMAIN
     DOMAIN -->|2| CONTENT
     PHASER_UI -->|2| PHASER
-    LIB -->|1| CONTENT
-    APP -->|1| PHASER_UI
     DOMAIN -->|1| LIB
+    APP -->|1| PHASER_UI
+    LIB -->|1| CONTENT
+    SCRIPTS -->|1| DOMAIN
+    CFG -->|1| LIB
 ```
 
 关键观察：
@@ -83,36 +87,36 @@ flowchart LR
 
 | 文件 | 所属层 | 依赖方文件数 |
 |---|---|---:|
-| [src/lib/auth.ts](file://src/lib/auth.ts) | Core Libs | **31** |
+| [src/lib/auth.ts](file://src/lib/auth.ts) | Core Libs | **40** |
+| [src/lib/db.ts](file://src/lib/db.ts) | Core Libs | **36** |
 | [src/game/content/cosmetics.ts](file://src/game/content/cosmetics.ts) | Game Content | **29** |
-| [src/lib/db.ts](file://src/lib/db.ts) | Core Libs | **29** |
-| [src/lib/api.ts](file://src/lib/api.ts) | Core Libs | **24** |
-| [src/game/campaign.ts](file://src/game/campaign.ts) | Game Domain | **22** |
-| [src/lib/gamification.ts](file://src/lib/gamification.ts) | Core Libs | **20** |
-| [src/lib/basePath.ts](file://src/lib/basePath.ts) | Core Libs | **15** |
-| [src/game/phaserData.ts](file://src/game/phaserData.ts) | Game Domain | **14** |
+| [src/lib/api.ts](file://src/lib/api.ts) | Core Libs | **29** |
+| [src/game/campaign.ts](file://src/game/campaign.ts) | Game Domain | **26** |
+| [src/lib/gamification.ts](file://src/lib/gamification.ts) | Core Libs | **22** |
+| [src/lib/basePath.ts](file://src/lib/basePath.ts) | Core Libs | **18** |
+| [src/game/phaserData.ts](file://src/game/phaserData.ts) | Game Domain | **15** |
 | [prisma/seed-data.ts](file://prisma/seed-data.ts) | Prisma & Seeds | **13** |
-| [src/lib/gameSettings.ts](file://src/lib/gameSettings.ts) | Core Libs | **11** |
-| [src/components/game/GameIcons.tsx](file://src/components/game/GameIcons.tsx) | React Components | **9** |
+| [src/lib/gameSettings.ts](file://src/lib/gameSettings.ts) | Core Libs | **12** |
+| [src/components/game/GameIcons.tsx](file://src/components/game/GameIcons.tsx) | React Components | **10** |
+| [src/lib/membership.ts](file://src/lib/membership.ts) | Core Libs | **10** |
+| [src/lib/rateLimit.ts](file://src/lib/rateLimit.ts) | Core Libs | **8** |
 | [src/lib/sfx.ts](file://src/lib/sfx.ts) | Core Libs | **8** |
 | [src/lib/tts.ts](file://src/lib/tts.ts) | Core Libs | **7** |
-| [src/components/game/PetAvatar.tsx](file://src/components/game/PetAvatar.tsx) | React Components | **6** |
-| [src/game/phaser/eventBus.ts](file://src/game/phaser/eventBus.ts) | Phaser Engine | **6** |
 
 ### 3.2 高扇出编排节点（聚合依赖最多的入口/桥接文件）
 
 | 文件 | 所属层 | 直接引入文件数 |
 |---|---|---:|
-| [src/components/phaser/PhaserGameClient.tsx](file://src/components/phaser/PhaserGameClient.tsx) | Phaser UI Bridge | **21** |
+| [src/components/phaser/PhaserGameClient.tsx](file://src/components/phaser/PhaserGameClient.tsx) | Phaser UI Bridge | **23** |
+| [src/app/(app)/profile/page.tsx](file://src/app/%28app%29/profile/page.tsx) | App Pages | **13** |
 | [prisma/seed-data.ts](file://prisma/seed-data.ts) | Prisma & Seeds | **11** |
+| [src/app/api/adventure/complete/route.ts](file://src/app/api/adventure/complete/route.ts) | API Routes | **11** |
 | [src/components/onboarding/OnboardingFlow.tsx](file://src/components/onboarding/OnboardingFlow.tsx) | React Components | **11** |
-| [src/app/(app)/profile/page.tsx](file://src/app/%28app%29/profile/page.tsx) | App Pages | **10** |
-| [src/components/phaser/TitleScreenOverlay.tsx](file://src/components/phaser/TitleScreenOverlay.tsx) | Phaser UI Bridge | **10** |
-| [src/app/api/adventure/complete/route.ts](file://src/app/api/adventure/complete/route.ts) | API Routes | **9** |
+| [src/components/phaser/TitleScreenOverlay.tsx](file://src/components/phaser/TitleScreenOverlay.tsx) | Phaser UI Bridge | **11** |
+| [src/app/(app)/play/page.tsx](file://src/app/%28app%29/play/page.tsx) | App Pages | **9** |
+| [src/game/phaser/BeeEncounterScene.ts](file://src/game/phaser/BeeEncounterScene.ts) | Phaser Engine | **9** |
 | [src/game/phaser/createGame.ts](file://src/game/phaser/createGame.ts) | Phaser Engine | **9** |
-| [src/app/(app)/play/page.tsx](file://src/app/%28app%29/play/page.tsx) | App Pages | **8** |
 | [src/components/codex/CodexClient.tsx](file://src/components/codex/CodexClient.tsx) | React Components | **8** |
-| [src/game/phaser/BeeEncounterScene.ts](file://src/game/phaser/BeeEncounterScene.ts) | Phaser Engine | **8** |
 | [src/game/phaser/WorldMapScene.ts](file://src/game/phaser/WorldMapScene.ts) | Phaser Engine | **8** |
 | [src/app/(app)/collection/page.tsx](file://src/app/%28app%29/collection/page.tsx) | App Pages | **7** |
 
@@ -120,24 +124,24 @@ flowchart LR
 
 | 符号 | 类型 | 定义位置 | 跨文件调用方数 | 跨文件引用边数 |
 |---|---|---|---:|---:|
-| `prisma` | `constant` | [src/lib/db.ts:8](file://src/lib/db.ts#L8) | 29 | 34 |
-| `getCurrentUser` | `function` | [src/lib/auth.ts:64](file://src/lib/auth.ts#L64) | 27 | 54 |
-| `ok` | `function` | [src/lib/api.ts:3](file://src/lib/api.ts#L3) | 24 | 54 |
-| `fail` | `function` | [src/lib/api.ts:7](file://src/lib/api.ts#L7) | 21 | 98 |
-| `ensurePet` | `function` | [src/lib/gamification.ts:144](file://src/lib/gamification.ts#L144) | 16 | 32 |
-| `withBasePath` | `function` | [src/lib/basePath.ts:4](file://src/lib/basePath.ts#L4) | 15 | 42 |
-| `readJson` | `function` | [src/lib/api.ts:11](file://src/lib/api.ts#L11) | 15 | 15 |
+| `getCurrentUser` | `function` | [src/lib/auth.ts:99](file://src/lib/auth.ts#L99) | 36 | 72 |
+| `prisma` | `constant` | [src/lib/db.ts:8](file://src/lib/db.ts#L8) | 36 | 44 |
+| `ok` | `function` | [src/lib/api.ts:3](file://src/lib/api.ts#L3) | 29 | 67 |
+| `fail` | `function` | [src/lib/api.ts:7](file://src/lib/api.ts#L7) | 26 | 130 |
+| `withBasePath` | `function` | [src/lib/basePath.ts:4](file://src/lib/basePath.ts#L4) | 18 | 59 |
+| `readJson` | `function` | [src/lib/api.ts:11](file://src/lib/api.ts#L11) | 18 | 18 |
+| `ensurePet` | `function` | [src/lib/gamification.ts:144](file://src/lib/gamification.ts#L144) | 17 | 35 |
+| `AgeTier` | `type_alias` | [src/game/campaign.ts:16](file://src/game/campaign.ts#L16) | 12 | 38 |
 | `SeedWord` | `type_alias` | [prisma/seed-data.ts:13](file://prisma/seed-data.ts#L13) | 12 | 23 |
-| `AGE_TIER_META` | `constant` | [src/game/campaign.ts:118](file://src/game/campaign.ts#L118) | 12 | 12 |
-| `SeedGrammar` | `type_alias` | [prisma/seed-data.ts:22](file://prisma/seed-data.ts#L22) | 11 | 22 |
+| `AGE_TIER_META` | `constant` | [src/game/campaign.ts:125](file://src/game/campaign.ts#L125) | 12 | 12 |
+| `SeedGrammar` | `type_alias` | [prisma/seed-data.ts:23](file://prisma/seed-data.ts#L23) | 11 | 22 |
 | `EquippedCosmetics` | `type_alias` | [src/game/content/cosmetics.ts:351](file://src/game/content/cosmetics.ts#L351) | 11 | 20 |
-| `AgeTier` | `type_alias` | [src/game/campaign.ts:16](file://src/game/campaign.ts#L16) | 10 | 30 |
-| `VoiceLanguage` | `type_alias` | [src/lib/gameSettings.ts:4](file://src/lib/gameSettings.ts#L4) | 10 | 23 |
+| `VoiceLanguage` | `type_alias` | [src/lib/gameSettings.ts:5](file://src/lib/gameSettings.ts#L5) | 10 | 23 |
+| `resolveAgeTier` | `function` | [src/game/campaign.ts:240](file://src/game/campaign.ts#L240) | 9 | 21 |
 | `petSpeciesDef` | `function` | [src/game/content/cosmetics.ts:307](file://src/game/content/cosmetics.ts#L307) | 9 | 21 |
-| `findCampaignStage` | `function` | [src/game/campaign.ts:1152](file://src/game/campaign.ts#L1152) | 7 | 22 |
-| `resolveAgeTier` | `function` | [src/game/campaign.ts:228](file://src/game/campaign.ts#L228) | 7 | 17 |
-| `WeakWordSeed` | `type_alias` | [src/game/campaign.ts:89](file://src/game/campaign.ts#L89) | 7 | 15 |
-| `parseEquippedCosmetics` | `function` | [src/game/content/cosmetics.ts:532](file://src/game/content/cosmetics.ts#L532) | 7 | 14 |
+| `rateLimitResponse` | `function` | [src/lib/rateLimit.ts:96](file://src/lib/rateLimit.ts#L96) | 8 | 16 |
+| `findCampaignStage` | `function` | [src/game/campaign.ts:1164](file://src/game/campaign.ts#L1164) | 7 | 22 |
+| `WeakWordSeed` | `type_alias` | [src/game/campaign.ts:96](file://src/game/campaign.ts#L96) | 7 | 15 |
 
 ## 5. 核心文件影响面与受影响单测
 
@@ -145,11 +149,11 @@ flowchart LR
 
 | 核心文件 | 直接依赖方 | 受影响的测试文件 |
 |---|---:|---|
-| [src/game/campaign.ts](file://src/game/campaign.ts) | 22 | `assets.test.ts`、`campaign.test.ts`、`cosmetics.test.ts`、`dailyTrial.test.ts`、`phaserData.test.ts`、`spellHint.test.ts` |
+| [src/game/campaign.ts](file://src/game/campaign.ts) | 26 | `assets.test.ts`、`campaign.test.ts`、`chapterTwo.test.ts`、`cosmetics.test.ts`、`dailyTrial.test.ts`、`ieltsWordbank.test.ts`、`phaserData.test.ts`、`spellHint.test.ts` |
 | [src/game/content/cosmetics.ts](file://src/game/content/cosmetics.ts) | 29 | `assets.test.ts`、`cosmetics.test.ts`、`phaserData.test.ts` |
-| [src/game/phaserData.ts](file://src/game/phaserData.ts) | 14 | `assets.test.ts`、`phaserData.test.ts` |
+| [src/game/phaserData.ts](file://src/game/phaserData.ts) | 15 | `assets.test.ts`、`phaserData.test.ts` |
 | [src/game/placement.ts](file://src/game/placement.ts) | 6 | `campaign.test.ts`、`placement.test.ts` |
-| [src/game/scheduler.ts](file://src/game/scheduler.ts) | 2 | `dailyTrial.test.ts`、`scheduler.test.ts` |
+| [src/game/scheduler.ts](file://src/game/scheduler.ts) | 2 | `chapterTwo.test.ts`、`dailyTrial.test.ts`、`ieltsWordbank.test.ts`、`scheduler.test.ts` |
 | [src/lib/fsrs.ts](file://src/lib/fsrs.ts) | 3 | `memory-sync.test.ts` |
 | [src/lib/memory-sync.ts](file://src/lib/memory-sync.ts) | 2 | `memory-sync.test.ts` |
 | [src/lib/speechMatch.ts](file://src/lib/speechMatch.ts) | 1 | `speechMatch.test.ts` |

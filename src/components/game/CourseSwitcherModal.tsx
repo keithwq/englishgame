@@ -118,6 +118,17 @@ export default function CourseSwitcherModal({
               </div>
             )}
 
+            {!isVip && (
+              <Link
+                href="/pricing"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-between rounded-2xl border border-[#F3B352] bg-[#FFF6E5] px-3.5 py-2 text-xs font-black text-[#9A5B13] transition hover:bg-[#FFEFCE]"
+              >
+                <span>👑 凭邀请码免费领 VIP，解锁全部 11 门课程</span>
+                <span>去激活 →</span>
+              </Link>
+            )}
+
             <div className="max-h-[55vh] space-y-2.5 overflow-y-auto pr-0.5">
               {courses.map((c) => {
                 const meta = adventureMetaFor(c.code);

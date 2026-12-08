@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ybBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#091124" />
+      <stop offset="60%" stop-color="#172442" />
+      <stop offset="100%" stop-color="#11182c" />
+    </linearGradient>
+    <linearGradient id="ybFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="50%" stop-color="#162033" />
+      <stop offset="100%" stop-color="#0b1120" />
+    </linearGradient>
+    <linearGradient id="ybSpot" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+      <stop offset="70%" stop-color="#fbbf24" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#ybBack)" />
+
+  <!-- Tall Mahogany Archive Bookcase Walls (Left and Right) -->
+  <g fill="#2b1e23" stroke="#140e12" stroke-width="3">
+    <rect x="36" y="95" width="250" height="370" rx="6" />
+    <rect x="994" y="95" width="250" height="370" rx="6" />
+  </g>
+  <g fill="#473338" opacity="0.75">
+    <rect x="54" y="135" width="214" height="12" /><rect x="54" y="210" width="214" height="12" />
+    <rect x="54" y="285" width="214" height="12" /><rect x="54" y="360" width="214" height="12" />
+    <rect x="1012" y="135" width="214" height="12" /><rect x="1012" y="210" width="214" height="12" />
+    <rect x="1012" y="285" width="214" height="12" /><rect x="1012" y="360" width="214" height="12" />
+  </g>
+
+  <!-- Central Starlit Tribunal Stained-Glass Arch -->
+  <path d="M430 465 V215 A210 175 0 0 1 850 215 V465 Z" fill="#0d1b36" stroke="#b45309" stroke-width="5" />
+  <circle cx="640" cy="200" r="95" fill="none" stroke="#d97706" stroke-width="3" opacity="0.65" />
+  <circle cx="640" cy="200" r="58" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.55" />
+
+  <!-- Subtle Brass Justice Scales Motif -->
+  <g stroke="#fbbf24" stroke-width="3.5" fill="none" opacity="0.72">
+    <line x1="640" y1="145" x2="640" y2="258" />
+    <line x1="576" y1="184" x2="704" y2="184" />
+    <path d="M558 228 Q576 244 594 228" />
+    <path d="M686 228 Q704 244 722 228" />
+    <line x1="576" y1="184" x2="562" y2="228" />
+    <line x1="576" y1="184" x2="590" y2="228" />
+    <line x1="704" y1="184" x2="690" y2="228" />
+    <line x1="704" y1="184" x2="718" y2="228" />
+  </g>
+
+  <!-- Judge Bench Silhouette and Railings -->
+  <rect x="330" y="390" width="620" height="75" rx="6" fill="#2c1d1e" stroke="#92400e" stroke-width="3" />
+  <rect x="520" y="355" width="240" height="45" rx="4" fill="#3b2626" stroke="#d97706" stroke-width="2.5" />
+
+  <!-- Polished Marble Tribunal Arena Floor -->
+  <rect x="0" y="465" width="1280" height="255" fill="url(#ybFloor)" />
+  <ellipse cx="640" cy="560" rx="420" ry="72" fill="#38bdf8" opacity="0.09" />
+  <g stroke="#334155" stroke-width="1.8" opacity="0.45">
+    <line x1="0" y1="530" x2="1280" y2="530" />
+    <line x1="0" y1="605" x2="1280" y2="605" />
+    <line x1="280" y1="465" x2="120" y2="720" />
+    <line x1="640" y1="465" x2="640" y2="720" />
+    <line x1="1000" y1="465" x2="1160" y2="720" />
+  </g>
+
+  <!-- Overhead Dramatic Spotlights -->
+  <polygon points="520,0 760,0 980,680 300,680" fill="url(#ybSpot)" />
+</svg>

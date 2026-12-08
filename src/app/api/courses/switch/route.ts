@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course) return fail("课程不存在", 404);
 
-  if (user.membershipTier !== "vip") {
+  if (!user.isVip) {
     const unlock = await prisma.userCourseUnlock.findUnique({
       where: { userId_courseId: { userId: user.id, courseId } },
     });

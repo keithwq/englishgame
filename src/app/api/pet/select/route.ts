@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const unlocked = parseUnlockedSpecies(pet.unlockedSpecies, pet.species);
   const alreadyOwned = unlocked.includes(species);
 
-  if (def.tier === "vip" && user.membershipTier !== "vip" && !alreadyOwned) {
+  if (def.tier === "vip" && !user.isVip && !alreadyOwned) {
     return fail("该稀有语灵仅限 VIP 会员解锁", 403);
   }
   if (def.tier === "captured" && !alreadyOwned) {

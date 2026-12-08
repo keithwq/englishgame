@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { withBasePath } from "@/lib/basePath";
+import LegalFooter from "@/components/LegalFooter";
 import StartAdventureButton from "@/components/StartAdventureButton";
 
 export default async function Home() {
@@ -69,6 +70,7 @@ export default async function Home() {
         <p className="text-center text-[11px] tracking-widest text-amber-100/45">
           星语编年史 · 英语奇幻冒险 RPG
         </p>
+        <LegalFooter variant="dark" />
       </div>
     </main>
   );

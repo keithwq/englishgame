@@ -37,6 +37,19 @@ export type PetPassive = {
   chargeSpeedMult: number;
 };
 
+/** 判断是否处于实机战斗态（用于 lg: 以上宽屏激活左画布 + 右题卡双栏布局） */
+export function isBattleSceneActive(
+  screenMode: "title" | "chapter_card" | "playing",
+  sceneKey: "world" | "bee" | "nag" | "rebuttal",
+  hasResultModal: boolean,
+): boolean {
+  return (
+    screenMode === "playing" &&
+    !hasResultModal &&
+    (sceneKey === "bee" || sceneKey === "nag" || sceneKey === "rebuttal")
+  );
+}
+
 /** 结算弹窗与图鉴阅读弹窗：英文模式下隐藏中文，除非用户手动点开单句对照 */
 export function shouldShowStoryLineZh(mode: "bilingual" | "en", peeked = false): boolean {
   return mode === "bilingual" || peeked;
@@ -413,6 +426,57 @@ export type QuestObjective = {
   target?: "bee" | "nag" | null;
 };
 
+export type BackdropKind = "camp" | "battle";
+
+/** 为 4 套分龄世界观返回独立的庭院/战斗底图贴图键 */
+export function ageTierBackdropKey(ageTier: AgeTier, kind: BackdropKind): string {
+  if (ageTier === "fairytale") {
+    return kind === "camp" ? "bg_camp" : "bg_battle";
+  }
+  return `bg_${kind}_${ageTier}`;
+}
+
+export type AgeTierUiTheme = {
+  mature: boolean;
+  battleCardClass: string;
+  hudBarClass: string;
+  questPillClass: string;
+  badgeLabel: string;
+  actionVerb: string;
+};
+
+/** 分龄视觉主题微调：youth / global 减少过幼贴纸装饰，偏向剧情推理与特训营风格 */
+export function getAgeTierUiTheme(ageTier: AgeTier): AgeTierUiTheme {
+  if (ageTier === "youth") {
+    return {
+      mature: true,
+      battleCardClass: "kid-card rounded-2xl ring-1 ring-slate-700/20",
+      hudBarClass: "rounded-xl border border-slate-300/80 bg-[#FAF9F5]/95 text-[#1E293B]",
+      questPillClass: "rounded-xl border border-slate-300/80 bg-[#FAF9F5]/94 text-[#1E293B]",
+      badgeLabel: "CASE FILE · 悬案推理",
+      actionVerb: "勘查 →",
+    };
+  }
+  if (ageTier === "global") {
+    return {
+      mature: true,
+      battleCardClass: "kid-card rounded-2xl ring-1 ring-sky-900/20",
+      hudBarClass: "rounded-xl border border-sky-200/80 bg-[#F9FAFB]/95 text-[#0F172A]",
+      questPillClass: "rounded-xl border border-sky-200/80 bg-[#F9FAFB]/94 text-[#0F172A]",
+      badgeLabel: "GLOBAL BRIEF · 环球实战",
+      actionVerb: "前往 →",
+    };
+  }
+  return {
+    mature: false,
+    battleCardClass: "kid-card rounded-[28px]",
+    hudBarClass: "rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 text-[#2C221E]",
+    questPillClass: "rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/92 text-[#2C221E]",
+    badgeLabel: ageTier === "fairytale" ? "启蒙童话" : "初中校园",
+    actionVerb: "出发 →",
+  };
+}
+
 export function getRebuttalRounds(
   stageKey: string,
   courseCode: string,
@@ -716,7 +780,7 @@ export function getChapter1Cutscene(
         {
           speaker: "bee",
           name: "档案室证人",
-          portrait: "/game-art/v9/boss-principal.svg",
+          portrait: "/game-art/v9/npc-witness.svg",
           text: "别白费力气了，昨晚是我亲自锁的门——有本事就找出我证词里的漏洞！",
           enText: "Save your breath—I locked up personally last night. Prove there's a flaw in my statement if you can!",
           cameraFocus: "bee",
@@ -737,7 +801,7 @@ export function getChapter1Cutscene(
         {
           speaker: "bee",
           name: "档案室证人",
-          portrait: "/game-art/v9/boss-principal.svg",
+          portrait: "/game-art/v9/npc-witness.svg",
           text: "封锁线外止步！既然敢来勘查现场，先说出是谁在十一点动了手脚！",
           enText: "Stay behind the tape! If you claim to investigate, show me what actually happened at eleven!",
           cameraFocus: "bee",
@@ -759,7 +823,7 @@ export function getChapter1Cutscene(
         {
           speaker: "bee",
           name: "档案室证人",
-          portrait: "/game-art/v9/boss-principal.svg",
+          portrait: "/game-art/v9/npc-witness.svg",
           text: "啧……那枚加密硬盘果然被你起获了。后续的暗码长廊和法庭辩论，你可未必应付得了！",
           enText: "Tch... you actually recovered the encrypted drive. Let's see how you survive the Cipher Gallery and tribunal!",
           cameraFocus: "bee",
@@ -851,7 +915,7 @@ export function getChapter1Cutscene(
         {
           speaker: "bee",
           name: "海关核验官",
-          portrait: "/game-art/v9/spirit-clock.svg",
+          portrait: "/game-art/v9/npc-customs.svg",
           text: "请出示护照与完整行程单——国际枢纽讲究分秒必争，用得体准确的英文来交涉吧！",
           enText: "Passport and full itinerary, please—international transit demands clarity and precision!",
           cameraFocus: "bee",
@@ -872,7 +936,7 @@ export function getChapter1Cutscene(
         {
           speaker: "bee",
           name: "海关核验官",
-          portrait: "/game-art/v9/spirit-clock.svg",
+          portrait: "/game-art/v9/npc-customs.svg",
           text: "转机时间紧迫，你的行李追踪和免除改签费申请准备好了吗？",
           enText: "Tight layover ahead—are you ready to handle baggage tracking and fee-waiver negotiation?",
           cameraFocus: "bee",
@@ -894,7 +958,7 @@ export function getChapter1Cutscene(
         {
           speaker: "bee",
           name: "海关核验官",
-          portrait: "/game-art/v9/spirit-clock.svg",
+          portrait: "/game-art/v9/npc-customs.svg",
           text: "通关顺畅！接下来的海外研讨会质询与跨国圆桌谈判，才是真正的雅思硬仗。",
           enText: "Smooth transit! Next up are the academic seminar review and executive negotiation table.",
           cameraFocus: "bee",

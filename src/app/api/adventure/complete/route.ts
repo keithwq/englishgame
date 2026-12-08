@@ -10,7 +10,9 @@ import {
   findCampaignStage,
 } from "@/game/campaign";
 import { computeTrialSettlement, DAILY_TRIAL_NODE_KEY } from "@/game/dailyTrial";
+import { computeChapterTwoSettlement, isChapterTwoTopicNode } from "@/game/chapterTwo";
 import { recordAdventureWordResults } from "@/lib/memory-sync";
+import { computeSessionDurationSec, encodeSessionAttribution } from "@/lib/studyReport";
 import { getUserWeakWords } from "@/lib/weak-words";
 
 const wordResultSchema = z.object({
@@ -30,6 +32,9 @@ const schema = z.object({
   hearts: z.number().int().min(0).max(5).optional(),
   maxHearts: z.number().int().min(1).max(5).optional(),
   mistakes: z.number().int().min(0).max(50).optional(),
+  durationSec: z.number().int().min(0).max(7200).optional(),
+  wrongCount: z.number().int().min(0).max(100).optional(),
+  timeoutCount: z.number().int().min(0).max(100).optional(),
   wordResults: z.array(wordResultSchema).max(50).optional(),
 });
 
@@ -42,14 +47,81 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "参数错误");
 
-  const { nodeKey, courseCode, score, stars, cleared, hearts, maxHearts, mistakes, wordResults } =
-    parsed.data;
+  const {
+    nodeKey,
+    courseCode,
+    score,
+    stars,
+    cleared,
+    hearts,
+    maxHearts,
+    mistakes,
+    durationSec,
+    wrongCount,
+    timeoutCount,
+    wordResults,
+  } = parsed.data;
 
   const courseRow = await prisma.course.findFirst({
     where: { code: courseCode },
     select: { id: true },
   });
   const weakCourseId = courseRow?.id ?? user.activeCourseId ?? "";
+
+  const userId = user.id;
+  const userActiveCourseId = user.activeCourseId;
+
+  async function logStudySession(opts: {
+    sessionType: "daily_trial" | "adventure";
+    modeTag: string;
+    xpEarned: number;
+    coinsEarned: number;
+    didClear: boolean;
+  }) {
+    const endedAt = new Date();
+    const safeDur = Math.max(1, Math.min(7200, durationSec ?? 30));
+    const startedAt = new Date(endedAt.getTime() - safeDur * 1000);
+    const total = wordResults?.length ?? 0;
+    const correct = wordResults?.filter((w) => w.correct).length ?? 0;
+    const safeMaxHearts = maxHearts ?? 3;
+    const safeHearts = hearts ?? (opts.didClear ? safeMaxHearts : 0);
+    const heartsLost = Math.max(0, safeMaxHearts - safeHearts);
+    const fallbackWrong = wrongCount ?? Math.max(0, (mistakes ?? 0) - (timeoutCount ?? 0));
+    await prisma.studySession.create({
+      data: {
+        userId,
+        courseId: courseRow?.id ?? userActiveCourseId ?? null,
+        stageId: nodeKey,
+        type: opts.sessionType,
+        startedAt,
+        endedAt,
+        correct,
+        total,
+        xpEarned: opts.xpEarned,
+        coinsEarned: opts.coinsEarned,
+        maxHearts: safeMaxHearts,
+        heartsLost,
+        minigame: encodeSessionAttribution(opts.modeTag, fallbackWrong, timeoutCount ?? 0),
+      },
+    });
+  }
+
+  async function getTodayStudySeconds(): Promise<number> {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const rows = await prisma.studySession.findMany({
+      where: {
+        userId,
+        startedAt: { gte: todayStart },
+        endedAt: { not: null },
+      },
+      select: { startedAt: true, endedAt: true },
+    });
+    return rows.reduce(
+      (sum, s) => sum + computeSessionDurationSec(s.startedAt, s.endedAt),
+      0,
+    );
+  }
 
   if (nodeKey === DAILY_TRIAL_NODE_KEY) {
     const trial = computeTrialSettlement({
@@ -69,8 +141,16 @@ export async function POST(req: Request) {
         awardXp(user.id, trial.xpEarned),
         gainPetExp(user.id, trial.petXpEarned, 0),
         getUserWeakWords(user.id, weakCourseId, 6),
+        logStudySession({
+          sessionType: "daily_trial",
+          modeTag: "daily_trial",
+          xpEarned: trial.xpEarned,
+          coinsEarned: 0,
+          didClear: false,
+        }),
       ]);
       await evaluateBadges(user.id);
+      const todayStudySeconds = await getTodayStudySeconds();
       return ok({
         isDailyTrial: true,
         cleared: false,
@@ -87,18 +167,27 @@ export async function POST(req: Request) {
         recordedWords,
         weakWords,
         pet,
+        todayStudySeconds,
       });
     }
 
     const [xpRes] = await Promise.all([
       awardXp(user.id, trial.xpEarned),
       awardCoins(user.id, trial.coinsEarned),
+      logStudySession({
+        sessionType: "daily_trial",
+        modeTag: "daily_trial",
+        xpEarned: trial.xpEarned,
+        coinsEarned: trial.coinsEarned,
+        didClear: true,
+      }),
     ]);
-    const [newStreak, newBadges, latestUser, weakWords] = await Promise.all([
+    const [newStreak, newBadges, latestUser, weakWords, todayStudySeconds] = await Promise.all([
       updateStreak(user.id),
       evaluateBadges(user.id),
       prisma.user.findUnique({ where: { id: user.id }, select: { coins: true } }),
       getUserWeakWords(user.id, weakCourseId, 6),
+      getTodayStudySeconds(),
     ]);
     const pet = await gainPetExp(user.id, trial.petXpEarned, 4);
 
@@ -123,6 +212,121 @@ export async function POST(req: Request) {
       recordedWords,
       weakWords,
       pet,
+      todayStudySeconds,
+    });
+  }
+
+  if (isChapterTwoTopicNode(nodeKey)) {
+    const ch2 = computeChapterTwoSettlement({
+      cleared,
+      clientStars: stars,
+      clientScore: score,
+      wordResults,
+      hearts,
+      maxHearts,
+      mistakes,
+      totalBeats: Math.max(4, wordResults?.length ?? 6),
+    });
+    const recordedWords = await recordAdventureWordResults(user.id, courseCode, wordResults ?? []);
+
+    if (!ch2.cleared) {
+      const [xpRes, pet, weakWords] = await Promise.all([
+        awardXp(user.id, ch2.xpEarned),
+        gainPetExp(user.id, ch2.petXpEarned, 0),
+        getUserWeakWords(user.id, weakCourseId, 6),
+        logStudySession({
+          sessionType: "adventure",
+          modeTag: "chapter2_topic",
+          xpEarned: ch2.xpEarned,
+          coinsEarned: 0,
+          didClear: false,
+        }),
+      ]);
+      await evaluateBadges(user.id);
+      const todayStudySeconds = await getTodayStudySeconds();
+      return ok({
+        isChapterTwoTopic: true,
+        cleared: false,
+        stars: 0,
+        score: ch2.score,
+        coinsEarned: 0,
+        xpEarned: ch2.xpEarned,
+        petXpEarned: ch2.petXpEarned,
+        totalCoins: user.coins,
+        totalXp: xpRes.newXp,
+        leveledUp: xpRes.leveledUp,
+        newLevel: xpRes.newLevel,
+        firstBossCollect: false,
+        recordedWords,
+        weakWords,
+        pet,
+        todayStudySeconds,
+      });
+    }
+
+    const existingCh2 = await prisma.userNodeProgress.findUnique({
+      where: { userId_nodeKey_courseCode: { userId: user.id, nodeKey, courseCode } },
+    });
+    const isFirstClear = !existingCh2 || existingCh2.stars === 0;
+    await prisma.userNodeProgress.upsert({
+      where: { userId_nodeKey_courseCode: { userId: user.id, nodeKey, courseCode } },
+      update: {
+        stars: Math.max(existingCh2?.stars ?? 0, ch2.stars),
+        bestScore: Math.max(existingCh2?.bestScore ?? 0, ch2.score),
+        clearedAt: existingCh2?.clearedAt ?? new Date(),
+      },
+      create: {
+        userId: user.id,
+        nodeKey,
+        courseCode,
+        stars: ch2.stars,
+        bestScore: ch2.score,
+        clearedAt: new Date(),
+      },
+    });
+
+    const [xpRes] = await Promise.all([
+      awardXp(user.id, ch2.xpEarned),
+      awardCoins(user.id, ch2.coinsEarned),
+      logStudySession({
+        sessionType: "adventure",
+        modeTag: "chapter2_topic",
+        xpEarned: ch2.xpEarned,
+        coinsEarned: ch2.coinsEarned,
+        didClear: true,
+      }),
+    ]);
+    const [newStreak, newBadges, latestUser, weakWords, todayStudySeconds] = await Promise.all([
+      updateStreak(user.id),
+      evaluateBadges(user.id),
+      prisma.user.findUnique({ where: { id: user.id }, select: { coins: true } }),
+      getUserWeakWords(user.id, weakCourseId, 6),
+      getTodayStudySeconds(),
+    ]);
+    const pet = await gainPetExp(user.id, ch2.petXpEarned, 5);
+
+    return ok({
+      isChapterTwoTopic: true,
+      cleared: true,
+      isFirstClear,
+      stars: ch2.stars,
+      score: ch2.score,
+      coinsEarned: ch2.coinsEarned,
+      xpEarned: ch2.xpEarned,
+      petXpEarned: ch2.petXpEarned,
+      totalCoins: latestUser?.coins ?? user.coins + ch2.coinsEarned,
+      totalXp: xpRes.newXp,
+      leveledUp: xpRes.leveledUp,
+      newLevel: xpRes.newLevel,
+      newStreak,
+      newBadges,
+      firstBossCollect: false,
+      newlyCapturedSpirit: null,
+      capturedSpirit: null,
+      recordedWords,
+      weakWords,
+      pet,
+      todayStudySeconds,
     });
   }
 
@@ -149,8 +353,16 @@ export async function POST(req: Request) {
       awardXp(user.id, xpGain),
       gainPetExp(user.id, petXpGain, 0),
       getUserWeakWords(user.id, weakCourseId, 6),
+      logStudySession({
+        sessionType: "adventure",
+        modeTag: stage.kind,
+        xpEarned: xpGain,
+        coinsEarned: 0,
+        didClear: false,
+      }),
     ]);
     await evaluateBadges(user.id);
+    const todayStudySeconds = await getTodayStudySeconds();
     return ok({
       cleared: false,
       stars: 0,
@@ -166,6 +378,7 @@ export async function POST(req: Request) {
       recordedWords,
       weakWords,
       pet,
+      todayStudySeconds,
     });
   }
 
@@ -229,13 +442,21 @@ export async function POST(req: Request) {
   const [xpRes] = await Promise.all([
     awardXp(user.id, xpEarned),
     awardCoins(user.id, coinsEarned),
+    logStudySession({
+      sessionType: "adventure",
+      modeTag: stage.kind,
+      xpEarned,
+      coinsEarned,
+      didClear: true,
+    }),
   ]);
-  const [newStreak, newBadges, existingPet, latestUser, weakWords] = await Promise.all([
+  const [newStreak, newBadges, existingPet, latestUser, weakWords, todayStudySeconds] = await Promise.all([
     updateStreak(user.id),
     evaluateBadges(user.id),
     ensurePet(user.id),
     prisma.user.findUnique({ where: { id: user.id }, select: { coins: true } }),
     getUserWeakWords(user.id, weakCourseId, 6),
+    getTodayStudySeconds(),
   ]);
   const pet = await gainPetExp(user.id, petXpEarned, 5);
 
@@ -296,5 +517,6 @@ export async function POST(req: Request) {
     recordedWords,
     weakWords,
     pet,
+    todayStudySeconds,
   });
 }

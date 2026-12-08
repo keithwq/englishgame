@@ -3,8 +3,13 @@ import { prisma } from "@/lib/db";
 import { createSession, hashPassword } from "@/lib/auth";
 import { ensurePet, ensureStarterCosmetics } from "@/lib/gamification";
 import { ok } from "@/lib/api";
+import { authGuestLimiter, getClientIp, rateLimitResponse } from "@/lib/rateLimit";
 
-export async function POST() {
+export async function POST(req: Request) {
+  const rl = authGuestLimiter.check(`ip:${getClientIp(req)}`);
+  if (!rl.allowed) {
+    return rateLimitResponse(rl, "试玩创建过于频繁，请稍后再试");
+  }
   const guestEmail = `guest_${randomUUID()}@guest.lexipet.local`;
   const passwordHash = await hashPassword(randomUUID());
 

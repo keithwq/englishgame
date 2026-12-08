@@ -3,6 +3,7 @@ import path from "node:path";
 import { getCurrentUser } from "@/lib/auth";
 import { fail, ok } from "@/lib/api";
 import { transcribeAudioFile } from "@/lib/asrWorker";
+import { asrLimiter, rateLimitResponse } from "@/lib/rateLimit";
 import { matchSpokenWord } from "@/lib/speechMatch";
 
 export const runtime = "nodejs";
@@ -25,6 +26,11 @@ function resolveSafeExt(filename: string, mimeType: string): string {
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return fail("请先登录", 401);
+
+  const rl = asrLimiter.check(`user:${user.id}`);
+  if (!rl.allowed) {
+    return rateLimitResponse(rl, "语音评测过于频繁，请稍后再试");
+  }
 
   let formData: FormData;
   try {

@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildSubmittedSpellWord,
+  findKeyboardSpellTile,
   getSpellSlotSizing,
+  isTextInputTarget,
   reconcileSpellSelection,
 } from "./spellHint";
 
@@ -142,4 +144,56 @@ test("getSpellSlotSizing 按词长收缩尺寸并在 >=10 字母时单行不折�
   const thirteenSizing = getSpellSlotSizing(13); // indispensable
   assert.ok(thirteenSizing.slotClass.includes("w-6"));
   assert.ok(thirteenSizing.rowClass.includes("flex-nowrap"));
+});
+
+test("findKeyboardSpellTile 按按键匹配未禁用未选字母块并忽略非法按键", () => {
+  const spellTiles = [
+    { id: 0, ch: "c" },
+    { id: 1, ch: "i" },
+    { id: 2, ch: "r" },
+    { id: 3, ch: "c" },
+    { id: 4, ch: "e" },
+  ];
+
+  // 首个 c 被提示禁用后，按 'c' 或大写 'C' 应命中第二个未使用的 id=3
+  const hitC = findKeyboardSpellTile({
+    key: "C",
+    spellTiles,
+    autoFilledTileIds: [0],
+    pickedTileIds: [],
+  });
+  assert.deepEqual(hitC, { id: 3, ch: "c" });
+
+  // 两个 c 都消耗后返回 null，不报错
+  const exhausted = findKeyboardSpellTile({
+    key: "c",
+    spellTiles,
+    autoFilledTileIds: [0],
+    pickedTileIds: [3],
+  });
+  assert.equal(exhausted, null);
+
+  // 非字母按键与不存在字母均返回 null
+  for (const k of ["", "1", "Enter", "Backspace", "Shift", "z", " "]) {
+    assert.equal(
+      findKeyboardSpellTile({
+        key: k,
+        spellTiles,
+        autoFilledTileIds: [],
+        pickedTileIds: [],
+      }),
+      null,
+      `按键 ${JSON.stringify(k)} 不应命中`,
+    );
+  }
+});
+
+test("isTextInputTarget 准确识别输入控件以防键盘拼写误拦截弹窗打字", () => {
+  assert.equal(isTextInputTarget({ tagName: "INPUT" }), true);
+  assert.equal(isTextInputTarget({ tagName: "textarea" }), true);
+  assert.equal(isTextInputTarget({ tagName: "SELECT" }), true);
+  assert.equal(isTextInputTarget({ tagName: "DIV", isContentEditable: true }), true);
+  assert.equal(isTextInputTarget({ tagName: "BUTTON" }), false);
+  assert.equal(isTextInputTarget({ tagName: "DIV", isContentEditable: false }), false);
+  assert.equal(isTextInputTarget(null), false);
 });

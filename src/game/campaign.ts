@@ -30,9 +30,13 @@ export type EnemyTextureKey =
   | "spirit_clock"
   | "spirit_riddle"
   | "spirit_cipher"
-  | "spirit_tribunal";
+  | "spirit_tribunal"
+  | "npc_witness"
+  | "npc_customs"
+  | "npc_seminar";
 
 export type BeeBeatMode = "cast" | "spell";
+export type BeeChallengeType = "standard" | "paraphrase" | "dictation";
 
 export type SpellTile = {
   id: number;
@@ -42,6 +46,9 @@ export type SpellTile = {
 export type BeeStoryBeat = {
   beatIndex: number;
   mode: BeeBeatMode;
+  challengeType?: BeeChallengeType;
+  paraphrasePrompt?: string;
+  collocationTag?: string;
   beeBubble: string;
   beeBubbleEn: string;
   cue: string;
@@ -220,6 +227,11 @@ export function toLevelCode(code: string): LevelCode {
 
 export const normalizeLevelBand = toLevelCode;
 
+/** 3–6 岁启蒙档开启无压模式：全程听音/识图选词，无倒计时拆字母拼写与超时扣心 */
+export function isNoPressureCourse(courseCode: string): boolean {
+  return courseCode === "toddler";
+}
+
 export function toBossWaveBand(courseCode: string): "basic" | "advanced" {
   const lvl = toLevelCode(courseCode);
   return lvl === "middle" || lvl === "high" ? "advanced" : "basic";
@@ -382,7 +394,7 @@ const BEE_MEADOW_BEATS: BeatRaw[] = [
     narrationEn: "Lost Page, Line 1: Tall woods and soft birdsong begin the tale.",
     chargeMs: 12500,
     levels: {
-      primary: { en: "{pet} walks into a quiet forest.", zh: "{pet}走进了一片安静的森林。", cue: "失窃书页 · 第 1 行：高木蔽日、鸟鸣轻响的起点", targetWord: "forest", phonetic: "/ˈfɒrɪst/", meaning: "森林", distractors: ["flower", "river", "school"] },
+      primary: { en: "{pet} walks into a quiet forest.", zh: "{pet}走进了一片安静的森林。", cue: "失窃书页 · 第 1 行：满眼都是大树和小鸟唱歌的地方", targetWord: "forest", phonetic: "/ˈfɒrɪst/", meaning: "森林", distractors: ["flower", "river", "school"] },
       ket: { en: "{pet} steps into a sunny forest in the morning.", zh: "清晨，{pet}踏进了阳光洒满的森林。", cue: "失窃书页 · 第 1 行：阳光穿过枝叶，旅途由此开启", targetWord: "forest", phonetic: "/ˈfɒrɪst/", meaning: "森林", distractors: ["kitchen", "island", "market"] },
       middle: { en: "At dawn, {pet} wandered into a peaceful forest.", zh: "黎明时分，{pet}漫步走进了一片宁静的森林。", cue: "失窃书页 · 第 1 行：晨雾未散，四周毫无喧嚣之气", targetWord: "peaceful", phonetic: "/ˈpiːsfl/", meaning: "宁静的", distractors: ["nervous", "crowded", "broken"] },
       high: { en: "At dawn, {pet} ventured into an ancient tranquil forest.", zh: "黎明时分，{pet}踏入了一片古老而幽静的森林。", cue: "失窃书页 · 第 1 行：古木参天，天地沉静深邃的质感", targetWord: "tranquil", phonetic: "/ˈtræŋkwɪl/", meaning: "幽静的", distractors: ["hostile", "chaotic", "fragile"] },
@@ -394,7 +406,7 @@ const BEE_MEADOW_BEATS: BeatRaw[] = [
     narrationEn: "Lost Page, Line 2: A glowing hive high above draws the eye.",
     chargeMs: 11500,
     levels: {
-      primary: { en: "It sees a golden hive on a tree.", zh: "它看见大树上挂着一个金色的蜂巢。", cue: "失窃书页 · 第 2 行：蜂巢牢牢悬在高高伸展的枝干上", targetWord: "tree", phonetic: "/triː/", meaning: "树", distractors: ["desk", "door", "shoe"] },
+      primary: { en: "It sees a golden hive on a tree.", zh: "它看见大树上挂着一个金色的蜂巢。", cue: "失窃书页 · 第 2 行：金色的蜂巢高高挂在绿绿的枝丫上", targetWord: "tree", phonetic: "/triː/", meaning: "树", distractors: ["desk", "door", "shoe"] },
       ket: { en: "It notices a shining golden hive high above.", zh: "它发现头顶高处挂着一座闪亮的金色蜂巢。", cue: "失窃书页 · 第 2 行：阳光折射出如纯正蜂蜜般的暖亮色泽", targetWord: "golden", phonetic: "/ˈɡəʊldən/", meaning: "金色的", distractors: ["wooden", "broken", "frozen"] },
       middle: { en: "A gleaming hive high above caught its attention.", zh: "高处一座泛着微光的蜂巢吸引了它的注意。", cue: "失窃书页 · 第 2 行：搭配 caught its ____，意为一下子被吸引住", targetWord: "attention", phonetic: "/əˈtenʃn/", meaning: "注意", distractors: ["decision", "promise", "mistake"] },
       high: { en: "A radiant hive suspended above captured its curiosity.", zh: "悬于枝头的耀眼蜂巢瞬间勾起了它的好奇心。", cue: "失窃书页 · 第 2 行：见到奇景时忍不住想凑近一探究竟的心境", targetWord: "curiosity", phonetic: "/ˌkjʊəriˈɒsəti/", meaning: "好奇心", distractors: ["anxiety", "jealousy", "apology"] },
@@ -406,7 +418,7 @@ const BEE_MEADOW_BEATS: BeatRaw[] = [
     narrationEn: "Lost Page, Line 3: The little keeper darts out to protect its hive.",
     chargeMs: 13500,
     levels: {
-      primary: { en: "A little bee flies out and feels angry.", zh: "一只小蜜蜂飞了出来，看起来有点生气。", cue: "失窃书页 · 第 3 行：护蜜队长鼓起双颊，气呼呼地冲出蜂巢", targetWord: "angry", phonetic: "/ˈæŋɡri/", meaning: "生气的", distractors: ["sleepy", "hungry", "thirsty"] },
+      primary: { en: "A little bee flies out and feels angry.", zh: "一只小蜜蜂飞了出来，看起来有点生气。", cue: "失窃书页 · 第 3 行：小蜜蜂鼓起小脸，气呼呼地飞了出来", targetWord: "angry", phonetic: "/ˈæŋɡri/", meaning: "生气的", distractors: ["sleepy", "hungry", "thirsty"] },
       ket: { en: "A plump bee buzzes out and looks worried.", zh: "一只圆滚滚的小蜜蜂嗡嗡飞出，显得十分警惕。", cue: "失窃书页 · 第 3 行：生怕宝贝蜜罐遭窃而紧绷不安心神", targetWord: "worried", phonetic: "/ˈwʌrid/", meaning: "担心的", distractors: ["excited", "bored", "polite"] },
       middle: { en: "A protective bee darted out to guard its home.", zh: "一只尽职的小蜜蜂冲出来守护它的家园。", cue: "失窃书页 · 第 3 行：拦在蜂巢入口，寸步不让地护住地盘", targetWord: "guard", phonetic: "/ɡɑːd/", meaning: "守卫", distractors: ["forget", "borrow", "cancel"] },
       high: { en: "A vigilant bee emerged swiftly to defend its treasure.", zh: "一只警觉的小蜜蜂迅速现身捍卫它的宝藏。", cue: "失窃书页 · 第 3 行：挺身迎击来客、誓不退让的动作", targetWord: "defend", phonetic: "/dɪˈfend/", meaning: "捍卫", distractors: ["abandon", "ignore", "conceal"] },
@@ -418,7 +430,7 @@ const BEE_MEADOW_BEATS: BeatRaw[] = [
     narrationEn: "Lost Page, Line 4: Offering a sweet gift with a warm heart.",
     chargeMs: 14500,
     levels: {
-      primary: { en: "{pet} shares a sweet leaf with the bee.", zh: "{pet}把一片甜甜的叶子分享给小蜜蜂。", cue: "失窃书页 · 第 4 行：把自己手中珍藏的好东西分出一半递过去", targetWord: "share", phonetic: "/ʃeə(r)/", meaning: "分享", distractors: ["break", "throw", "chase"] },
+      primary: { en: "{pet} shares a sweet leaf with the bee.", zh: "{pet}把一片甜甜的叶子分享给小蜜蜂。", cue: "失窃书页 · 第 4 行：把甜甜的好东西分一半给小伙伴", targetWord: "share", phonetic: "/ʃeə(r)/", meaning: "分享", distractors: ["break", "throw", "chase"] },
       ket: { en: "{pet} gently offers a drop of sweet dew.", zh: "{pet}温柔地向小蜜蜂递上一滴甜甜的露水。", cue: "失窃书页 · 第 4 行：放轻动作、生怕惊吓到小家伙的柔缓神态", targetWord: "gentle", phonetic: "/ˈdʒentl/", meaning: "温柔的", distractors: ["sudden", "noisy", "greedy"] },
       middle: { en: "Instead of fighting, {pet} offered a blossom with kindness.", zh: "{pet}没有争执，而是善意地递上了一朵鲜花。", cue: "失窃书页 · 第 4 行：化解敌意的温暖体贴与包容之心", targetWord: "kindness", phonetic: "/ˈkaɪndnəs/", meaning: "善意", distractors: ["darkness", "laziness", "sadness"] },
       high: { en: "{pet} extended a glowing petal as a gesture of goodwill.", zh: "{pet}伸出一片微光花瓣，传递出善意与诚意。", cue: "失窃书页 · 第 4 行：化干戈为玉帛、释出友好的诚挚心意", targetWord: "goodwill", phonetic: "/ˌɡʊdˈwɪl/", meaning: "善意", distractors: ["conflict", "regret", "suspicion"] },
@@ -430,7 +442,7 @@ const BEE_MEADOW_BEATS: BeatRaw[] = [
     narrationEn: "Lost Page, Line 5: Two companions walking side by side under the stars.",
     chargeMs: 13500,
     levels: {
-      primary: { en: "Now they are good friends under the stars.", zh: "现在它们成了星空下的好朋友。", cue: "失窃书页 · 第 5 行：从今往后并肩同行的同伴关系（单数）", targetWord: "friend", phonetic: "/frend/", meaning: "朋友", distractors: ["spider", "mirror", "pencil"] },
+      primary: { en: "Now they are good friends under the stars.", zh: "现在它们成了星空下的好朋友。", cue: "失窃书页 · 第 5 行：一起手拉手开心玩耍的好伙伴（单数）", targetWord: "friend", phonetic: "/frend/", meaning: "朋友", distractors: ["spider", "mirror", "pencil"] },
       ket: { en: "Soon they become happy friends in the moonlight.", zh: "很快，它们成了月光下快乐的好朋友。", cue: "失窃书页 · 第 5 行：冰释前嫌后，月色下由衷扬起的笑意", targetWord: "happy", phonetic: "/ˈhæpi/", meaning: "快乐的", distractors: ["lonely", "silly", "heavy"] },
       middle: { en: "From that night on, their friendship shone brightly.", zh: "从那一夜起，它们的友谊闪闪发光。", cue: "失窃书页 · 第 5 行：两位伙伴跨越夜色长存的深厚情谊", targetWord: "friendship", phonetic: "/ˈfrendʃɪp/", meaning: "友谊", distractors: ["hardship", "championship", "ownership"] },
       high: { en: "Beneath the starlit canopy, an enduring bond was forged.", zh: "在星光林冠下，一段长久的羁绊就此缔结。", cue: "失窃书页 · 第 5 行：经得起岁月考验、久久不褪色的模样", targetWord: "enduring", phonetic: "/ɪnˈdjʊərɪŋ/", meaning: "持久的", distractors: ["fleeting", "trivial", "reluctant"] },
@@ -934,7 +946,7 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
     ageTiers: ["youth"],
     kind: "story",
     npcAnchor: "bee",
-    enemyTexture: "boss_principal",
+    enemyTexture: "npc_witness",
     enemyName: "档案室证人",
     enemySpeaker: "nag",
     enemyHitLines: [
@@ -1041,7 +1053,7 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
     ageTiers: ["global"],
     kind: "story",
     npcAnchor: "bee",
-    enemyTexture: "spirit_clock",
+    enemyTexture: "npc_customs",
     enemyName: "海关核验官",
     enemySpeaker: "nag",
     enemyHitLines: [
@@ -1067,7 +1079,7 @@ export const CAMPAIGN_STAGES: CampaignStageDef[] = [
     ageTiers: ["global"],
     kind: "story",
     npcAnchor: "bee",
-    enemyTexture: "boss_principal",
+    enemyTexture: "npc_seminar",
     enemyName: "学术导师·霍尔",
     enemySpeaker: "nag",
     enemyHitLines: [
@@ -1408,7 +1420,10 @@ export function getStoryStageBeats(
   const stage = findCampaignStage(stageKey) ?? CAMPAIGN_STAGES[0];
   const rawBeats = stage.beats ?? BEE_MEADOW_BEATS;
   const lvl = toLevelCode(courseCode);
-  const castCount = stage.castBeatCountOverride ?? getAgeDifficultyProfile(ageTier).castBeatCount;
+  const noPressure = isNoPressureCourse(courseCode);
+  const castCount = noPressure
+    ? rawBeats.length
+    : (stage.castBeatCountOverride ?? getAgeDifficultyProfile(ageTier).castBeatCount);
 
   return rawBeats.map((raw, idx) => {
     const picked = raw.levels[lvl];

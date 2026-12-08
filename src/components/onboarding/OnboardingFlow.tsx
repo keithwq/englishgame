@@ -193,6 +193,46 @@ export default function OnboardingFlow({
   const visibleCourses = courses.filter((c) => activeTabDef.codes.includes(c.code as CourseCodeKey));
   const displayCourses = visibleCourses.length > 0 ? visibleCourses : courses;
 
+  async function quickStartToddler() {
+    if (submitting) return;
+    const toddlerCourse =
+      courses.find((c) => c.code === "toddler") ??
+      courses.find((c) => c.code === "primary") ??
+      courses[0];
+    if (!toddlerCourse) return;
+    setSubmitting(true);
+    setError("");
+    playSfx("gameStart");
+    stopSpeaking();
+    const resetTimer = window.setTimeout(() => {
+      setSubmitting(false);
+    }, 8000);
+    try {
+      const res = await fetch(withBasePath("/api/onboarding"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          species: "fox",
+          petName: "Lumi",
+          playerName: playerName.trim() || "星语旅人",
+          courseCode: toddlerCourse.code,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        window.clearTimeout(resetTimer);
+        setError(json.error || "开启启蒙模式失败");
+        setSubmitting(false);
+        return;
+      }
+      window.location.assign(withBasePath("/play?enter=new_chapter"));
+    } catch {
+      window.clearTimeout(resetTimer);
+      setError("网络错误，请重试");
+      setSubmitting(false);
+    }
+  }
+
   if (step === "prologue") {
     const slide = PROLOGUE_SLIDES[slideIdx];
     const isLast = slideIdx + 1 >= PROLOGUE_SLIDES.length;
@@ -316,7 +356,7 @@ export default function OnboardingFlow({
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-sm">
+        <div className="relative z-10 mx-auto w-full max-w-sm space-y-2">
           <button
             type="button"
             onClick={advancePrologue}
@@ -324,6 +364,24 @@ export default function OnboardingFlow({
           >
             {isLast ? "✦ 唤醒语灵 · 立档启程 →" : "继续 ▸"}
           </button>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={quickStartToddler}
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-[#F0DFC4]/70 bg-[#FFFBF2]/92 px-3 py-2.5 text-xs font-black text-[#1E7A48] shadow-sm transition hover:bg-[#FFFBF2] active:scale-[0.99] disabled:opacity-60"
+          >
+            <span>🧸</span>
+            <span>
+              {submitting
+                ? "正在开启 3–6 岁童话启蒙…"
+                : "我是 3–6 岁启蒙宝宝 · 跳过介绍直接用 Lumi 开玩"}
+            </span>
+          </button>
+          {error && (
+            <div className="rounded-xl bg-[#FEECE9] px-3 py-1.5 text-center text-xs font-extrabold text-[#C23B2B]">
+              {error}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -363,7 +421,7 @@ export default function OnboardingFlow({
     try {
       const normalizedPetName =
         initialMode === "placement" ? undefined : normalizeEnglishPetName(petName);
-      const res = await fetch("/api/onboarding", {
+      const res = await fetch(withBasePath("/api/onboarding"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

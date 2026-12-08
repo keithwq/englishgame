@@ -6,6 +6,7 @@ import {
   buildQuietMeaningChoices,
   clampBubblePosition,
   computeGracePct,
+  getAgeTierUiTheme,
   getBeeStoryBeats,
   getChapter1Cutscene,
   getCourtyardShardWords,
@@ -13,6 +14,7 @@ import {
   getPetHurtBubble,
   getPetPassive,
   getQuestObjective,
+  isBattleSceneActive,
   resolveStoryStage,
   selectCourtyardShards,
   shouldShowStoryLineZh,
@@ -332,4 +334,35 @@ test("getChapter1Cutscene 为全部 21 种语灵与 4 档剧情返回有效非�
       }
     }
   }
+});
+
+test("getAgeTierUiTheme 为高中与环球档提供克制极简视觉配置且保留低龄亲和样式", () => {
+  const ft = getAgeTierUiTheme("fairytale");
+  const cp = getAgeTierUiTheme("campus");
+  const yt = getAgeTierUiTheme("youth");
+  const gl = getAgeTierUiTheme("global");
+
+  assert.equal(ft.mature, false);
+  assert.equal(cp.mature, false);
+  assert.equal(yt.mature, true);
+  assert.equal(gl.mature, true);
+
+  assert.ok(ft.battleCardClass.includes("rounded-[28px]"));
+  assert.ok(yt.battleCardClass.includes("rounded-2xl"));
+  assert.ok(gl.battleCardClass.includes("rounded-2xl"));
+  assert.ok(yt.badgeLabel.includes("CASE FILE"));
+  assert.ok(gl.badgeLabel.includes("GLOBAL BRIEF"));
+  assert.notEqual(yt.actionVerb, ft.actionVerb);
+});
+
+test("isBattleSceneActive 仅在实机战斗态且未弹出结算时激活宽屏双栏布局", () => {
+  assert.equal(isBattleSceneActive("playing", "bee", false), true);
+  assert.equal(isBattleSceneActive("playing", "nag", false), true);
+  assert.equal(isBattleSceneActive("playing", "rebuttal", false), true);
+
+  assert.equal(isBattleSceneActive("playing", "world", false), false);
+  assert.equal(isBattleSceneActive("title", "bee", false), false);
+  assert.equal(isBattleSceneActive("chapter_card", "bee", false), false);
+  assert.equal(isBattleSceneActive("playing", "bee", true), false);
+  assert.equal(isBattleSceneActive("playing", "rebuttal", true), false);
 });

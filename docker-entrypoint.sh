@@ -6,7 +6,7 @@ npx prisma generate
 
 echo "▶ [2/3] 同步数据库表结构 (prisma db push)，最多等待 60s..."
 for i in $(seq 1 30); do
-  if npx prisma db push --skip-generate --accept-data-loss >/tmp/push.log 2>&1; then
+  if npx prisma db push --skip-generate >/tmp/push.log 2>&1; then
     echo "✓ 数据库表结构同步完成"
     break
   fi

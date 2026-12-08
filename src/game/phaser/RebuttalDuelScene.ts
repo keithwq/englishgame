@@ -9,7 +9,7 @@ import {
   type RebuttalRound,
 } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import { getPetPassive } from "../phaserData";
+import { ageTierBackdropKey, getPetPassive } from "../phaserData";
 import { applyStartScenePayload, type GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
 import {
@@ -27,7 +27,9 @@ export class RebuttalDuelScene extends Phaser.Scene {
   private bubbleBg?: Phaser.GameObjects.Graphics;
   private bubbleText?: Phaser.GameObjects.Text;
   private timerRing?: Phaser.GameObjects.Graphics;
+  private barBg?: Phaser.GameObjects.Graphics;
   private stanceBarFill?: Phaser.GameObjects.Graphics;
+  private bottomGrad?: Phaser.GameObjects.Graphics;
   private bg?: Phaser.GameObjects.Image;
 
   private rounds: RebuttalRound[] = [];
@@ -43,7 +45,10 @@ export class RebuttalDuelScene extends Phaser.Scene {
   private liveCoins = 0;
   private elapsedMs = 0;
   private timerEmitAcc = 0;
+  private battleStartedAt = 0;
   private roundStartedAt = 0;
+  private wrongCount = 0;
+  private timeoutCount = 0;
   private roundHadMistake = false;
   private eliminatedWords: string[] = [];
   private flawRevealed = false;
@@ -113,7 +118,10 @@ export class RebuttalDuelScene extends Phaser.Scene {
     this.liveCoins = 0;
     this.elapsedMs = 0;
     this.timerEmitAcc = 0;
+    this.battleStartedAt = this.time.now;
     this.roundStartedAt = this.time.now;
+    this.wrongCount = 0;
+    this.timeoutCount = 0;
     this.roundHadMistake = false;
     this.eliminatedWords = [];
     this.flawRevealed = false;
@@ -132,7 +140,8 @@ export class RebuttalDuelScene extends Phaser.Scene {
     this.baseCenterX = w / 2;
     this.baseCenterY = h / 2;
 
-    const bg = this.add.image(w / 2, h / 2, "bg_battle");
+    const bgKey = ageTierBackdropKey(ageTier, "battle");
+    const bg = this.add.image(w / 2, h / 2, this.textures.exists(bgKey) ? bgKey : "bg_battle");
     bg.setScale(Math.max(w / Math.max(1, bg.width), h / Math.max(1, bg.height)) * 1.12);
     bg.setTint(0xc7d2fe);
     this.bg = bg;
@@ -144,6 +153,7 @@ export class RebuttalDuelScene extends Phaser.Scene {
     const bottomGrad = this.add.graphics();
     bottomGrad.fillGradientStyle(0x0b1126, 0x0b1126, 0x070a1c, 0x070a1c, 0, 0, 0.9, 0.9);
     bottomGrad.fillRect(0, h * 0.52, w, h * 0.48);
+    this.bottomGrad = bottomGrad;
 
     this.add.particles(0, 0, "fx_glow", {
       x: { min: 0, max: w },
@@ -185,6 +195,7 @@ export class RebuttalDuelScene extends Phaser.Scene {
     const barBg = this.add.graphics();
     barBg.fillStyle(0x0f172a, 0.78);
     barBg.fillRoundedRect(oppX - 54, oppY - 82, 108, 12, 6);
+    this.barBg = barBg;
     this.stanceBarFill = this.add.graphics();
     this.redrawStanceBar(1);
 
@@ -257,12 +268,44 @@ export class RebuttalDuelScene extends Phaser.Scene {
     );
 
     const onResize = (gs: Phaser.Structs.Size) => {
-      this.baseCenterX = gs.width / 2;
-      this.baseCenterY = gs.height / 2;
+      const rw = gs.width;
+      const rh = gs.height;
+      this.baseCenterX = rw / 2;
+      this.baseCenterY = rh / 2;
       if (this.bg) {
-        this.bg.setPosition(gs.width / 2, gs.height / 2);
+        this.bg.setPosition(rw / 2, rh / 2);
         this.bg.setScale(
-          Math.max(gs.width / Math.max(1, this.bg.width), gs.height / Math.max(1, this.bg.height)) * 1.12,
+          Math.max(rw / Math.max(1, this.bg.width), rh / Math.max(1, this.bg.height)) * 1.12,
+        );
+      }
+      if (this.bottomGrad) {
+        this.bottomGrad.clear();
+        this.bottomGrad.fillGradientStyle(0x0b1126, 0x0b1126, 0x070a1c, 0x070a1c, 0, 0, 0.9, 0.9);
+        this.bottomGrad.fillRect(0, rh * 0.52, rw, rh * 0.48);
+      }
+      const nextFloorY = rh * 0.48;
+      const nextOppX = rw * 0.74;
+      const nextOppY = rh * 0.34;
+      if (this.pet) {
+        this.pet.container.setPosition(rw * 0.24, nextFloorY);
+      }
+      if (this.opponentImg) {
+        this.opponentImg.setPosition(nextOppX, nextOppY);
+      }
+      if (this.opponentShadow) {
+        this.opponentShadow.setPosition(nextOppX, nextFloorY + 24);
+      }
+      if (this.barBg) {
+        this.barBg.clear();
+        this.barBg.fillStyle(0x0f172a, 0.78);
+        this.barBg.fillRoundedRect(nextOppX - 54, nextOppY - 82, 108, 12, 6);
+      }
+      const total = Math.max(1, this.rounds.length);
+      this.redrawStanceBar(Math.max(0, 1 - this.roundIdx / total));
+      const curRound = this.rounds[this.roundIdx];
+      if (curRound) {
+        this.setOpponentBubble(
+          this.voiceLang === "en" ? curRound.opponentBubbleEn : curRound.opponentBubble,
         );
       }
     };
@@ -373,7 +416,10 @@ export class RebuttalDuelScene extends Phaser.Scene {
     if (!round) return;
     this.elapsedMs = 0;
     this.timerEmitAcc = 0;
+    this.battleStartedAt = this.time.now;
     this.roundStartedAt = this.time.now;
+    this.wrongCount = 0;
+    this.timeoutCount = 0;
     this.roundHadMistake = false;
     this.eliminatedWords = [];
     this.flawRevealed = false;
@@ -460,6 +506,7 @@ export class RebuttalDuelScene extends Phaser.Scene {
 
     // 答错扣盾/扣心
     this.mistakes += 1;
+    this.wrongCount += 1;
     this.combo = 0;
     this.roundHadMistake = true;
     if (!this.eliminatedWords.includes(word)) {
@@ -526,6 +573,7 @@ export class RebuttalDuelScene extends Phaser.Scene {
   private handleRoundTimeout(bridge: GameBridge, round: RebuttalRound) {
     this.locked = true;
     this.mistakes += 1;
+    this.timeoutCount += 1;
     this.combo = 0;
     this.roundHadMistake = true;
     if (!this.wrongWords.some((w) => w.word === round.targetWord)) {
@@ -670,6 +718,11 @@ export class RebuttalDuelScene extends Phaser.Scene {
       stars,
       score,
       mistakes: this.mistakes,
+      hearts: this.hearts,
+      maxHearts: this.maxHearts,
+      wrongCount: this.wrongCount,
+      timeoutCount: this.timeoutCount,
+      durationSec: Math.max(1, Math.round((this.time.now - this.battleStartedAt) / 1000)),
       hitsCount: this.rounds.length,
       totalBeats: this.rounds.length,
       wrongWords: this.wrongWords,
@@ -691,6 +744,11 @@ export class RebuttalDuelScene extends Phaser.Scene {
         stars: 0,
         score,
         mistakes: this.mistakes,
+        hearts: this.hearts,
+        maxHearts: this.maxHearts,
+        wrongCount: this.wrongCount,
+        timeoutCount: this.timeoutCount,
+        durationSec: Math.max(1, Math.round((this.time.now - this.battleStartedAt) / 1000)),
         hitsCount: this.roundIdx,
         totalBeats: this.rounds.length,
         wrongWords: this.wrongWords,

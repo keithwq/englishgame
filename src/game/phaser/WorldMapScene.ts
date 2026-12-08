@@ -11,6 +11,7 @@ import {
 } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
 import {
+  ageTierBackdropKey,
   selectCourtyardShards,
   type CameraFocusTarget,
   type StoryStage,
@@ -261,6 +262,7 @@ export class WorldMapScene extends Phaser.Scene {
         if (payload.scene === "rebuttal") this.enterBattleScene("RebuttalDuelScene");
       }),
       bridge.toPhaser.on("set-campaign-state", ({ currentStageKey, currentStageTitle, currentAnchor, clearedCount, totalCount, ageTier, overworldUnlocked }) => {
+        const tierChanged = this.ageTier !== ageTier;
         this.ageTier = ageTier;
         this.currentStageKey = currentStageKey;
         this.currentStageTitle = currentStageTitle;
@@ -281,6 +283,9 @@ export class WorldMapScene extends Phaser.Scene {
           this.activeZoneEnemyTexture = rightStageNow.enemyTexture;
         }
         this.refreshSignpostLabels();
+        if (tierChanged) {
+          this.buildTiledBackdrop(this.scale.height);
+        }
         this.registry.set("currentStageKey", currentStageKey);
         this.registry.set("currentStageTitle", currentStageTitle);
         this.registry.set("currentAnchor", currentAnchor);
@@ -434,11 +439,17 @@ export class WorldMapScene extends Phaser.Scene {
     this.updateGuidePillPosition();
   }
 
+  private activeCampTextureKey(): string {
+    const key = ageTierBackdropKey(this.ageTier, "camp");
+    return this.textures.exists(key) ? key : "bg_camp";
+  }
+
   private buildTiledBackdrop(h: number) {
     for (const tile of this.bgTiles) tile.destroy();
     this.bgTiles = [];
 
-    const texFrame = this.textures.get("bg_camp").get();
+    const texKey = this.activeCampTextureKey();
+    const texFrame = this.textures.get(texKey).get();
     const baseW = Math.max(1, texFrame.width || 960);
     const baseH = Math.max(1, texFrame.height || 540);
     const tileScale = Math.max(h / baseH, 0.5);
@@ -446,7 +457,7 @@ export class WorldMapScene extends Phaser.Scene {
     const count = Math.max(2, Math.ceil(this.worldW / scaledW) + 1);
 
     for (let i = 0; i < count; i++) {
-      const tile = this.add.image(i * scaledW, 0, "bg_camp").setOrigin(0, 0);
+      const tile = this.add.image(i * scaledW, 0, texKey).setOrigin(0, 0);
       tile.setScale(tileScale);
       tile.setFlipX(i % 2 === 1);
       tile.setDepth(1);
@@ -456,7 +467,8 @@ export class WorldMapScene extends Phaser.Scene {
 
   private layoutTiledBackdrop(h: number) {
     if (this.bgTiles.length === 0) return;
-    const texFrame = this.textures.get("bg_camp").get();
+    const texKey = this.activeCampTextureKey();
+    const texFrame = this.textures.get(texKey).get();
     const baseW = Math.max(1, texFrame.width || 960);
     const baseH = Math.max(1, texFrame.height || 540);
     const tileScale = Math.max(h / baseH, 0.5);

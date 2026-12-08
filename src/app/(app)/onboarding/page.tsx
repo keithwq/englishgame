@@ -9,7 +9,8 @@ export default async function OnboardingPage({
 }: {
   searchParams: Promise<{ mode?: string }>;
 }) {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
   const [{ mode }, pet, courses] = await Promise.all([
     searchParams,
     ensurePet(user.id),

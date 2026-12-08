@@ -6,12 +6,20 @@ import {
   findCampaignStage,
   getAgeDifficultyProfile,
   getStoryStageBeats,
+  isNoPressureCourse,
   type AgeTier,
   type EnemyReactionLine,
 } from "../campaign";
 import { DAILY_TRIAL_NODE_KEY } from "../dailyTrial";
+import { isChapterTwoTopicNode } from "../chapterTwo";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import { computeGracePct, getPetHurtBubble, getPetPassive, type BeeStoryBeat } from "../phaserData";
+import {
+  ageTierBackdropKey,
+  computeGracePct,
+  getPetHurtBubble,
+  getPetPassive,
+  type BeeStoryBeat,
+} from "../phaserData";
 import { applyStartScenePayload, type GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
 import {
@@ -29,7 +37,9 @@ export class BeeEncounterScene extends Phaser.Scene {
   private beeBubbleBg?: Phaser.GameObjects.Graphics;
   private beeBubbleText?: Phaser.GameObjects.Text;
   private chargeRing?: Phaser.GameObjects.Graphics;
+  private barBg?: Phaser.GameObjects.Graphics;
   private moodBarFill?: Phaser.GameObjects.Graphics;
+  private bottomGrad?: Phaser.GameObjects.Graphics;
   private bg?: Phaser.GameObjects.Image;
 
   private beats: BeeStoryBeat[] = [];
@@ -57,6 +67,7 @@ export class BeeEncounterScene extends Phaser.Scene {
     correct: boolean;
     elapsedMs?: number;
   }[] = [];
+  private battleStartedAt = 0;
   private beatStartedAt = 0;
   private beatHadMistake = false;
   private beatHadWrongAnswer = false;
@@ -75,6 +86,7 @@ export class BeeEncounterScene extends Phaser.Scene {
   private animLevel: "full" | "reduced" = "full";
   private voiceLang: VoiceLanguage = "zh";
   private ageTier: AgeTier = "campus";
+  private noPressureMode = false;
   private enemySpeaker: "bee" | "nag" = "bee";
   private enemyHitLines: EnemyReactionLine[] = CAMPAIGN_STAGES[0].enemyHitLines;
   private enemyMissLine: EnemyReactionLine = CAMPAIGN_STAGES[0].enemyMissLine;
@@ -95,25 +107,28 @@ export class BeeEncounterScene extends Phaser.Scene {
     const courseCode = (this.registry.get("courseCode") as string) ?? "ket";
     const ageTier = (this.registry.get("ageTier") as AgeTier | undefined) ?? "campus";
     this.ageTier = ageTier;
+    this.noPressureMode = isNoPressureCourse(courseCode);
     const petName = (this.registry.get("petName") as string) ?? "Lumi";
     const petSpecies = (this.registry.get("petSpecies") as string) ?? "fox";
     const stageId = (this.registry.get("stageId") as string | undefined) ?? "ch1_bee_meadow";
     const customBeats = this.registry.get("customBeats") as BeeStoryBeat[] | null | undefined;
-    const isDailyTrial =
-      stageId === DAILY_TRIAL_NODE_KEY && Array.isArray(customBeats) && customBeats.length > 0;
+    const isCustomEncounter =
+      (stageId === DAILY_TRIAL_NODE_KEY || isChapterTwoTopicNode(stageId)) &&
+      Array.isArray(customBeats) &&
+      customBeats.length > 0;
     const stage = findCampaignStage(
-      isDailyTrial ? AGE_TIER_META[ageTier].firstStageKey : stageId,
+      isCustomEncounter ? AGE_TIER_META[ageTier].firstStageKey : stageId,
     );
     const passive = getPetPassive(petSpecies);
     const ageDiff = getAgeDifficultyProfile(ageTier);
 
     const resolvedStage = stage ?? CAMPAIGN_STAGES[0];
-    this.stageId = isDailyTrial ? DAILY_TRIAL_NODE_KEY : resolvedStage.key;
+    this.stageId = isCustomEncounter ? stageId : resolvedStage.key;
     this.enemySpeaker = resolvedStage.enemySpeaker;
     this.enemyHitLines = resolvedStage.enemyHitLines;
     this.enemyMissLine = resolvedStage.enemyMissLine;
     this.enemyVictoryLine = resolvedStage.enemyVictoryLine;
-    this.beats = isDailyTrial
+    this.beats = isCustomEncounter
       ? customBeats
       : getStoryStageBeats(this.stageId, courseCode, ageTier, petName);
     this.beatIdx = 0;
@@ -131,6 +146,7 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.autoFilledIndices = [];
     this.wrongWords = [];
     this.wordResults = [];
+    this.battleStartedAt = this.time.now;
     this.beatStartedAt = this.time.now;
     this.beatHadMistake = false;
     this.beatHadWrongAnswer = false;
@@ -151,8 +167,9 @@ export class BeeEncounterScene extends Phaser.Scene {
     this.baseCenterX = w / 2;
     this.baseCenterY = h / 2;
 
-    // 1. 林地舞台
-    const bg = this.add.image(w / 2, h / 2, "bg_battle");
+    // 1. 分龄舞台底图
+    const bgKey = ageTierBackdropKey(ageTier, "battle");
+    const bg = this.add.image(w / 2, h / 2, this.textures.exists(bgKey) ? bgKey : "bg_battle");
     bg.setScale(Math.max(w / Math.max(1, bg.width), h / Math.max(1, bg.height)) * 1.12);
     this.bg = bg;
 
@@ -172,6 +189,7 @@ export class BeeEncounterScene extends Phaser.Scene {
     const bottomGrad = this.add.graphics();
     bottomGrad.fillGradientStyle(0x0f172a, 0x0f172a, 0x0b0f26, 0x0b0f26, 0, 0, 0.85, 0.85);
     bottomGrad.fillRect(0, h * 0.54, w, h * 0.46);
+    this.bottomGrad = bottomGrad;
 
     this.add.particles(0, 0, "fx_glow", {
       x: { min: 0, max: w },
@@ -228,6 +246,7 @@ export class BeeEncounterScene extends Phaser.Scene {
     const barBg = this.add.graphics();
     barBg.fillStyle(0x0f172a, 0.75);
     barBg.fillRoundedRect(beeX - 54, beeY - 82, 108, 12, 6);
+    this.barBg = barBg;
     this.moodBarFill = this.add.graphics();
     this.redrawMoodBar(0);
 
@@ -307,12 +326,44 @@ export class BeeEncounterScene extends Phaser.Scene {
     );
 
     const onResize = (gs: Phaser.Structs.Size) => {
-      this.baseCenterX = gs.width / 2;
-      this.baseCenterY = gs.height / 2;
+      const rw = gs.width;
+      const rh = gs.height;
+      this.baseCenterX = rw / 2;
+      this.baseCenterY = rh / 2;
       if (this.bg) {
-        this.bg.setPosition(gs.width / 2, gs.height / 2);
+        this.bg.setPosition(rw / 2, rh / 2);
         this.bg.setScale(
-          Math.max(gs.width / Math.max(1, this.bg.width), gs.height / Math.max(1, this.bg.height)) * 1.12,
+          Math.max(rw / Math.max(1, this.bg.width), rh / Math.max(1, this.bg.height)) * 1.12,
+        );
+      }
+      if (this.bottomGrad) {
+        this.bottomGrad.clear();
+        this.bottomGrad.fillGradientStyle(0x0f172a, 0x0f172a, 0x0b0f26, 0x0b0f26, 0, 0, 0.85, 0.85);
+        this.bottomGrad.fillRect(0, rh * 0.54, rw, rh * 0.46);
+      }
+      const nextFloorY = rh * 0.49;
+      const nextBeeX = rw * 0.74;
+      const nextBeeY = rh * 0.34;
+      if (this.pet) {
+        this.pet.container.setPosition(rw * 0.24, nextFloorY);
+      }
+      if (this.beeImg) {
+        this.beeImg.setPosition(nextBeeX, nextBeeY);
+      }
+      if (this.beeShadow) {
+        this.beeShadow.setPosition(nextBeeX, nextFloorY + 24);
+      }
+      if (this.barBg) {
+        this.barBg.clear();
+        this.barBg.fillStyle(0x0f172a, 0.75);
+        this.barBg.fillRoundedRect(nextBeeX - 54, nextBeeY - 82, 108, 12, 6);
+      }
+      const total = Math.max(1, this.beats.length);
+      this.redrawMoodBar(Math.min(1, this.beatIdx / total));
+      const curBeat = this.beats[this.beatIdx];
+      if (curBeat) {
+        this.setBeeBubble(
+          this.voiceLang === "en" ? curBeat.beeBubbleEn : curBeat.beeBubble,
         );
       }
     };
@@ -343,6 +394,11 @@ export class BeeEncounterScene extends Phaser.Scene {
     const beat = this.beats[this.beatIdx];
     if (!beat) return;
     const bridge = this.registry.get("bridge") as GameBridge;
+
+    if (this.noPressureMode) {
+      this.redrawGentlePulseRing();
+      return;
+    }
 
     if (this.graceRemainingMs > 0) {
       const step = Math.min(delta, 100);
@@ -404,6 +460,14 @@ export class BeeEncounterScene extends Phaser.Scene {
     if (!beat) return 0;
     const remainCharge = Math.max(0, beat.chargeMs - this.chargeElapsedMs);
     return Math.max(0, Math.round(remainCharge / Math.max(0.1, this.chargeSpeedMult)));
+  }
+
+  private redrawGentlePulseRing() {
+    if (!this.chargeRing || !this.beeImg) return;
+    this.chargeRing.clear();
+    const pulse = 0.25 + (Math.sin(this.time.now * 0.003) + 1) * 0.16;
+    this.chargeRing.lineStyle(3, 0x38bdf8, pulse);
+    this.chargeRing.strokeCircle(this.beeImg.x, this.beeImg.y, 62);
   }
 
   private redrawChargeRing(pct: number) {
@@ -504,6 +568,7 @@ export class BeeEncounterScene extends Phaser.Scene {
       eliminatedWords: [...this.eliminatedWords],
       clue: this.clue,
       autoFilledIndices: [...this.autoFilledIndices],
+      noPressureMode: this.noPressureMode,
     });
   }
 
@@ -992,6 +1057,7 @@ export class BeeEncounterScene extends Phaser.Scene {
       maxHearts: this.maxHearts,
       wrongCount: this.wrongCount,
       timeoutCount: this.timeoutCount,
+      durationSec: Math.max(1, Math.round((this.time.now - this.battleStartedAt) / 1000)),
       hitsCount: this.beatIdx,
       totalBeats: this.beats.length,
       wrongWords: this.wrongWords,
@@ -1021,6 +1087,7 @@ export class BeeEncounterScene extends Phaser.Scene {
         maxHearts: this.maxHearts,
         wrongCount: this.wrongCount,
         timeoutCount: this.timeoutCount,
+        durationSec: Math.max(1, Math.round((this.time.now - this.battleStartedAt) / 1000)),
         hitsCount: this.beatIdx,
         totalBeats: this.beats.length,
         wrongWords: this.wrongWords,

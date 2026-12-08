@@ -99,10 +99,10 @@ test("PET_CATALOG 全部 21 种语灵均有有效立绘资源且 8 个新物种�
   const expectedNewSpirits: Record<string, string> = {
     hallway_cat_spirit: "/game-art/v9/boss-cat.svg",
     proctor_spirit: "/game-art/v9/boss-teacher.svg",
-    witness_spirit: "/game-art/v9/boss-principal.svg",
+    witness_spirit: "/game-art/v9/npc-witness.svg",
     advocate_spirit: "/game-art/v9/boss-examiner.svg",
-    airport_spirit: "/game-art/v9/pet-owl.png",
-    seminar_spirit: "/game-art/v9/boss-principal.svg",
+    airport_spirit: "/game-art/v9/npc-customs.svg",
+    seminar_spirit: "/game-art/v9/npc-seminar.svg",
     diplomat_spirit: "/game-art/v9/boss-teacher.svg",
     summit_spirit: "/game-art/v9/boss-examiner.svg",
   };

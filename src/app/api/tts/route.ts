@@ -1,106 +1,74 @@
-import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, stat, unlink } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
-import { formatTtsErrorSummary, withRetry } from "@/lib/ttsRetry";
-
-const execFileAsync = promisify(execFile);
-const PYTHON_BIN = process.env.TTS_PYTHON_BIN || "python";
+import { getCurrentUser } from "@/lib/auth";
+import { rateLimitResponse, ttsLimiter } from "@/lib/rateLimit";
+import {
+  computeTtsCacheHash,
+  getTtsCacheMaxBytes,
+  getVoiceProfile,
+  pruneTtsCacheDir,
+  resolveStaticVoiceFile,
+  synthesizeSpeech,
+} from "@/lib/ttsProvider";
+import { formatTtsErrorSummary } from "@/lib/ttsRetry";
 
 export const runtime = "nodejs";
 
-type VoiceProfile = {
-  voice: string;
-  rate: string;
-  pitch: string;
-};
-
-const VOICE_PROFILES: Record<string, VoiceProfile> = {
-  fox: { voice: "zh-CN-XiaoyiNeural", rate: "+6%", pitch: "+6Hz" },
-  bee: { voice: "zh-CN-YunxiaNeural", rate: "+10%", pitch: "+14Hz" },
-  nag: { voice: "zh-CN-YunjianNeural", rate: "+4%", pitch: "-10Hz" },
-  narrator: { voice: "zh-CN-XiaoxiaoNeural", rate: "-2%", pitch: "+0Hz" },
-  fox_en: { voice: "en-US-AnaNeural", rate: "+4%", pitch: "+6Hz" },
-  bee_en: { voice: "en-US-JennyNeural", rate: "+8%", pitch: "+10Hz" },
-  nag_en: { voice: "en-US-GuyNeural", rate: "+4%", pitch: "-8Hz" },
-  narrator_en: { voice: "en-US-AriaNeural", rate: "-2%", pitch: "+0Hz" },
-  en: { voice: "en-US-EmmaNeural", rate: "-4%", pitch: "+0Hz" },
-};
-
 const CACHE_DIR = path.join(process.cwd(), ".cache", "tts");
 const inflight = new Map<string, Promise<Buffer>>();
+let lastPruneAt = 0;
 
-async function runEdgeTtsOnce(text: string, profile: VoiceProfile, outPath: string): Promise<Buffer> {
-  await mkdir(CACHE_DIR, { recursive: true });
-  const tmpPath = `${outPath}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp.mp3`;
-
-  try {
-    await execFileAsync(
-      PYTHON_BIN,
-      [
-        "-m",
-        "edge_tts",
-        "--voice",
-        profile.voice,
-        `--rate=${profile.rate}`,
-        `--pitch=${profile.pitch}`,
-        "--text",
-        text,
-        "--write-media",
-        tmpPath,
-      ],
-      { timeout: 15000, windowsHide: true },
-    );
-
-    const buf = await readFile(tmpPath);
-    if (buf.length < 128) {
-      throw new Error("Synthesized MP3 is empty");
-    }
-    await rename(tmpPath, outPath).catch(async () => {
-      await unlink(tmpPath).catch(() => {});
+function scheduleCachePrune() {
+  const now = Date.now();
+  if (now - lastPruneAt < 60_000) return;
+  lastPruneAt = now;
+  void pruneTtsCacheDir(CACHE_DIR, getTtsCacheMaxBytes()).catch((err) => {
+    console.warn("[api/tts] cache prune failed", {
+      error: formatTtsErrorSummary(err),
     });
-    return buf;
-  } catch (err) {
-    await unlink(tmpPath).catch(() => {});
-    throw err;
-  }
-}
-
-async function synthesizeEdgeTts(
-  text: string,
-  profile: VoiceProfile,
-  outPath: string,
-  speaker: string,
-): Promise<Buffer> {
-  return withRetry(() => runEdgeTtsOnce(text, profile, outPath), {
-    maxRetries: 1,
-    delayMs: 300,
-    onRetry: (attempt, err) => {
-      console.warn("[api/tts] retrying synthesis", {
-        speaker,
-        voice: profile.voice,
-        textLength: text.length,
-        attempt,
-        error: formatTtsErrorSummary(err),
-      });
-    },
   });
 }
 
 export async function GET(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return Response.json({ ok: false, error: "请先登录" }, { status: 401 });
+  }
+
+  const rl = ttsLimiter.check(`user:${user.id}`);
+  if (!rl.allowed) {
+    return rateLimitResponse(rl, "语音合成请求过于频繁，请稍后再试");
+  }
+
   const { searchParams } = new URL(req.url);
   const rawText = (searchParams.get("text") ?? "").trim();
   const speaker = searchParams.get("speaker") ?? "en";
-  const profile = VOICE_PROFILES[speaker] ?? VOICE_PROFILES.en;
+  const profile = getVoiceProfile(speaker);
 
   if (!rawText || rawText.length > 240) {
-    return Response.json({ ok: false, error: "Invalid text length (1..240)" }, { status: 400 });
+    return Response.json(
+      { ok: false, error: "Invalid text length (1..240)" },
+      { status: 400 },
+    );
   }
 
-  const key = createHash("sha256")
-    .update(`${profile.voice}|${profile.rate}|${profile.pitch}|${rawText}`)
-    .digest("hex");
+  // 1. 优先命中离线预生成的静态音频（零延迟、零网络费用）
+  const staticPath = resolveStaticVoiceFile(speaker, rawText);
+  if (staticPath) {
+    const staticBuf = await readFile(staticPath).catch(() => null);
+    if (staticBuf && staticBuf.length > 128) {
+      return new Response(new Uint8Array(staticBuf), {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/mpeg",
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      });
+    }
+  }
+
+  // 2. 命中磁盘缓存
+  const key = computeTtsCacheHash(rawText, speaker);
   const cachePath = path.join(CACHE_DIR, `${key}.mp3`);
 
   try {
@@ -111,16 +79,21 @@ export async function GET(req: Request) {
         status: 200,
         headers: {
           "Content-Type": "audio/mpeg",
-          "Cache-Control": "public, max-age=31536000, immutable",
+          "Cache-Control": "private, max-age=31536000, immutable",
         },
       });
     }
 
     let pending = inflight.get(key);
     if (!pending) {
-      pending = synthesizeEdgeTts(rawText, profile, cachePath, speaker).finally(() => {
-        inflight.delete(key);
-      });
+      pending = synthesizeSpeech(rawText, speaker, cachePath)
+        .then((res) => {
+          scheduleCachePrune();
+          return res.buffer;
+        })
+        .finally(() => {
+          inflight.delete(key);
+        });
       inflight.set(key, pending);
     }
 
@@ -129,7 +102,7 @@ export async function GET(req: Request) {
       status: 200,
       headers: {
         "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": "private, max-age=31536000, immutable",
       },
     });
   } catch (err) {

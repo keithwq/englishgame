@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="smBlazer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="smScarf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e" />
+      <stop offset="100%" stop-color="#115e59" />
+    </linearGradient>
+  </defs>
+  <!-- 海外学术研讨会评审：深炭西装、青翠领巾与评审平板 -->
+  <path d="M46 184 C50 134, 70 122, 100 122 C130 122, 150 134, 154 184 Z" fill="url(#smBlazer)" stroke="#090d16" stroke-width="3.5" />
+  <path d="M82 122 L100 160 L118 122 Z" fill="#f8fafc" />
+  <path d="M90 124 L100 152 L110 124 Z" fill="url(#smScarf)" />
+  <!-- 面部与知性齐肩深棕发 -->
+  <path d="M58 96 C56 44, 144 44, 142 96 L146 126 C134 128, 128 118, 128 106 L72 106 C72 118, 66 128, 54 126 Z" fill="#3b2621" stroke="#1c110f" stroke-width="3" stroke-linejoin="round" />
+  <circle cx="100" cy="84" r="34" fill="#fae2cd" stroke="#57392f" stroke-width="3" />
+  <path d="M66 78 C72 48, 128 48, 134 78 C122 64, 108 58, 92 62 C80 65, 72 72, 66 78 Z" fill="#3b2621" />
+  <!-- 细框学术眼镜与睿智眼神 -->
+  <g stroke="#d97706" stroke-width="2.2" fill="#e0f2fe" fill-opacity="0.22">
+    <circle cx="84" cy="84" r="11" />
+    <circle cx="116" cy="84" r="11" />
+    <line x1="95" y1="84" x2="105" y2="84" />
+  </g>
+  <circle cx="84" cy="84" r="3.6" fill="#0f172a" />
+  <circle cx="116" cy="84" r="3.6" fill="#0f172a" />
+  <circle cx="82.8" cy="82.8" r="1.3" fill="#ffffff" />
+  <circle cx="114.8" cy="82.8" r="1.3" fill="#ffffff" />
+  <path d="M92 102 Q100 107 108 102" fill="none" stroke="#7c4a3a" stroke-width="2.6" stroke-linecap="round" />
+  <!-- 学术评审平板与高亮数据条 -->
+  <g transform="translate(152 152) rotate(-6)">
+    <rect x="-18" y="-22" width="36" height="44" rx="5" fill="#334155" stroke="#0f172a" stroke-width="2.5" />
+    <rect x="-13" y="-16" width="26" height="32" rx="2" fill="#e0f2fe" />
+    <line x1="-9" y1="-8" x2="9" y2="-8" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="-9" y1="0" x2="6" y2="0" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="-9" y1="8" x2="10" y2="8" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+</svg>

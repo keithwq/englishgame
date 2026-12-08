@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ytSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070d1d" />
+      <stop offset="52%" stop-color="#13223e" />
+      <stop offset="100%" stop-color="#1f3454" />
+    </linearGradient>
+    <linearGradient id="ytStone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c3b56" />
+      <stop offset="100%" stop-color="#172033" />
+    </linearGradient>
+    <linearGradient id="ytPlaza" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#253147" />
+      <stop offset="50%" stop-color="#1b2436" />
+      <stop offset="100%" stop-color="#101624" />
+    </linearGradient>
+    <radialGradient id="ytAmber" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.82" />
+      <stop offset="50%" stop-color="#d97706" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ytMist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748b" stop-opacity="0" />
+      <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.22" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#ytSky)" />
+
+  <!-- Subtle Star Field and Misty Harbor Horizon -->
+  <g fill="#e2e8f0" opacity="0.65">
+    <circle cx="95" cy="58" r="1.6" /><circle cx="280" cy="92" r="1.4" /><circle cx="490" cy="48" r="2" />
+    <circle cx="775" cy="64" r="1.5" /><circle cx="940" cy="96" r="1.8" /><circle cx="1150" cy="52" r="1.6" />
+  </g>
+  <rect x="0" y="380" width="1280" height="105" fill="#0d192e" />
+  <rect x="0" y="370" width="1280" height="115" fill="url(#ytMist)" />
+
+  <!-- Distant Harbor Skyline Silhouette -->
+  <path d="M0 430 L0 355 L75 355 L75 320 L140 320 L140 370 L240 370 L240 335 L300 335 L300 430 Z" fill="#131f36" />
+  <path d="M980 430 L980 340 L1050 340 L1050 305 L1130 305 L1130 355 L1210 355 L1210 330 L1280 330 L1280 430 Z" fill="#131f36" />
+
+  <!-- Neo-Gothic Archive Rotunda and Detective Clocktower -->
+  <g>
+    <!-- Archive Wing -->
+    <rect x="285" y="270" width="710" height="215" fill="url(#ytStone)" stroke="#0e1626" stroke-width="3" />
+    <!-- Dome Roof -->
+    <path d="M510 270 A130 95 0 0 1 770 270 Z" fill="#1b2b47" stroke="#0e1626" stroke-width="3" />
+    <!-- Tall Clocktower Spire -->
+    <rect x="595" y="95" width="90" height="175" fill="#23324d" stroke="#0e1626" stroke-width="3" />
+    <polygon points="585,95 640,26 695,95" fill="#162238" stroke="#0e1626" stroke-width="3" />
+    <!-- Frozen Noon Clock Dial -->
+    <circle cx="640" cy="158" r="32" fill="#fef3c7" stroke="#b45309" stroke-width="5" />
+    <line x1="640" y1="158" x2="640" y2="134" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+    <line x1="640" y1="158" x2="640" y2="138" stroke="#dc2626" stroke-width="2" stroke-linecap="round" />
+    <circle cx="640" cy="158" r="3.5" fill="#78350f" />
+
+    <!-- Tall Arched Archive Windows -->
+    <g fill="#f59e0b" opacity="0.68" stroke="#0f172a" stroke-width="2.5">
+      <path d="M330 435 V325 A22 22 0 0 1 374 325 V435 Z" />
+      <path d="M405 435 V325 A22 22 0 0 1 449 325 V435 Z" opacity="0.45" />
+      <path d="M480 435 V325 A22 22 0 0 1 524 325 V435 Z" />
+      <path d="M756 435 V325 A22 22 0 0 1 800 325 V435 Z" />
+      <path d="M831 435 V325 A22 22 0 0 1 875 325 V435 Z" opacity="0.5" />
+      <path d="M906 435 V325 A22 22 0 0 1 950 325 V435 Z" />
+    </g>
+
+    <!-- Pillars and Main Entrance -->
+    <g fill="#334563" stroke="#0e1626" stroke-width="2">
+      <rect x="556" y="305" width="18" height="180" />
+      <rect x="706" y="305" width="18" height="180" />
+    </g>
+    <rect x="592" y="345" width="96" height="140" rx="6" fill="#0f172a" stroke="#b45309" stroke-width="3" />
+    <rect x="606" y="362" width="68" height="123" fill="#fbbf24" opacity="0.16" />
+  </g>
+
+  <!-- Stone Balustrade and Cobblestone Plaza -->
+  <rect x="0" y="482" width="1280" height="238" fill="url(#ytPlaza)" />
+  <rect x="0" y="476" width="1280" height="14" fill="#3a4a66" />
+  <g stroke="#0b101c" stroke-width="2" opacity="0.5">
+    <line x1="0" y1="536" x2="1280" y2="536" />
+    <line x1="0" y1="600" x2="1280" y2="600" />
+    <line x1="0" y1="664" x2="1280" y2="664" />
+    <line x1="210" y1="485" x2="130" y2="720" />
+    <line x1="460" y1="485" x2="420" y2="720" />
+    <line x1="820" y1="485" x2="860" y2="720" />
+    <line x1="1070" y1="485" x2="1150" y2="720" />
+  </g>
+
+  <!-- Brass Victorian Lanterns -->
+  <g>
+    <circle cx="215" cy="342" r="88" fill="url(#ytAmber)" />
+    <rect x="211" y="356" width="8" height="156" fill="#0e1525" />
+    <rect x="202" y="330" width="26" height="28" rx="4" fill="#fef08a" stroke="#92400e" stroke-width="2.5" />
+
+    <circle cx="1065" cy="342" r="88" fill="url(#ytAmber)" />
+    <rect x="1061" y="356" width="8" height="156" fill="#0e1525" />
+    <rect x="1052" y="330" width="26" height="28" rx="4" fill="#fef08a" stroke="#92400e" stroke-width="2.5" />
+  </g>
+</svg>

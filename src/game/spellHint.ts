@@ -101,3 +101,39 @@ export function getSpellSlotSizing(wordLength: number): {
     rowClass: "flex flex-wrap items-center justify-center gap-1.5",
   };
 }
+
+export type FindKeyboardSpellTileParams = {
+  key: string;
+  spellTiles: SpellTile[];
+  autoFilledTileIds: number[];
+  pickedTileIds: number[];
+};
+
+/** 根据键盘按键（a-z）在字母池中找出首个未禁用且未被选中的同字符字母块 */
+export function findKeyboardSpellTile(
+  params: FindKeyboardSpellTileParams,
+): SpellTile | null {
+  const { key, spellTiles, autoFilledTileIds, pickedTileIds } = params;
+  if (!/^[a-z]$/i.test(key)) return null;
+  const target = key.toLowerCase();
+  const autoSet = new Set(autoFilledTileIds);
+  const pickedSet = new Set(pickedTileIds);
+  return (
+    spellTiles.find(
+      (t) =>
+        t.ch.toLowerCase() === target &&
+        !autoSet.has(t.id) &&
+        !pickedSet.has(t.id),
+    ) ?? null
+  );
+}
+
+/** 判断事件源是否为文本输入控件，避免键盘拼写监听拦截弹窗打字 */
+export function isTextInputTarget(
+  target: { tagName?: string; isContentEditable?: boolean } | null | undefined,
+): boolean {
+  if (!target) return false;
+  if (target.isContentEditable) return true;
+  const tag = (target.tagName ?? "").toUpperCase();
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}

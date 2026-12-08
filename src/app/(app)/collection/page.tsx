@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureActiveCourse, ensurePet } from "@/lib/gamification";
@@ -17,7 +18,8 @@ export default async function CollectionPage({
 }: {
   searchParams: Promise<{ open?: string; tab?: string }>;
 }) {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
   const [{ open, tab }, pet, { activeCourse, courses }, nodeRows, bossRows] = await Promise.all([
     searchParams,
     ensurePet(user.id),

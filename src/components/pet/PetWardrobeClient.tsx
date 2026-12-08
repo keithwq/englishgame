@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BLIND_BOX_POOLS,
@@ -424,6 +425,15 @@ export default function PetWardrobeClient({
       {/* Tab 3: 语灵伙伴 */}
       {tab === "species" && (
         <div className="space-y-2.5">
+          {!isVip && (
+            <Link
+              href="/pricing"
+              className="flex items-center justify-between rounded-2xl border border-[#F3B352] bg-[#FFF6E5] px-3.5 py-2.5 text-xs font-black text-[#9A5B13]"
+            >
+              <span>👑 凭邀请码免费领 VIP，解锁 3 只稀有语灵伙伴</span>
+              <span>去激活 →</span>
+            </Link>
+          )}
           {PET_CATALOG.map((p) => {
             const isOwned = unlockedSpecies.includes(p.key);
             const isCurrent = species === p.key;

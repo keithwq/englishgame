@@ -22,11 +22,31 @@ const PET_SVG_PRELOADS: [string, string][] = [
   ["boss_teacher", "/game-art/v9/boss-teacher.svg"],
   ["boss_principal", "/game-art/v9/boss-principal.svg"],
   ["boss_examiner", "/game-art/v9/boss-examiner.svg"],
+  ["npc_witness", "/game-art/v9/npc-witness.svg"],
+  ["npc_customs", "/game-art/v9/npc-customs.svg"],
+  ["npc_seminar", "/game-art/v9/npc-seminar.svg"],
+];
+
+const BACKDROP_SVG_PRELOADS: [string, string][] = [
+  ["bg_camp_campus", "/game-art/v9/bg-camp-campus.svg"],
+  ["bg_battle_campus", "/game-art/v9/bg-battle-campus.svg"],
+  ["bg_camp_youth", "/game-art/v9/bg-camp-youth.svg"],
+  ["bg_battle_youth", "/game-art/v9/bg-battle-youth.svg"],
+  ["bg_camp_global", "/game-art/v9/bg-camp-global.svg"],
+  ["bg_battle_global", "/game-art/v9/bg-battle-global.svg"],
 ];
 
 export function preloadPetAndSpiritTextures(scene: Phaser.Scene) {
+  if (!scene.textures.exists("bg_camp")) {
+    scene.load.image("bg_camp", withBasePath("/game-art/bg-camp-night.png"));
+  }
   if (!scene.textures.exists("bg_battle")) {
     scene.load.image("bg_battle", withBasePath("/game-art/bg-battle-midnight.png"));
+  }
+  for (const [key, url] of BACKDROP_SVG_PRELOADS) {
+    if (!scene.textures.exists(key)) {
+      scene.load.svg(key, withBasePath(url), { width: 1280, height: 720 });
+    }
   }
   if (!scene.textures.exists("pet_fox")) {
     scene.load.image("pet_fox", withBasePath("/game-art/v9/pet-fox.png"));

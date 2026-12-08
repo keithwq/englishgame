@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="cbWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141b38" />
+      <stop offset="65%" stop-color="#222e58" />
+      <stop offset="100%" stop-color="#192140" />
+    </linearGradient>
+    <linearGradient id="cbFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c2f2f" />
+      <stop offset="50%" stop-color="#4e3b34" />
+      <stop offset="100%" stop-color="#231a1e" />
+    </linearGradient>
+    <linearGradient id="cbMoonBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="cbSconce" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.85" />
+      <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#cbWall)" />
+
+  <!-- Arched Moonlight Corridor Windows -->
+  <g>
+    <path d="M120 430 V155 A70 70 0 0 1 260 155 V430 Z" fill="#0d1b3e" stroke="#475569" stroke-width="6" />
+    <path d="M400 430 V155 A70 70 0 0 1 540 155 V430 Z" fill="#0d1b3e" stroke="#475569" stroke-width="6" />
+    <path d="M740 430 V155 A70 70 0 0 1 880 155 V430 Z" fill="#0d1b3e" stroke="#475569" stroke-width="6" />
+    <path d="M1020 430 V155 A70 70 0 0 1 1160 155 V430 Z" fill="#0d1b3e" stroke="#475569" stroke-width="6" />
+    <!-- Window Mullions -->
+    <g stroke="#334155" stroke-width="3">
+      <line x1="190" y1="88" x2="190" y2="430" /><line x1="120" y1="260" x2="260" y2="260" />
+      <line x1="470" y1="88" x2="470" y2="430" /><line x1="400" y1="260" x2="540" y2="260" />
+      <line x1="810" y1="88" x2="810" y2="430" /><line x1="740" y1="260" x2="880" y2="260" />
+      <line x1="1090" y1="88" x2="1090" y2="430" /><line x1="1020" y1="260" x2="1160" y2="260" />
+    </g>
+    <!-- Night Moon visible outside -->
+    <circle cx="835" cy="175" r="24" fill="#fef3c7" opacity="0.88" />
+  </g>
+
+  <!-- Center Hallway Chalkboard / Notice Arch -->
+  <rect x="572" y="160" width="136" height="250" rx="10" fill="#1e293b" stroke="#78350f" stroke-width="5" />
+  <rect x="588" y="182" width="104" height="84" rx="4" fill="#14532d" stroke="#d97706" stroke-width="2.5" />
+  <circle cx="640" cy="126" r="24" fill="#fffbeb" stroke="#b45309" stroke-width="4" />
+  <line x1="640" y1="126" x2="640" y2="110" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />
+  <line x1="640" y1="126" x2="652" y2="132" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Wall Wainscoting -->
+  <rect x="0" y="425" width="1280" height="40" fill="#3b2621" stroke="#1f1415" stroke-width="2" />
+
+  <!-- Polished Wooden Hallway Floor -->
+  <rect x="0" y="465" width="1280" height="255" fill="url(#cbFloor)" />
+  <g stroke="#291b18" stroke-width="2" opacity="0.5">
+    <line x1="0" y1="520" x2="1280" y2="520" />
+    <line x1="0" y1="585" x2="1280" y2="585" />
+    <line x1="0" y1="655" x2="1280" y2="655" />
+    <line x1="220" y1="465" x2="80" y2="720" />
+    <line x1="480" y1="465" x2="400" y2="720" />
+    <line x1="800" y1="465" x2="880" y2="720" />
+    <line x1="1060" y1="465" x2="1200" y2="720" />
+  </g>
+
+  <!-- Diagonal Moonlight Shafts -->
+  <polygon points="120,160 260,160 440,680 210,680" fill="url(#cbMoonBeam)" />
+  <polygon points="400,160 540,160 710,680 490,680" fill="url(#cbMoonBeam)" />
+  <polygon points="740,160 880,160 1060,680 840,680" fill="url(#cbMoonBeam)" />
+
+  <!-- Warm Brass Wall Sconces -->
+  <circle cx="330" cy="240" r="76" fill="url(#cbSconce)" />
+  <circle cx="330" cy="240" r="10" fill="#fef08a" />
+  <circle cx="950" cy="240" r="76" fill="url(#cbSconce)" />
+  <circle cx="950" cy="240" r="10" fill="#fef08a" />
+</svg>

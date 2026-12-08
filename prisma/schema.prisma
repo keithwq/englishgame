@@ -31,12 +31,13 @@ model User {
   correctReviews Int      @default(0)
 
   // v8 会员、课程与引导
-  membershipTier    String   @default("free") // free | vip
-  activeCourseId    String?
-  onboardingDone    Boolean  @default(false)
-  onboardingVersion Int      @default(0)
-  ageMode           String   @default("auto") // auto | fairytale | campus | youth
-  blindBoxPity      Int      @default(0)
+  membershipTier      String    @default("free") // free | vip
+  membershipExpiresAt DateTime?
+  activeCourseId      String?
+  onboardingDone      Boolean   @default(false)
+  onboardingVersion   Int       @default(0)
+  ageMode             String    @default("auto") // auto | fairytale | campus | youth | global
+  blindBoxPity        Int       @default(0)
 
   progress       UserWordProgress[]
   sessions       StudySession[]
@@ -50,6 +51,7 @@ model User {
   courseUnlocks  UserCourseUnlock[]
   nodeProgress   UserNodeProgress[]
   bossCards      UserBossCard[]
+  vipRedeemLogs  VipRedeemLog[]
 }
 
 model Course {
@@ -293,4 +295,39 @@ model CustomWordBook {
   name      String
   words     Json // [{ text, meaning }]
   createdAt DateTime @default(now())
+}
+
+// 首批赠送 VIP 兑换码（支持单次专属码 maxUses=1 与限量活动码 maxUses>1）
+model VipRedeemCode {
+  id           String         @id @default(uuid())
+  code         String         @unique
+  batchLabel   String
+  durationDays Int            @default(30)
+  maxUses      Int            @default(1)
+  usedCount    Int            @default(0)
+  expiresAt    DateTime?
+  disabled     Boolean        @default(false)
+  note         String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  logs         VipRedeemLog[]
+
+  @@index([batchLabel])
+}
+
+model VipRedeemLog {
+  id              String        @id @default(uuid())
+  codeId          String
+  code            VipRedeemCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batchLabel      String
+  durationDays    Int
+  previousExpires DateTime?
+  newExpiresAt    DateTime
+  redeemedAt      DateTime      @default(now())
+
+  @@unique([userId, batchLabel])
+  @@index([userId])
+  @@index([codeId])
 }

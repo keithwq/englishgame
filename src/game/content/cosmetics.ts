@@ -233,7 +233,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     accent: "from-teal-400/25 to-cyan-500/20 ring-teal-300/45",
     captureStageKey: "ch1_yt_crime_scene",
     captureHint: "通关高中主线「停摆现场勘查」即可收编",
-    artImage: "/game-art/v9/boss-principal.svg",
+    artImage: "/game-art/v9/npc-witness.svg",
   },
   {
     key: "advocate_spirit",
@@ -259,7 +259,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     accent: "from-sky-400/25 to-cyan-500/20 ring-sky-300/45",
     captureStageKey: "ch1_gl_airport",
     captureHint: "通关环球主线「国际枢纽·行程应急」即可收编",
-    artImage: "/game-art/v9/pet-owl.png",
+    artImage: "/game-art/v9/npc-customs.svg",
   },
   {
     key: "seminar_spirit",
@@ -272,7 +272,7 @@ export const PET_CATALOG: PetSpeciesDef[] = [
     accent: "from-emerald-400/25 to-teal-500/20 ring-emerald-300/45",
     captureStageKey: "ch1_gl_seminar",
     captureHint: "通关环球主线「海外研讨·开题质询」即可收编",
-    artImage: "/game-art/v9/boss-principal.svg",
+    artImage: "/game-art/v9/npc-seminar.svg",
   },
   {
     key: "diplomat_spirit",

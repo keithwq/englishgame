@@ -4,40 +4,78 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { withBasePath } from "@/lib/basePath";
+import LegalFooter from "@/components/LegalFooter";
 
-export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+export default function AuthForm({
+  mode,
+  nextPath,
+  isGuestUpgrade = false,
+}: {
+  mode: "login" | "register";
+  nextPath?: string;
+  isGuestUpgrade?: boolean;
+}) {
   const router = useRouter();
   const isRegister = mode === "register";
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [agreedTerms, setAgreedTerms] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (isRegister && !agreedTerms) {
+      setError("请先阅读并勾选同意《用户协议》《隐私政策》及《儿童个人信息保护说明》");
+      return;
+    }
     setLoading(true);
     try {
-      const res = await fetch(`/api/auth/${mode}`, {
+      const res = await fetch(withBasePath(`/api/auth/${mode}`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
-          isRegister ? { email, name, password } : { email, password },
+          isRegister
+            ? { email, name, password, agreedTerms: true }
+            : { email, password },
         ),
       });
-      const json = await res.json();
+      const json = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        data?: { upgradedFromGuest?: boolean };
+      };
       if (!res.ok || !json.ok) {
         setError(json.error || "操作失败，请重试");
         return;
       }
-      router.push(isRegister ? "/onboarding" : "/play");
+      let fallbackTarget = "/play";
+      if (json.data?.upgradedFromGuest) {
+        fallbackTarget = "/profile";
+      } else if (isRegister) {
+        fallbackTarget = "/onboarding";
+      }
+      router.push(nextPath || fallbackTarget);
       router.refresh();
     } catch {
       setError("网络错误，请检查连接");
     } finally {
       setLoading(false);
     }
+  }
+
+  const nextQuery = nextPath ? `?next=${encodeURIComponent(nextPath)}` : "";
+  let headingText = "回到星光庭院";
+  if (isRegister) {
+    headingText = isGuestUpgrade ? "绑定正式账号" : "保存你的冒险存档";
+  }
+  let submitLabel = "进入庭院 →";
+  if (loading) {
+    submitLabel = "请稍候…";
+  } else if (isRegister) {
+    submitLabel = isGuestUpgrade ? "绑定并保留存档 →" : "保存并进入 →";
   }
 
   return (
@@ -51,12 +89,21 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           />
         </div>
         <h1 className="font-game-display mt-3 text-2xl font-black text-[#2C221E]">
-          {isRegister ? "保存你的冒险存档" : "回到星光庭院"}
+          {headingText}
         </h1>
         <p className="mt-1 text-xs font-bold text-[#7A685E]">
           {isRegister ? "保存语灵伙伴、装扮和故事书页" : "读取你的语灵冒险进度"}
         </p>
       </div>
+
+      {isRegister && isGuestUpgrade && (
+        <div
+          data-guest-upgrade-banner="true"
+          className="mt-4 rounded-2xl border border-[#F3B352] bg-[#FFF6E5] px-3.5 py-2.5 text-xs font-bold leading-relaxed text-[#9A5B13]"
+        >
+          🔒 正在绑定当前试玩存档 · 原有通关进度、金币与语灵将完整保留
+        </div>
+      )}
 
       <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-3">
         {isRegister && (
@@ -85,6 +132,36 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           autoComplete={isRegister ? "new-password" : "current-password"}
         />
 
+        {isRegister && (
+          <label className="flex items-start gap-2 rounded-xl bg-[#FAF3E8] px-3 py-2 text-[11px] font-medium leading-relaxed text-[#5B493F]">
+            <input
+              type="checkbox"
+              checked={agreedTerms}
+              onChange={(e) => setAgreedTerms(e.target.checked)}
+              aria-label="同意用户协议、隐私政策与儿童个人信息保护说明"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#D97706]"
+            />
+            <span>
+              我已阅读并同意
+              <Link href="/legal/terms" className="mx-0.5 font-black text-[#B85D0E] underline">
+                《用户协议》
+              </Link>
+              、
+              <Link href="/legal/privacy" className="mx-0.5 font-black text-[#B85D0E] underline">
+                《隐私政策》
+              </Link>
+              与
+              <Link
+                href="/legal/children-privacy"
+                className="mx-0.5 font-black text-[#B85D0E] underline"
+              >
+                《儿童个人信息保护说明》
+              </Link>
+              （未满 14 周岁请由监护人同意）。
+            </span>
+          </label>
+        )}
+
         {error && (
           <div className="rounded-xl bg-[#FEECE9] px-3 py-2 text-xs font-bold text-[#C23B2B]">
             {error}
@@ -96,7 +173,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           disabled={loading}
           className="kid-btn-primary mt-2 py-3.5 text-base font-black disabled:opacity-60"
         >
-          {loading ? "请稍候…" : isRegister ? "保存并进入 →" : "进入庭院 →"}
+          {submitLabel}
         </button>
       </form>
 
@@ -107,12 +184,16 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         <div>
           {isRegister ? "已有账号？" : "还没有账号？"}
           <Link
-            href={isRegister ? "/login" : "/register"}
+            href={`${isRegister ? "/login" : "/register"}${nextQuery}`}
             className="ml-1 font-black text-[#B86814] hover:underline"
           >
             {isRegister ? "去登录" : "去注册"}
           </Link>
         </div>
+      </div>
+
+      <div className="mt-4 border-t border-[#EFE3D0] pt-3">
+        <LegalFooter variant="light" />
       </div>
     </div>
   );

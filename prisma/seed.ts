@@ -53,7 +53,7 @@ async function main() {
     });
 
     // 解析词数据源：优先 wordFile（JSON），否则走 words 硬编码数组
-    let sourceWords: { text: string; meaning: string; phonetic: string | null; example: string | null; exampleMeaning: string | null; frequency: number }[];
+    let sourceWords: { text: string; meaning: string; phonetic: string | null; example: string | null; exampleMeaning: string | null; topic: string | null; frequency: number }[];
     if (c.wordFile) {
       const absPath = resolve(process.cwd(), c.wordFile);
       const raw = readFileSync(absPath, "utf-8");
@@ -64,6 +64,7 @@ async function main() {
         phonetic: w.phonetic ?? null,
         example: w.example ?? null,
         exampleMeaning: w.exampleMeaning ?? null,
+        topic: w.topic?.trim() ? w.topic.trim() : null,
         frequency: w.frequency ?? i + 1,
       }));
       console.log(`  📂 从 ${c.wordFile} 加载 ${sourceWords.length} 词`);
@@ -75,6 +76,7 @@ async function main() {
         phonetic: w.phonetic ?? null,
         example: w.example ?? null,
         exampleMeaning: w.exampleMeaning ?? null,
+        topic: w.topic?.trim() ? w.topic.trim() : null,
         frequency: w.frequency ?? i + 1,
       }));
     }
@@ -93,8 +95,8 @@ async function main() {
 
     const words = [];
     for (const w of sourceWords) {
-      let topic: string | null = null;
-      if (useTopics && KET_TOPICS.length > 0) {
+      let topic: string | null = w.topic;
+      if (!topic && useTopics && KET_TOPICS.length > 0) {
         while (topicLeft === 0 && topicCursor < KET_TOPICS.length - 1) {
           topicCursor += 1;
           topicLeft = KET_TOPICS[topicCursor].count;

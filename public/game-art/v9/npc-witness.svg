@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="wtCoat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="wtScarf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+  </defs>
+  <!-- 档案室证人：深色风衣与高领推理气质 -->
+  <path d="M44 184 C48 134, 68 122, 100 122 C132 122, 152 134, 156 184 Z" fill="url(#wtCoat)" stroke="#0f172a" stroke-width="3.5" />
+  <!-- 立领与衬衫领带 -->
+  <path d="M76 122 L100 162 L124 122 Z" fill="#e2e8f0" />
+  <path d="M95 126 L100 160 L105 126 Z" fill="url(#wtScarf)" />
+  <path d="M64 124 L82 152 L72 156 L56 132 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" />
+  <path d="M136 124 L118 152 L128 156 L144 132 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" />
+  <!-- 面部与冷静侧分深发 -->
+  <circle cx="100" cy="82" r="35" fill="#f7dec8" stroke="#475569" stroke-width="3" />
+  <path d="M63 82 C62 36, 138 36, 137 82 C131 62, 118 56, 104 58 C88 60, 74 68, 63 82 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+  <path d="M98 46 L114 66 L102 62 Z" fill="#334155" />
+  <!-- 冷静锐利双眸与银框眼镜 -->
+  <g stroke="#334155" stroke-width="2.5" fill="#ffffff" fill-opacity="0.22">
+    <rect x="72" y="74" width="22" height="15" rx="4" />
+    <rect x="106" y="74" width="22" height="15" rx="4" />
+    <line x1="94" y1="81" x2="106" y2="81" />
+  </g>
+  <circle cx="83" cy="82" r="3.6" fill="#0f172a" />
+  <circle cx="117" cy="82" r="3.6" fill="#0f172a" />
+  <circle cx="81.8" cy="80.8" r="1.3" fill="#ffffff" />
+  <circle cx="115.8" cy="80.8" r="1.3" fill="#ffffff" />
+  <!-- 微微紧锁的眉与克制神情 -->
+  <path d="M74 69 L92 72" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" />
+  <path d="M126 69 L108 72" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round" />
+  <path d="M92 101 Q100 98 109 101" fill="none" stroke="#64748b" stroke-width="2.6" stroke-linecap="round" />
+  <!-- 手持机密档案袋与金扣 -->
+  <g transform="translate(150 152) rotate(-8)">
+    <rect x="-18" y="-22" width="36" height="44" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2.8" />
+    <path d="M-18 -10 L0 0 L18 -10" fill="none" stroke="#78350f" stroke-width="2.5" />
+    <circle cx="0" cy="0" r="3.5" fill="#fef3c7" stroke="#78350f" stroke-width="1.5" />
+  </g>
+</svg>

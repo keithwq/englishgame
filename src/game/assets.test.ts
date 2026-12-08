@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CAMPAIGN_BOSSES, CAMPAIGN_STAGES } from "./campaign";
 import { PET_CATALOG, resolvePetArtImage } from "./content/cosmetics";
-import { getChapter1Cutscene, type CutsceneId } from "./phaserData";
+import { ageTierBackdropKey, getChapter1Cutscene, type CutsceneId } from "./phaserData";
 
 function walkFiles(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -103,6 +103,34 @@ test("CAMPAIGN_BOSSES 全部立绘与 CAMPAIGN_STAGES/PET_CATALOG 全贴图键�
       `关卡 ${stage.key} 的 enemyTexture "${stage.enemyTexture}" 未在 textures.ts 预加载`,
     );
   }
+
+  const tiers = ["fairytale", "campus", "youth", "global"] as const;
+  const campKeys = new Set<string>();
+  const battleKeys = new Set<string>();
+  for (const tier of tiers) {
+    const ck = ageTierBackdropKey(tier, "camp");
+    const bk = ageTierBackdropKey(tier, "battle");
+    campKeys.add(ck);
+    battleKeys.add(bk);
+    assert.equal(preloadedKeys.has(ck), true, `${tier} 庭院底图 "${ck}" 未在 textures.ts 注册`);
+    assert.equal(preloadedKeys.has(bk), true, `${tier} 战斗底图 "${bk}" 未在 textures.ts 注册`);
+  }
+  assert.equal(campKeys.size, 4, "4 套分龄世界观应拥有 4 张独立庭院底图");
+  assert.equal(battleKeys.size, 4, "4 套分龄世界观应拥有 4 张独立战斗底图");
+
+  const crimeStage = CAMPAIGN_STAGES.find((s) => s.key === "ch1_yt_crime_scene");
+  const airportStage = CAMPAIGN_STAGES.find((s) => s.key === "ch1_gl_airport");
+  const seminarStage = CAMPAIGN_STAGES.find((s) => s.key === "ch1_gl_seminar");
+  assert.equal(crimeStage?.enemyTexture, "npc_witness");
+  assert.equal(airportStage?.enemyTexture, "npc_customs");
+  assert.equal(seminarStage?.enemyTexture, "npc_seminar");
+  assert.equal(resolvePetArtImage("witness_spirit"), "/game-art/v9/npc-witness.svg");
+  assert.equal(resolvePetArtImage("airport_spirit"), "/game-art/v9/npc-customs.svg");
+  assert.equal(resolvePetArtImage("seminar_spirit"), "/game-art/v9/npc-seminar.svg");
+  const ytIntro = getChapter1Cutscene("intro", "Lumi", "youth");
+  assert.equal(ytIntro.some((l) => l.portrait?.includes("boss-principal")), false);
+  const glIntro = getChapter1Cutscene("intro", "Lumi", "global");
+  assert.equal(glIntro.some((l) => l.portrait?.includes("spirit-clock")), false);
 
   const petSpriteSrc = fs.readFileSync(
     path.join(process.cwd(), "src/game/phaser/petSprite.ts"),

@@ -10,10 +10,37 @@ import {
   shortLevelLabel,
 } from "./placement";
 
-test("定级题共 6 题且全错推荐小学启蒙", () => {
+test("定级题共 6 题，tier1 未全对且总分 <= 2 推荐 toddler，tier1 全对推荐 primary", () => {
   assert.equal(PLACEMENT_QUESTIONS.length, 6);
-  const res = recommendCourseCode([-1, -1, -1, -1, -1, -1]);
-  assert.equal(res.courseCode, "primary");
+  const allWrong = recommendCourseCode([-1, -1, -1, -1, -1, -1]);
+  assert.equal(allWrong.courseCode, "toddler");
+  assert.ok(allWrong.levelLabel.includes("3-6岁"));
+
+  const oneTier1 = recommendCourseCode([PLACEMENT_QUESTIONS[0].answer, -1, -1, -1, -1, -1]);
+  assert.equal(oneTier1.courseCode, "toddler");
+
+  const onlyOneTier2 = recommendCourseCode([-1, -1, PLACEMENT_QUESTIONS[2].answer, -1, -1, -1]);
+  assert.equal(onlyOneTier2.courseCode, "toddler");
+
+  const bothTier1 = recommendCourseCode([
+    PLACEMENT_QUESTIONS[0].answer,
+    PLACEMENT_QUESTIONS[1].answer,
+    -1,
+    -1,
+    -1,
+    -1,
+  ]);
+  assert.equal(bothTier1.courseCode, "primary");
+
+  const scoreThree = recommendCourseCode([
+    PLACEMENT_QUESTIONS[0].answer,
+    -1,
+    PLACEMENT_QUESTIONS[2].answer,
+    -1,
+    -1,
+    -1,
+  ]);
+  assert.equal(scoreThree.courseCode, "primary");
 });
 
 test("仅答对基础与 KET 题推荐 ket", () => {

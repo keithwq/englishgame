@@ -2,7 +2,7 @@ import { TODDLER_WORDS, TODDLER_GRAMMAR } from "./seed-toddler";
 import { TRANSITION_WORDS, TRANSITION_GRAMMAR } from "./seed-transition";
 import { OXFORD_WORDS, OXFORD_GRAMMAR } from "./seed-oxford";
 import { NCE_WORDS, NCE_GRAMMAR } from "./seed-nce";
-import { IELTS_WORDS, IELTS_GRAMMAR } from "./seed-ielts";
+import { IELTS_GRAMMAR } from "./seed-ielts";
 import { PRIMARY_GRAMMAR } from "./seed-primary";
 import { MIDDLE_GRAMMAR } from "./seed-middle";
 import { HIGH_GRAMMAR } from "./seed-high";
@@ -16,6 +16,7 @@ export type SeedWord = {
   phonetic?: string;
   example?: string;
   exampleMeaning?: string;
+  topic?: string;
   frequency?: number;
 };
 
@@ -144,10 +145,10 @@ export const SEED_COURSES: SeedCourse[] = [
     language: "en",
     code: "ielts",
     title: "雅思核心词汇",
-    description: "雅思留学高频词 250 词，偏学术写作与社会议题，覆盖教育/环境/科技/商业/健康五大常考话题。",
+    description: "雅思核心考纲词 ~2900 词，覆盖学术教育/环境生态/科技创新/经济商业/健康医疗/社会治理/文化传媒/城市交通等常考话题。",
     icon: "✈️",
     sortOrder: 10,
-    words: IELTS_WORDS,
+    wordFile: "data/words/ielts.json",
     grammar: IELTS_GRAMMAR
   },
 ];

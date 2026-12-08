@@ -9,7 +9,8 @@ import {
   type CampaignStageDef,
 } from "@/game/campaign";
 import { capturedSpiritForStage, petSpeciesDef } from "@/game/content/cosmetics";
-import type { WeakWordSeed } from "@/game/phaserData";
+import type { ChapterTwoTopicUnit } from "@/game/chapterTwo";
+import { getAgeTierUiTheme, type WeakWordSeed } from "@/game/phaserData";
 import { withBasePath } from "@/lib/basePath";
 import { LockIcon, StarIcon, SwordIcon } from "@/components/game/GameIcons";
 import SafeArtImage from "@/components/game/SafeArtImage";
@@ -39,6 +40,10 @@ export default function WorldOverworldOverlay({
   campaign,
   activeAgeTier,
   courseCode,
+  courseTitle,
+  todayTrialCount = 0,
+  chapter2Units = [],
+  chapter2LaunchingSlug = null,
   petSpecies,
   unlockedSpecies,
   weakWords,
@@ -47,10 +52,16 @@ export default function WorldOverworldOverlay({
   onDirectBattle,
   onStartRevenge,
   onStartDailyTrial,
+  onLaunchChapterTwoUnit,
+  onOpenSettings,
 }: {
   campaign: CampaignProgressSummary;
   activeAgeTier: AgeTier;
   courseCode: string;
+  courseTitle?: string;
+  todayTrialCount?: number;
+  chapter2Units?: ChapterTwoTopicUnit[];
+  chapter2LaunchingSlug?: string | null;
   petSpecies: string;
   unlockedSpecies: string[];
   weakWords: WeakWordSeed[];
@@ -59,14 +70,18 @@ export default function WorldOverworldOverlay({
   onDirectBattle: (stage: CampaignStageDef) => void;
   onStartRevenge: () => void;
   onStartDailyTrial: () => void;
+  onLaunchChapterTwoUnit?: (unit: ChapterTwoTopicUnit) => void;
+  onOpenSettings?: () => void;
 }) {
   const defaultStageKey =
     campaign.currentStage?.key ?? campaign.stages[0]?.stage.key ?? "ch1_bee_meadow";
   const [selectedKey, setSelectedKey] = useState<string>(defaultStageKey);
+  const [chapterTab, setChapterTab] = useState<"ch1" | "ch2">("ch1");
 
   const selectedEntry =
     campaign.stages.find((s) => s.stage.key === selectedKey) ?? campaign.stages[0];
   const ageMeta = AGE_TIER_META[activeAgeTier];
+  const tierTheme = getAgeTierUiTheme(activeAgeTier);
   const ownedSet = new Set(unlockedSpecies);
   const petDef = petSpeciesDef(petSpecies);
   const coords =
@@ -98,7 +113,7 @@ export default function WorldOverworldOverlay({
       <header className="relative z-10 flex items-center justify-between gap-2 border-b border-white/15 bg-[#0d0a22]/85 px-4 py-3 pt-safe backdrop-blur-md">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[11px] font-extrabold text-amber-200">
-            <span>{ageMeta.name}</span>
+            <span>{tierTheme.badgeLabel}</span>
             <span className="text-white/30">·</span>
             <span className="text-emerald-300">
               已完成 {campaign.clearedCount}/{campaign.totalCount}
@@ -108,14 +123,153 @@ export default function WorldOverworldOverlay({
             {ageMeta.worldTitle}
           </h2>
         </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label="打开设置"
+              title="系统设置"
+              className="grid h-8 w-8 place-items-center rounded-full border border-white/20 bg-white/10 text-sm text-[#FFF3D6] hover:bg-white/20 active:scale-95"
+            >
+              ⚙
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="shrink-0 rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/95 px-3.5 py-1.5 text-xs font-black text-[#2C221E] shadow-xs active:scale-95"
+          >
+            返回庭院
+          </button>
+        </div>
+      </header>
+
+      {/* 顶部大词库日常试炼入口卡 + 第一章/第二章切换 */}
+      <div className="relative z-10 mx-auto w-full max-w-md space-y-2 px-3 pt-2">
         <button
           type="button"
-          onClick={onClose}
-          className="shrink-0 rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/95 px-3.5 py-1.5 text-xs font-black text-[#2C221E] shadow-xs active:scale-95"
+          data-daily-trial-cta="overworld"
+          onClick={onStartDailyTrial}
+          className="flex w-full items-center justify-between gap-2.5 rounded-2xl border border-amber-300/45 bg-gradient-to-r from-indigo-950/90 via-[#1d1744]/90 to-sky-950/90 px-3.5 py-2.5 text-left shadow-md backdrop-blur-md transition hover:border-amber-300/75 active:scale-[0.99]"
         >
-          返回庭院
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-xs font-black text-[#FFF3D6]">
+              <span>✨ 今日词灵试炼</span>
+              <span className="truncate rounded-full bg-white/12 px-2 py-0.5 text-[10px] font-extrabold text-amber-200">
+                {courseTitle || courseCode}
+              </span>
+              <span className="shrink-0 text-[10px] font-bold text-emerald-300">
+                今日 {todayTrialCount} 轮
+              </span>
+            </div>
+            <div className="mt-0.5 truncate text-[11px] font-medium text-sky-100/80">
+              从当前教材大词库智能抽词（含 FSRS 到期复习）
+            </div>
+          </div>
+          <span className="shrink-0 rounded-xl bg-amber-400 px-3 py-1.5 text-[11px] font-black text-[#2a1506]">
+            开练 →
+          </span>
         </button>
-      </header>
+
+        {chapter2Units.length > 0 && (
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/15 bg-[#0d0a22]/85 p-1 text-xs font-black">
+            <button
+              type="button"
+              data-overworld-tab="ch1"
+              onClick={() => setChapterTab("ch1")}
+              className={`rounded-lg py-1.5 transition ${
+                chapterTab === "ch1"
+                  ? "bg-amber-400 text-[#2a1506]"
+                  : "text-white/75 hover:bg-white/10"
+              }`}
+            >
+              第一章主线 ({campaign.clearedCount}/{campaign.totalCount})
+            </button>
+            <button
+              type="button"
+              data-overworld-tab="ch2"
+              onClick={() => setChapterTab("ch2")}
+              className={`rounded-lg py-1.5 transition ${
+                chapterTab === "ch2"
+                  ? "bg-sky-400 text-[#0c1a2e]"
+                  : "text-white/75 hover:bg-white/10"
+              }`}
+            >
+              {campaign.allCleared ? "✦ " : "🔒 "}第二章专题 ({chapter2Units.length})
+            </button>
+          </div>
+        )}
+      </div>
+
+      {chapterTab === "ch2" ? (
+        <div
+          data-chapter2-section="overworld"
+          className="relative z-10 mx-auto my-2 flex w-full max-w-md flex-1 flex-col overflow-y-auto px-3 pb-4 pb-safe"
+        >
+          <div className="rounded-2xl border border-sky-300/25 bg-[#0f0b26]/82 p-3 text-xs text-sky-100/90 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-2 font-black text-[#FFF3D6]">
+              <span>CHAPTER II · 教材专题微关卡</span>
+              <span className="text-[11px] font-bold text-sky-300">
+                {campaign.allCleared ? "已全部解锁" : "通关第一章后解锁"}
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-white/70">
+              基于当前教材全量词库动态切分专题，每关结合 FSRS 智能抽词；高龄/雅思档自动激活同义替换与听英音直拼。
+            </p>
+          </div>
+          <div className="mt-2.5 space-y-2">
+            {chapter2Units.map((unit) => {
+              const launching = chapter2LaunchingSlug === unit.topicSlug;
+              return (
+                <div
+                  key={unit.nodeKey}
+                  data-chapter2-unit={unit.topicSlug}
+                  className={`rounded-2xl border p-3 backdrop-blur-md ${
+                    unit.unlocked
+                      ? "border-sky-300/35 bg-[#120e30]/88"
+                      : "border-white/12 bg-[#0d0a22]/75 opacity-75"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-200">
+                        <span>{unit.badge}</span>
+                        <span className="text-white/30">·</span>
+                        <span className="text-sky-200">{unit.wordCount} 词</span>
+                        {unit.cleared && (
+                          <span className="text-amber-300">{"★".repeat(unit.stars)}</span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 truncate text-sm font-black text-white">
+                        {unit.title}
+                      </div>
+                      <div className="mt-0.5 truncate text-[11px] text-white/65">
+                        {unit.sampleWords.join(" · ")}
+                      </div>
+                    </div>
+                    {unit.unlocked && onLaunchChapterTwoUnit ? (
+                      <button
+                        type="button"
+                        disabled={Boolean(chapter2LaunchingSlug)}
+                        onClick={() => onLaunchChapterTwoUnit(unit)}
+                        className="shrink-0 rounded-xl bg-sky-400 px-3 py-2 text-xs font-black text-[#0c1a2e] shadow-xs active:scale-95 disabled:opacity-50"
+                      >
+                        {launching ? "组卷中…" : unit.cleared ? "再刷 →" : "进入 →"}
+                      </button>
+                    ) : (
+                      <span className="shrink-0 rounded-xl bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-white/60">
+                        🔒 未解锁
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <>
 
       {/* 中部：大地图星光航线与区域节点 */}
       <div className="relative z-10 mx-auto my-auto w-full max-w-md flex-1 overflow-hidden px-3 py-2">
@@ -242,7 +396,7 @@ export default function WorldOverworldOverlay({
       {/* 底部：选定关卡详细学习情报卷轴（绘本暖卡，精简无胶囊汤） */}
       {selectedEntry && selectedBrief && (
         <div className="relative z-10 mx-auto w-full max-w-md px-3 pb-4 pb-safe">
-          <div className="kid-card rounded-[28px] p-4">
+          <div className={`p-4 ${tierTheme.battleCardClass}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-xs font-extrabold text-[#B86814]">
@@ -336,6 +490,8 @@ export default function WorldOverworldOverlay({
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

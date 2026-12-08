@@ -12,14 +12,27 @@ export default function AppShellChrome({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const isPlayRoute = pathname === "/play" || pathname.endsWith("/play");
   const isFullScreen =
-    pathname === "/play" ||
-    pathname === "/onboarding";
+    isPlayRoute ||
+    pathname === "/onboarding" ||
+    pathname.endsWith("/onboarding");
 
   if (isFullScreen) {
     return (
-      <div className="flex min-h-dvh flex-col bg-[#14102d] text-white">
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col">{children}</main>
+      <div
+        data-play-fullscreen={isPlayRoute ? "true" : undefined}
+        className={`flex min-h-dvh flex-col bg-[#14102d] text-white ${
+          isPlayRoute ? "lg:fixed lg:inset-0 lg:z-20 lg:h-dvh lg:w-screen" : ""
+        }`}
+      >
+        <main
+          className={`mx-auto flex w-full flex-1 flex-col ${
+            isPlayRoute ? "max-w-md lg:max-w-none" : "max-w-md"
+          }`}
+        >
+          {children}
+        </main>
       </div>
     );
   }

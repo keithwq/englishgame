@@ -11,6 +11,7 @@ import {
   resolveAgeTier,
 } from "@/game/campaign";
 import { resolveStoryStage } from "@/game/phaserData";
+import { computeSessionDurationSec } from "@/lib/studyReport";
 import { getUserWeakWords } from "@/lib/weak-words";
 import PhaserGameLoader from "@/components/phaser/PhaserGameLoader";
 
@@ -19,13 +20,24 @@ export default async function PlayGamePage({
 }: {
   searchParams: Promise<{ enter?: string; stage?: string }>;
 }) {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
   if (user.onboardingVersion < 2) {
     redirect("/onboarding");
   }
 
-  const [{ enter, stage }, pet, { activeCourse, courses, unlockedIds }, ownedCosmetics, clearedNodes] =
-    await Promise.all([
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+
+  const [
+    { enter, stage },
+    pet,
+    { activeCourse, courses, unlockedIds },
+    ownedCosmetics,
+    clearedNodes,
+    todayTrialCount,
+    todaySessions,
+  ] = await Promise.all([
       searchParams,
       ensurePet(user.id),
       ensureActiveCourse(user.id),
@@ -40,7 +52,27 @@ export default async function PlayGamePage({
         },
         select: { nodeKey: true, courseCode: true, stars: true },
       }),
+      prisma.studySession.count({
+        where: {
+          userId: user.id,
+          type: "daily_trial",
+          endedAt: { gte: todayStart },
+        },
+      }),
+      prisma.studySession.findMany({
+        where: {
+          userId: user.id,
+          startedAt: { gte: todayStart },
+          endedAt: { not: null },
+        },
+        select: { startedAt: true, endedAt: true },
+      }),
     ]);
+
+  const initialTodayStudySeconds = todaySessions.reduce(
+    (sum, s) => sum + computeSessionDurationSec(s.startedAt, s.endedAt),
+    0,
+  );
 
   const course = activeCourse ?? courses[0];
   const courseCode = course?.code ?? "ket";
@@ -96,6 +128,9 @@ export default async function PlayGamePage({
     <PhaserGameLoader
       courseId={course?.id ?? ""}
       courseCode={courseCode}
+      courseTitle={course?.title ?? ""}
+      initialTodayTrialCount={todayTrialCount}
+      initialTodayStudySeconds={initialTodayStudySeconds}
       switchableCourses={switchableCourses}
       userName={user.name}
       petName={pet.name}
@@ -105,7 +140,7 @@ export default async function PlayGamePage({
       initialPity={user.blindBoxPity}
       initialEquipped={parseEquippedCosmetics(pet.equippedCosmetics)}
       initialOwnedCosmetics={ownedCosmetics.map((c) => c.cosmeticKey)}
-      isVip={user.membershipTier === "vip"}
+      isVip={user.isVip}
       initialStoryStage={initialStoryStage}
       ageMode={user.ageMode ?? "auto"}
       initialPetSpecies={pet.species}

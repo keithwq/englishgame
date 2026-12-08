@@ -1,4 +1,5 @@
 import { setSfxMuted } from "./sfx";
+import { normalizeEyeCareLimit, type EyeCareLimitMinutes } from "./eyeCare";
 
 export type AnimLevel = "full" | "reduced";
 export type VoiceLanguage = "zh" | "en" | "bilingual";
@@ -8,6 +9,8 @@ export type GameSettings = {
   voiceEnabled: boolean;
   voiceLang: VoiceLanguage;
   animLevel: AnimLevel;
+  hideChineseClue: boolean;
+  eyeCareMinutes: EyeCareLimitMinutes;
 };
 
 export const DEFAULT_GAME_SETTINGS: GameSettings = {
@@ -15,6 +18,8 @@ export const DEFAULT_GAME_SETTINGS: GameSettings = {
   voiceEnabled: true,
   voiceLang: "zh",
   animLevel: "full",
+  hideChineseClue: false,
+  eyeCareMinutes: 0,
 };
 
 const STORAGE_KEY = "game.settings.v1";
@@ -32,10 +37,36 @@ export function getGameSettings(): GameSettings {
       voiceEnabled: typeof parsed.voiceEnabled === "boolean" ? parsed.voiceEnabled : true,
       voiceLang,
       animLevel: parsed.animLevel === "reduced" ? "reduced" : "full",
+      hideChineseClue: typeof parsed.hideChineseClue === "boolean" ? parsed.hideChineseClue : false,
+      eyeCareMinutes: normalizeEyeCareLimit(parsed.eyeCareMinutes),
     };
   } catch {
     return { ...DEFAULT_GAME_SETTINGS };
   }
+}
+
+export function shouldShowBattleClue(
+  hideChineseClue: boolean,
+  peekedCurrentQuestion: boolean,
+): boolean {
+  return !hideChineseClue || peekedCurrentQuestion;
+}
+
+const POS_PREFIX_RE = /^(名词|动词|形容词|副词|介词|连词|代词|短语)\s*[·：:]/;
+
+export function extractCluePosHint(
+  cue: string,
+  mode: "cast" | "spell" | "rebuttal",
+): string {
+  if (mode === "rebuttal") {
+    return "逻辑反驳 · 读英文证词辨破绽";
+  }
+  const suffix = mode === "spell" ? "语境拼写" : "语境填空";
+  const match = cue.trim().match(POS_PREFIX_RE);
+  if (match?.[1]) {
+    return `${match[1]} · ${suffix}`;
+  }
+  return suffix;
 }
 
 export function saveGameSettings(partial: Partial<GameSettings>): GameSettings {

@@ -59,6 +59,7 @@ export type EncounterBeatPayload = {
   eliminatedWords: string[];
   clue: string | null;
   autoFilledIndices: number[];
+  noPressureMode?: boolean;
 };
 
 export type PhaserToReactEvents = {
@@ -99,6 +100,7 @@ export type PhaserToReactEvents = {
     maxHearts?: number;
     wrongCount?: number;
     timeoutCount?: number;
+    durationSec?: number;
     hitsCount: number;
     totalBeats: number;
     wrongWords: { word: string; meaning: string; reason?: "wrong" | "timeout" }[];

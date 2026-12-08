@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     return ok({ activeCourseId: courseId, alreadyUnlocked: true, coins: user.coins });
   }
 
-  const isVip = user.membershipTier === "vip";
+  const isVip = user.isVip;
   let nextCoins = user.coins;
   if (!isVip) {
     const debited = await prisma.user.updateMany({

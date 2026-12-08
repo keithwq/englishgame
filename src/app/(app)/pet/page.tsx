@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { ensurePet, petExpForLevel } from "@/lib/gamification";
@@ -6,7 +7,8 @@ import { getPetPassive } from "@/game/phaserData";
 import PetWardrobeClient from "@/components/pet/PetWardrobeClient";
 
 export default async function PetPage() {
-  const user = (await getCurrentUser())!;
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
   const [pet, ownedRows] = await Promise.all([
     ensurePet(user.id),
     prisma.userCosmetic.findMany({
@@ -56,7 +58,7 @@ export default async function PetPage() {
       initialOwnedCosmetics={ownedCosmetics}
       initialCoins={user.coins}
       initialPity={user.blindBoxPity}
-      isVip={user.membershipTier === "vip"}
+      isVip={user.isVip}
       skills={skills}
     />
   );

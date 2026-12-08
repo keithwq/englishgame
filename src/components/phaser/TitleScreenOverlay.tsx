@@ -10,9 +10,10 @@ import {
   recommendCourseCode,
   type PlacementRecommendation,
 } from "@/game/placement";
-import { AGE_TIER_META, resolveAgeTier, type AgeModePref } from "@/game/campaign";
+import { AGE_TIER_META, resolveAgeTier, type AgeModePref, type AgeTier } from "@/game/campaign";
 import type { StoryStage } from "@/game/phaserData";
 import { pickCharacterLine, speakDialogue } from "@/lib/characterAudio";
+import { EYE_CARE_OPTIONS } from "@/lib/eyeCare";
 import type { GameSettings, VoiceLanguage } from "@/lib/gameSettings";
 import { playSfx } from "@/lib/sfx";
 import type { SwitchableCourse } from "@/components/game/CourseSwitcherModal";
@@ -32,6 +33,7 @@ export function SystemSettingsModal({
   settings,
   onChangeSettings,
   ageMode,
+  activeAgeTier,
   onChangeAgeMode,
   onReturnToTitle,
 }: {
@@ -40,6 +42,7 @@ export function SystemSettingsModal({
   settings: GameSettings;
   onChangeSettings: (partial: Partial<GameSettings>) => void;
   ageMode: string;
+  activeAgeTier?: AgeTier;
   onChangeAgeMode: (mode: string) => Promise<void>;
   onReturnToTitle?: () => void;
 }) {
@@ -158,6 +161,72 @@ export function SystemSettingsModal({
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* 隐藏中文线索（防跳过英文语境） */}
+          <div className="flex items-center justify-between gap-2 py-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 text-sm font-black text-[#2C221E]">
+                <span>隐藏中文线索</span>
+                {(activeAgeTier === "youth" || activeAgeTier === "global") && (
+                  <span className="rounded-full bg-[#EAF4FF] px-2 py-0.5 text-[10px] font-extrabold text-[#1E5B94]">
+                    高龄推荐
+                  </span>
+                )}
+              </div>
+              <div className="text-xs font-medium text-[#7A685E]">
+                专注英文语境，答题卡支持单题临时偷看
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.hideChineseClue}
+              data-setting-toggle="hide-chinese-clue"
+              onClick={() => {
+                playSfx("pop");
+                onChangeSettings({ hideChineseClue: !settings.hideChineseClue });
+              }}
+              className={`shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-black transition ${
+                settings.hideChineseClue
+                  ? "bg-[#1E5B94] text-white"
+                  : "bg-[#EFE4D2] text-[#7A685E]"
+              }`}
+            >
+              {settings.hideChineseClue ? "纯英挑战" : "显示线索"}
+            </button>
+          </div>
+
+          {/* 家长每日护眼提醒 */}
+          <div className="py-3">
+            <div className="mb-2 flex items-center justify-between">
+              <div>
+                <div className="text-sm font-black text-[#2C221E]">👀 每日护眼提醒</div>
+                <div className="text-xs font-medium text-[#7A685E]">
+                  累计达标后仅在关卡结算时温和提醒休息
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#F3E9D8] p-1">
+              {EYE_CARE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.minutes}
+                  type="button"
+                  data-eyecare-option={String(opt.minutes)}
+                  onClick={() => {
+                    playSfx("pop");
+                    onChangeSettings({ eyeCareMinutes: opt.minutes });
+                  }}
+                  className={`rounded-lg py-1.5 text-xs font-black transition ${
+                    settings.eyeCareMinutes === opt.minutes
+                      ? "bg-[#2BB673] text-white"
+                      : "text-[#7A685E]"
+                  }`}
+                >
+                  {opt.shortLabel}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -579,7 +648,18 @@ export default function TitleScreenOverlay({
             )}
 
             {diffTab === "courses" ? (
-              <div className="mt-3 max-h-[55vh] space-y-2 overflow-y-auto pr-0.5">
+              <div className="mt-3 space-y-2">
+                {!isVip && (
+                  <Link
+                    href="/pricing"
+                    onClick={() => setModal(null)}
+                    className="flex items-center justify-between rounded-2xl border border-[#F3B352] bg-[#FFF6E5] px-3 py-2 text-[11px] font-black text-[#9A5B13]"
+                  >
+                    <span>👑 凭邀请码免费领 VIP，畅学全课程</span>
+                    <span>激活 →</span>
+                  </Link>
+                )}
+                <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-0.5">
                 {courses.map((c) => {
                   const m = adventureMetaFor(c.code);
                   const isCurrent = c.id === activeCourseId;
@@ -618,6 +698,7 @@ export default function TitleScreenOverlay({
                     </button>
                   );
                 })}
+                </div>
               </div>
             ) : placementRes ? (
               <div className="mt-4 space-y-3 text-center">

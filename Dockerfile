@@ -24,6 +24,7 @@ COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/data/words ./data/words
 COPY --from=build /app/package.json ./package.json
 
 # standalone trace 不一定带 CLI 可执行文件，补装 prisma / tsx 供启动期 db push + seed

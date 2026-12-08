@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import type { AgeModePref } from "@/game/campaign";
 import type { SwitchableCourse } from "@/components/game/CourseSwitcherModal";
 import ProfileSettingsCard from "@/components/profile/ProfileSettingsCard";
+import AccountSecurityCard from "@/components/profile/AccountSecurityCard";
 import ProfileTabs from "@/components/ProfileTabs";
+import type { WeeklyStudyReport } from "@/lib/studyReport";
 import { speak } from "@/lib/tts";
 
 export type InscribedWordItem = {
@@ -17,6 +19,7 @@ export type InscribedWordItem = {
 };
 
 export default function ProfileChronicleClient({
+  weeklyReport,
   inscribedWords,
   weakWordCount,
   weakWords = [],
@@ -29,6 +32,7 @@ export default function ProfileChronicleClient({
   isVip,
   children,
 }: {
+  weeklyReport?: WeeklyStudyReport;
   inscribedWords: InscribedWordItem[];
   weakWordCount: number;
   weakWords?: { word: string; meaning: string; phonetic?: string }[];
@@ -45,6 +49,72 @@ export default function ProfileChronicleClient({
 
   return (
     <div className="space-y-4">
+      {/* 家长极简学习周报卡 */}
+      {weeklyReport && (
+        <section
+          data-parent-weekly-report="true"
+          className="kid-card rounded-[24px] p-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-game-display text-base font-black text-[#2C221E]">
+                📊 本周学习简报
+              </h2>
+              <p className="text-[11px] font-medium text-[#7A685E]">
+                近 7 天共练习 {weeklyReport.weekSessions} 场
+                {weeklyReport.weekSessions > 0 ? ` · 综合正确率 ${weeklyReport.accuracyPct}%` : ""}
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full bg-[#EAF4FF] px-2.5 py-1 text-[11px] font-black text-[#1E5B94]">
+              家长视角
+            </span>
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-2xl border border-[#EADAC0] bg-white px-2 py-2">
+              <div className="text-base font-black text-[#2C221E] tabular-nums">
+                {weeklyReport.todayMinutes} 分钟
+              </div>
+              <div className="text-[10px] font-bold text-[#7A685E]">今日学习</div>
+            </div>
+            <div className="rounded-2xl border border-[#EADAC0] bg-white px-2 py-2">
+              <div className="text-base font-black text-[#1E5B94] tabular-nums">
+                {weeklyReport.weekMinutes} 分钟
+              </div>
+              <div className="text-[10px] font-bold text-[#7A685E]">近 7 天累计</div>
+            </div>
+            <div className="rounded-2xl border border-[#EADAC0] bg-white px-2 py-2">
+              <div className="text-base font-black text-[#1E7A48] tabular-nums">
+                {weeklyReport.weeklyNewWords} / {weeklyReport.weeklyReviewedWords}
+              </div>
+              <div className="text-[10px] font-bold text-[#7A685E]">新学 / 巩固词</div>
+            </div>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#FAF3E8] px-3 py-2 text-xs">
+            <span className="font-bold text-[#5B493F]">
+              失误构成：
+              <strong className="text-[#C23B2B]">
+                选错/拼错 {weeklyReport.answerWrongCount} 次
+              </strong>
+              {" · "}
+              <strong className="text-[#B86814]">
+                读题超时 {weeklyReport.timeoutCount} 次
+              </strong>
+            </span>
+            {weeklyReport.weeklyClearedWeakWords > 0 && (
+              <span className="rounded-full bg-[#EAF6EE] px-2 py-0.5 text-[10px] font-black text-[#1E7A48]">
+                本周消错 {weeklyReport.weeklyClearedWeakWords} 词
+              </span>
+            )}
+          </div>
+
+          <p className="mt-2 text-xs font-medium leading-relaxed text-[#6E5D54]">
+            💡 {weeklyReport.parentTip}
+          </p>
+        </section>
+      )}
+
       {/* 待收服词灵 / 薄弱词特训 */}
       {weakWordCount > 0 && (
         <div className="kid-card rounded-[24px] border-[#F5C5BC] bg-[#FFF8F6] p-4">
@@ -176,6 +246,8 @@ export default function ProfileChronicleClient({
           <ProfileTabs hideLogout courseId={activeCourseId} weakWordCount={weakWordCount} />
         </div>
       </details>
+
+      <AccountSecurityCard isGuest={isGuest} />
 
       <button
         type="button"

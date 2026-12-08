@@ -9,7 +9,13 @@ import {
   type EnemyReactionLine,
 } from "../campaign";
 import type { EquippedCosmetics } from "../content/cosmetics";
-import { getPetHurtBubble, getPetPassive, type NagWave, type WeakWordSeed } from "../phaserData";
+import {
+  ageTierBackdropKey,
+  getPetHurtBubble,
+  getPetPassive,
+  type NagWave,
+  type WeakWordSeed,
+} from "../phaserData";
 import { applyStartScenePayload, type GameBridge } from "./eventBus";
 import { createPhaserPet, type PhaserPetHandle } from "./petSprite";
 import {
@@ -31,6 +37,8 @@ type ActiveBubble = {
 export class NagBubbleScene extends Phaser.Scene {
   private pet?: PhaserPetHandle;
   private bossImg?: Phaser.GameObjects.Image;
+  private bossShadow?: Phaser.GameObjects.Ellipse;
+  private bottomGrad?: Phaser.GameObjects.Graphics;
   private bg?: Phaser.GameObjects.Image;
   private petZone?: Phaser.GameObjects.Zone;
 
@@ -50,7 +58,10 @@ export class NagBubbleScene extends Phaser.Scene {
     correct: boolean;
     elapsedMs?: number;
   }[] = [];
+  private battleStartedAt = 0;
   private waveStartedAt = 0;
+  private wrongCount = 0;
+  private timeoutCount = 0;
   private waveHadMistake = false;
   private activeBubble: ActiveBubble | null = null;
   private finished = false;
@@ -105,7 +116,10 @@ export class NagBubbleScene extends Phaser.Scene {
     this.hits = 0;
     this.wrongWords = [];
     this.wordResults = [];
+    this.battleStartedAt = this.time.now;
     this.waveStartedAt = 0;
+    this.wrongCount = 0;
+    this.timeoutCount = 0;
     this.waveHadMistake = false;
     this.activeBubble = null;
     this.finished = false;
@@ -120,7 +134,8 @@ export class NagBubbleScene extends Phaser.Scene {
     this.baseCenterX = w / 2;
     this.baseCenterY = h / 2;
 
-    const bg = this.add.image(w / 2, h / 2, "bg_battle");
+    const bgKey = ageTierBackdropKey(ageTier, "battle");
+    const bg = this.add.image(w / 2, h / 2, this.textures.exists(bgKey) ? bgKey : "bg_battle");
     bg.setScale(Math.max(w / Math.max(1, bg.width), h / Math.max(1, bg.height)) * 1.12);
     this.bg = bg;
 
@@ -152,6 +167,7 @@ export class NagBubbleScene extends Phaser.Scene {
     const bottomGrad = this.add.graphics();
     bottomGrad.fillGradientStyle(0x0f172a, 0x0f172a, 0x0b0f26, 0x0b0f26, 0, 0, 0.88, 0.88);
     bottomGrad.fillRect(0, h * 0.54, w, h * 0.46);
+    this.bottomGrad = bottomGrad;
 
     // 左侧语灵稳稳站在地面上 + 物理受击区域
     const petX = w * 0.2;
@@ -167,7 +183,7 @@ export class NagBubbleScene extends Phaser.Scene {
     const bossX = w * 0.81;
     const bossY = h * 0.44;
     const bossShadow = this.add.ellipse(bossX, bossY + 52, 86, 18, 0x090d1f, 0.46);
-    void bossShadow;
+    this.bossShadow = bossShadow;
     const bossTex = this.textures.exists(resolvedStage.enemyTexture)
       ? resolvedStage.enemyTexture
       : "monster_nag";
@@ -229,11 +245,36 @@ export class NagBubbleScene extends Phaser.Scene {
     );
 
     const onResize = (gs: Phaser.Structs.Size) => {
-      this.baseCenterX = gs.width / 2;
-      this.baseCenterY = gs.height / 2;
+      const rw = gs.width;
+      const rh = gs.height;
+      this.baseCenterX = rw / 2;
+      this.baseCenterY = rh / 2;
       if (this.bg) {
-        this.bg.setPosition(gs.width / 2, gs.height / 2);
-        this.bg.setScale(Math.max(gs.width / Math.max(1, this.bg.width), gs.height / Math.max(1, this.bg.height)) * 1.12);
+        this.bg.setPosition(rw / 2, rh / 2);
+        this.bg.setScale(Math.max(rw / Math.max(1, this.bg.width), rh / Math.max(1, this.bg.height)) * 1.12);
+      }
+      if (this.bottomGrad) {
+        this.bottomGrad.clear();
+        this.bottomGrad.fillGradientStyle(0x0f172a, 0x0f172a, 0x0b0f26, 0x0b0f26, 0, 0, 0.88, 0.88);
+        this.bottomGrad.fillRect(0, rh * 0.54, rw, rh * 0.46);
+      }
+      const nextPetX = rw * 0.2;
+      const nextPetY = rh * 0.47;
+      if (this.pet) {
+        this.pet.container.setPosition(nextPetX, nextPetY);
+      }
+      if (this.petZone) {
+        this.petZone.setPosition(nextPetX + 18, nextPetY);
+        const body = this.petZone.body as Phaser.Physics.Arcade.StaticBody | null;
+        body?.updateFromGameObject();
+      }
+      const nextBossX = rw * 0.81;
+      const nextBossY = rh * 0.44;
+      if (this.bossImg) {
+        this.bossImg.setPosition(nextBossX, nextBossY);
+      }
+      if (this.bossShadow) {
+        this.bossShadow.setPosition(nextBossX, nextBossY + 52);
       }
     };
     this.scale.on("resize", onResize);
@@ -495,6 +536,7 @@ export class NagBubbleScene extends Phaser.Scene {
   }
 
   private handleBubbleHitPet(bridge: GameBridge, wave: NagWave) {
+    this.timeoutCount += 1;
     this.wrongWords.push({ word: wave.correctWord, meaning: wave.meaningHint });
     this.wordResults.push({
       word: wave.correctWord,
@@ -596,6 +638,11 @@ export class NagBubbleScene extends Phaser.Scene {
         stars,
         score,
         mistakes: this.maxHearts - this.hearts,
+        hearts: this.hearts,
+        maxHearts: this.maxHearts,
+        wrongCount: this.wrongCount,
+        timeoutCount: this.timeoutCount,
+        durationSec: Math.max(1, Math.round((this.time.now - this.battleStartedAt) / 1000)),
         hitsCount: this.hits,
         totalBeats: this.waves.length,
         wrongWords: this.wrongWords,

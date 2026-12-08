@@ -107,6 +107,7 @@ export type PlacementRecommendation = {
 export function recommendCourseCode(answers: number[]): PlacementRecommendation {
   let score = 0;
   let total = 0;
+  let tier1CorrectCount = 0;
   let tier4Correct = false;
   let tier3Correct = false;
 
@@ -115,6 +116,7 @@ export function recommendCourseCode(answers: number[]): PlacementRecommendation 
     const hit = answers[idx] === q.answer;
     if (hit) {
       score += q.weight;
+      if (q.tier === 1) tier1CorrectCount += 1;
       if (q.tier === 4) tier4Correct = true;
       if (q.tier === 3) tier3Correct = true;
     }
@@ -145,6 +147,15 @@ export function recommendCourseCode(answers: number[]): PlacementRecommendation 
       total,
       levelLabel: "剑桥 KET · 精做冒险",
       summary: "已经具备日常词汇基础，最适合体验全 8 章剧情大冒险！",
+    };
+  }
+  if (tier1CorrectCount < 2 && score <= 2) {
+    return {
+      courseCode: "toddler",
+      score,
+      total,
+      levelLabel: "3-6岁 · 童话启蒙",
+      summary: "从听音选词与童话绘本轻松起步，全程无倒计时压力，开心迈出英语第一步！",
     };
   }
   return {

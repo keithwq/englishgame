@@ -17,6 +17,7 @@ import {
   getStoryStageBeats,
   getVictoryHeadline,
   groupClearedStarsByCourse,
+  isNoPressureCourse,
   resolveAgeTier,
   toBossWaveBand,
   toLevelCode,
@@ -317,6 +318,29 @@ test("ch1_cp_clocktower KET 档语法目标与干扰项贴合实际题面", () =
   const allOrbs = ketBeats.flatMap((b) => b.orbs);
   for (const banned of ["sugar", "scarf", "stamp", "sandwich", "spoon", "sheep"]) {
     assert.equal(allOrbs.includes(banned), false, `KET 档不应出现不搭边干扰项 ${banned}`);
+  }
+});
+
+test("toddler 无压启蒙模式全程走听音选词、不切拼写且低龄线索口语化", () => {
+  assert.equal(isNoPressureCourse("toddler"), true);
+  assert.equal(isNoPressureCourse("primary"), false);
+  assert.equal(isNoPressureCourse("ket"), false);
+
+  for (const stageKey of ["ch1_bee_meadow", "ch1_ft_firefly"]) {
+    const beats = getStoryStageBeats(stageKey, "toddler", "fairytale", "Lumi");
+    assert.equal(beats.length, 5);
+    assert.ok(
+      beats.every((b) => b.mode === "cast" && b.spellHoles.length === 0 && b.spellTiles.length === 0),
+      `${stageKey} toddler 全程应为无压 cast 模式`,
+    );
+  }
+
+  const primaryMeadow = getStoryStageBeats("ch1_bee_meadow", "primary", "fairytale", "Lumi");
+  assert.equal(primaryMeadow.some((b) => b.mode === "spell"), true);
+  for (const beat of primaryMeadow) {
+    assert.equal(beat.cue.includes("高木蔽日"), false);
+    assert.equal(beat.cue.includes("并肩同行"), false);
+    assert.equal(beat.cue.includes("珍藏"), false);
   }
 });
 

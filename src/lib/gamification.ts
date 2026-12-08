@@ -177,7 +177,7 @@ export async function ensureActiveCourse(userId: string) {
   const [user, courses, unlocks] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { activeCourseId: true, membershipTier: true },
+      select: { activeCourseId: true, membershipTier: true, membershipExpiresAt: true },
     }),
     prisma.course.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.userCourseUnlock.findMany({ where: { userId }, select: { courseId: true } }),

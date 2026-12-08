@@ -40,6 +40,7 @@ yarn-error.log*
 # local sqlite database
 *.db
 *.db-journal
+.backups/
 
 # editor / agent tooling
 .agents/

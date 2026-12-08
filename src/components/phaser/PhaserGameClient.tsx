@@ -26,13 +26,22 @@ import {
 } from "@/game/campaign";
 import { DAILY_TRIAL_NODE_KEY } from "@/game/dailyTrial";
 import {
+  CHAPTER_TWO_NODE_PREFIX,
+  isChapterTwoTopicNode,
+  type ChapterTwoTopicUnit,
+} from "@/game/chapterTwo";
+import {
   buildSubmittedSpellWord,
+  findKeyboardSpellTile,
   getSpellSlotSizing,
+  isTextInputTarget,
   reconcileSpellSelection,
 } from "@/game/spellHint";
 import {
+  getAgeTierUiTheme,
   getChapter1Cutscene,
   getPetPassive,
+  isBattleSceneActive,
   resolveStoryStage,
   shouldShowStoryLineZh,
   type CutsceneId,
@@ -49,6 +58,13 @@ import {
   type RebuttalVerdictPayload,
 } from "@/game/phaser/eventBus";
 import { withBasePath } from "@/lib/basePath";
+import {
+  addEyeCareSnoozeMinutes,
+  generateParentMathChallenge,
+  getEyeCareSnoozedMinutes,
+  shouldShowEyeCareReminder,
+  verifyParentMathAnswer,
+} from "@/lib/eyeCare";
 import { isValidEnglishPetName } from "@/lib/petName";
 import { createPhaserGame } from "@/game/phaser/createGame";
 import {
@@ -60,8 +76,10 @@ import {
   speakQuestionPrompt,
 } from "@/lib/characterAudio";
 import {
+  extractCluePosHint,
   getGameSettings,
   saveGameSettings,
+  shouldShowBattleClue,
   type GameSettings,
   type VoiceLanguage,
 } from "@/lib/gameSettings";
@@ -138,6 +156,9 @@ function recordCollectedShardWord(word: string): string[] {
 export default function PhaserGameClient({
   courseId,
   courseCode,
+  courseTitle = "",
+  initialTodayTrialCount = 0,
+  initialTodayStudySeconds = 0,
   switchableCourses,
   userName = "星语旅人",
   petName: initialPetName,
@@ -165,6 +186,9 @@ export default function PhaserGameClient({
 }: {
   courseId: string;
   courseCode: string;
+  courseTitle?: string;
+  initialTodayTrialCount?: number;
+  initialTodayStudySeconds?: number;
   switchableCourses: SwitchableCourse[];
   userName?: string;
   petName: string;
@@ -238,11 +262,30 @@ export default function PhaserGameClient({
 
   const [currentCourseId, setCurrentCourseId] = useState(courseId);
   const [currentCourseCode, setCurrentCourseCode] = useState(courseCode);
+  const [todayTrialCount, setTodayTrialCount] = useState(initialTodayTrialCount);
+  const [todayStudySeconds, setTodayStudySeconds] = useState(initialTodayStudySeconds);
+  const [eyeCareSnoozedMinutes, setEyeCareSnoozedMinutes] = useState<number>(() =>
+    getEyeCareSnoozedMinutes(),
+  );
+  const [eyeCareChallengeOpen, setEyeCareChallengeOpen] = useState(false);
+  const [eyeCareChallenge, setEyeCareChallenge] = useState<{
+    prompt: string;
+    answer: number;
+  } | null>(null);
+  const [eyeCareAnswerInput, setEyeCareAnswerInput] = useState("");
+  const [eyeCareChallengeError, setEyeCareChallengeError] = useState("");
   const clearedStars = useMemo(
     () => clearedStarsMap[currentCourseCode] ?? {},
     [clearedStarsMap, currentCourseCode],
   );
   const [courses, setCourses] = useState<SwitchableCourse[]>(switchableCourses);
+  const activeCourseTitle = useMemo(
+    () =>
+      courses.find((c) => c.code === currentCourseCode)?.title ||
+      courseTitle ||
+      currentCourseCode.toUpperCase(),
+    [courses, currentCourseCode, courseTitle],
+  );
   const [currentAgeMode, setCurrentAgeMode] = useState(ageMode);
   const [petName, setPetName] = useState(initialPetName);
   const [currentPetLevel, setCurrentPetLevel] = useState(petLevel);
@@ -295,6 +338,8 @@ export default function PhaserGameClient({
   const [trialStoryLines, setTrialStoryLines] = useState<
     { en: string; zh: string; targetWord: string; phonetic: string; meaning: string }[]
   >([]);
+  const [chapter2Units, setChapter2Units] = useState<ChapterTwoTopicUnit[]>([]);
+  const [chapter2LaunchingSlug, setChapter2LaunchingSlug] = useState<string | null>(null);
 
   const [nagState, setNagState] = useState<{
     waveIndex: number;
@@ -310,6 +355,7 @@ export default function PhaserGameClient({
   const [rebuttalTimePct, setRebuttalTimePct] = useState(100);
   const [rebuttalVerdict, setRebuttalVerdict] = useState<RebuttalVerdictPayload | null>(null);
   const [showClaimZh, setShowClaimZh] = useState(false);
+  const [peekedClueKey, setPeekedClueKey] = useState<string | null>(null);
 
   const [resultModal, setResultModal] = useState<{
     kind: "bee" | "nag" | "rebuttal";
@@ -366,7 +412,12 @@ export default function PhaserGameClient({
   const compactSpellRow = spellWordLen >= 10;
   const resultStoryLines = useMemo(() => {
     if (!resultModal) return [];
-    if (resultModal.stageId === DAILY_TRIAL_NODE_KEY) return trialStoryLines;
+    if (
+      resultModal.stageId === DAILY_TRIAL_NODE_KEY ||
+      isChapterTwoTopicNode(resultModal.stageId)
+    ) {
+      return trialStoryLines;
+    }
     return getStageStoryLines(resultModal.stageId, currentCourseCode, petName);
   }, [resultModal, trialStoryLines, currentCourseCode, petName]);
   const spellSelection = useMemo(() => {
@@ -845,14 +896,20 @@ export default function PhaserGameClient({
         const speakKey = `${activeStageIdRef.current}:${payload.beatIndex}`;
         if (lastSpokenBeatKeyRef.current !== speakKey) {
           lastSpokenBeatKeyRef.current = speakKey;
-          const stageSpeaker = findCampaignStage(activeStageIdRef.current)?.enemySpeaker ?? "bee";
-          speakQuestionPrompt({
-            enemySpeaker: stageSpeaker,
-            dialogueZh: payload.beat.beeBubble,
-            dialogueEn: payload.beat.beeBubbleEn,
-            narrationZh: payload.beat.cue,
-            narrationEn: payload.beat.cueEn,
-          });
+          if (payload.beat.challengeType === "dictation") {
+            if (!isSfxMuted()) {
+              speak(payload.beat.targetWord, "en-GB");
+            }
+          } else {
+            const stageSpeaker = findCampaignStage(activeStageIdRef.current)?.enemySpeaker ?? "bee";
+            speakQuestionPrompt({
+              enemySpeaker: stageSpeaker,
+              dialogueZh: payload.beat.beeBubble,
+              dialogueEn: payload.beat.beeBubbleEn,
+              narrationZh: payload.beat.cue,
+              narrationEn: payload.beat.cueEn,
+            });
+          }
         }
       }),
       bridge.toReact.on("beat-inscribed", (payload) => {
@@ -939,6 +996,9 @@ export default function PhaserGameClient({
               hearts: res.hearts,
               maxHearts: res.maxHearts,
               mistakes: res.mistakes,
+              durationSec: res.durationSec,
+              wrongCount: res.wrongCount,
+              timeoutCount: res.timeoutCount,
               wordResults: res.wordResults,
             }),
           });
@@ -972,11 +1032,18 @@ export default function PhaserGameClient({
               setWeakWords(j.data.weakWords);
               bridge.toPhaser.emit("update-weak-words", { weakWords: j.data.weakWords });
             }
+            if (typeof j.data.todayStudySeconds === "number") {
+              setTodayStudySeconds(j.data.todayStudySeconds);
+            }
           }
         } catch {
           /* ignore */
         }
         setLiveBattleCoins(0);
+
+        if (res.cleared && nodeKey === DAILY_TRIAL_NODE_KEY) {
+          setTodayTrialCount((prev) => prev + 1);
+        }
 
         if (res.cleared && nodeKey !== DAILY_TRIAL_NODE_KEY) {
           const courseKey = String(courseNow);
@@ -1001,6 +1068,9 @@ export default function PhaserGameClient({
 
         setShowStoryReview(Boolean(res.cleared));
         setPeekedStoryLines([]);
+        setEyeCareChallengeOpen(false);
+        setEyeCareAnswerInput("");
+        setEyeCareChallengeError("");
         setResultModal({
           kind: res.kind,
           stageId: nodeKey,
@@ -1086,6 +1156,27 @@ export default function PhaserGameClient({
       overworldUnlocked,
     });
   }, [currentCourseCode, activeAgeTier, campaign, overworldUnlocked]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadChapter2Units() {
+      try {
+        const res = await fetch(
+          withBasePath(`/api/chapter2/units?courseCode=${encodeURIComponent(currentCourseCode)}`),
+        );
+        const json = await res.json();
+        if (!cancelled && res.ok && json.ok && Array.isArray(json.data?.units)) {
+          setChapter2Units(json.data.units);
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    void loadChapter2Units();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentCourseCode, clearedStars, currentAgeMode]);
 
   async function equipCosmetic(slot: CosmeticSlot, key: string | null) {
     const optimistic = { ...equipped, [slot]: key };
@@ -1284,7 +1375,9 @@ export default function PhaserGameClient({
     setTrialLoading(true);
     try {
       const r = await fetch(
-        `/api/trial/words?courseCode=${encodeURIComponent(courseCodeRef.current)}&seed=${Date.now()}`,
+        withBasePath(
+          `/api/trial/words?courseCode=${encodeURIComponent(courseCodeRef.current)}&seed=${Date.now()}`,
+        ),
       );
       const j = await r.json();
       const beats: BeeStoryBeat[] = Array.isArray(j.data?.beats) ? j.data.beats : [];
@@ -1339,6 +1432,68 @@ export default function PhaserGameClient({
   useEffect(() => {
     launchDailyTrialRef.current = launchDailyTrial;
   });
+
+  async function launchChapterTwoUnit(unit: ChapterTwoTopicUnit) {
+    if (chapter2LaunchingSlug) return;
+    if (!unit.unlocked) {
+      showToast("请先通关第一章全部关卡以解锁第二章专题");
+      return;
+    }
+    setChapter2LaunchingSlug(unit.topicSlug);
+    try {
+      const r = await fetch(
+        withBasePath(
+          `/api/chapter2/stage?topic=${encodeURIComponent(unit.topicSlug)}&courseCode=${encodeURIComponent(courseCodeRef.current)}`,
+        ),
+      );
+      const j = await r.json();
+      const beats: BeeStoryBeat[] = Array.isArray(j.data?.beats) ? j.data.beats : [];
+      if (!r.ok || !j.ok || beats.length === 0) {
+        showToast(j.error || "第二章专题加载失败");
+        return;
+      }
+      setTrialStoryLines(
+        beats.map((b) => ({
+          en: b.en,
+          zh: b.zh,
+          targetWord: b.targetWord,
+          phonetic: b.phonetic,
+          meaning: b.meaning,
+        })),
+      );
+      setOverworldOpen(false);
+      setChapterDrawerOpen(false);
+      setResultModal(null);
+      setBeeState(null);
+      setNagState(null);
+      setRebuttalState(null);
+      setRebuttalVerdict(null);
+      setJustInscribed(null);
+      setBeeChargePct(0);
+      setBeeGracePct(100);
+      setLiveBattleCoins(0);
+      setPickedTileIds([]);
+      setBattlePaused(false);
+      activeStageIdRef.current = unit.nodeKey;
+      setActiveStageId(unit.nodeKey);
+      playSfx("gameStart");
+      bridgeRef.current?.toPhaser.emit("start-scene", {
+        scene: "bee",
+        stageId: unit.nodeKey,
+        ageTier: ageTierRef.current,
+        courseCode: courseCodeRef.current,
+        petName: petNameRef.current,
+        weakWords: weakWordsRef.current,
+        revengeMode: false,
+        customBeats: beats,
+        trialTitle: `第二章 · ${unit.title}`,
+      });
+    } catch {
+      showToast("网络开小差，专题微关卡加载失败");
+    } finally {
+      setChapter2LaunchingSlug(null);
+    }
+  }
 
   async function handleShardReadSuccess(method: ShardResolveMethod = "voice") {
     const prompt = activeShardPrompt;
@@ -1416,6 +1571,99 @@ export default function PhaserGameClient({
     }
   }
 
+  useEffect(() => {
+    const canKeyboardSpell =
+      screenMode === "playing" &&
+      sceneKey === "bee" &&
+      beeState?.beat.mode === "spell" &&
+      !resultModal &&
+      !settingsOpen &&
+      !pauseOpen &&
+      !petNameModalOpen &&
+      !overworldOpen &&
+      !activeShardPrompt &&
+      !chapterDrawerOpen &&
+      !activeCutscene;
+    if (!canKeyboardSpell || !beeState) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTextInputTarget(e.target as HTMLElement | null)) return;
+
+      if (justInscribed) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          bridgeRef.current?.toPhaser.emit("advance-beat");
+        }
+        return;
+      }
+
+      if (e.key === "Backspace") {
+        if (pickedTileIds.length > 0) {
+          e.preventDefault();
+          playSfx("pop");
+          setPickedTileIds((prev) => prev.slice(0, -1));
+        }
+        return;
+      }
+
+      if (e.key === "Enter") {
+        const { remainingHoles } = spellSelection;
+        if (remainingHoles.length > 0 && pickedTileIds.length === remainingHoles.length) {
+          e.preventDefault();
+          const word = buildSubmittedSpellWord(
+            beeState.beat.targetWord,
+            remainingHoles,
+            beeState.beat.spellTiles,
+            pickedTileIds,
+          );
+          bridgeRef.current?.toPhaser.emit("launch-orb", { word });
+        }
+        return;
+      }
+
+      const matched = findKeyboardSpellTile({
+        key: e.key,
+        spellTiles: beeState.beat.spellTiles,
+        autoFilledTileIds: spellSelection.autoFilledTileIds,
+        pickedTileIds,
+      });
+      if (!matched) return;
+      if (pickedTileIds.length >= spellSelection.remainingHoles.length) return;
+      e.preventDefault();
+      const nextPicked = [...pickedTileIds, matched.id];
+      setPickedTileIds(nextPicked);
+      playSfx("pop");
+      if (nextPicked.length === spellSelection.remainingHoles.length) {
+        const word = buildSubmittedSpellWord(
+          beeState.beat.targetWord,
+          spellSelection.remainingHoles,
+          beeState.beat.spellTiles,
+          nextPicked,
+        );
+        bridgeRef.current?.toPhaser.emit("launch-orb", { word });
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    screenMode,
+    sceneKey,
+    beeState,
+    resultModal,
+    settingsOpen,
+    pauseOpen,
+    petNameModalOpen,
+    overworldOpen,
+    activeShardPrompt,
+    chapterDrawerOpen,
+    activeCutscene,
+    justInscribed,
+    pickedTileIds,
+    spellSelection,
+  ]);
+
   function skipChapterCard() {
     const cut = pendingCutsceneRef.current;
     pendingCutsceneRef.current = null;
@@ -1454,6 +1702,112 @@ export default function PhaserGameClient({
       (a, b) => Number(ownedSet.has(b.key)) - Number(ownedSet.has(a.key)) || a.price - b.price,
     );
   }, [slotFilter, ownedSet]);
+  const tierUiTheme = useMemo(() => getAgeTierUiTheme(activeAgeTier), [activeAgeTier]);
+  const isBattleActive = isBattleSceneActive(screenMode, sceneKey, Boolean(resultModal));
+
+  useEffect(() => {
+    const syncScale = () => {
+      const el = mountRef.current;
+      const game = gameRef.current;
+      if (!el || !game) return;
+      const nextW = Math.max(1, Math.round(el.clientWidth));
+      const nextH = Math.max(1, Math.round(el.clientHeight));
+      game.scale.resize(nextW, nextH);
+      game.scale.refresh();
+    };
+    const rafId = window.requestAnimationFrame(syncScale);
+    const timerId = window.setTimeout(syncScale, 100);
+    const el = mountRef.current;
+    const ro =
+      typeof ResizeObserver !== "undefined" && el
+        ? new ResizeObserver(() => syncScale())
+        : null;
+    if (ro && el) ro.observe(el);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+      ro?.disconnect();
+    };
+  }, [isBattleActive]);
+
+  useEffect(() => {
+    const modalBlocking =
+      settingsOpen ||
+      pauseOpen ||
+      petNameModalOpen ||
+      overworldOpen ||
+      Boolean(activeShardPrompt) ||
+      chapterDrawerOpen ||
+      Boolean(activeCutscene);
+    if (!isBattleActive || modalBlocking) return;
+
+    const onBattleShortcut = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTextInputTarget(e.target as HTMLElement | null)) return;
+
+      if (sceneKey === "bee" && beeState) {
+        if (justInscribed && e.key === "Enter") {
+          e.preventDefault();
+          bridgeRef.current?.toPhaser.emit("advance-beat");
+          return;
+        }
+        if (beeState.beat.mode === "cast" && !justInscribed && /^[1-4]$/.test(e.key)) {
+          const idx = Number(e.key) - 1;
+          const word = beeState.beat.orbs[idx];
+          if (word && !beeState.eliminatedWords.includes(word)) {
+            e.preventDefault();
+            bridgeRef.current?.toPhaser.emit("launch-orb", { word });
+          }
+        }
+        return;
+      }
+
+      if (sceneKey === "nag" && nagState && /^[1-4]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        const word = nagState.wave.options[idx];
+        if (word) {
+          e.preventDefault();
+          bridgeRef.current?.toPhaser.emit("fire-counter", { word });
+        }
+        return;
+      }
+
+      if (sceneKey === "rebuttal" && rebuttalState) {
+        if (rebuttalVerdict && e.key === "Enter") {
+          e.preventDefault();
+          bridgeRef.current?.toPhaser.emit("advance-rebuttal");
+          return;
+        }
+        if (!rebuttalVerdict && /^[1-4]$/.test(e.key)) {
+          const idx = Number(e.key) - 1;
+          const word = rebuttalState.round.options[idx];
+          if (word && !rebuttalState.eliminatedWords.includes(word)) {
+            e.preventDefault();
+            bridgeRef.current?.toPhaser.emit("submit-rebuttal", { word });
+          }
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onBattleShortcut);
+    return () => window.removeEventListener("keydown", onBattleShortcut);
+  }, [
+    isBattleActive,
+    sceneKey,
+    beeState,
+    nagState,
+    rebuttalState,
+    rebuttalVerdict,
+    justInscribed,
+    settingsOpen,
+    pauseOpen,
+    petNameModalOpen,
+    overworldOpen,
+    activeShardPrompt,
+    chapterDrawerOpen,
+    activeCutscene,
+  ]);
+
   const actSubtitle =
     storyStage === "act1_intro"
       ? `${ageProfile.chapterCode} · ${ageProfile.chapterSubtitle}`
@@ -1462,9 +1816,19 @@ export default function PhaserGameClient({
         : `${ageProfile.name} · 自由探索`;
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#14102d] select-none">
-      {/* 1. 全出血 60fps Phaser 游戏画布（标题页时自动做电影感慢速画卷巡游） */}
-      <div ref={mountRef} className="absolute inset-0 h-full w-full" />
+    <div
+      data-age-theme={tierUiTheme.mature ? "mature" : "playful"}
+      data-battle-layout={isBattleActive ? "dual-responsive" : "single"}
+      className="relative h-dvh w-full overflow-hidden bg-[#14102d] select-none"
+    >
+      {/* 1. 全出血 60fps Phaser 游戏画布（宽屏战斗态自动切为左 56% 舞台画布） */}
+      <div
+        ref={mountRef}
+        data-phaser-stage="true"
+        className={`absolute inset-y-0 left-0 h-full ${
+          isBattleActive ? "w-full lg:w-[56%]" : "inset-x-0 w-full"
+        }`}
+      />
 
       {/* 1.5 光荣《三国志》风标题过渡页（首页默认展示，零重叠、零杂乱） */}
       {screenMode === "title" && (
@@ -1556,7 +1920,11 @@ export default function PhaserGameClient({
 
       {/* 2. 实机顶部轻盈单行 HUD（点击语灵名可起英文名） */}
       {screenMode === "playing" && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 flex h-12 items-center justify-between gap-2 px-3 pt-2 pt-safe">
+        <div
+          className={`pointer-events-none absolute top-0 left-0 z-40 flex h-12 items-center justify-between gap-2 px-3 pt-2 pt-safe ${
+            isBattleActive ? "right-0 lg:right-[44%]" : "inset-x-0"
+          }`}
+        >
           <div className="pointer-events-auto flex h-9 min-w-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FFFBF2]/92 px-3 text-xs font-extrabold text-[#2C221E] border border-[#F0DFC4] backdrop-blur-md shadow-md">
             <button
               type="button"
@@ -1651,9 +2019,9 @@ export default function PhaserGameClient({
         </div>
       )}
 
-      {/* 2.5 主线任务轻提示条 */}
+      {/* 2.5 主线任务轻提示条 + 今日词灵试炼一级入口 */}
       {screenMode === "playing" && sceneKey === "world" && !activeCutscene && !wardrobeOpen && !chapterDrawerOpen && (
-        <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 flex justify-center px-3">
+        <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 flex flex-col items-center gap-1.5 px-3">
           {campaign.currentStage ? (
             <button
               type="button"
@@ -1666,7 +2034,7 @@ export default function PhaserGameClient({
                   target: targetStage.npcAnchor,
                 });
               }}
-              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-full bg-[#FFFBF2]/92 px-3.5 py-1.5 text-[#2C221E] border border-[#F0DFC4] backdrop-blur-md shadow-md transition active:scale-[0.98]"
+              className={`pointer-events-auto flex max-w-sm items-center gap-2.5 px-3.5 py-1.5 backdrop-blur-md shadow-md transition active:scale-[0.98] ${tierUiTheme.questPillClass}`}
             >
               <span className="shrink-0 text-xs font-extrabold text-[#B86814] tabular-nums">
                 {campaign.clearedCount}/{campaign.totalCount}
@@ -1674,8 +2042,12 @@ export default function PhaserGameClient({
               <span className="truncate text-[13px] font-extrabold text-[#2C221E]">
                 {campaign.currentStage.title}
               </span>
-              <span className="shrink-0 rounded-full bg-[#FFB84D] px-3 py-0.5 text-[11px] font-black text-white">
-                出发 →
+              <span
+                className={`shrink-0 px-3 py-0.5 text-[11px] font-black text-white ${
+                  tierUiTheme.mature ? "rounded-lg bg-[#1E3A5F]" : "rounded-full bg-[#FFB84D]"
+                }`}
+              >
+                {tierUiTheme.actionVerb}
               </span>
             </button>
           ) : (
@@ -1698,6 +2070,22 @@ export default function PhaserGameClient({
               </span>
             </button>
           )}
+          <button
+            type="button"
+            disabled={trialLoading}
+            data-daily-trial-cta="courtyard"
+            title="从当前教材大词库智能抽词（含 FSRS 到期复习）"
+            onClick={() => void launchDailyTrial()}
+            className="pointer-events-auto flex max-w-sm items-center gap-2 rounded-full border border-[#C3DFF7] bg-[#F2F8FF]/94 px-3 py-1 text-[11px] font-extrabold text-[#1E5B94] shadow-sm backdrop-blur-md transition hover:bg-[#E4F1FF] active:scale-[0.98] disabled:opacity-60"
+          >
+            <span>✨ 今日词灵试炼</span>
+            <span className="max-w-[110px] truncate text-[#4F6D8A]">
+              {activeCourseTitle}
+            </span>
+            <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-[#1E5B94]">
+              {trialLoading ? "组卷中…" : `今日 ${todayTrialCount} 轮`}
+            </span>
+          </button>
         </div>
       )}
 
@@ -1961,7 +2349,7 @@ export default function PhaserGameClient({
           onClick={() => setChapterDrawerOpen(false)}
         >
           <div
-            className="kid-card animate-pop max-h-[78vh] w-full overflow-y-auto rounded-t-[28px] border-x-0 border-b-0 p-4"
+            className="kid-card animate-pop max-h-[78vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] border-x-0 border-b-0 p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-2 border-b border-[#EFE3D0] pb-3">
@@ -1986,10 +2374,10 @@ export default function PhaserGameClient({
             <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl border border-[#C3DFF7] bg-[#F2F8FF] px-3.5 py-2.5">
               <div className="min-w-0">
                 <div className="text-xs font-black text-[#1E5B94]">
-                  ✨ 每日词灵试炼（全词库动态抽题）
+                  ✨ 今日词灵试炼 · {activeCourseTitle}（今日 {todayTrialCount} 轮）
                 </div>
                 <div className="truncate text-[11px] font-medium text-[#4F6D8A]">
-                  结合 FSRS 到期词与本课程全词库随机组卷
+                  从当前教材大词库智能抽词（含 FSRS 到期复习）
                 </div>
               </div>
               <button
@@ -2081,17 +2469,93 @@ export default function PhaserGameClient({
                 </div>
               ))}
             </div>
+
+            {chapter2Units.length > 0 && (
+              <div
+                data-chapter2-section="drawer"
+                className="mt-4 border-t border-[#EFE3D0] pt-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-game-display text-sm font-black text-[#1E3A5F]">
+                      CHAPTER II · 教材专题微关卡
+                    </h3>
+                    <p className="text-[11px] font-medium text-[#64748B]">
+                      {campaign.allCleared
+                        ? "第一章已通关，可自由挑选专题推进全量词库"
+                        : `通关第一章全部 ${campaign.totalCount} 关后解锁自由专题`}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-[#EAF4FF] px-2.5 py-0.5 text-[10px] font-black text-[#1E5B94]">
+                    {chapter2Units.length} 专题
+                  </span>
+                </div>
+
+                <div className="mt-2.5 space-y-2">
+                  {chapter2Units.map((unit) => {
+                    const launching = chapter2LaunchingSlug === unit.topicSlug;
+                    return (
+                      <div
+                        key={unit.nodeKey}
+                        data-chapter2-unit={unit.topicSlug}
+                        className={`rounded-2xl border p-3 transition ${
+                          unit.unlocked
+                            ? "border-[#C3DFF7] bg-[#F7FBFF]"
+                            : "border-[#EFE4D4] bg-[#F6EFE4] opacity-70"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#1E5B94]">
+                              <span>{unit.badge}</span>
+                              <span className="text-[#94A3B8]">·</span>
+                              <span>{unit.wordCount} 词</span>
+                              {unit.cleared && (
+                                <span className="text-[#E6951D]">{"★".repeat(unit.stars)}</span>
+                              )}
+                            </div>
+                            <div className="mt-0.5 text-sm font-black text-[#2C221E]">
+                              {unit.title}
+                            </div>
+                            <div className="mt-0.5 truncate text-[11px] font-medium text-[#64748B]">
+                              {unit.subtitle} · {unit.sampleWords.join(" / ")}
+                            </div>
+                          </div>
+                          {unit.unlocked ? (
+                            <button
+                              type="button"
+                              disabled={Boolean(chapter2LaunchingSlug)}
+                              onClick={() => void launchChapterTwoUnit(unit)}
+                              className="kid-btn-primary shrink-0 px-3 py-1.5 text-xs font-black disabled:opacity-50"
+                            >
+                              {launching ? "组卷中…" : unit.cleared ? "再刷 →" : "进入专题 →"}
+                            </button>
+                          ) : (
+                            <span className="shrink-0 text-xs font-bold text-[#A59488]">
+                              🔒 待解锁
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* 4. 玩法甲板①：顶部单行战况条 + 绘本护眼题卡 */}
+      {/* 4. 玩法甲板①：顶部单行战况条 + 绘本护眼题卡（lg: 及以上自动切为右侧独立战斗面板） */}
       {screenMode === "playing" && sceneKey === "bee" && beeState && !resultModal && (
-        <>
+        <div
+          data-battle-panel="bee"
+          className="pointer-events-none absolute inset-0 z-20 lg:pointer-events-auto lg:inset-y-0 lg:left-auto lg:right-0 lg:flex lg:w-[44%] lg:flex-col lg:justify-center lg:gap-4 lg:overflow-y-auto lg:border-l lg:border-white/12 lg:bg-[#0d0a24]/95 lg:px-6 lg:py-6 lg:backdrop-blur-md"
+        >
           {/* 顶部单行极简战况条：血量、宠物被动与倒计时 */}
-          <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3">
-            <div className="mx-auto max-w-md space-y-1">
-              <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#F0DFC4] bg-[#FFFBF2]/92 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
+          <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3 lg:pointer-events-auto lg:static lg:px-0">
+            <div className="mx-auto max-w-md space-y-1 lg:max-w-none">
+              <div className={`flex items-center justify-between gap-2 px-3.5 py-2 shadow-md backdrop-blur-md ${tierUiTheme.hudBarClass}`}>
                 <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
                   <div
                     className="flex items-center gap-1"
@@ -2121,47 +2585,66 @@ export default function PhaserGameClient({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-black">
-                  <span
-                    className={`tabular-nums ${
-                      beeInGrace
-                        ? "text-[#1E5B94]"
-                        : beeChargePct >= 65
-                          ? "animate-pulse text-[#C93B2B]"
-                          : "text-[#8B766A]"
-                    }`}
-                  >
-                    {beeInGrace
-                      ? `📖 读题 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`
-                      : beeChargePct >= 65
-                        ? `⚡ 攻击 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`
-                        : `⏱ 蓄力 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`}
-                  </span>
-                  <div className="h-2.5 w-20 overflow-hidden rounded-full bg-[#EFE4D2]">
-                    <div
-                      className={`h-full rounded-full transition-all duration-100 ${
-                        beeInGrace
-                          ? "bg-gradient-to-r from-[#7DD3FC] to-[#38BDF8]"
+                  {beeState.noPressureMode ? (
+                    <span
+                      data-no-pressure="true"
+                      className="rounded-full bg-[#E6F7F1] px-2.5 py-0.5 text-[11px] font-black text-[#1E7A48]"
+                    >
+                      🧸 启蒙无压 · 慢慢选
+                    </span>
+                  ) : (
+                    <>
+                      <span
+                        className={`tabular-nums ${
+                          beeInGrace
+                            ? "text-[#1E5B94]"
+                            : beeChargePct >= 65
+                              ? "animate-pulse text-[#C93B2B]"
+                              : "text-[#8B766A]"
+                        }`}
+                      >
+                        {beeInGrace
+                          ? `📖 读题 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`
                           : beeChargePct >= 65
-                            ? "bg-gradient-to-r from-[#FB923C] to-[#EF4444]"
-                            : "bg-gradient-to-r from-[#FBBF24] to-[#F59E0B]"
-                      }`}
-                      style={{ width: `${beeInGrace ? beeGracePct : beeChargePct}%` }}
-                    />
-                  </div>
+                            ? `⚡ 攻击 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`
+                            : `⏱ 蓄力 ${Math.max(1, Math.ceil(beeRemainingMs / 1000))}s`}
+                      </span>
+                      <div className="h-2.5 w-20 overflow-hidden rounded-full bg-[#EFE4D2]">
+                        <div
+                          className={`h-full rounded-full transition-all duration-100 ${
+                            beeInGrace
+                              ? "bg-gradient-to-r from-[#7DD3FC] to-[#38BDF8]"
+                              : beeChargePct >= 65
+                                ? "bg-gradient-to-r from-[#FB923C] to-[#EF4444]"
+                                : "bg-gradient-to-r from-[#FBBF24] to-[#F59E0B]"
+                          }`}
+                          style={{ width: `${beeInGrace ? beeGracePct : beeChargePct}%` }}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
               <div className="flex justify-end">
-                <span className="rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/88 px-2.5 py-0.5 text-[10px] font-extrabold text-[#6E5D54] shadow-xs backdrop-blur-sm">
-                  {speciesEmoji(petSpecies)} {activePetPassive.label}
+                <span
+                  className={`px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs backdrop-blur-sm ${
+                    tierUiTheme.mature
+                      ? "rounded-lg border border-slate-300/80 bg-[#F8FAFC]/92 text-[#334155]"
+                      : "rounded-full border border-[#F0DFC4] bg-[#FFFBF2]/88 text-[#6E5D54]"
+                  }`}
+                >
+                  {tierUiTheme.mature ? "特技 · " : `${speciesEmoji(petSpecies)} `}
+                  {activePetPassive.label}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe lg:static lg:px-0 lg:pb-0">
             <div
-              className={`kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5 ${
+              data-challenge-type={beeState.beat.challengeType ?? "standard"}
+              className={`mx-auto max-w-md p-4 sm:p-5 lg:max-w-none lg:p-6 ${tierUiTheme.battleCardClass} ${
                 justInscribed ? "cursor-pointer" : ""
               }`}
               onClick={() => {
@@ -2197,11 +2680,17 @@ export default function PhaserGameClient({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      speak(justInscribed ? justInscribed.en : beeState.beat.en, "en-US");
+                      if (beeState.beat.challengeType === "dictation" && !justInscribed) {
+                        speak(beeState.beat.targetWord, "en-GB");
+                      } else {
+                        speak(justInscribed ? justInscribed.en : beeState.beat.en, "en-US");
+                      }
                     }}
                     className="rounded-xl bg-[#F4EBDD] px-3 py-1.5 text-xs font-extrabold text-[#5B493F] transition hover:bg-[#EAE0CE] active:scale-95"
                   >
-                    🔊 听句子
+                    {beeState.beat.challengeType === "dictation" && !justInscribed
+                      ? "🎧 听英音"
+                      : "🔊 听句子"}
                   </button>
                   <button
                     type="button"
@@ -2218,45 +2707,143 @@ export default function PhaserGameClient({
                 </div>
               </div>
 
-              {/* 中部唯一焦点：大字英文填空 + 命中后直接嵌入金色/翠绿完成词 */}
-              <div className="mt-3.5 text-center">
-                <p className="text-[20px] font-black leading-snug text-[#2C221E]">
-                  {(() => {
-                    const activeEn = justInscribed ? justInscribed.en : beeState.beat.en;
-                    const activeTarget = justInscribed
-                      ? justInscribed.targetWord
-                      : beeState.beat.targetWord;
-                    const escaped = activeTarget.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                    const parts = activeEn.split(new RegExp(`(\\b${escaped}\\b)`, "i"));
-                    return parts.map((part, idx) =>
-                      part.toLowerCase() === activeTarget.toLowerCase() ? (
-                        justInscribed ? (
-                          <span key={idx} className="kid-blank-filled animate-pop">
-                            {part}
-                          </span>
+              {/* 中部唯一焦点：高阶同义替换 / 听英音直拼 / 标准英文语境填空 */}
+              {(() => {
+                const challengeType = beeState.beat.challengeType ?? "standard";
+                const beeClueKey = `bee-${beeState.beatIndex}-${beeState.beat.targetWord}`;
+                const isDictationActive = challengeType === "dictation" && !justInscribed;
+                const isParaphraseActive = challengeType === "paraphrase" && !justInscribed;
+                const dictationPeeked = peekedClueKey === beeClueKey;
+                const showClue = shouldShowBattleClue(
+                  settings.hideChineseClue,
+                  peekedClueKey === beeClueKey,
+                );
+
+                return (
+                  <div className="mt-3.5 text-center">
+                    {isParaphraseActive && beeState.beat.paraphrasePrompt && (
+                      <div className="mb-2.5 rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 text-left">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-black text-[#1E3A5F]">
+                          <span>🔄 {beeState.beat.collocationTag ?? "同义替换 · Paraphrase"}</span>
+                          <span className="text-[10px] font-bold text-[#64748B]">纯英释义匹配</span>
+                        </div>
+                        <p className="mt-1 text-[14px] font-extrabold leading-relaxed text-[#0F172A]">
+                          {beeState.beat.paraphrasePrompt}
+                        </p>
+                      </div>
+                    )}
+
+                    {isDictationActive ? (
+                      <div className="rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] px-3.5 py-3">
+                        <div className="text-[11px] font-black text-[#0369A1]">
+                          🎧 听英音直拼 · Dictation
+                        </div>
+                        <button
+                          type="button"
+                          data-dictation-replay="true"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            playSfx("pop");
+                            speak(beeState.beat.targetWord, "en-GB");
+                          }}
+                          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#0369A1] px-4 py-2 text-xs font-black text-white shadow-xs transition hover:bg-[#075985] active:scale-95"
+                        >
+                          <span>🔊 重听英音发音</span>
+                          {beeState.beat.phonetic && (
+                            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[11px] font-bold text-sky-100">
+                              {beeState.beat.phonetic}
+                            </span>
+                          )}
+                        </button>
+                        {dictationPeeked ? (
+                          <div data-clue-hidden="false" className="mt-2 space-y-0.5 text-xs">
+                            <p className="font-bold text-[#334155]">
+                              {beeState.beat.meaning}
+                            </p>
+                          </div>
                         ) : (
-                          <span key={idx} className="kid-blank-slot">
-                            ?
-                          </span>
-                        )
-                      ) : (
-                        <span key={idx}>{part}</span>
-                      ),
-                    );
-                  })()}
-                </p>
-                {justInscribed ? (
-                  <p className="mt-1.5 text-[13px] font-extrabold text-[#1E7A48]">
-                    ✦ 命中！点击卡片立即下一题 ▸
-                  </p>
-                ) : (
-                  <p className="mt-1.5 text-[13px] font-bold text-[#7A685E]">
-                    {settings.voiceLang === "en"
-                      ? cleanNarrationPrefix(beeState.beat.cueEn)
-                      : cleanNarrationPrefix(beeState.beat.cue)}
-                  </p>
-                )}
-              </div>
+                          <div
+                            data-clue-hidden="true"
+                            className="mt-2 flex items-center justify-center gap-2 text-[11px] font-bold text-[#64748B]"
+                          >
+                            <span>听读音直接拼写（{beeState.beat.targetWord.length} 个字母）</span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playSfx("pop");
+                                setPeekedClueKey(beeClueKey);
+                              }}
+                              className="rounded-lg bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#B85D0E] shadow-xs hover:bg-[#FFF6E5]"
+                            >
+                              👁 偷看释义
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <p className="text-[20px] font-black leading-snug text-[#2C221E]">
+                          {(() => {
+                            const activeEn = justInscribed ? justInscribed.en : beeState.beat.en;
+                            const activeTarget = justInscribed
+                              ? justInscribed.targetWord
+                              : beeState.beat.targetWord;
+                            const escaped = activeTarget.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                            const parts = activeEn.split(new RegExp(`(\\b${escaped}\\b)`, "i"));
+                            return parts.map((part, idx) =>
+                              part.toLowerCase() === activeTarget.toLowerCase() ? (
+                                justInscribed ? (
+                                  <span key={idx} className="kid-blank-filled animate-pop">
+                                    {part}
+                                  </span>
+                                ) : (
+                                  <span key={idx} className="kid-blank-slot">
+                                    ?
+                                  </span>
+                                )
+                              ) : (
+                                <span key={idx}>{part}</span>
+                              ),
+                            );
+                          })()}
+                        </p>
+                        {justInscribed ? (
+                          <p className="mt-1.5 text-[13px] font-extrabold text-[#1E7A48]">
+                            ✦ 命中！{justInscribed.meaning ? `「${justInscribed.meaning}」· ` : ""}点击卡片立即下一题 ▸
+                          </p>
+                        ) : !showClue || (isParaphraseActive && peekedClueKey !== beeClueKey) ? (
+                          <div
+                            data-clue-hidden="true"
+                            className="mt-1.5 flex flex-wrap items-center justify-center gap-2 text-[12px] font-bold text-[#7A685E]"
+                          >
+                            <span>
+                              {extractCluePosHint(beeState.beat.cue, beeState.beat.mode)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playSfx("pop");
+                                setPeekedClueKey(beeClueKey);
+                              }}
+                              className="rounded-lg bg-[#F3E9D8] px-2 py-0.5 text-[11px] font-extrabold text-[#B85D0E] hover:bg-[#EADBC3]"
+                            >
+                              👁 偷看本句线索
+                            </button>
+                          </div>
+                        ) : (
+                          <p data-clue-hidden="false" className="mt-1.5 text-[13px] font-bold text-[#7A685E]">
+                            {settings.voiceLang === "en"
+                              ? cleanNarrationPrefix(beeState.beat.cueEn)
+                              : cleanNarrationPrefix(beeState.beat.cue)}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                );
+              })()}
 
               {!justInscribed && beeState.clue && (
                 <p className="mt-2 text-center text-xs font-extrabold text-[#B85D0E]">
@@ -2407,17 +2994,29 @@ export default function PhaserGameClient({
                       </button>
                     )}
                   </div>
+                  <p className="hidden text-center text-[11px] font-bold text-[#9C8B80] sm:block">
+                    ⌨️ 支持键盘直打字母 · Backspace 退格 · Enter 下一题
+                  </p>
                 </div>
+              )}
+              {beeState.beat.mode === "cast" && (
+                <p className="mt-2.5 hidden text-center text-[11px] font-bold text-[#9C8B80] lg:block">
+                  ⌨️ 桌面快捷键：数字键 1–4 快捷选词 · Enter 推进下一题
+                </p>
               )}
             </div>
           </div>
-        </>
+        </div>
       )}
 
-      {/* 5. 玩法甲板②：反向唠叨弹幕战（去重复长台词框与 ⚡ 噪音） */}
+      {/* 5. 玩法甲板②：反向唠叨弹幕战（lg: 以上右侧独立战斗面板） */}
       {screenMode === "playing" && sceneKey === "nag" && nagState && !resultModal && (
-        <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
-          <div className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5">
+        <div
+          data-battle-panel="nag"
+          className="pointer-events-none absolute inset-0 z-20 lg:pointer-events-auto lg:inset-y-0 lg:left-auto lg:right-0 lg:flex lg:w-[44%] lg:flex-col lg:justify-center lg:overflow-y-auto lg:border-l lg:border-white/12 lg:bg-[#0d0a24]/95 lg:px-6 lg:py-6 lg:backdrop-blur-md"
+        >
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 px-3 pb-4 pb-safe lg:static lg:px-0 lg:pb-0">
+          <div className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5 lg:max-w-none lg:p-6">
             <div className="flex items-center justify-between gap-2 text-xs font-black">
               <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
                 <div
@@ -2485,15 +3084,22 @@ export default function PhaserGameClient({
                 </button>
               ))}
             </div>
+            <p className="mt-2.5 hidden text-center text-[11px] font-bold text-[#9C8B80] lg:block">
+              ⌨️ 桌面快捷键：数字键 1–4 快捷反击弹幕
+            </p>
+          </div>
           </div>
         </div>
       )}
 
-      {/* 5.5 玩法甲板③：高龄向逻辑反驳战 HUD */}
+      {/* 5.5 玩法甲板③：高龄向逻辑反驳战 HUD（lg: 以上右侧独立战斗面板） */}
       {screenMode === "playing" && sceneKey === "rebuttal" && rebuttalState && !resultModal && (
-        <>
-          <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3">
-            <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#C7D2FE] bg-[#FFFBF2]/95 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md">
+        <div
+          data-battle-panel="rebuttal"
+          className="pointer-events-none absolute inset-0 z-20 lg:pointer-events-auto lg:inset-y-0 lg:left-auto lg:right-0 lg:flex lg:w-[44%] lg:flex-col lg:justify-center lg:gap-4 lg:overflow-y-auto lg:border-l lg:border-white/12 lg:bg-[#0d0a24]/95 lg:px-6 lg:py-6 lg:backdrop-blur-md"
+        >
+          <div className="pointer-events-none absolute inset-x-0 top-[54px] z-20 px-3 lg:pointer-events-auto lg:static lg:px-0">
+            <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#C7D2FE] bg-[#FFFBF2]/95 px-3.5 py-2 text-[#2C221E] shadow-md backdrop-blur-md lg:max-w-none">
               <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm leading-none">
                 <div
                   className="flex items-center gap-1"
@@ -2544,8 +3150,8 @@ export default function PhaserGameClient({
             </div>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe">
-            <div className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5">
+          <div className="pointer-events-auto absolute inset-x-0 bottom-0 z-20 px-3 pb-4 pb-safe lg:static lg:px-0 lg:pb-0">
+            <div className="kid-card mx-auto max-w-md rounded-[28px] p-4 sm:p-5 lg:max-w-none lg:p-6">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1.5">
@@ -2662,11 +3268,47 @@ export default function PhaserGameClient({
                     )}
                   </div>
 
-                  <p className="mt-2 rounded-xl bg-[#FFF6E5] px-3 py-1.5 text-xs font-bold text-[#9A5B13]">
-                    {rebuttalState.flawRevealed
-                      ? `💡 破绽解析：${rebuttalState.round.flawHint}`
-                      : `🎯 战术提示：${rebuttalState.round.flawHint}`}
-                  </p>
+                  {(() => {
+                    const rebuttalClueKey = `rebuttal-${rebuttalState.roundIndex}-${rebuttalState.round.id}`;
+                    const showRebuttalClue =
+                      rebuttalState.flawRevealed ||
+                      shouldShowBattleClue(
+                        settings.hideChineseClue,
+                        peekedClueKey === rebuttalClueKey,
+                      );
+                    if (!showRebuttalClue) {
+                      return (
+                        <div
+                          data-clue-hidden="true"
+                          className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-[#F7F1E6] px-3 py-1.5 text-xs font-bold text-[#7A685E]"
+                        >
+                          <span>
+                            🎯 {extractCluePosHint(rebuttalState.round.flawHint, "rebuttal")}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playSfx("pop");
+                              setPeekedClueKey(rebuttalClueKey);
+                            }}
+                            className="shrink-0 rounded-lg bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#B85D0E] shadow-xs hover:bg-[#FFF6E5]"
+                          >
+                            👁 偷看本句线索
+                          </button>
+                        </div>
+                      );
+                    }
+                    return (
+                      <p
+                        data-clue-hidden="false"
+                        className="mt-2 rounded-xl bg-[#FFF6E5] px-3 py-1.5 text-xs font-bold text-[#9A5B13]"
+                      >
+                        {rebuttalState.flawRevealed
+                          ? `💡 破绽解析：${rebuttalState.round.flawHint}`
+                          : `🎯 战术提示：${rebuttalState.round.flawHint}`}
+                      </p>
+                    );
+                  })()}
 
                   <div className="mt-3 grid grid-cols-2 gap-2.5">
                     {rebuttalState.round.options.map((word) => {
@@ -2690,11 +3332,14 @@ export default function PhaserGameClient({
                       );
                     })}
                   </div>
+                  <p className="mt-2.5 hidden text-center text-[11px] font-bold text-[#9C8B80] lg:block">
+                    ⌨️ 桌面快捷键：数字键 1–4 提交异议 · Enter 下一轮交锋
+                  </p>
                 </>
               )}
             </div>
           </div>
-        </>
+        </div>
       )}
 
       {/* 6. 画布内实时换装 & 金币盲盒抽屉（绘本暖卡） */}
@@ -2704,7 +3349,7 @@ export default function PhaserGameClient({
           onClick={() => setWardrobeOpen(false)}
         >
           <div
-            className="kid-card animate-pop max-h-[70vh] w-full overflow-y-auto rounded-t-[28px] border-x-0 border-b-0 p-4"
+            className="kid-card animate-pop max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] border-x-0 border-b-0 p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -2908,7 +3553,9 @@ export default function PhaserGameClient({
                 <h2 className="font-game-display mt-2 text-[22px] font-black text-[#2C221E]">
                   {resultModal.stageId === DAILY_TRIAL_NODE_KEY
                     ? "✨ 每日词灵试炼达成！"
-                    : getVictoryHeadline(activeAgeTier, resultModal.stars, resultModal.kind)}
+                    : isChapterTwoTopicNode(resultModal.stageId)
+                      ? "✦ 第二章专题突破达成！"
+                      : getVictoryHeadline(activeAgeTier, resultModal.stars, resultModal.kind)}
                 </h2>
                 <p className="mt-1 text-[11px] font-bold text-[#7A685E]">
                   {resultModal.stars >= 3
@@ -3177,7 +3824,114 @@ export default function PhaserGameClient({
             )}
             </div>
 
-            <div className="flex shrink-0 gap-2.5 border-t border-[#EFE3D0] bg-[#FFFBF2] px-5 py-3.5">
+            <div className="shrink-0 space-y-2 border-t border-[#EFE3D0] bg-[#FFFBF2] px-5 py-3.5">
+            {shouldShowEyeCareReminder({
+              limitMinutes: settings.eyeCareMinutes,
+              todayStudySeconds,
+              snoozedMinutes: eyeCareSnoozedMinutes,
+            }) && (
+              <div
+                data-eyecare-reminder="true"
+                className="rounded-2xl border border-[#BCE5CB] bg-[#EAF6EE] p-3 text-left"
+              >
+                <div className="text-xs font-black text-[#1E7A48]">
+                  👀 护眼休息提醒 · 今日已学习约 {Math.max(1, Math.round(todayStudySeconds / 60))} 分钟
+                </div>
+                <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-[#356348]">
+                  已达家长设定的 {settings.eyeCareMinutes} 分钟护眼时长，建议站起来远眺放松眼睛哦。
+                </p>
+
+                {!eyeCareChallengeOpen ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={returnToWorld}
+                      className="rounded-xl bg-[#1E7A48] px-3 py-1.5 text-[11px] font-black text-white active:scale-95"
+                    >
+                      休息一下，回庭院
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEyeCareChallenge(generateParentMathChallenge());
+                        setEyeCareAnswerInput("");
+                        setEyeCareChallengeError("");
+                        setEyeCareChallengeOpen(true);
+                      }}
+                      className="rounded-xl border border-[#8FD4A9] bg-white px-3 py-1.5 text-[11px] font-black text-[#1E7A48]"
+                    >
+                      家长验证延时 +10 分钟
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-2 space-y-1.5 rounded-xl bg-white p-2.5">
+                    <div className="text-[11px] font-black text-[#2C221E]">
+                      家长算术验证：{eyeCareChallenge?.prompt}
+                    </div>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={eyeCareAnswerInput}
+                        onChange={(e) => setEyeCareAnswerInput(e.target.value)}
+                        placeholder="输入答案"
+                        aria-label="家长护眼验证答案"
+                        className="w-24 rounded-lg border border-[#CBD5E1] px-2.5 py-1 text-xs font-black text-[#2C221E] outline-none focus:border-[#1E7A48]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (
+                            eyeCareChallenge &&
+                            verifyParentMathAnswer(eyeCareAnswerInput, eyeCareChallenge.answer)
+                          ) {
+                            const nextSnooze = addEyeCareSnoozeMinutes(10);
+                            setEyeCareSnoozedMinutes(nextSnooze);
+                            setEyeCareChallengeOpen(false);
+                            setEyeCareChallengeError("");
+                          } else {
+                            setEyeCareChallengeError("答案不正确，请重新计算");
+                          }
+                        }}
+                        className="rounded-lg bg-[#1E7A48] px-3 py-1 text-[11px] font-black text-white"
+                      >
+                        确认延时
+                      </button>
+                    </div>
+                    {eyeCareChallengeError && (
+                      <div className="text-[11px] font-bold text-[#C23B2B]">
+                        {eyeCareChallengeError}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            {resultModal.cleared && resultModal.stageId !== DAILY_TRIAL_NODE_KEY && (
+              <button
+                type="button"
+                disabled={trialLoading}
+                data-daily-trial-cta="result"
+                onClick={() => {
+                  stopStoryPlayback();
+                  void launchDailyTrial();
+                }}
+                className="flex w-full items-center justify-between gap-2 rounded-2xl border border-[#C3DFF7] bg-[#F2F8FF] px-3 py-2 text-left transition hover:bg-[#E4F1FF] active:scale-[0.99] disabled:opacity-50"
+              >
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-black text-[#1E5B94]">
+                    ✨ 今日词灵试炼 · {activeCourseTitle}
+                  </div>
+                  <div className="truncate text-[10px] font-medium text-[#4F6D8A]">
+                    从当前教材大词库智能抽词（含 FSRS 到期复习）· 今日 {todayTrialCount} 轮
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-xl bg-[#1E5B94] px-2.5 py-1 text-[11px] font-black text-white">
+                  {trialLoading ? "组卷中…" : "开练 →"}
+                </span>
+              </button>
+            )}
+            <div className="flex gap-2.5">
               {!resultModal.cleared ? (
                 <>
                   <button
@@ -3194,6 +3948,14 @@ export default function PhaserGameClient({
                       if (resultModal.stageId === DAILY_TRIAL_NODE_KEY) {
                         void launchDailyTrial();
                         return;
+                      }
+                      if (isChapterTwoTopicNode(resultModal.stageId)) {
+                        const slug = resultModal.stageId.slice(CHAPTER_TWO_NODE_PREFIX.length);
+                        const matchedUnit = chapter2Units.find((u) => u.topicSlug === slug);
+                        if (matchedUnit) {
+                          void launchChapterTwoUnit(matchedUnit);
+                          return;
+                        }
                       }
                       const target = resultModal.kind;
                       const stageToRetry = resultModal.stageId;
@@ -3240,6 +4002,36 @@ export default function PhaserGameClient({
                     className="kid-btn-primary flex-1 py-3 text-sm font-black disabled:opacity-50"
                   >
                     {trialLoading ? "组卷中…" : "🎲 再来一轮新词"}
+                  </button>
+                </>
+              ) : isChapterTwoTopicNode(resultModal.stageId) ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      returnToWorld();
+                      setChapterDrawerOpen(true);
+                    }}
+                    className="kid-btn-secondary px-4 py-3 text-xs font-black"
+                  >
+                    切换专题
+                  </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(chapter2LaunchingSlug)}
+                    onClick={() => {
+                      stopStoryPlayback();
+                      const slug = resultModal.stageId.slice(CHAPTER_TWO_NODE_PREFIX.length);
+                      const matchedUnit = chapter2Units.find((u) => u.topicSlug === slug);
+                      if (matchedUnit) {
+                        void launchChapterTwoUnit(matchedUnit);
+                      } else {
+                        returnToWorld();
+                      }
+                    }}
+                    className="kid-btn-primary flex-1 py-3 text-sm font-black disabled:opacity-50"
+                  >
+                    {chapter2LaunchingSlug ? "组卷中…" : "✦ 再练本专题新词"}
                   </button>
                 </>
               ) : campaign.currentStage && campaign.currentStage.key !== resultModal.stageId ? (
@@ -3321,6 +4113,7 @@ export default function PhaserGameClient({
                 </>
               )}
             </div>
+            </div>
           </div>
         </div>
       )}
@@ -3369,6 +4162,7 @@ export default function PhaserGameClient({
         settings={settings}
         onChangeSettings={updateSettings}
         ageMode={currentAgeMode}
+        activeAgeTier={activeAgeTier}
         onChangeAgeMode={updateAgeMode}
         onReturnToTitle={screenMode === "playing" ? handleReturnToTitle : undefined}
       />
@@ -3379,6 +4173,10 @@ export default function PhaserGameClient({
           campaign={campaign}
           activeAgeTier={activeAgeTier}
           courseCode={currentCourseCode}
+          courseTitle={activeCourseTitle}
+          todayTrialCount={todayTrialCount}
+          chapter2Units={chapter2Units}
+          chapter2LaunchingSlug={chapter2LaunchingSlug}
           petSpecies={petSpecies}
           unlockedSpecies={unlockedSpecies}
           weakWords={weakWords}
@@ -3387,6 +4185,8 @@ export default function PhaserGameClient({
           onDirectBattle={launchStage}
           onStartRevenge={launchRevengeBattle}
           onStartDailyTrial={() => void launchDailyTrial()}
+          onLaunchChapterTwoUnit={(u) => void launchChapterTwoUnit(u)}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
       )}
       {/* 11. 庭院搜集单词跟读挑战弹窗 */}
